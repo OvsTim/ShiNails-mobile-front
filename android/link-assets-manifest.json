@@ -2,6 +2,38 @@
   "migIndex": 1,
   "data": [
     {
+      "path": "src/assets/fonts/Involve-Bold.ttf",
+      "sha1": "4b4963fffbb7c44a7d413e6906fa5babdbcf129c"
+    },
+    {
+      "path": "src/assets/fonts/Involve-BoldOblique.ttf",
+      "sha1": "5a5c3cc3f97c051242272060c508324dcf2836cd"
+    },
+    {
+      "path": "src/assets/fonts/Involve-Medium.ttf",
+      "sha1": "831c67f319325af9f9b642ebaf27bc603a7d4fa7"
+    },
+    {
+      "path": "src/assets/fonts/Involve-MediumOblique.ttf",
+      "sha1": "14fbca2ed6c4dc58d46e96f05046ecd77d01939f"
+    },
+    {
+      "path": "src/assets/fonts/Involve-Oblique.ttf",
+      "sha1": "03948ec22b3f930c1a13ab0cce488496e0d93929"
+    },
+    {
+      "path": "src/assets/fonts/Involve-Regular.ttf",
+      "sha1": "40ecb2b6ca9c06e5eb534c337bbb2561fe91e752"
+    },
+    {
+      "path": "src/assets/fonts/Involve-SemiBold.ttf",
+      "sha1": "4c5054922f69eeed9ff4e11811b73bf7bbbb4414"
+    },
+    {
+      "path": "src/assets/fonts/Involve-SemiBoldOblique.ttf",
+      "sha1": "fd5183027908d99a6bae76f179b7130843603cb1"
+    },
+    {
       "path": "src/assets/fonts/SFUIDisplay-Medium.ttf",
       "sha1": "7c0225fc6227fe9a963bd4caf256cae461d0018d"
     },

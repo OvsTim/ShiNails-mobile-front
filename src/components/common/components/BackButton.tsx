@@ -50,7 +50,7 @@ export const BackButton: FC<Props> = ({style, onPress, disabled}) => {
       style={[styles.container, style]}
       onPress={handlePress}
       disabled={disabled}>
-      <Image source={images.icon_back} style={styles.icon} />
+      <Image source={images.arrow_btn_white} style={styles.icon} />
     </TouchableOpacity>
   );
 };
@@ -58,12 +58,13 @@ export const BackButton: FC<Props> = ({style, onPress, disabled}) => {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    height: 32,
+    height: 156 / 3,
     justifyContent: 'center',
-    width: 32,
+    width: 156 / 3,
   },
   icon: {
-    height: 32,
-    width: 32,
+    height: 156 / 3,
+    transform: [{rotate: '180deg'}],
+    width: 156 / 3,
   },
 });

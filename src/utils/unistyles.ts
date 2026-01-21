@@ -1,12 +1,11 @@
-import {storage, APP_SETTINGS} from 'appRedux/storage';
-import {breakpoints, darkTheme, lightTheme} from 'assets';
-import {StyleSheet, UnistylesRuntime} from 'react-native-unistyles';
+import {breakpoints, lightTheme} from 'assets';
+import {StyleSheet} from 'react-native-unistyles';
 
 type AppBreakpoints = typeof breakpoints;
 
 type AppThemes = {
   light: typeof lightTheme;
-  dark: typeof darkTheme;
+  // dark: typeof darkTheme;
 };
 
 declare module 'react-native-unistyles' {
@@ -18,18 +17,19 @@ StyleSheet.configure({
   breakpoints: breakpoints,
   settings: {
     initialTheme: () => {
-      let theme = storage.getString(APP_SETTINGS.theme);
-
-      if (!theme) {
-        theme = UnistylesRuntime.colorScheme;
-        storage.set(APP_SETTINGS.theme, theme);
-      }
-
-      return (theme as keyof AppThemes) || 'light';
+      // let theme = storage.getString(APP_SETTINGS.theme);
+      //
+      // if (!theme) {
+      //   theme = UnistylesRuntime.colorScheme;
+      //   storage.set(APP_SETTINGS.theme, theme);
+      // }
+      //
+      // return (theme as keyof AppThemes) || 'light';
+      return 'light';
     },
   },
   themes: {
-    dark: darkTheme,
+    // dark: darkTheme,
     light: lightTheme,
   },
 });

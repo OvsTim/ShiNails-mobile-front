@@ -25,7 +25,7 @@ export default ErrorScreen;
 const styles = StyleSheet.create({
   button: {width: '100%'},
   container: {
-    backgroundColor: colors.background.primary,
+    backgroundColor: colors.background.bg,
     flex: 1,
     justifyContent: 'center',
   },

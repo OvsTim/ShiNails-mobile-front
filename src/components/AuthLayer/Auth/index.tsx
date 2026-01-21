@@ -34,6 +34,7 @@ const Auth: FC<Props> = () => {
           onChangeText={value => onValueChange('password', value)}
           error={error}
         />
+
         {error ? <Text color={'red'}>{t('auth:error')}</Text> : null}
       </View>
       <Button

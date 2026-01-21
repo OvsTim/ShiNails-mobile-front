@@ -20,7 +20,7 @@ export default Main;
 
 const styles = StyleSheet.create((theme, rt) => ({
   container: {
-    backgroundColor: theme.background.primary,
+    backgroundColor: theme.background.bg,
     gap: 16,
     padding: 16,
     paddingBottom: 16 + rt.insets.bottom,

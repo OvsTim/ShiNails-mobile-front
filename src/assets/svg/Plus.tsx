@@ -1,0 +1,30 @@
+import Svg, {G, Path, Defs, ClipPath} from 'react-native-svg';
+
+const Plus = props => {
+  return (
+    <Svg
+      width={16}
+      height={16}
+      viewBox="0 0 16 16"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <G clipPath="url(#clip0_87_15403)">
+        <Path
+          d="M8 3.333v9.334M3.333 8h9.334"
+          stroke="#697B48"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </G>
+      <Defs>
+        <ClipPath id="clip0_87_15403">
+          <Path fill="#fff" d="M0 0H16V16H0z" />
+        </ClipPath>
+      </Defs>
+    </Svg>
+  );
+};
+
+export default Plus;

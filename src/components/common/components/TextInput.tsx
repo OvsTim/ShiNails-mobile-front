@@ -56,7 +56,7 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
         secureTextEntry={props.type === 'password' && !isShowingPassword}
         onFocus={onFocus}
         onBlur={onBlur}
-        style={[styles.font, styles.textInput]}
+        style={styles.textInput}
       />
       {props.type === 'password' && (
         <TouchableOpacity onPress={togglePassword} style={styles.password}>
@@ -67,7 +67,7 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
         <View
           pointerEvents={'none'}
           style={[StyleSheet.absoluteFill, styles.placeholder]}>
-          <Text font={'SF17'} color={'transparent06'}>
+          <Text font={'I14'} color={'primary'}>
             {props.placeholder}
           </Text>
         </View>
@@ -85,38 +85,40 @@ const styles = StyleSheet.create(theme => ({
       ? `${theme.text.primary}0A`
       : error
       ? `${theme.accent.red}0A`
-      : theme.background.primary,
+      : theme.background.white,
     borderColor: error
-      ? theme.accent.red
+      ? theme.text.red
       : focused
       ? theme.text.primary
-      : theme.text.transparent06,
-    borderRadius: 14,
+      : theme.text.primary,
+    borderRadius: 26,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 5,
-    height: 40,
+    height: 52,
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingVertical: 10,
+    paddingVertical: 18,
   }),
-  empty: {width: 25},
-  font: theme.fonts.SF22,
   password: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'center',
+    marginLeft: 20,
   },
   placeholder: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'center',
+    marginLeft: 20,
   },
   textInput: {
     color: theme.text.primary,
     flex: 1,
+    fontFamily: 'Involve-Medium',
+    fontSize: 14,
+    fontWeight: '500',
     height: 22,
     margin: 0,
     marginTop: Platform.OS === 'ios' ? -5 : 0,
     padding: 0,
-    textAlign: 'center',
+    textAlign: 'left',
   },
 }));

@@ -17,17 +17,16 @@ import {ru} from 'utils/locales';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
-  headerBackImage: () => <BackButton />,
+  headerBackImage: () => <BackButton style={{marginRight:12}} />,
   headerLeftContainerStyle: {paddingStart: 4},
   headerRightContainerStyle: {paddingEnd: 4},
   headerShadowVisible: false,
   headerStyle: {
-    borderBottomColor: UnistylesRuntime.getTheme()?.stroke.tertiary,
-    borderBottomWidth: 1,
+    backgroundColor: UnistylesRuntime.getTheme()?.background.bg,
     height: 48 + UnistylesRuntime.insets.top,
   },
-  headerTitleAlign: 'center',
-  headerTitleStyle: fonts.SF24,
+  headerTitleAlign: 'left',
+  headerTitleStyle: fonts.I20,
 };
 
 type ScreenTitleKeys = keyof typeof ru.screen_title;

@@ -30,6 +30,24 @@ const fonts = StyleSheet.create({
     fontWeight: '700',
     lineHeight: 41,
   },
+  I14: {
+    fontFamily: 'Involve-Medium',
+    fontSize: 14,
+    fontWeight: '500',
+    lineHeight: '140%',
+  },
+  I14Semibold: {
+    fontFamily: 'Involve-SemiBold',
+    fontSize: 14,
+    fontWeight: '600',
+    lineHeight: '140%',
+  },
+  I20: {
+    fontFamily: 'Involve-Medium',
+    fontSize: 20,
+    fontWeight: '500',
+    lineHeight: '140%',
+  },
 });
 
 type FontsTypes = keyof typeof fonts;

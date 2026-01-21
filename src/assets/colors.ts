@@ -2,30 +2,20 @@
 const colors = {
   /* Text & Icons */
   text: {
-    primary: '#272F3E', // основной текст
-    transparent06: '#394760', // вторичный текст
-    transparent05: '#64728C', // третичный текст
-    transparent04: '#A7B0C0', // текст
-    transparent03: '#FFFFFF80', // текст
-    transparent02: '#CAD0D9', // текст
-    transparent01: '#E5E8ED', // текст
+    white: '#FFFFFF',
+    black: '#333333',
+    green: '#697B48',
+    red: '#FF2020',
+    brownGrey:'#B1A079',
   },
 
   /* Background */
   background: {
-    accent: '#21AAE8', // фон основных кнопок, активного таба
-    accentHover: '#1F88B7', // фон основных кнопок в состоянии ховер
-    accentPressed: '#217E8', // фон кнопок при нажатии
-    accentDisabled: '#F9FBBB', // фон не активных кнопок
-    iconButton: '#EBF4FF', // фон кнопок-иконок
-    iconButtonPressed: '#D7E8FF', // фон кнопок-иконок при нажатии
-    iconButtonDisabled: '#CAD0D9', // фон не активных кнопок
-    secondaryPressed: '#EDF5FF', // фон не активных secondary кнопок
-    secondaryDisabled: '#BEC5D2', // фон не активных secondary кнопок
-    secondaryDisabled2: '#E5E8ED', // фон не активных secondary кнопок
-    primary: '#FFFFFF', // основной фон
-    secondary: '#F1FBFF', // фон карточек
-    tertiary: '#F3F3F3', // фон приложения в уведомлениях
+    white: '#FFFFFF',
+    green: '#697B48',
+    card:'#F1F0E3',
+    transparent:'transparent',
+    bg:'#F8F8EC',
   },
 
   /* Stroke */

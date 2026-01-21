@@ -34,13 +34,21 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string/>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>SFUIDisplay-Medium.ttf</string>
 		<string>SFUIDisplay-Semibold.ttf</string>
+		<string>Involve-Bold.ttf</string>
+		<string>Involve-BoldOblique.ttf</string>
+		<string>Involve-Medium.ttf</string>
+		<string>Involve-MediumOblique.ttf</string>
+		<string>Involve-Oblique.ttf</string>
+		<string>Involve-Regular.ttf</string>
+		<string>Involve-SemiBold.ttf</string>
+		<string>Involve-SemiBoldOblique.ttf</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>

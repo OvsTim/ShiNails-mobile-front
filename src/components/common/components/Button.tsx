@@ -27,7 +27,7 @@ type Props = {
 
 export const Button: FC<Props> = ({
   disabled = false,
-  font = 'SF22',
+  font = 'I14',
   loading = false,
   onPress,
   style,
@@ -68,24 +68,12 @@ const styles = StyleSheet.create(theme => ({
     alignItems: 'center',
     backgroundColor:
       variant === 'outline'
-        ? theme.background.primary
-        : color ?? theme.accent.default,
+        ? theme.background.white
+        : color ?? theme.text.green,
     borderColor: variant === 'outline' ? theme.stroke.primary : 'transparent',
-    borderRadius: 2,
+    borderRadius: 32,
     borderWidth: variant === 'outline' ? 1 : 0,
-    boxShadow:
-      variant === 'outline'
-        ? undefined
-        : [
-            {
-              blurRadius: 5,
-              color: 'rgba(0, 0, 0, 0.25)',
-              offsetX: 2,
-              offsetY: 2,
-              spreadDistance: 0,
-            },
-          ],
-    flexBasis: 48,
+    height: 52,
     justifyContent: 'center',
     opacity: disabled ? 0.5 : 1,
     paddingHorizontal: 12,

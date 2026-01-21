@@ -9,8 +9,8 @@ const UniNavigator = withUnistyles(Navigator, theme => ({
     ...DefaultTheme,
     colors: {
       ...DefaultTheme.colors,
-      background: theme.background.primary,
-      card: theme.background.primary,
+      background: theme.background.bg,
+      card: theme.background.card,
       primary: theme.text.primary,
       text: theme.text.primary,
     },
