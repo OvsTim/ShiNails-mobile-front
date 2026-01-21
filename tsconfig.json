@@ -1,0 +1,31 @@
+// prettier-ignore
+{
+  "extends": "@react-native/typescript-config",
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["**/node_modules", "**/Pods"],
+  "compilerOptions": {
+    "types": ["node"],
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      // This needs to be mirrored in babel.config.js
+      // Components is a directory with subdirectories
+      "App": ["./App.tsx"],
+      "api/*": ["src/API/*"],
+      "types/*": ["src/@types/*"],
+      "assets": ["src/assets"],
+      "assets/svg": ["src/assets/svg"],
+      "common/*": ["src/components/common/*"],
+      "AppLayer/*": ["./src/components/AppLayer/*"],
+      "AuthLayer/*": ["./src/components/AuthLayer/*"],
+      "navigation/*": ["src/navigation/*"],
+      "appRedux": ["src/redux"],
+      "appRedux/*": ["src/redux/*"],
+      "hooks": ["src/hooks"],
+      "hooks/*": ["src/hooks/*"],
+      "context": ["src/context"],
+      "context/*": ["src/context/*"],
+      "scheme/*": ["src/scheme/*"],
+      "utils/*": ["src/utils/*"]
+    },
+  }}

@@ -1,0 +1,13 @@
+diff --git a/node_modules/react-native/scripts/cocoapods/helpers.rb b/node_modules/react-native/scripts/cocoapods/helpers.rb
+index cdb1e14..f1332f9 100644
+--- a/node_modules/react-native/scripts/cocoapods/helpers.rb
++++ b/node_modules/react-native/scripts/cocoapods/helpers.rb
+@@ -81,7 +81,7 @@ module Helpers
+         }
+ 
+         def self.min_ios_version_supported
+-            return '15.1'
++            return '16.0'
+         end
+ 
+         def self.min_xcode_version_supported

@@ -1,0 +1,48 @@
+diff --git a/node_modules/react-native-logs/dist/transports/sentryTransport.d.ts b/node_modules/react-native-logs/dist/transports/sentryTransport.d.ts
+index a5f1318..d426893 100644
+--- a/node_modules/react-native-logs/dist/transports/sentryTransport.d.ts
++++ b/node_modules/react-native-logs/dist/transports/sentryTransport.d.ts
+@@ -2,7 +2,7 @@ import { transportFunctionType } from "../index";
+ type SentryTransportOptions = {
+     SENTRY: {
+         captureException: (msg: string | typeof Error) => void;
+-        addBreadcrumb: (msg: string | {
++        addBreadcrumb: (breadcrumb: {
+             message: string;
+         }) => void;
+     };
+diff --git a/node_modules/react-native-logs/dist/transports/sentryTransport.js b/node_modules/react-native-logs/dist/transports/sentryTransport.js
+index e4c4db1..cb9288c 100644
+--- a/node_modules/react-native-logs/dist/transports/sentryTransport.js
++++ b/node_modules/react-native-logs/dist/transports/sentryTransport.js
+@@ -27,7 +27,7 @@ const sentryTransport = (props) => {
+             props.options.SENTRY.captureException(props.msg);
+         }
+         else {
+-            props.options.SENTRY.addBreadcrumb({ message: props.msg });
++            props.options.SENTRY.addBreadcrumb({data: { message: props.msg }});
+         }
+         return true;
+     }
+diff --git a/node_modules/react-native-logs/src/transports/sentryTransport.ts b/node_modules/react-native-logs/src/transports/sentryTransport.ts
+index ff1c1a2..74afaf2 100644
+--- a/node_modules/react-native-logs/src/transports/sentryTransport.ts
++++ b/node_modules/react-native-logs/src/transports/sentryTransport.ts
+@@ -3,7 +3,7 @@ import { transportFunctionType } from "../index";
+ type SentryTransportOptions = {
+   SENTRY: {
+     captureException: (msg: string | typeof Error) => void;
+-    addBreadcrumb: (msg: string | { message: string }) => void;
++    addBreadcrumb: (breadcrumb: {data: { message: string }}) => void;
+   };
+   errorLevels?: string | Array<string>;
+ };
+@@ -38,7 +38,7 @@ const sentryTransport: transportFunctionType<SentryTransportOptions> = (
+     if (isError) {
+       props.options.SENTRY.captureException(props.msg);
+     } else {
+-      props.options.SENTRY.addBreadcrumb({ message: props.msg });
++      props.options.SENTRY.addBreadcrumb({data: { message: props.msg }});
+     }
+     return true;
+   } catch (error) {

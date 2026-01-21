@@ -1,0 +1,9 @@
+import {createAsyncThunk} from '@reduxjs/toolkit';
+import storage from 'appRedux/storage';
+
+export * from './auth';
+export * from './demo';
+
+export const reset = createAsyncThunk('reset', () => {
+  storage.clearAll();
+});

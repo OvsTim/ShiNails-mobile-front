@@ -1,0 +1,71 @@
+import 'react-native-gesture-handler';
+import {StaticParamList} from '@react-navigation/core';
+import {createStaticNavigation} from '@react-navigation/native';
+import {
+  createStackNavigator,
+  StackNavigationOptions,
+} from '@react-navigation/stack';
+import ApiDemo from 'AppLayer/ApiDemo';
+import Main from 'AppLayer/Main';
+import {fonts} from 'assets';
+import Auth from 'AuthLayer/Auth';
+import {BackButton} from 'common/components';
+import {useIsNotSignedIn, useIsSignedIn} from 'hooks';
+import {UnistylesRuntime} from 'react-native-unistyles';
+import i18n from 'utils/i18n';
+import {ru} from 'utils/locales';
+
+const sharedHederOptions: StackNavigationOptions = {
+  headerBackButtonDisplayMode: 'minimal',
+  headerBackImage: () => <BackButton />,
+  headerLeftContainerStyle: {paddingStart: 4},
+  headerRightContainerStyle: {paddingEnd: 4},
+  headerShadowVisible: false,
+  headerStyle: {
+    borderBottomColor: UnistylesRuntime.getTheme()?.stroke.tertiary,
+    borderBottomWidth: 1,
+    height: 48 + UnistylesRuntime.insets.top,
+  },
+  headerTitleAlign: 'center',
+  headerTitleStyle: fonts.SF24,
+};
+
+type ScreenTitleKeys = keyof typeof ru.screen_title;
+
+const RootStack = createStackNavigator({
+  groups: {
+    LoggedIn: {
+      if: useIsSignedIn,
+      screenOptions: ({route}) => ({
+        ...sharedHederOptions,
+        title: i18n.t(`screen_title:${route.name as ScreenTitleKeys}`),
+      }),
+      screens: {
+        /* eslint-disable sort-keys-plus/sort-keys */
+        Main,
+        ApiDemo,
+      },
+    },
+    AuthLayer: {
+      if: useIsNotSignedIn,
+      screenOptions: ({route}) => ({
+        ...sharedHederOptions,
+        title: i18n.t(`screen_title:${route.name as ScreenTitleKeys}`),
+      }),
+      screens: {
+        Auth,
+      },
+    },
+  },
+});
+
+type RootStackParamList = StaticParamList<typeof RootStack>;
+
+declare global {
+  namespace ReactNavigation {
+    interface RootParamList extends RootStackParamList {}
+  }
+}
+
+export type {RootStackParamList};
+export default createStaticNavigation(RootStack);
