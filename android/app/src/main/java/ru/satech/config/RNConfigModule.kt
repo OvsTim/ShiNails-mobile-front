@@ -1,6 +1,6 @@
 package ru.satech.config
 
-import com.draft.BuildConfig
+import com.shinails.app.BuildConfig
 import com.facebook.react.bridge.ReactApplicationContext
 
 class RNConfigModule(reactContext: ReactApplicationContext) : NativeRNConfigSpec(reactContext) {

@@ -27,7 +27,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     window = UIWindow(frame: UIScreen.main.bounds)
 
     factory.startReactNative(
-      withModuleName: "draft",
+      withModuleName: "ShiNailsApp",
       in: window,
       launchOptions: launchOptions
     )

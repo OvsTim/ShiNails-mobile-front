@@ -17,7 +17,7 @@ end
 
 #install! 'cocoapods', :deterministic_uuids => false
 
-project 'draft',{
+project 'ShiNailsApp',{
   'DebugDev' => :debug,
   'DebugStg' => :debug,
   'DebugProd' => :debug,
@@ -26,7 +26,7 @@ project 'draft',{
   'ReleaseProd' => :release,
 }
 
-target 'draft' do
+target 'ShiNailsApp' do
   config = use_native_modules!
 
   use_react_native!(

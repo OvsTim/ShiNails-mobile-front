@@ -14,30 +14,30 @@
 		7206B61E2E8FEF9B001E222A /* RCTNativeRNConfig.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7206B61C2E8FEF8C001E222A /* RCTNativeRNConfig.mm */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		8371D19029CDF99200535D19 /* GoogleServices in Resources */ = {isa = PBXBuildFile; fileRef = 8371D18F29CDF99200535D19 /* GoogleServices */; };
-		C9841784F63A0F27795D7F53 /* libPods-draft.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F22171200F36B8366337B493 /* libPods-draft.a */; };
+		C9841784F63A0F27795D7F53 /* libPods-ShiNailsApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F22171200F36B8366337B493 /* libPods-ShiNailsApp.a */; };
 		E32666903F854D1AA6673969 /* SFUIDisplay-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 27DD6B230138456FA0CE2F85 /* SFUIDisplay-Medium.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		03CE3F70446108886450B456 /* Pods-draft.debugdev.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-draft.debugdev.xcconfig"; path = "Target Support Files/Pods-draft/Pods-draft.debugdev.xcconfig"; sourceTree = "<group>"; };
-		13B07F961A680F5B00A75B9A /* draft.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = draft.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = draft/Images.xcassets; sourceTree = "<group>"; };
-		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = draft/Info.plist; sourceTree = "<group>"; };
-		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = draft/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		1CE42792EE6878C36C51E4B4 /* Pods-draft.releasedev.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-draft.releasedev.xcconfig"; path = "Target Support Files/Pods-draft/Pods-draft.releasedev.xcconfig"; sourceTree = "<group>"; };
+		03CE3F70446108886450B456 /* Pods-ShiNailsApp.debugdev.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ShiNailsApp.debugdev.xcconfig"; path = "Target Support Files/Pods-ShiNailsApp/Pods-ShiNailsApp.debugdev.xcconfig"; sourceTree = "<group>"; };
+		13B07F961A680F5B00A75B9A /* ShiNailsApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShiNailsApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = ShiNailsApp/Images.xcassets; sourceTree = "<group>"; };
+		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = ShiNailsApp/Info.plist; sourceTree = "<group>"; };
+		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = ShiNailsApp/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1CE42792EE6878C36C51E4B4 /* Pods-ShiNailsApp.releasedev.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ShiNailsApp.releasedev.xcconfig"; path = "Target Support Files/Pods-ShiNailsApp/Pods-ShiNailsApp.releasedev.xcconfig"; sourceTree = "<group>"; };
 		27DD6B230138456FA0CE2F85 /* SFUIDisplay-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SFUIDisplay-Medium.ttf"; path = "../src/assets/fonts/SFUIDisplay-Medium.ttf"; sourceTree = "<group>"; };
-		60D4160AAD9EEAD42A719C26 /* Pods-draft.debugstg.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-draft.debugstg.xcconfig"; path = "Target Support Files/Pods-draft/Pods-draft.debugstg.xcconfig"; sourceTree = "<group>"; };
-		6993A01CAB302C3B8102E5DB /* Pods-draft.debugprod.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-draft.debugprod.xcconfig"; path = "Target Support Files/Pods-draft/Pods-draft.debugprod.xcconfig"; sourceTree = "<group>"; };
-		7206B6182E8EDDE6001E222A /* draft-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "draft-Bridging-Header.h"; sourceTree = "<group>"; };
-		7206B6192E8EDDE6001E222A /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = draft/AppDelegate.swift; sourceTree = "<group>"; };
+		60D4160AAD9EEAD42A719C26 /* Pods-ShiNailsApp.debugstg.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ShiNailsApp.debugstg.xcconfig"; path = "Target Support Files/Pods-ShiNailsApp/Pods-ShiNailsApp.debugstg.xcconfig"; sourceTree = "<group>"; };
+		6993A01CAB302C3B8102E5DB /* Pods-ShiNailsApp.debugprod.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ShiNailsApp.debugprod.xcconfig"; path = "Target Support Files/Pods-ShiNailsApp/Pods-ShiNailsApp.debugprod.xcconfig"; sourceTree = "<group>"; };
+		7206B6182E8EDDE6001E222A /* ShiNailsApp-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ShiNailsApp-Bridging-Header.h"; sourceTree = "<group>"; };
+		7206B6192E8EDDE6001E222A /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = ShiNailsApp/AppDelegate.swift; sourceTree = "<group>"; };
 		7206B61B2E8FEF8C001E222A /* RCTNativeRNConfig.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RCTNativeRNConfig.h; sourceTree = "<group>"; };
 		7206B61C2E8FEF8C001E222A /* RCTNativeRNConfig.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = RCTNativeRNConfig.mm; sourceTree = "<group>"; };
-		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = draft/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		8371D18F29CDF99200535D19 /* GoogleServices */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GoogleServices; path = draft/GoogleServices; sourceTree = "<group>"; };
-		BF8CD5A136363591714630CA /* Pods-draft.releasestg.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-draft.releasestg.xcconfig"; path = "Target Support Files/Pods-draft/Pods-draft.releasestg.xcconfig"; sourceTree = "<group>"; };
-		CEB338C9B1C1FCA1721657A8 /* Pods-draft.releaseprod.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-draft.releaseprod.xcconfig"; path = "Target Support Files/Pods-draft/Pods-draft.releaseprod.xcconfig"; sourceTree = "<group>"; };
+		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = ShiNailsApp/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		8371D18F29CDF99200535D19 /* GoogleServices */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GoogleServices; path = ShiNailsApp/GoogleServices; sourceTree = "<group>"; };
+		BF8CD5A136363591714630CA /* Pods-ShiNailsApp.releasestg.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ShiNailsApp.releasestg.xcconfig"; path = "Target Support Files/Pods-ShiNailsApp/Pods-ShiNailsApp.releasestg.xcconfig"; sourceTree = "<group>"; };
+		CEB338C9B1C1FCA1721657A8 /* Pods-ShiNailsApp.releaseprod.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ShiNailsApp.releaseprod.xcconfig"; path = "Target Support Files/Pods-ShiNailsApp/Pods-ShiNailsApp.releaseprod.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		F22171200F36B8366337B493 /* libPods-draft.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-draft.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		F22171200F36B8366337B493 /* libPods-ShiNailsApp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ShiNailsApp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F3E1425633D2457E808798E5 /* SFUIDisplay-Semibold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SFUIDisplay-Semibold.ttf"; path = "../src/assets/fonts/SFUIDisplay-Semibold.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -46,14 +46,14 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C9841784F63A0F27795D7F53 /* libPods-draft.a in Frameworks */,
+				C9841784F63A0F27795D7F53 /* libPods-ShiNailsApp.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		13B07FAE1A68108700A75B9A /* draft */ = {
+		13B07FAE1A68108700A75B9A /* ShiNailsApp */ = {
 			isa = PBXGroup;
 			children = (
 				8371D18F29CDF99200535D19 /* GoogleServices */,
@@ -62,16 +62,16 @@
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 				7206B6192E8EDDE6001E222A /* AppDelegate.swift */,
-				7206B6182E8EDDE6001E222A /* draft-Bridging-Header.h */,
+				7206B6182E8EDDE6001E222A /* ShiNailsApp-Bridging-Header.h */,
 			);
-			name = draft;
+			name = ShiNailsApp;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				F22171200F36B8366337B493 /* libPods-draft.a */,
+				F22171200F36B8366337B493 /* libPods-ShiNailsApp.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -105,7 +105,7 @@
 			isa = PBXGroup;
 			children = (
 				7206B61D2E8FEF8C001E222A /* NativeRNConfig */,
-				13B07FAE1A68108700A75B9A /* draft */,
+				13B07FAE1A68108700A75B9A /* ShiNailsApp */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
@@ -120,7 +120,7 @@
 		83CBBA001A601CBA00E9B192 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				13B07F961A680F5B00A75B9A /* draft.app */,
+				13B07F961A680F5B00A75B9A /* ShiNailsApp.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -128,12 +128,12 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				03CE3F70446108886450B456 /* Pods-draft.debugdev.xcconfig */,
-				6993A01CAB302C3B8102E5DB /* Pods-draft.debugprod.xcconfig */,
-				60D4160AAD9EEAD42A719C26 /* Pods-draft.debugstg.xcconfig */,
-				1CE42792EE6878C36C51E4B4 /* Pods-draft.releasedev.xcconfig */,
-				CEB338C9B1C1FCA1721657A8 /* Pods-draft.releaseprod.xcconfig */,
-				BF8CD5A136363591714630CA /* Pods-draft.releasestg.xcconfig */,
+				03CE3F70446108886450B456 /* Pods-ShiNailsApp.debugdev.xcconfig */,
+				6993A01CAB302C3B8102E5DB /* Pods-ShiNailsApp.debugprod.xcconfig */,
+				60D4160AAD9EEAD42A719C26 /* Pods-ShiNailsApp.debugstg.xcconfig */,
+				1CE42792EE6878C36C51E4B4 /* Pods-ShiNailsApp.releasedev.xcconfig */,
+				CEB338C9B1C1FCA1721657A8 /* Pods-ShiNailsApp.releaseprod.xcconfig */,
+				BF8CD5A136363591714630CA /* Pods-ShiNailsApp.releasestg.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -141,9 +141,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		13B07F861A680F5B00A75B9A /* draft */ = {
+		13B07F861A680F5B00A75B9A /* ShiNailsApp */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "draft" */;
+			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "ShiNailsApp" */;
 			buildPhases = (
 				540D3CB4BCB12189F25C542F /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
@@ -159,9 +159,9 @@
 			);
 			dependencies = (
 			);
-			name = draft;
-			productName = draft;
-			productReference = 13B07F961A680F5B00A75B9A /* draft.app */;
+			name = ShiNailsApp;
+			productName = ShiNailsApp;
+			productReference = 13B07F961A680F5B00A75B9A /* ShiNailsApp.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -177,7 +177,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "draft" */;
+			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "ShiNailsApp" */;
 			compatibilityVersion = "Xcode 12.0";
 			developmentRegion = ru;
 			hasScannedForEncodings = 0;
@@ -191,7 +191,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				13B07F861A680F5B00A75B9A /* draft */,
+				13B07F861A680F5B00A75B9A /* ShiNailsApp */,
 			);
 		};
 /* End PBXProject section */
@@ -235,15 +235,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-draft/Pods-draft-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ShiNailsApp/Pods-ShiNailsApp-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-draft/Pods-draft-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ShiNailsApp/Pods-ShiNailsApp-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-draft/Pods-draft-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ShiNailsApp/Pods-ShiNailsApp-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		540D3CB4BCB12189F25C542F /* [CP] Check Pods Manifest.lock */ = {
@@ -261,7 +261,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-draft-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-ShiNailsApp-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -311,15 +311,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-draft/Pods-draft-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ShiNailsApp/Pods-ShiNailsApp-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-draft/Pods-draft-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-ShiNailsApp/Pods-ShiNailsApp-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-draft/Pods-draft-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ShiNailsApp/Pods-ShiNailsApp-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -339,7 +339,7 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* DebugDev */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 03CE3F70446108886450B456 /* Pods-draft.debugdev.xcconfig */;
+			baseConfigurationReference = 03CE3F70446108886450B456 /* Pods-ShiNailsApp.debugdev.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -353,8 +353,8 @@
 					"DEV=1",
 				);
 				GOOGLE_PLIST = GoogleServices/dev;
-				INFOPLIST_FILE = draft/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Draft DEV";
+				INFOPLIST_FILE = ShiNailsApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nails App DEV";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -366,10 +366,10 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.$(PRODUCT_NAME:rfc1034identifier).dev";
-				PRODUCT_NAME = draft;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shinails.app.dev;
+				PRODUCT_NAME = ShiNailsApp;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
-				SWIFT_OBJC_BRIDGING_HEADER = "draft-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "ShiNailsApp-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -379,7 +379,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* ReleaseDev */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1CE42792EE6878C36C51E4B4 /* Pods-draft.releasedev.xcconfig */;
+			baseConfigurationReference = 1CE42792EE6878C36C51E4B4 /* Pods-ShiNailsApp.releasedev.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -391,8 +391,8 @@
 					"DEV=1",
 				);
 				GOOGLE_PLIST = GoogleServices/dev;
-				INFOPLIST_FILE = draft/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Draft DEV";
+				INFOPLIST_FILE = ShiNailsApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nails App DEV";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -404,9 +404,9 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.$(PRODUCT_NAME:rfc1034identifier).dev";
-				PRODUCT_NAME = draft;
-				SWIFT_OBJC_BRIDGING_HEADER = "draft-Bridging-Header.h";
+				PRODUCT_BUNDLE_IDENTIFIER = com.shinails.app.dev;
+				PRODUCT_NAME = ShiNailsApp;
+				SWIFT_OBJC_BRIDGING_HEADER = "ShiNailsApp-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 				VERSION_INFO_SUFFIX = "";
@@ -496,7 +496,7 @@
 		};
 		8340E5A329191462007098EC /* DebugStg */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 60D4160AAD9EEAD42A719C26 /* Pods-draft.debugstg.xcconfig */;
+			baseConfigurationReference = 60D4160AAD9EEAD42A719C26 /* Pods-ShiNailsApp.debugstg.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -510,8 +510,8 @@
 					"STG=1",
 				);
 				GOOGLE_PLIST = GoogleServices/stg;
-				INFOPLIST_FILE = draft/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Draft STG";
+				INFOPLIST_FILE = ShiNailsApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nails App STG";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -523,10 +523,10 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.$(PRODUCT_NAME:rfc1034identifier).stg";
-				PRODUCT_NAME = draft;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shinails.app.stg;
+				PRODUCT_NAME = ShiNailsApp;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
-				SWIFT_OBJC_BRIDGING_HEADER = "draft-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "ShiNailsApp-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -617,7 +617,7 @@
 		};
 		8340E5A629191469007098EC /* DebugProd */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6993A01CAB302C3B8102E5DB /* Pods-draft.debugprod.xcconfig */;
+			baseConfigurationReference = 6993A01CAB302C3B8102E5DB /* Pods-ShiNailsApp.debugprod.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -631,8 +631,8 @@
 					"PROD=1",
 				);
 				GOOGLE_PLIST = GoogleServices/prod;
-				INFOPLIST_FILE = draft/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Draft;
+				INFOPLIST_FILE = ShiNailsApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nails App";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -644,10 +644,10 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.$(PRODUCT_NAME:rfc1034identifier)";
-				PRODUCT_NAME = draft;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shinails.app;
+				PRODUCT_NAME = ShiNailsApp;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
-				SWIFT_OBJC_BRIDGING_HEADER = "draft-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "ShiNailsApp-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -730,7 +730,7 @@
 		};
 		8340E5A929191479007098EC /* ReleaseStg */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = BF8CD5A136363591714630CA /* Pods-draft.releasestg.xcconfig */;
+			baseConfigurationReference = BF8CD5A136363591714630CA /* Pods-ShiNailsApp.releasestg.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -742,8 +742,8 @@
 					"STG=1",
 				);
 				GOOGLE_PLIST = GoogleServices/stg;
-				INFOPLIST_FILE = draft/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Draft STG";
+				INFOPLIST_FILE = ShiNailsApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nails App STG";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -755,9 +755,9 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.$(PRODUCT_NAME:rfc1034identifier).stg";
-				PRODUCT_NAME = draft;
-				SWIFT_OBJC_BRIDGING_HEADER = "draft-Bridging-Header.h";
+				PRODUCT_BUNDLE_IDENTIFIER = com.shinails.app.stg;
+				PRODUCT_NAME = ShiNailsApp;
+				SWIFT_OBJC_BRIDGING_HEADER = "ShiNailsApp-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 				VERSION_INFO_SUFFIX = "";
@@ -840,7 +840,7 @@
 		};
 		8340E5AC2919147F007098EC /* ReleaseProd */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = CEB338C9B1C1FCA1721657A8 /* Pods-draft.releaseprod.xcconfig */;
+			baseConfigurationReference = CEB338C9B1C1FCA1721657A8 /* Pods-ShiNailsApp.releaseprod.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -852,8 +852,8 @@
 					"PROD=1",
 				);
 				GOOGLE_PLIST = GoogleServices/prod;
-				INFOPLIST_FILE = draft/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Draft;
+				INFOPLIST_FILE = ShiNailsApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nails App";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -865,9 +865,9 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.$(PRODUCT_NAME:rfc1034identifier)";
-				PRODUCT_NAME = draft;
-				SWIFT_OBJC_BRIDGING_HEADER = "draft-Bridging-Header.h";
+				PRODUCT_BUNDLE_IDENTIFIER = com.shinails.app;
+				PRODUCT_NAME = ShiNailsApp;
+				SWIFT_OBJC_BRIDGING_HEADER = "ShiNailsApp-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -1031,7 +1031,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "draft" */ = {
+		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "ShiNailsApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* DebugDev */,
@@ -1044,7 +1044,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = ReleaseDev;
 		};
-		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "draft" */ = {
+		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "ShiNailsApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* DebugDev */,

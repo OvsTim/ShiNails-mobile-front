@@ -1,4 +1,4 @@
-package com.draft
+package com.shinails.app
 
 import android.app.Application
 import com.facebook.react.PackageList

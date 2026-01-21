@@ -1,13 +1,13 @@
 {
-  "name": "draft",
+  "name": "ShiNailsApp",
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "androidDev": "react-native run-android --mode=devDebug --appIdSuffix dev",
+    "androidDev": "react-native run-android --mode=devDebug --appIdSuffix dev --active-arch-only",
     "androidDevRelease": "npx react-native run-android --mode=devRelease --appIdSuffix dev",
-    "androidStg": "react-native run-android --mode=stgDebug --appIdSuffix stg",
+    "androidStg": "react-native run-android --mode=stgDebug --appIdSuffix stg --active-arch-only",
     "androidStgRelease": "npx react-native run-android --mode=stgRelease --appIdSuffix stg",
-    "androidProd": "react-native run-android --mode=prodDebug",
+    "androidProd": "react-native run-android --mode=prodDebug --active-arch-only",
     "androidProdRelease": "npx react-native run-android --mode=prodRelease",
     "apkDev": "cd android && ./gradlew assembleDevRelease && cd ..",
     "apkStg": "cd android && ./gradlew assembleStgRelease && cd ..",

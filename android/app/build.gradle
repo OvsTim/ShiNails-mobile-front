@@ -76,18 +76,18 @@ static def generateVersionCode() {
     return result.toInteger()
 }
 
-def projectName = "draft"
-def appName = "Draft"
+def projectName = "ShiNailsApp"
+def appName = "Shi Nails App"
 
 android {
-    namespace = 'com.draft'
+    namespace = 'com.shinails.app'
     ndkVersion rootProject.ext.ndkVersion
 
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
     defaultConfig {
-        applicationId "com.draft"
+        applicationId "com.shinails.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
