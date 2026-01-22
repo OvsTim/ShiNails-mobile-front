@@ -11,19 +11,19 @@ import {useNavigation} from '@react-navigation/native';
 import {useAppDispatch} from 'appRedux';
 import {setPassedOnboarding} from 'appRedux/UserDataSlice.ts';
 import {Text} from 'common/components';
+import ExpandingDot from 'common/components/ExpandingDot.tsx';
 import {useTranslation} from 'react-i18next';
 import PagerView from 'react-native-pager-view';
 import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
 import ChewroneLeftWhite from '../../../assets/svg/ChewroneLeftWhite.tsx';
-import ExpandingDot from 'common/components/ExpandingDot.tsx';
 const AnimatedPagerView = Animated.createAnimatedComponent(PagerView);
 type Props = StaticScreenProps<undefined>;
 
 class PagerViewOnPageScrollEventData {}
 
 const ARRAY_LENGTH = 7;
-const ARRAY = Array.from(Array(ARRAY_LENGTH).keys())
+const ARRAY = Array.from(Array(ARRAY_LENGTH).keys());
 
 const Onboarding: FC<Props> = () => {
   const {t} = useTranslation(['onboarding']);
@@ -184,16 +184,15 @@ const Onboarding: FC<Props> = () => {
         style={styles.continue}
         onPress={() => {
           if (page !== 6) {
-            pagerRef.current?.setPage(page + 1);
             setPage(prevState => prevState + 1);
+            pagerRef.current?.setPage(page + 1);
           } else {
             navigation.navigate('Book');
           }
         }}>
         <ChewroneLeftWhite />
       </TouchableOpacity>
-      <View
-        style={styles.indicator}>
+      <View style={styles.indicator}>
         <ExpandingDot
           data={ARRAY}
           expandingDotWidth={16}
@@ -212,20 +211,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   container: {
     flex: 1,
   },
-  indicator:{
-    position: 'absolute',
-    bottom: rt.insets.bottom+16,
-    right: 0,
-    left: 0,
-    alignItems: 'center',
-  },
-  dotStyle: {
-    width: 8,
-    height: 8,
-    backgroundColor: theme.text.green,
-    borderRadius: 4,
-    marginHorizontal: 4,
-  },
   continue: {
     alignItems: 'center',
     backgroundColor: theme.text.green,
@@ -238,11 +223,25 @@ const styles = StyleSheet.create((theme, rt) => ({
     transform: [{rotateY: '180deg'}],
     width: 52,
   },
+  dotStyle: {
+    backgroundColor: theme.text.green,
+    borderRadius: 4,
+    height: 8,
+    marginHorizontal: 4,
+    width: 8,
+  },
   extra: {
     color: theme.text.brownGrey,
     marginHorizontal: 16,
     marginTop: 12,
     textAlign: 'center',
+  },
+  indicator: {
+    alignItems: 'center',
+    bottom: rt.insets.bottom + 16,
+    left: 0,
+    position: 'absolute',
+    right: 0,
   },
   logo: {
     height: 54,
@@ -260,8 +259,8 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   page: {
     alignItems: 'center',
-    justifyContent: 'center',
     flex: 1,
+    justifyContent: 'center',
   },
   pagerView: {
     flex: 1,

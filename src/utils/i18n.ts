@@ -20,7 +20,7 @@ i18n.use(initReactI18next).init({
   compatibilityJSON: 'v4',
   debug: __DEV__,
   defaultNS: 'main',
-  fallbackLng: 'ru',
+  fallbackLng: 'en',
   lng: lang,
   ns: Object.keys(en),
   resources: resources,
