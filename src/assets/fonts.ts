@@ -30,23 +30,29 @@ const fonts = StyleSheet.create({
     fontWeight: '700',
     lineHeight: 41,
   },
+  I12: {
+    fontFamily: 'Involve-Medium',
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 12*1.4,
+  },
   I14: {
     fontFamily: 'Involve-Medium',
     fontSize: 14,
     fontWeight: '500',
-    lineHeight: '140%',
+    lineHeight: 14*1.4,
   },
   I14Semibold: {
     fontFamily: 'Involve-SemiBold',
     fontSize: 14,
     fontWeight: '600',
-    lineHeight: '140%',
+    lineHeight: 14*1.4,
   },
   I20: {
     fontFamily: 'Involve-Medium',
     fontSize: 20,
     fontWeight: '500',
-    lineHeight: '140%',
+    lineHeight: 20*1.2,
   },
 });
 

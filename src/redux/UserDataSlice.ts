@@ -1,13 +1,14 @@
-import {createSlice} from '@reduxjs/toolkit';
+import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {Post} from 'api/types';
 import {fetchPostsList, reset, signIn} from './thunks';
 
 interface dataState {
   isAuthenticated?: boolean;
+  isPassedOnboarding?: boolean;
   posts: Post[];
 }
 
-const initialState = {isAuthenticated: false, posts: []} as dataState;
+const initialState = {isAuthenticated: false, posts: [],isPassedOnboarding:false} as dataState;
 
 const dataSlice = createSlice({
   initialState,
@@ -25,8 +26,11 @@ const dataSlice = createSlice({
     setAuthData(state, action) {
       state.isAuthenticated = action.payload;
     },
+    setPassedOnboarding(state, action:PayloadAction<boolean>) {
+      state.isPassedOnboarding = action.payload;
+    },
   },
 });
 
-export const {setAuthData} = dataSlice.actions;
+export const {setAuthData,setPassedOnboarding} = dataSlice.actions;
 export default dataSlice.reducer;

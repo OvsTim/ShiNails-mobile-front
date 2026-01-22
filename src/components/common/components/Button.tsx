@@ -20,7 +20,7 @@ type Props = {
   font?: FontsTypes;
   text?: string;
   disabled?: boolean;
-  variant?: 'filled' | 'outline';
+  variant?: 'filled' | 'outline' | 'empty' | 'white';
   onPress?: () => void;
   testID?: string;
 };
@@ -40,7 +40,7 @@ export const Button: FC<Props> = ({
 }) => {
   const getTextColor = () => {
     if (textColor) return textColor;
-    if (variant === 'outline') return 'accent';
+    if (variant === 'outline' || variant == 'white') return 'green';
     return 'contrast';
   };
 
@@ -67,10 +67,14 @@ const styles = StyleSheet.create(theme => ({
   touchable: (disabled: boolean, color?: ColorValue, variant?: string) => ({
     alignItems: 'center',
     backgroundColor:
-      variant === 'outline'
+      variant === 'empty'
+        ? theme.background.transparent
+        : variant === 'white'
+        ? theme.background.white
+        : variant === 'outline'
         ? theme.background.white
         : color ?? theme.text.green,
-    borderColor: variant === 'outline' ? theme.stroke.primary : 'transparent',
+    borderColor: variant === 'outline' ? theme.text.green : 'transparent',
     borderRadius: 32,
     borderWidth: variant === 'outline' ? 1 : 0,
     height: 52,

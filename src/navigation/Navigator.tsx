@@ -9,15 +9,19 @@ import ApiDemo from 'AppLayer/ApiDemo';
 import Main from 'AppLayer/Main';
 import {fonts} from 'assets';
 import Auth from 'AuthLayer/Auth';
+import Book from 'AuthLayer/Book';
+import Onboarding from 'AuthLayer/Onboarding';
+import Start from 'AuthLayer/Start';
 import {BackButton} from 'common/components';
 import {useIsNotSignedIn, useIsSignedIn} from 'hooks';
+import {useIsNotPassOnboarding} from 'hooks/useIsNotPassOnboarding.ts';
 import {UnistylesRuntime} from 'react-native-unistyles';
 import i18n from 'utils/i18n';
-import {ru} from 'utils/locales';
+import {en} from 'utils/locales';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
-  headerBackImage: () => <BackButton style={{marginRight:12}} />,
+  headerBackImage: () => <BackButton style={{marginRight: 12}} />,
   headerLeftContainerStyle: {paddingStart: 4},
   headerRightContainerStyle: {paddingEnd: 4},
   headerShadowVisible: false,
@@ -29,10 +33,20 @@ const sharedHederOptions: StackNavigationOptions = {
   headerTitleStyle: fonts.I20,
 };
 
-type ScreenTitleKeys = keyof typeof ru.screen_title;
+type ScreenTitleKeys = keyof typeof en.screen_title;
 
 const RootStack = createStackNavigator({
   groups: {
+    Start: {
+      if: useIsNotPassOnboarding,
+      screenOptions: {headerShown: false},
+      screens: {
+        /* eslint-disable sort-keys-plus/sort-keys */
+        Start,
+        Onboarding,
+        Book,
+      },
+    },
     LoggedIn: {
       if: useIsSignedIn,
       screenOptions: ({route}) => ({

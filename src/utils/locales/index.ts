@@ -1,4 +1,4 @@
+import ar from './ar';
 import en from './en';
-import ru from './ru';
 
-export {en, ru};
+export {ar, en};
