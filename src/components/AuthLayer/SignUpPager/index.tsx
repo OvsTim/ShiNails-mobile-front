@@ -183,7 +183,6 @@ const SignUpPager: FC<Props> = () => {
             <BlurView
               blurType={'systemUltraThinMaterialDark'}
               blurAmount={30}
-              type={'ultra-thin-material-dark'}
               style={[styles.blurView, {marginBottom: keyboardHeight}]}>
               <View style={styles.blurInnerView}>
                 <Text style={styles.title} font={'I20'}>

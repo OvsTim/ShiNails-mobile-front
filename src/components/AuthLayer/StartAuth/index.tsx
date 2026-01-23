@@ -1,6 +1,6 @@
-import {FC} from 'react';
+import {FC, useCallback, useRef} from 'react';
 import {Image, ImageBackground, Platform} from 'react-native';
-import {StaticScreenProps} from '@react-navigation/core';
+import {StaticScreenProps, useFocusEffect} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
 import {Button, Text} from 'common/components';
@@ -14,7 +14,6 @@ const UniSwipeButton = withUnistyles(SwipeButton);
 const StartAuth: FC<Props> = () => {
   const {t} = useTranslation(['startAuth']);
   const navigation = useNavigation();
-
   return (
     <ImageBackground style={styles.container} source={images.auth_background}>
       <BlurView
@@ -29,6 +28,8 @@ const StartAuth: FC<Props> = () => {
           {t('startAuth:subtitle')}
         </Text>
         <UniSwipeButton
+          resetAfterSuccessAnimDelay={0}
+          shouldResetAfterSuccess
           onSwipeSuccess={() => navigation.navigate('SignUpPager')}
           railBorderColor={'transparent'}
           railFillBorderColor={'transparent'}
@@ -49,7 +50,7 @@ const StartAuth: FC<Props> = () => {
           )}
           containerStyles={styles.swipeContainer}
         />
-        <Button style={styles.skip} text={t('startAuth:skip')} />
+        <Button style={styles.skip} text={t('startAuth:skip')} onPress={()=>navigation.navigate('Login')} />
       </BlurView>
       <SystemBars style={'light'} />
     </ImageBackground>

@@ -11,6 +11,9 @@ import {fonts} from 'assets';
 import Auth from 'AuthLayer/Auth';
 import StartAuth from 'AuthLayer/StartAuth';
 import SignUpPager from 'AuthLayer/SignUpPager';
+import Login from 'AuthLayer/Login';
+import ResetPassword from 'AuthLayer/ResetPassword';
+import ConfirmContact from 'AuthLayer/ConfirmContact';
 import {BackButton} from 'common/components';
 import {useIsNotSignedIn, useIsSignedIn} from 'hooks';
 import {useIsNotPassOnboarding} from 'hooks/useIsNotPassOnboarding.ts';
@@ -71,6 +74,9 @@ const RootStack = createStackNavigator({
         StartAuth,
         SignUpPager,
         Auth,
+        Login,
+        ResetPassword,
+        ConfirmContact,
       },
     },
   },
