@@ -8,6 +8,7 @@ export default {
   icon_clear: require('./icons/clear.png'),
   icon_search: require('./icons/search.png'),
   logo: require('./icons/logo.png'),
+  logo_white: require('./icons/logo_white.png'),
   onboarding1: require('./onboarding/1.png'),
   onboarding2: require('./onboarding/2.png'),
   onboarding3: require('./onboarding/3.png'),
@@ -15,4 +16,6 @@ export default {
   onboarding5: require('./onboarding/5.png'),
   onboarding6: require('./onboarding/6.png'),
   onboarding7: require('./onboarding/7.png'),
+  arrow: require('./icons/arrow.png'),
+  arrows: require('./icons/arrows.png'),
 };

@@ -16,6 +16,7 @@ const colors = {
     card:'#F1F0E3',
     transparent:'transparent',
     bg:'#F8F8EC',
+    input:'#FFFFFF3D',
   },
 
   /* Stroke */

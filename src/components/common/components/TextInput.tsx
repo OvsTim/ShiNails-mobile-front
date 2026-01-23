@@ -53,6 +53,7 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
         {...props}
         ref={innerRef}
         placeholder={undefined}
+        placeholderTextColor={'#FFFFFF3D'}
         secureTextEntry={props.type === 'password' && !isShowingPassword}
         onFocus={onFocus}
         onBlur={onBlur}
@@ -67,7 +68,7 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
         <View
           pointerEvents={'none'}
           style={[StyleSheet.absoluteFill, styles.placeholder]}>
-          <Text font={'I14'} color={'primary'}>
+          <Text font={'I14'} color={'placeholder'}>
             {props.placeholder}
           </Text>
         </View>
@@ -81,16 +82,12 @@ export default withUnistyles(TextInput);
 
 const styles = StyleSheet.create(theme => ({
   container: (focused: boolean, error?: boolean) => ({
-    backgroundColor: focused
-      ? `${theme.text.primary}0A`
-      : error
-      ? `${theme.accent.red}0A`
-      : theme.background.white,
+    backgroundColor: theme.colors.inputBackgroundColor,
     borderColor: error
       ? theme.text.red
       : focused
       ? theme.text.primary
-      : theme.text.primary,
+      : theme.background.transparent,
     borderRadius: 26,
     borderWidth: 1,
     flexDirection: 'row',

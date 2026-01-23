@@ -15,6 +15,7 @@ module.exports = {
           App: './App.tsx',
           AppLayer: './src/components/AppLayer/',
           AuthLayer: './src/components/AuthLayer/',
+          OnboardLayer: './src/components/OnboardLayer/',
           api: './src/API/',
           appRedux: './src/redux/',
           assets: './src/assets/',

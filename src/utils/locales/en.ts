@@ -40,9 +40,47 @@ export default {
     slide7Subtitle:
       'Discover the specialist’s working style, browse examples, read reviews, and select a convenient time for your visit',
   },
+
   makeBook: {
     title: 'Make your first booking now',
     subtitle: 'You may select one or multiple services',
     book: 'Book',
   },
+  startAuth:{
+    title:'Welcome to Shi Nail Concierge',
+    subtitle:'All the essential sections are always within easy reach- simply choose what you need at the moment',
+    continue: 'Continue',
+    skip:'Skip',
+  },
+  signUp:{
+    signUp: 'Sign Up',
+    createAccountCaption:'Create an account in under a minute and enjoy effortless booking, priority care, and exclusive offers',
+    enterFullName:'Enter your full name',
+    createAccount:'Create Account',
+    iAgree:'I agree to the processing of my personal data',
+    or:'or',
+    alreadyRegistered:'Already registered?',
+    login:'Login',
+    consentRequired:'Your consent is required to continue',
+    chooseWhichInformation:'Choose which information to use to sign in',
+    phone:'Telephone',
+    email:'Email',
+    enterPhone:'Enter your phone number',
+    enterEmail:'Enter your email address ',
+    getCode:'Get a confirmation code',
+    pleaseReviewHighlightedFields:'Please review the highlighted fields and try again',
+    verificationCodeTitle:'Verification Code',
+    verificationCodeCaption:'A code has been sent to your selected contact. Please enter it below',
+    enterVerificationCode:'Enter verification Code',
+    confirm:'Confirm',
+    resendCodeIn:'Resend code in',
+    createPasswordTitle:'Create a password',
+    createPasswordCaption:'Please create a strong password to log into your personal account',
+    createPassword:'Create a password',
+    repeatPassword:'Repeat password',
+    completeRegistration:'Complete registration',
+    errorPassword:'This password doesn’t meet the required criteria',
+    passwordRules:'8 letters, 1 number, 1 symbol !&?',
+
+  }
 };

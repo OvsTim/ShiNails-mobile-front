@@ -9,12 +9,14 @@ import ApiDemo from 'AppLayer/ApiDemo';
 import Main from 'AppLayer/Main';
 import {fonts} from 'assets';
 import Auth from 'AuthLayer/Auth';
-import Book from 'AuthLayer/Book';
-import Onboarding from 'AuthLayer/Onboarding';
-import Start from 'AuthLayer/Start';
+import StartAuth from 'AuthLayer/StartAuth';
+import SignUpPager from 'AuthLayer/SignUpPager';
 import {BackButton} from 'common/components';
 import {useIsNotSignedIn, useIsSignedIn} from 'hooks';
 import {useIsNotPassOnboarding} from 'hooks/useIsNotPassOnboarding.ts';
+import Book from 'OnboardLayer/Book';
+import Onboarding from 'OnboardLayer/Onboarding';
+import Start from 'OnboardLayer/Start';
 import {UnistylesRuntime} from 'react-native-unistyles';
 import i18n from 'utils/i18n';
 import {en} from 'utils/locales';
@@ -63,9 +65,11 @@ const RootStack = createStackNavigator({
       if: useIsNotSignedIn,
       screenOptions: ({route}) => ({
         ...sharedHederOptions,
-        title: i18n.t(`screen_title:${route.name as ScreenTitleKeys}`),
+        headerShown: false,
       }),
       screens: {
+        StartAuth,
+        SignUpPager,
         Auth,
       },
     },

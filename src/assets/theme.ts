@@ -70,6 +70,7 @@ export const lightTheme = {
     notification: colors.accent.orange,
     progress: [colors.contrast, colors.text.green],
     text: colors.text.green,
+    inputBackgroundColor: colors.background.input,
   },
   dark: true,
   gradient: {
@@ -88,5 +89,6 @@ export const lightTheme = {
     red: colors.accent.red,
     yellow: colors.accent.yellow,
     brownGrey: colors.text.brownGrey,
+    placeholder:'#FFFFFF3D',
   },
 } as const;

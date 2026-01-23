@@ -18,6 +18,7 @@
       "common/*": ["src/components/common/*"],
       "AppLayer/*": ["./src/components/AppLayer/*"],
       "AuthLayer/*": ["./src/components/AuthLayer/*"],
+      "OnboardLayer/*": ["./src/components/OnboardLayer/*"],
       "navigation/*": ["src/navigation/*"],
       "appRedux": ["src/redux"],
       "appRedux/*": ["src/redux/*"],

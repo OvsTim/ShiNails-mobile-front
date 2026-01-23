@@ -54,6 +54,12 @@ const fonts = StyleSheet.create({
     fontWeight: '500',
     lineHeight: 20*1.2,
   },
+  I22Semibold: {
+    fontFamily: 'Involve-SemiBold',
+    fontSize: 22,
+    fontWeight: '600',
+    lineHeight: 22*1.2,
+  },
 });
 
 type FontsTypes = keyof typeof fonts;
