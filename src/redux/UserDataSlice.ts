@@ -5,10 +5,11 @@ import {fetchPostsList, reset, signIn} from './thunks';
 interface dataState {
   isAuthenticated?: boolean;
   isPassedOnboarding?: boolean;
+  isPassedQuiz?: boolean;
   posts: Post[];
 }
 
-const initialState = {isAuthenticated: false, posts: [],isPassedOnboarding:false} as dataState;
+const initialState = {isAuthenticated: false, posts: [],isPassedOnboarding:false,isPassedQuiz:false} as dataState;
 
 const dataSlice = createSlice({
   initialState,
@@ -29,8 +30,11 @@ const dataSlice = createSlice({
     setPassedOnboarding(state, action:PayloadAction<boolean>) {
       state.isPassedOnboarding = action.payload;
     },
+    setPassedQuiz(state, action:PayloadAction<boolean>) {
+      state.isPassedQuiz = action.payload;
+    },
   },
 });
 
-export const {setAuthData,setPassedOnboarding} = dataSlice.actions;
+export const {setAuthData,setPassedOnboarding,setPassedQuiz} = dataSlice.actions;
 export default dataSlice.reducer;

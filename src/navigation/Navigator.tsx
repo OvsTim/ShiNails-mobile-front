@@ -14,6 +14,8 @@ import SignUpPager from 'AuthLayer/SignUpPager';
 import Login from 'AuthLayer/Login';
 import ResetPassword from 'AuthLayer/ResetPassword';
 import ConfirmContact from 'AuthLayer/ConfirmContact';
+import StartQuiz from 'QuizLayer/StartQuiz';
+import EndQuiz from 'QuizLayer/EndQuiz';
 import {BackButton} from 'common/components';
 import {useIsNotSignedIn, useIsSignedIn} from 'hooks';
 import {useIsNotPassOnboarding} from 'hooks/useIsNotPassOnboarding.ts';
@@ -23,6 +25,7 @@ import Start from 'OnboardLayer/Start';
 import {UnistylesRuntime} from 'react-native-unistyles';
 import i18n from 'utils/i18n';
 import {en} from 'utils/locales';
+import {useIsNotPassedQuiz} from 'hooks/useIsNotPassedQuiz.ts';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
@@ -62,6 +65,18 @@ const RootStack = createStackNavigator({
         /* eslint-disable sort-keys-plus/sort-keys */
         Main,
         ApiDemo,
+      },
+    },
+    Quiz: {
+      if: useIsNotPassedQuiz,
+      screenOptions: ({route}) => ({
+        ...sharedHederOptions,
+        headerShown: false,
+      }),
+      screens: {
+        /* eslint-disable sort-keys-plus/sort-keys */
+        StartQuiz,
+        EndQuiz,
       },
     },
     AuthLayer: {

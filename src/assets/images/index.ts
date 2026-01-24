@@ -18,4 +18,7 @@ export default {
   onboarding7: require('./onboarding/7.png'),
   arrow: require('./icons/arrow.png'),
   arrows: require('./icons/arrows.png'),
+  quiz_start: require('./quiz/start.png'),
+  quiz: require('./quiz/quiz.png'),
+  end_quiz: require('./quiz/end_quiz.png'),
 };

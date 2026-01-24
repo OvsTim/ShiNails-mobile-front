@@ -13,7 +13,6 @@ const useAppWithNavigationStateController = () => {
   useEffect(() => {
     console.log('useEffect splash');
     SplashScreen.hide();
-    console.log('baseUrl',base_url)
   }, []);
   const routeNameRef = useRef<string | undefined>('');
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
@@ -45,7 +44,8 @@ const useAppWithNavigationStateController = () => {
   };
 
   const barColor: SystemBarsProps['style'] = (
-    theme === 'dark' ? 'light' : 'dark'
+    // theme === 'dark' ? 'light' : 'dark'
+    'dark'
   ) as SystemBarsProps['style'];
 
   return {barColor, onReady, onStateChange, ref: navigationRef};
