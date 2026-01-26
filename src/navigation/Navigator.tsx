@@ -16,6 +16,7 @@ import ResetPassword from 'AuthLayer/ResetPassword';
 import ConfirmContact from 'AuthLayer/ConfirmContact';
 import StartQuiz from 'QuizLayer/StartQuiz';
 import EndQuiz from 'QuizLayer/EndQuiz';
+import Quiz from 'QuizLayer/Quiz';
 import {BackButton} from 'common/components';
 import {useIsNotSignedIn, useIsSignedIn} from 'hooks';
 import {useIsNotPassOnboarding} from 'hooks/useIsNotPassOnboarding.ts';
@@ -79,6 +80,7 @@ const RootStack = createStackNavigator({
       screens: {
         /* eslint-disable sort-keys-plus/sort-keys */
         StartQuiz,
+        Quiz,
         EndQuiz,
       },
     },

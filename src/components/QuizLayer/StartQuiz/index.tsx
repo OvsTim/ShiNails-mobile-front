@@ -1,15 +1,11 @@
-import {StaticScreenProps} from '@react-navigation/core';
-import {StyleSheet, withUnistyles} from 'react-native-unistyles';
-import SwipeButton from 'rn-swipe-button';
 import {FC} from 'react';
-import {useTranslation} from 'react-i18next';
-import StartAuth from 'AuthLayer/StartAuth';
-import {Image, ImageBackground, TouchableOpacity, View} from 'react-native';
-import images from '../../../assets/images';
-import {Button, Text} from 'common/components';
-import {setPassedOnboarding} from 'appRedux/UserDataSlice.ts';
+import {Image, TouchableOpacity, View} from 'react-native';
+import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
-
+import {Button, Text} from 'common/components';
+import {useTranslation} from 'react-i18next';
+import {StyleSheet} from 'react-native-unistyles';
+import images from '../../../assets/images';
 
 type Props = StaticScreenProps<undefined>;
 const StartQuiz: FC<Props> = () => {
@@ -22,29 +18,28 @@ const StartQuiz: FC<Props> = () => {
       <Text font={'I20'} style={styles.title}>
         {t('quizStart:title')}
       </Text>
-      <View style={styles.buttons} >
-      <Button
-          onPress={() => navigation.navigate('EndQuiz')}
-        text={t('quizStart:continue')}
-      />
+      <View style={styles.buttons}>
+        <Button
+          onPress={() => navigation.navigate('Quiz')}
+          text={t('quizStart:continue')}
+        />
         <TouchableOpacity style={styles.button}>
-          <Text font={'I14'} style={styles.skipTxt}>{t('quizStart:skip')}</Text>
+          <Text font={'I14'} style={styles.skipTxt}>
+            {t('quizStart:skip')}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
-  )
-}
+  );
+};
 
 export default StartQuiz;
 const styles = StyleSheet.create((theme, rt) => ({
   button: {
-    width: '100%',
-    alignSelf:'center',
     alignItems: 'center',
-    marginTop:26,
-  },
-  skipTxt:{
-    color: theme.text.green
+    alignSelf: 'center',
+    marginTop: 26,
+    width: '100%',
   },
   buttons: {
     bottom: rt.insets.bottom + 16,
@@ -62,7 +57,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     height: (rt.screen.width / 360) * 465,
     width: '100%',
   },
+  skipTxt: {
+    color: theme.text.green,
+  },
   subtitle: {color: theme.text.brownGrey, marginTop: 12, textAlign: 'center'},
   title: {color: theme.text.green, marginTop: 20, textAlign: 'center'},
-
-}))
+}));

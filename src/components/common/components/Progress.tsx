@@ -9,3 +9,8 @@ export const ProgressBar = withUnistyles(NativeProgress.Bar, theme => ({
   color: theme.text.contrast,
   unfilledColor: theme.text.placeholder,
 }));
+
+export const ProgressBarGreen = withUnistyles(NativeProgress.Bar, theme => ({
+  color: theme.text.green,
+  unfilledColor: theme.text.placeholder,
+}));
