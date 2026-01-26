@@ -17,6 +17,7 @@ module.exports = {
           AuthLayer: './src/components/AuthLayer/',
           OnboardLayer: './src/components/OnboardLayer/',
           QuizLayer: './src/components/QuizLayer/',
+          TabLayer: './src/components/TabLayer/',
           api: './src/API/',
           appRedux: './src/redux/',
           assets: './src/assets/',

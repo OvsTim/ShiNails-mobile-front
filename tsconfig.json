@@ -20,6 +20,7 @@
       "AuthLayer/*": ["./src/components/AuthLayer/*"],
       "OnboardLayer/*": ["./src/components/OnboardLayer/*"],
       "QuizLayer/*": ["./src/components/QuizLayer/*"],
+      "TabLayer/*": ["./src/components/TabLayer/*"],
       "navigation/*": ["src/navigation/*"],
       "appRedux": ["src/redux"],
       "appRedux/*": ["src/redux/*"],

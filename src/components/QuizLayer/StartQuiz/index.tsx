@@ -2,6 +2,8 @@ import {FC} from 'react';
 import {Image, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
+import {useAppDispatch} from 'appRedux';
+import {setAuthData} from 'appRedux/UserDataSlice.ts';
 import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -11,6 +13,7 @@ type Props = StaticScreenProps<undefined>;
 const StartQuiz: FC<Props> = () => {
   const {t} = useTranslation(['quizStart']);
   const navigation = useNavigation();
+  const dispatch = useAppDispatch();
 
   return (
     <View style={styles.container}>
@@ -23,7 +26,9 @@ const StartQuiz: FC<Props> = () => {
           onPress={() => navigation.navigate('Quiz')}
           text={t('quizStart:continue')}
         />
-        <TouchableOpacity style={styles.button}>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => dispatch(setAuthData(true))}>
           <Text font={'I14'} style={styles.skipTxt}>
             {t('quizStart:skip')}
           </Text>

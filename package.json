@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@nfsmonstr/react-native-splash-screen": "^4.1.1",
+    "@react-navigation/bottom-tabs": "^7.10.1",
     "@react-navigation/devtools": "^7.0.38",
     "@react-navigation/native": "^7.1.17",
     "@react-navigation/stack": "^7.4.8",

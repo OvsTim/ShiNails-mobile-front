@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "887000539220",
+    "project_id": "shi-nail-spa",
+    "storage_bucket": "shi-nail-spa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:887000539220:android:0cdfbb1a99d702fe6b8dc1",
+        "android_client_info": {
+          "package_name": "com.shinail.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBg5PLzql-MrcJN0TJbZ7hrAcrkDXC-58A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:887000539220:android:ec566a01ae14f9776b8dc1",
+        "android_client_info": {
+          "package_name": "com.shinail.app.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBg5PLzql-MrcJN0TJbZ7hrAcrkDXC-58A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
