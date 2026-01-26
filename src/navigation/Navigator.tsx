@@ -55,16 +55,19 @@ const RootStack = createStackNavigator({
         Book,
       },
     },
-    LoggedIn: {
-      if: useIsSignedIn,
+    AuthLayer: {
+      if: useIsNotSignedIn,
       screenOptions: ({route}) => ({
         ...sharedHederOptions,
-        title: i18n.t(`screen_title:${route.name as ScreenTitleKeys}`),
+        headerShown: false,
       }),
       screens: {
-        /* eslint-disable sort-keys-plus/sort-keys */
-        Main,
-        ApiDemo,
+        StartAuth,
+        SignUpPager,
+        Auth,
+        Login,
+        ResetPassword,
+        ConfirmContact,
       },
     },
     Quiz: {
@@ -79,19 +82,16 @@ const RootStack = createStackNavigator({
         EndQuiz,
       },
     },
-    AuthLayer: {
-      if: useIsNotSignedIn,
+    LoggedIn: {
+      if: useIsSignedIn,
       screenOptions: ({route}) => ({
         ...sharedHederOptions,
-        headerShown: false,
+        title: i18n.t(`screen_title:${route.name as ScreenTitleKeys}`),
       }),
       screens: {
-        StartAuth,
-        SignUpPager,
-        Auth,
-        Login,
-        ResetPassword,
-        ConfirmContact,
+        /* eslint-disable sort-keys-plus/sort-keys */
+        Main,
+        ApiDemo,
       },
     },
   },
