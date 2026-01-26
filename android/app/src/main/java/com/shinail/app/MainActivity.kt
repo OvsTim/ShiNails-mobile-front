@@ -1,4 +1,4 @@
-package com.shinails.app
+package com.shinail.app
 
 import android.os.Bundle
 import com.facebook.react.ReactActivity

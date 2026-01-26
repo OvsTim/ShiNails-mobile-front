@@ -386,7 +386,7 @@
 				);
 				GOOGLE_PLIST = GoogleServices/dev;
 				INFOPLIST_FILE = ShiNailsApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nails App DEV";
+				INFOPLIST_KEY_CFBundleDisplayName = "Shinail DEV";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -424,7 +424,7 @@
 				);
 				GOOGLE_PLIST = GoogleServices/dev;
 				INFOPLIST_FILE = ShiNailsApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nails App DEV";
+				INFOPLIST_KEY_CFBundleDisplayName = "Shinail DEV";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -543,7 +543,7 @@
 				);
 				GOOGLE_PLIST = GoogleServices/stg;
 				INFOPLIST_FILE = ShiNailsApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nails App STG";
+				INFOPLIST_KEY_CFBundleDisplayName = "Shinail STG";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -664,7 +664,7 @@
 				);
 				GOOGLE_PLIST = GoogleServices/prod;
 				INFOPLIST_FILE = ShiNailsApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nails App";
+				INFOPLIST_KEY_CFBundleDisplayName = Shinail;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -775,7 +775,7 @@
 				);
 				GOOGLE_PLIST = GoogleServices/stg;
 				INFOPLIST_FILE = ShiNailsApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nails App STG";
+				INFOPLIST_KEY_CFBundleDisplayName = "Shinail STG";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -885,7 +885,7 @@
 				);
 				GOOGLE_PLIST = GoogleServices/prod;
 				INFOPLIST_FILE = ShiNailsApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nails App";
+				INFOPLIST_KEY_CFBundleDisplayName = Shinail;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
