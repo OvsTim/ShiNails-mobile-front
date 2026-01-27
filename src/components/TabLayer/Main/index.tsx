@@ -2,13 +2,17 @@ import {FC} from 'react';
 import {View} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
 import {Text} from 'common/components';
+import TabHint from 'navigation/TabHint.tsx';
 import {StyleSheet} from 'react-native-unistyles';
 
 const Main: FC<BottomTabScreenProps<{}>> = () => {
   return (
-    <View style={styles.container}>
-      <Text font={'I20'}>{'MainScreen'}</Text>
-    </View>
+    <>
+      <View style={styles.container}>
+        <Text font={'I20'}>{'MainScreen'}</Text>
+      </View>
+      <TabHint index={0} />
+    </>
   );
 };
 

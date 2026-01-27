@@ -159,4 +159,18 @@ export default {
     subtitle: 'We’re selecting the perfect care experience  just for you',
     continue: 'View recommendations',
   },
+  tabHints: {
+    mainTitle: 'This is where your personal self-care ritual begins',
+    mainSubtitle:
+      'All visits, recommendations, and services are organized for your ease and comfort',
+    reserveTitle: 'Specialist & Time Selection',
+    reserveSubtitle:
+      'Choose a service and a time that fits your day — we’ll take care of the rest',
+    profileTitle: 'My Account',
+    profileSubtitle:
+      'Your personal details, visits, payment methods, and settings — all in one place',
+    supportTitle: 'Have a question or a special request?',
+    supportSubtitle:
+      'Feel free to message us - every request is met with care and attention',
+  },
 };

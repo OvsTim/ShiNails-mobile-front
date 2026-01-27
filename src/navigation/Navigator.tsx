@@ -57,7 +57,7 @@ const TabStack = createBottomTabNavigator({
     Support,
   },
   screenOptions: {
-    // headerShown:false,
+    headerShown: false,
   },
   tabBar: props => <MyTabBar {...props} />,
 });

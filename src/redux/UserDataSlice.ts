@@ -7,6 +7,7 @@ interface dataState {
   isPassedOnboarding?: boolean;
   isPassedQuiz?: boolean;
   posts: Post[];
+  hiddenHints?: number[];
 }
 
 const initialState = {
@@ -32,6 +33,11 @@ const dataSlice = createSlice({
     setAuthData(state, action) {
       state.isAuthenticated = action.payload;
     },
+    setHiddenHints(state, action: PayloadAction<number>) {
+      if (!state.hiddenHints) {
+        state.hiddenHints = [action.payload];
+      } else state.hiddenHints.push(action.payload);
+    },
     setPassedOnboarding(state, action: PayloadAction<boolean>) {
       state.isPassedOnboarding = action.payload;
     },
@@ -41,6 +47,7 @@ const dataSlice = createSlice({
   },
 });
 
-export const {setAuthData, setPassedOnboarding, setPassedQuiz} =
+export const {setAuthData, setPassedOnboarding, setPassedQuiz, setHiddenHints} =
   dataSlice.actions;
+dataSlice.actions;
 export default dataSlice.reducer;
