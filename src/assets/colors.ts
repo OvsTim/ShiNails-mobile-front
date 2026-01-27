@@ -6,17 +6,17 @@ const colors = {
     black: '#333333',
     green: '#697B48',
     red: '#FF2020',
-    brownGrey:'#B1A079',
+    brownGrey: '#B1A079',
   },
 
   /* Background */
   background: {
     white: '#FFFFFF',
     green: '#697B48',
-    card:'#F1F0E3',
-    transparent:'transparent',
-    bg:'#F8F8EC',
-    input:'#FFFFFF3D',
+    card: '#F1F0E3',
+    transparent: 'transparent',
+    bg: '#F8F8EC',
+    input: '#FFFFFF3D',
   },
 
   /* Stroke */

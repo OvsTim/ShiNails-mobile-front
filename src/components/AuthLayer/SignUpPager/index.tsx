@@ -267,20 +267,20 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginHorizontal: 16,
   },
   loginText: {color: theme.background.white},
-  pagerView: {
-    flex: 1,
-  },
   mt10: {marginTop: 10},
+  mt16: {marginTop: 16},
+  orRow: {alignItems: 'center', flexDirection: 'row', gap: 12},
+  orText: {
+    color: theme.background.white,
+  },
   page: {
     alignItems: 'center',
     flex: 1,
     justifyContent: 'flex-end',
   },
-  mt16: {marginTop: 16},
-  orRow: {alignItems: 'center', flexDirection: 'row', gap: 12},
 
-  orText: {
-    color: theme.background.white,
+  pagerView: {
+    flex: 1,
   },
   phoneEmailActive: {color: theme.background.white},
   phoneEmailInactive: {color: theme.background.white, opacity: 0.54},

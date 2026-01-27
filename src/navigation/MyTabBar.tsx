@@ -1,6 +1,7 @@
 import {View} from 'react-native';
 import {PlatformPressable} from '@react-navigation/elements';
 import {useLinkBuilder, useTheme} from '@react-navigation/native';
+import {StyleSheet} from 'react-native-unistyles';
 import HomeActive from '../assets/svg/tabs/HomeActive.tsx';
 import HomeInactive from '../assets/svg/tabs/HomeInactive.tsx';
 import ProfileActive from '../assets/svg/tabs/ProfileActive.tsx';
@@ -9,7 +10,6 @@ import ReserveActive from '../assets/svg/tabs/ReserveActive.tsx';
 import ReserveInactive from '../assets/svg/tabs/ReserveInactive.tsx';
 import SupportActive from '../assets/svg/tabs/SupportActive.tsx';
 import SupportInactive from '../assets/svg/tabs/SupportIncative.tsx';
-import {StyleSheet} from 'react-native-unistyles';
 
 const MyTabBar = ({state, descriptors, navigation}) => {
   const {colors} = useTheme();
@@ -83,28 +83,26 @@ const MyTabBar = ({state, descriptors, navigation}) => {
 
 export default MyTabBar;
 const styles = StyleSheet.create((theme, rt) => ({
-
   container: {
-
-    backgroundColor:theme.background.white,
-    flexDirection:'row',
     alignItems: 'center',
-    height:52,
-    marginHorizontal:16,
-    marginBottom:rt.insets.bottom,
-    borderRadius:26,
-    shadowColor: "#000",
+    backgroundColor: theme.background.white,
+    borderRadius: 26,
+    elevation: 1,
+    flexDirection: 'row',
+    height: 52,
+    marginBottom: rt.insets.bottom,
+    marginHorizontal: 16,
+    shadowColor: '#000',
     shadowOffset: {
-      width: 0,
       height: 1,
+      width: 0,
     },
     shadowOpacity: 0.18,
-    shadowRadius: 1.00,
 
-    elevation: 1,
+    shadowRadius: 1.0,
   },
-  tabPressable:{
-    flex:1,
+  tabPressable: {
     alignItems: 'center',
-  }
-  }))
+    flex: 1,
+  },
+}));

@@ -30,7 +30,6 @@ import Main from 'TabLayer/Main';
 import Profile from 'TabLayer/Profile';
 import Reserve from 'TabLayer/Reserve';
 import Support from 'TabLayer/Support';
-import i18n from 'utils/i18n';
 import {en} from 'utils/locales';
 
 const sharedHederOptions: StackNavigationOptions = {
@@ -57,7 +56,7 @@ const TabStack = createBottomTabNavigator({
     Profile,
     Support,
   },
-  screenOptions:{
+  screenOptions: {
     // headerShown:false,
   },
   tabBar: props => <MyTabBar {...props} />,
@@ -74,8 +73,8 @@ const RootStack = createStackNavigator({
       }),
       screens: {
         /* eslint-disable sort-keys-plus/sort-keys */
-        TabStack:{
-          screen:TabStack,
+        TabStack: {
+          screen: TabStack,
         },
         ApiDemo,
       },
@@ -118,7 +117,6 @@ const RootStack = createStackNavigator({
         EndQuiz,
       },
     },
-
   },
 });
 

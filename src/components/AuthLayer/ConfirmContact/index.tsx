@@ -3,13 +3,13 @@ import {ImageBackground, Platform, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
+import {useAppDispatch} from 'appRedux';
+import {setAuthData} from 'appRedux/UserDataSlice.ts';
 import {Button, Text, TextInput, Wrapper} from 'common/components';
 import {useKeyboard} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
-import {useAppDispatch} from 'appRedux';
-import {setAuthData} from 'appRedux/UserDataSlice.ts';
 type Props = StaticScreenProps<undefined>;
 const ConfirmContact: FC<Props> = () => {
   const {t} = useTranslation(['confirmContact']);
@@ -38,7 +38,7 @@ const ConfirmContact: FC<Props> = () => {
             />
 
             <Button
-              onPress={()=>dispatch(setAuthData(true))}
+              onPress={() => dispatch(setAuthData(true))}
               style={[styles.skip, styles.mt16]}
               text={t('confirmContact:completeLogin')}
             />

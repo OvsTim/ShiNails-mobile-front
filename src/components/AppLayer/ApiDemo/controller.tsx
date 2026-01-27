@@ -50,7 +50,7 @@ const useApiDemoController = () => {
     [dispatch],
   );
 
-  return {posts, loading, onPressLoad};
+  return {loading, onPressLoad, posts};
 };
 
 export default useApiDemoController;

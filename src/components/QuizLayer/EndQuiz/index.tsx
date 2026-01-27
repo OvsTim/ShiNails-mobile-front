@@ -1,10 +1,10 @@
-import {StaticScreenProps} from '@react-navigation/core';
 import {FC} from 'react';
+import {Image, View} from 'react-native';
+import {StaticScreenProps} from '@react-navigation/core';
+import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {Image, View} from 'react-native';
 import images from '../../../assets/images';
-import {Button, Text} from 'common/components';
 
 type Props = StaticScreenProps<undefined>;
 const EndQuiz: FC<Props> = () => {
@@ -25,14 +25,12 @@ const EndQuiz: FC<Props> = () => {
         text={t('quizEnd:continue')}
       />
     </View>
-  )
-}
-
+  );
+};
 
 export default EndQuiz;
 
 const styles = StyleSheet.create((theme, rt) => ({
-
   button: {
     bottom: rt.insets.bottom + 16,
     paddingHorizontal: 16,
@@ -51,4 +49,4 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   subtitle: {color: theme.text.brownGrey, marginTop: 12, textAlign: 'center'},
   title: {color: theme.text.green, marginTop: 20, textAlign: 'center'},
-}))
+}));

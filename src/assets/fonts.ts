@@ -1,5 +1,35 @@
 import {StyleSheet} from 'react-native';
 const fonts = StyleSheet.create({
+  I12: {
+    fontFamily: 'Involve-Medium',
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 12 * 1.4,
+  },
+  I14: {
+    fontFamily: 'Involve-Medium',
+    fontSize: 14,
+    fontWeight: '500',
+    lineHeight: 14 * 1.4,
+  },
+  I14Semibold: {
+    fontFamily: 'Involve-SemiBold',
+    fontSize: 14,
+    fontWeight: '600',
+    lineHeight: 14 * 1.4,
+  },
+  I20: {
+    fontFamily: 'Involve-Medium',
+    fontSize: 20,
+    fontWeight: '500',
+    lineHeight: 20 * 1.2,
+  },
+  I22Semibold: {
+    fontFamily: 'Involve-SemiBold',
+    fontSize: 22,
+    fontWeight: '600',
+    lineHeight: 22 * 1.2,
+  },
   SF13: {
     fontFamily: 'SFUIDisplay-Medium',
     fontSize: 13,
@@ -29,36 +59,6 @@ const fonts = StyleSheet.create({
     fontSize: 34,
     fontWeight: '700',
     lineHeight: 41,
-  },
-  I12: {
-    fontFamily: 'Involve-Medium',
-    fontSize: 12,
-    fontWeight: '500',
-    lineHeight: 12*1.4,
-  },
-  I14: {
-    fontFamily: 'Involve-Medium',
-    fontSize: 14,
-    fontWeight: '500',
-    lineHeight: 14*1.4,
-  },
-  I14Semibold: {
-    fontFamily: 'Involve-SemiBold',
-    fontSize: 14,
-    fontWeight: '600',
-    lineHeight: 14*1.4,
-  },
-  I20: {
-    fontFamily: 'Involve-Medium',
-    fontSize: 20,
-    fontWeight: '500',
-    lineHeight: 20*1.2,
-  },
-  I22Semibold: {
-    fontFamily: 'Involve-SemiBold',
-    fontSize: 22,
-    fontWeight: '600',
-    lineHeight: 22*1.2,
   },
 });
 

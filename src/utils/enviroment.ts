@@ -17,7 +17,6 @@ dayjs.locale('ru');
 
 const env = NativeRNConfig.getENV();
 
-
 const getUrl = () => {
   switch (env) {
     case 'dev':

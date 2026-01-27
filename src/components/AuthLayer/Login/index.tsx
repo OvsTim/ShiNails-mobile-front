@@ -41,12 +41,17 @@ const Login: FC<Props> = () => {
               containerStyle={[styles.input, styles.mt16]}
               placeholder={t('login:password')}
             />
-            <TouchableOpacity onPress={()=>navigation.navigate('ResetPassword')}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('ResetPassword')}>
               <Text style={styles.forgotText} font={'I14Semibold'}>
                 {t('login:forgotPassword')}
               </Text>
             </TouchableOpacity>
-            <Button style={styles.skip} text={t('login:login')} onPress={()=>navigation.navigate('ConfirmContact')} />
+            <Button
+              style={styles.skip}
+              text={t('login:login')}
+              onPress={() => navigation.navigate('ConfirmContact')}
+            />
             <View style={[styles.orRow, styles.mt16]}>
               <View style={styles.divider} />
               <Text style={styles.orText} font={'I14'}>

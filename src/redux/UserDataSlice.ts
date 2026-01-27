@@ -9,7 +9,12 @@ interface dataState {
   posts: Post[];
 }
 
-const initialState = {isAuthenticated: false, posts: [],isPassedOnboarding:false,isPassedQuiz:false} as dataState;
+const initialState = {
+  isAuthenticated: false,
+  isPassedOnboarding: false,
+  isPassedQuiz: false,
+  posts: [],
+} as dataState;
 
 const dataSlice = createSlice({
   initialState,
@@ -27,14 +32,15 @@ const dataSlice = createSlice({
     setAuthData(state, action) {
       state.isAuthenticated = action.payload;
     },
-    setPassedOnboarding(state, action:PayloadAction<boolean>) {
+    setPassedOnboarding(state, action: PayloadAction<boolean>) {
       state.isPassedOnboarding = action.payload;
     },
-    setPassedQuiz(state, action:PayloadAction<boolean>) {
+    setPassedQuiz(state, action: PayloadAction<boolean>) {
       state.isPassedQuiz = action.payload;
     },
   },
 });
 
-export const {setAuthData,setPassedOnboarding,setPassedQuiz} = dataSlice.actions;
+export const {setAuthData, setPassedOnboarding, setPassedQuiz} =
+  dataSlice.actions;
 export default dataSlice.reducer;

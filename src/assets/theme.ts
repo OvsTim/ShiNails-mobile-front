@@ -66,11 +66,11 @@ export const lightTheme = {
     border: colors.stroke.primary,
     card: colors.background.card,
     header: colors.background.transparent,
+    inputBackgroundColor: colors.background.input,
     linear: [colors.gradient.cyan, colors.gradient.red],
     notification: colors.accent.orange,
     progress: [colors.contrast, colors.text.green],
     text: colors.text.green,
-    inputBackgroundColor: colors.background.input,
   },
   dark: true,
   gradient: {
@@ -82,13 +82,13 @@ export const lightTheme = {
   text: {
     accent: colors.accent.default,
     black: colors.text.black,
+    brownGrey: colors.text.brownGrey,
     contrast: colors.contrast,
     green: colors.text.green,
+    placeholder: '#FFFFFF3D',
     primary: colors.text.black,
     purple: colors.accent.purple,
     red: colors.accent.red,
     yellow: colors.accent.yellow,
-    brownGrey: colors.text.brownGrey,
-    placeholder:'#FFFFFF3D',
   },
 } as const;

@@ -6,8 +6,6 @@ import {RootStackParamList} from 'navigation/Navigator';
 import {SystemBarsProps} from 'react-native-edge-to-edge';
 import {useMMKVString} from 'react-native-mmkv';
 import {MMMKVString} from 'types/index';
-import {base_url} from 'utils/enviroment.ts';
-import {screenLog} from 'utils/logging';
 
 const useAppWithNavigationStateController = () => {
   useEffect(() => {
@@ -43,10 +41,9 @@ const useAppWithNavigationStateController = () => {
     routeNameRef.current = currentRouteName;
   };
 
-  const barColor: SystemBarsProps['style'] = (
+  const barColor: SystemBarsProps['style'] =
     // theme === 'dark' ? 'light' : 'dark'
-    'dark'
-  ) as SystemBarsProps['style'];
+    'dark' as SystemBarsProps['style'];
 
   return {barColor, onReady, onStateChange, ref: navigationRef};
 };

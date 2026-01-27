@@ -1,6 +1,6 @@
-import {FC, useCallback, useRef} from 'react';
+import {FC} from 'react';
 import {Image, ImageBackground, Platform} from 'react-native';
-import {StaticScreenProps, useFocusEffect} from '@react-navigation/core';
+import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
 import {Button, Text} from 'common/components';
@@ -50,7 +50,11 @@ const StartAuth: FC<Props> = () => {
           )}
           containerStyles={styles.swipeContainer}
         />
-        <Button style={styles.skip} text={t('startAuth:skip')} onPress={()=>navigation.navigate('Login')} />
+        <Button
+          style={styles.skip}
+          text={t('startAuth:skip')}
+          onPress={() => navigation.navigate('Login')}
+        />
       </BlurView>
       <SystemBars style={'light'} />
     </ImageBackground>
@@ -82,9 +86,10 @@ const styles = StyleSheet.create((theme, rt) => ({
     width: 54,
   },
   skip: {
-    marginBottom: Platform.OS === 'ios'?rt.insets.bottom+32:rt.insets.bottom + 16,
+    marginBottom:
+      Platform.OS === 'ios' ? rt.insets.bottom + 32 : rt.insets.bottom + 16,
     marginHorizontal: 16,
-    width: rt.screen.width-32,
+    width: rt.screen.width - 32,
   },
   subtitle: {
     color: theme.background.white,

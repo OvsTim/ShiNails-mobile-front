@@ -111,19 +111,19 @@ const styles = StyleSheet.create((theme, rt) => {
       marginHorizontal: 16,
     },
     loginText: {color: theme.background.white},
-    phoneEmailActive: {color: theme.background.white},
-
     mt10: {marginTop: 10},
-    phoneEmailInactive: {color: theme.background.white, opacity: 0.54},
 
     mt16: {marginTop: 16},
+    orRow: {alignItems: 'center', flexDirection: 'row', gap: 12},
+
+    orText: {
+      color: theme.background.white,
+    },
+    phoneEmailActive: {color: theme.background.white},
+    phoneEmailInactive: {color: theme.background.white, opacity: 0.54},
     rowContactSelector: {
       flexDirection: 'row',
       gap: 12,
-    },
-    orRow: {alignItems: 'center', flexDirection: 'row', gap: 12},
-    orText: {
-      color: theme.background.white,
     },
     skip: {
       marginHorizontal: 16,
