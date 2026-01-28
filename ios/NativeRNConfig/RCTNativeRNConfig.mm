@@ -1,4 +1,5 @@
 #import "RCTNativeRNConfig.h"
+#import <React/RCTReloadCommand.h>
 
 @interface RCTNativeRNConfig()
 @end
@@ -22,6 +23,16 @@
     NSString *env=@"prod";
   #endif
   return env;
+}
+
+- (void)restart {
+  if ([NSThread isMainThread]) {
+    RCTTriggerReloadCommandListeners(@"NativeRNConfig: restart");
+  } else {
+    dispatch_async(dispatch_get_main_queue(), ^{
+      RCTTriggerReloadCommandListeners(@"NativeRNConfig: restart");
+    });
+  }
 }
 
 + (NSString *)moduleName

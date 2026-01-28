@@ -185,4 +185,18 @@ export default {
     supportTitle: 'هل لديك سؤال أو طلب خاص؟',
     supportSubtitle: 'لا تترددي في مراسلتنا — كل طلب يُقابل بعناية واهتمام',
   },
+  profile:{
+    welcome: 'مرحبًا ماريا!',
+    goodMorning:'مرحبًا ماريا!',
+    signTitle:'سجّل الدخول أو أنشئ حسابًا',
+    signSubtitle:'لإدارة زياراتك وتفضيلاتك وإعداداتك',
+    createAccount:'إنشاء حساب',
+    version:'الإصدار',
+    visitHistory:'زيارة التاريخ',
+    paymentMethods:'طرق الدفع',
+    yourAddress:'عنوانك',
+    notifications:'عنوانك',
+    giftCards:'بطاقات الهدايا',
+    logOut:'تسجيل الخروج',
+  },
 };

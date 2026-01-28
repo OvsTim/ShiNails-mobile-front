@@ -173,4 +173,18 @@ export default {
     supportSubtitle:
       'Feel free to message us - every request is met with care and attention',
   },
+  profile:{
+    welcome: 'Welcome',
+    goodMorning:'',
+    signTitle:'',
+    signSubtitle:'',
+    createAccount:'',
+    version:'',
+    visitHistory:'',
+    paymentMethods:'',
+    yourAddress:'',
+    notifications:'',
+    giftCards:'',
+    logOut:'',
+  },
 };

@@ -1,6 +1,7 @@
 enum APP_SETTINGS {
   isInit = 'settings.is_init',
   theme = 'settings.theme',
+  lang = 'settings.lang',
 }
 
 enum AUTH_SETTINGS {

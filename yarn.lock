@@ -6108,6 +6108,11 @@ react-native-reanimated@^4.1.2:
     react-native-is-edge-to-edge "^1.2.1"
     semver "7.7.2"
 
+react-native-restart-newarch@^1.0.85:
+  version "1.0.85"
+  resolved "https://registry.yarnpkg.com/react-native-restart-newarch/-/react-native-restart-newarch-1.0.85.tgz#cc3143203832b58cc425d0d6d6c9ab1d61d25a39"
+  integrity sha512-oanl4m0aI9wI91F0Lc1xEK3zM+hs8NK1PBQPnf4XZjrYWsVahdWX6gYdTNhDpR8ekpBHSXkBPr7meGHwfHfNKQ==
+
 react-native-safe-area-context@^5.6.1:
   version "5.6.1"
   resolved "https://registry.yarnpkg.com/react-native-safe-area-context/-/react-native-safe-area-context-5.6.1.tgz#cb4d249ef1a6f7e8fd0cfdfa9764838dffda26b6"

@@ -23,6 +23,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     reactNativeFactory = factory
 
     //FirebaseApp.configure()
+    RCTI18nUtil.sharedInstance().allowRTL(true)
 
     window = UIWindow(frame: UIScreen.main.bounds)
 

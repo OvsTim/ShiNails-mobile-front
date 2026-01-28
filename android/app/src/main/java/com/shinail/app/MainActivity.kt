@@ -6,7 +6,7 @@ import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import org.devio.rn.splashscreen.SplashScreen
-
+import com.facebook.react.modules.i18nmanager.I18nUtil
 class MainActivity : ReactActivity() {
     /**
      * Returns the name of the main component registered from JavaScript. This is used to schedule
@@ -15,7 +15,9 @@ class MainActivity : ReactActivity() {
     override fun getMainComponentName(): String = "ShiNailsApp"
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        I18nUtil.getInstance().allowRTL(applicationContext,true)
         SplashScreen.show(this)
+
         super.onCreate(null)
     }
 
