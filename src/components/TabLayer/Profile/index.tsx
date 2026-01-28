@@ -5,6 +5,7 @@ import storage, {APP_SETTINGS} from 'appRedux/storage';
 import {Text} from 'common/components';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
+import {getReadableVersion} from 'react-native-device-info';
 import {StyleSheet} from 'react-native-unistyles';
 import {restartApp} from 'utils/restart';
 import Ar from '../../../assets/svg/Ar.tsx';
@@ -16,7 +17,6 @@ import Location from '../../../assets/svg/Location.tsx';
 import NotificationIcon from '../../../assets/svg/NotificationIcon.tsx';
 import Sun from '../../../assets/svg/Sun.tsx';
 import Time from '../../../assets/svg/Time.tsx';
-
 const Profile: FC<BottomTabScreenProps<{}>> = () => {
   const {t, i18n} = useTranslation(['profile']);
 
@@ -56,9 +56,9 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
   const renderMenuItem = (icon: any, text: string) => {
     return (
       <TouchableOpacity style={styles.menuTouchable}>
-          {icon}
-          <Text font={'I14Semibold'}>{text}</Text>
-          <ChewroneLeft style={styles.arrowMenu} />
+        {icon}
+        <Text font={'I14Semibold'}>{text}</Text>
+        <ChewroneLeft style={styles.arrowMenu} />
       </TouchableOpacity>
     );
   };
@@ -92,6 +92,14 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
         {renderMenuItem(<Location />, t('profile:yourAddress'))}
         {renderMenuItem(<NotificationIcon />, t('profile:notifications'))}
         {renderMenuItem(<Time />, t('profile:giftCards'))}
+        <TouchableOpacity style={styles.logout}>
+          <Text style={styles.logoutTxt} font={'I14Semibold'}>
+            {t('profile:logOut')}
+          </Text>
+        </TouchableOpacity>
+        <Text font={'I12'}>
+          {t('profile:version') + ': ' + getReadableVersion()}
+        </Text>
       </View>
       <TabHint index={2} />
     </>
@@ -105,9 +113,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     transform: [{rotate: '270deg'}],
   },
   arrowMenu: {
+    position: 'absolute',
+    right: 16,
     transform: [{rotate: '180deg'}],
-    position:'absolute',
-    right:16,
   },
   arrowUserCard: {
     transform: [{rotate: '180deg'}],
@@ -140,6 +148,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     position: 'absolute',
     right: 16,
   },
+  logout: {
+    paddingBottom: 11,
+    paddingTop: 28,
+  },
+  logoutTxt: {
+    color: theme.text.green,
+  },
   menuInnerView: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -151,7 +166,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderRadius: 20,
     flexDirection: 'row',
     gap: 10,
-    marginVertical: 10,
+    marginVertical: 5,
     padding: 16,
     width: rt.screen.width - 32,
   },
@@ -159,6 +174,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     backgroundColor: theme.background.green,
     borderRadius: 20,
     gap: 8,
+    marginBottom: 11,
     padding: 16,
     width: rt.screen.width - 32,
   },
@@ -172,6 +188,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  versionTxt:{
+    color:theme.text.brownGrey,
   },
   welcome: {
     color: theme.text.green,

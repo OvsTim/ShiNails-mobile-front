@@ -6042,6 +6042,11 @@ react-native-animatable@1.4.0:
   dependencies:
     prop-types "^15.8.1"
 
+react-native-device-info@^15.0.1:
+  version "15.0.1"
+  resolved "https://registry.yarnpkg.com/react-native-device-info/-/react-native-device-info-15.0.1.tgz#8a2716861bb8e491e0627f326bcc007c77d2e8f6"
+  integrity sha512-U5waZRXtT3l1SgZpZMlIvMKPTkFZPH8W7Ks6GrJhdH723aUIPxjVer7cRSij1mvQdOAAYFJV/9BDzlC8apG89A==
+
 react-native-edge-to-edge@^1.7.0:
   version "1.7.0"
   resolved "https://registry.yarnpkg.com/react-native-edge-to-edge/-/react-native-edge-to-edge-1.7.0.tgz#6999ee86febe920b9b4e730ec1f0eaf0c28f0003"
@@ -6107,11 +6112,6 @@ react-native-reanimated@^4.1.2:
   dependencies:
     react-native-is-edge-to-edge "^1.2.1"
     semver "7.7.2"
-
-react-native-restart-newarch@^1.0.85:
-  version "1.0.85"
-  resolved "https://registry.yarnpkg.com/react-native-restart-newarch/-/react-native-restart-newarch-1.0.85.tgz#cc3143203832b58cc425d0d6d6c9ab1d61d25a39"
-  integrity sha512-oanl4m0aI9wI91F0Lc1xEK3zM+hs8NK1PBQPnf4XZjrYWsVahdWX6gYdTNhDpR8ekpBHSXkBPr7meGHwfHfNKQ==
 
 react-native-safe-area-context@^5.6.1:
   version "5.6.1"

@@ -179,7 +179,7 @@ export default {
     signTitle:'Sign in or create an account',
     signSubtitle:'to manage your visits, preferences, and settings',
     createAccount:'Create Account',
-    version:'Version:',
+    version:'Version',
     visitHistory:'Visit History',
     paymentMethods:'Payment Methods',
     yourAddress:'Your address',
