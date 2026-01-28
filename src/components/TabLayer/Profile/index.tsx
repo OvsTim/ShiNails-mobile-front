@@ -8,9 +8,14 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import {restartApp} from 'utils/restart';
 import Ar from '../../../assets/svg/Ar.tsx';
+import Card from '../../../assets/svg/Card.tsx';
 import ChewroneLeft from '../../../assets/svg/ChewroneLeft.tsx';
+import ChewroneLeftWhite from '../../../assets/svg/ChewroneLeftWhite.tsx';
 import En from '../../../assets/svg/En.tsx';
+import Location from '../../../assets/svg/Location.tsx';
+import NotificationIcon from '../../../assets/svg/NotificationIcon.tsx';
 import Sun from '../../../assets/svg/Sun.tsx';
+import Time from '../../../assets/svg/Time.tsx';
 
 const Profile: FC<BottomTabScreenProps<{}>> = () => {
   const {t, i18n} = useTranslation(['profile']);
@@ -31,7 +36,6 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
         setTimeout(restartApp, 200);
       }
     }
-
   };
 
   const renderHeader = () => {
@@ -49,11 +53,45 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
     );
   };
 
+  const renderMenuItem = (icon: any, text: string) => {
+    return (
+      <TouchableOpacity style={styles.menuTouchable}>
+          {icon}
+          <Text font={'I14Semibold'}>{text}</Text>
+          <ChewroneLeft style={styles.arrowMenu} />
+      </TouchableOpacity>
+    );
+  };
+
+  const renderUserCard = () => {
+    return (
+      <TouchableOpacity style={styles.userCard}>
+        <View style={styles.usernameRow}>
+          <Text style={styles.userTitle} font={'I14Semibold'}>
+            {'Maria'}
+          </Text>
+          <ChewroneLeftWhite style={styles.arrowUserCard} />
+        </View>
+        <Text style={styles.userSubtitle} font={'I12'}>
+          {'maria@gmail.com'}
+        </Text>
+        <Text style={styles.userSubtitle} font={'I12'}>
+          {'+966552324020'}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <>
       <View style={styles.container}>
-        <Text font={'I20'}>{'ProfileScreen'}</Text>
         {renderHeader()}
+        {renderUserCard()}
+        {renderMenuItem(<Time />, t('profile:visitHistory'))}
+        {renderMenuItem(<Card />, t('profile:paymentMethods'))}
+        {renderMenuItem(<Location />, t('profile:yourAddress'))}
+        {renderMenuItem(<NotificationIcon />, t('profile:notifications'))}
+        {renderMenuItem(<Time />, t('profile:giftCards'))}
       </View>
       <TabHint index={2} />
     </>
@@ -66,10 +104,19 @@ const styles = StyleSheet.create((theme, rt) => ({
   arrow: {
     transform: [{rotate: '270deg'}],
   },
+  arrowMenu: {
+    transform: [{rotate: '180deg'}],
+    position:'absolute',
+    right:16,
+  },
+  arrowUserCard: {
+    transform: [{rotate: '180deg'}],
+  },
   container: {
     alignItems: 'center',
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: rt.insets.top + 64,
   },
   header: {
     alignSelf: 'center',
@@ -92,6 +139,39 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: 8,
     position: 'absolute',
     right: 16,
+  },
+  menuInnerView: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+  },
+  menuTouchable: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    flexDirection: 'row',
+    gap: 10,
+    marginVertical: 10,
+    padding: 16,
+    width: rt.screen.width - 32,
+  },
+  userCard: {
+    backgroundColor: theme.background.green,
+    borderRadius: 20,
+    gap: 8,
+    padding: 16,
+    width: rt.screen.width - 32,
+  },
+  userSubtitle: {
+    color: theme.background.white,
+  },
+  userTitle: {
+    color: theme.background.white,
+  },
+  usernameRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   welcome: {
     color: theme.text.green,
