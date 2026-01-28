@@ -12,7 +12,28 @@
           "package_name": "com.shinail.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "887000539220-8uu284j4gsr10v8j87ul1t96cbhvpg7l.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.shinail.app",
+            "certificate_hash": "fdf19ada2c763aa908f13e6b5d2ff5680078491f"
+          }
+        },
+        {
+          "client_id": "887000539220-lnh1unu4vmlap8opgm4g8quffnsvc4k4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.shinail.app",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "887000539220-ssj2nqu3r737rb8abm56d66ug59gt2rv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBg5PLzql-MrcJN0TJbZ7hrAcrkDXC-58A"
@@ -20,7 +41,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "887000539220-ssj2nqu3r737rb8abm56d66ug59gt2rv.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "887000539220-ttivlcavhrmmdkfnojd4b4mvlks8cj1q.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.shinail.app"
+              }
+            }
+          ]
         }
       }
     },
@@ -31,7 +64,28 @@
           "package_name": "com.shinail.app.dev"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "887000539220-0hdnhb02mc5mfekn0la8feth3rcae5i8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.shinail.app.dev",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "887000539220-nd4r4sqkk66fd9fhtl1qhsrr7363asoj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.shinail.app.dev",
+            "certificate_hash": "fdf19ada2c763aa908f13e6b5d2ff5680078491f"
+          }
+        },
+        {
+          "client_id": "887000539220-ssj2nqu3r737rb8abm56d66ug59gt2rv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBg5PLzql-MrcJN0TJbZ7hrAcrkDXC-58A"
@@ -39,7 +93,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "887000539220-ssj2nqu3r737rb8abm56d66ug59gt2rv.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "887000539220-ttivlcavhrmmdkfnojd4b4mvlks8cj1q.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.shinail.app"
+              }
+            }
+          ]
         }
       }
     }

@@ -8,6 +8,7 @@ interface dataState {
   isPassedQuiz?: boolean;
   posts: Post[];
   hiddenHints?: number[];
+  fcmToken?: string;
 }
 
 const initialState = {
