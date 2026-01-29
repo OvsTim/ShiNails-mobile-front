@@ -112,7 +112,8 @@
     },
     "ios": {
       "modulesProvider": {
-        "NativeLocalStorage": "RCTNativeRNConfig"
+        "NativeLocalStorage": "RCTNativeRNConfig",
+        "NativeCalendar": "RCTNativeCalendar"
       }
     }
   }
