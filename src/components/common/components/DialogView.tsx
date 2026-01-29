@@ -3,9 +3,12 @@ import {
   Dimensions,
   StyleProp,
   StyleSheet,
+  TouchableWithoutFeedback,
   useWindowDimensions,
+  View,
   ViewStyle,
 } from 'react-native';
+import {BlurView} from '@sbaiahmed1/react-native-blur';
 import {Animation, CustomAnimation} from 'react-native-animatable';
 import Modal from 'react-native-modal';
 import {Direction} from 'react-native-modal/dist/types';
@@ -50,6 +53,7 @@ export const DialogView: FC<DialogViewProps> = ({
   modalStyle = {},
 }) => {
   const {width} = useWindowDimensions();
+
   return (
     <Modal
       coverScreen={coverScreen}
@@ -75,7 +79,19 @@ export const DialogView: FC<DialogViewProps> = ({
       animationInTiming={animationInTiming}
       animationOut={animationOut}
       animationOutTiming={animationOutTiming}
-      avoidKeyboard={avoidKeyboard}>
+      avoidKeyboard={avoidKeyboard}
+      backdropColor={'transparent'}
+      customBackdrop={
+        <TouchableWithoutFeedback onPress={onBackdropPress}>
+          <View style={StyleSheet.absoluteFill}>
+            <BlurView
+              blurType={'light'}
+              blurAmount={10}
+              style={StyleSheet.absoluteFill}
+            />
+          </View>
+        </TouchableWithoutFeedback>
+      }>
       {children}
     </Modal>
   );
