@@ -135,6 +135,7 @@ const setupInterceptors = () => {
     (response: AxiosResponse) => response,
     async (error: AxiosError<ErrorResponse>) => {
       const errorCode = error.response?.status;
+
       apiLog.warn(
         `Request failed ${error?.config?.method ?? ''} ${
           error?.config?.url ?? ''
@@ -144,7 +145,7 @@ const setupInterceptors = () => {
             : ''
         }`,
       );
-
+      apiLog.warn('response error data',error.response?.data);
       if (
         errorCode === 401 &&
         !(

@@ -87,6 +87,7 @@ export default {
     completeRegistration: 'Complete registration',
     errorPassword: 'This password doesn’t meet the required criteria',
     passwordRules: '8 letters, 1 number, 1 symbol !&?',
+    error: 'Please review the highlighted fields and try again',
   },
   login: {
     loginTitle: 'Log In',
@@ -173,18 +174,18 @@ export default {
     supportSubtitle:
       'Feel free to message us - every request is met with care and attention',
   },
-  profile:{
+  profile: {
     welcome: 'Welcome',
-    goodMorning:'Good morning',
-    signTitle:'Sign in or create an account',
-    signSubtitle:'to manage your visits, preferences, and settings',
-    createAccount:'Create Account',
-    version:'Version',
-    visitHistory:'Visit History',
-    paymentMethods:'Payment Methods',
-    yourAddress:'Your address',
-    notifications:'Notifications',
-    giftCards:'Gift cards',
-    logOut:'Log Out',
+    goodMorning: 'Good morning',
+    signTitle: 'Sign in or create an account',
+    signSubtitle: 'to manage your visits, preferences, and settings',
+    createAccount: 'Create Account',
+    version: 'Version',
+    visitHistory: 'Visit History',
+    paymentMethods: 'Payment Methods',
+    yourAddress: 'Your address',
+    notifications: 'Notifications',
+    giftCards: 'Gift cards',
+    logOut: 'Log Out',
   },
 };

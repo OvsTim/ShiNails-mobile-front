@@ -101,6 +101,7 @@ export default {
     completeRegistration: 'أكمل التسجيل',
     errorPassword: 'هذه الكلمة المرور لا تلبي المعايير المطلوبة',
     passwordRules: '8 أحرف، 1 رقم، 1 رمز !&؟',
+    error:'يرجى مراجعة الحقول المميزة وحاول مرة أخرى',
   },
   login: {
     loginTitle: 'دخول',

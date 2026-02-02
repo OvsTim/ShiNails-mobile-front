@@ -13,14 +13,15 @@ import {
   AuthPhoneSendCodeRequest,
   AuthPhoneVerifyCodeRequest,
   AuthRefreshTokenRequest,
-  RefreshRequest,
-  SignInRequest,
 } from 'api/types';
 import storage, {AUTH_SETTINGS} from 'appRedux/storage';
-import {refreshResponseScheme, signInResponseScheme} from 'scheme/auth';
 import {handleBaseError} from 'utils/handler';
 import {thunkLog} from 'utils/logging';
 import {reset} from './index';
+import {
+  authPhoneSendCodeResponseScheme,
+  authPhoneVerifyCodeResponseScheme,
+} from 'scheme/auth.ts';
 
 const authEmailRegisterRequest = createAsyncThunk(
   'auth/emailRegister',
@@ -64,19 +65,6 @@ const authEmailVerify2FARequest = createAsyncThunk(
   },
 );
 
-const authEmailVerify2FARequest = createAsyncThunk(
-  'auth/emailVerify2FA',
-  async (data: AuthEmailVerify2FaRequest, {rejectWithValue}) => {
-    try {
-      const response = await API.Auth.authEmailVerify2FA(data);
-
-      return response.data;
-    } catch (error) {
-      const appError = handleBaseError(error, false);
-      return rejectWithValue(appError);
-    }
-  },
-);
 
 const authEmailResend2FACodeRequest = createAsyncThunk(
   'auth/emailResend2FACode',
@@ -168,7 +156,7 @@ const authPhoneSendCodeRequest = createAsyncThunk(
     try {
       const response = await API.Auth.authPhoneSendCode(data);
 
-      return response.data;
+      return authPhoneSendCodeResponseScheme.parse(response.data);
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
@@ -180,9 +168,11 @@ const authPhoneVerifyCodeRequest = createAsyncThunk(
   'auth/phoneVerifyCodeRequest',
   async (data: AuthPhoneVerifyCodeRequest, {rejectWithValue}) => {
     try {
-      const response = await API.Auth.authPhoneSendCode(data);
-
-      return response.data;
+      const response = await API.Auth.authPhoneVerifyCode(data);
+      const tokens = authPhoneVerifyCodeResponseScheme.parse(response.data);
+      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, tokens?.tokens.accessToken);
+      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, tokens?.tokens.refreshToken);
+      return authPhoneVerifyCodeResponseScheme.parse(response.data);
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
@@ -208,53 +198,53 @@ const authRefreshTokenRequest = createAsyncThunk(
  * Вход в приложение с выбранным аккаунтом.
  * @param data - данные для авторизации пользователя
  */
-const signIn = createAsyncThunk(
-  'auth/signIn',
-  async (data: SignInRequest, {rejectWithValue}) => {
-    try {
-      const response = await API.Auth.signIn(data);
-      const tokens = signInResponseScheme.parse(response.data);
-      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, tokens?.access_token);
-      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, tokens?.refresh_token);
-      // await dispatch(getProfile()).then(unwrapResult);
-      //Здесь можно выполнить дополнительные запросы, подготовив данные
-      //которые нужны сразу
-      return tokens;
-    } catch (error) {
-      // Нужно обработать падение дополнительных запросов
-      // if (error instanceof AppError) {
-      //   //Упал запрос на профиль, очищаем токены
-      //   storage.remove(AUTH_SETTINGS.ACCESS_TOKEN);
-      //   storage.remove(AUTH_SETTINGS.REFRESH_TOKEN);
-      //   //Не создаем повторно AppError, если это уже она
-      //   return rejectWithValue(error);
-      // }
-
-      const appError = handleBaseError(error, false);
-      return rejectWithValue(appError);
-    }
-  },
-);
+// const signIn = createAsyncThunk(
+//   'auth/signIn',
+//   async (data: SignInRequest, {rejectWithValue}) => {
+//     try {
+//       const response = await API.Auth.signIn(data);
+//       const tokens = signInResponseScheme.parse(response.data);
+//       storage.set(AUTH_SETTINGS.ACCESS_TOKEN, tokens?.access_token);
+//       storage.set(AUTH_SETTINGS.REFRESH_TOKEN, tokens?.refresh_token);
+//       // await dispatch(getProfile()).then(unwrapResult);
+//       //Здесь можно выполнить дополнительные запросы, подготовив данные
+//       //которые нужны сразу
+//       return tokens;
+//     } catch (error) {
+//       // Нужно обработать падение дополнительных запросов
+//       // if (error instanceof AppError) {
+//       //   //Упал запрос на профиль, очищаем токены
+//       //   storage.remove(AUTH_SETTINGS.ACCESS_TOKEN);
+//       //   storage.remove(AUTH_SETTINGS.REFRESH_TOKEN);
+//       //   //Не создаем повторно AppError, если это уже она
+//       //   return rejectWithValue(error);
+//       // }
+//
+//       const appError = handleBaseError(error, false);
+//       return rejectWithValue(appError);
+//     }
+//   },
+// );
 
 /**
  * Обновление токенов доступа.
  * @param data - параметры для обновления токенов
  */
-const refresh = createAsyncThunk(
-  'auth/refresh',
-  async (data: RefreshRequest, {rejectWithValue}) => {
-    try {
-      const response = await API.Auth.refresh(data);
-      const tokens = refreshResponseScheme.parse(response.data);
-      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, tokens?.access_token);
-      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, tokens?.refresh_token);
-      return tokens;
-    } catch (error) {
-      const appError = handleBaseError(error, true);
-      return rejectWithValue(appError);
-    }
-  },
-);
+// const refresh = createAsyncThunk(
+//   'auth/refresh',
+//   async (data: RefreshRequest, {rejectWithValue}) => {
+//     try {
+//       const response = await API.Auth.refresh(data);
+//       const tokens = refreshResponseScheme.parse(response.data);
+//       storage.set(AUTH_SETTINGS.ACCESS_TOKEN, tokens?.access_token);
+//       storage.set(AUTH_SETTINGS.REFRESH_TOKEN, tokens?.refresh_token);
+//       return tokens;
+//     } catch (error) {
+//       const appError = handleBaseError(error, true);
+//       return rejectWithValue(appError);
+//     }
+//   },
+// );
 
 /**
  * Штатный выход из приложения.
@@ -289,6 +279,4 @@ export {
   authPhoneVerifyCodeRequest,
   authRefreshTokenRequest,
   logout,
-  refresh,
-  signIn,
 };

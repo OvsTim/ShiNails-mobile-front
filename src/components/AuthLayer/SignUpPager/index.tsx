@@ -1,16 +1,20 @@
-import {FC, useRef, useState} from 'react';
+import {FC} from 'react';
 import {ImageBackground, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
+import {useNavigation} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
 
+import useSignUpPagerController from 'AuthLayer/SignUpPager/controller.tsx';
 import PageIndicator from 'AuthLayer/SignUpPager/PageIndicator.tsx';
 import {Button, Text, TextInput, Wrapper} from 'common/components';
 import {useKeyboard} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import PagerView from 'react-native-pager-view';
 import {StyleSheet} from 'react-native-unistyles';
+import {validateEmail} from 'utils/textUtils.ts';
 import images from '../../../assets/images';
 import Apple from '../../../assets/svg/Apple.tsx';
+import CheckWhiteOff from '../../../assets/svg/CheckWhiteOff.tsx';
 import CheckWhiteOn from '../../../assets/svg/CheckWhiteOn.tsx';
 import Google from '../../../assets/svg/Google.tsx';
 
@@ -19,17 +23,18 @@ type Props = StaticScreenProps<undefined>;
 const SignUpPager: FC<Props> = () => {
   const {t} = useTranslation(['signUp']);
   const {height: keyboardHeight} = useKeyboard();
-  const [page, setPage] = useState(0);
-  const pagerRef = useRef<PagerView>(null);
+  const navigation = useNavigation();
+  const controller = useSignUpPagerController();
 
   return (
     <Wrapper style={styles.container}>
       <ImageBackground style={styles.container} source={images.auth_background}>
         <PagerView
-          ref={pagerRef}
+          ref={controller.pagerRef}
           onPageSelected={event => {
-            setPage(event.nativeEvent.position);
+            controller.setPage(event.nativeEvent.position);
           }}
+          scrollEnabled={false}
           style={styles.pagerView}
           initialPage={0}>
           <View style={styles.page} key="1">
@@ -45,15 +50,30 @@ const SignUpPager: FC<Props> = () => {
                   {t('signUp:createAccountCaption')}
                 </Text>
                 <TextInput
+                  textContentType={'name'}
+                  value={controller.registerName}
+                  onChangeText={controller.setRegisterName}
                   containerStyle={[styles.input, styles.mt16]}
                   placeholder={t('signUp:enterFullName')}
                 />
                 <Button
+                  disabled={
+                    !controller.registerName || !controller.consentApply
+                  }
+                  onPress={controller.onCreateAccountPressed}
                   style={[styles.button, styles.mt10]}
                   text={t('signUp:createAccount')}
                 />
-                <TouchableOpacity style={[styles.rowConsent, styles.mt16]}>
-                  <CheckWhiteOn />
+                <TouchableOpacity
+                  onPress={() =>
+                    controller.setConsentApply(prevState => !prevState)
+                  }
+                  style={[styles.rowConsent, styles.mt16]}>
+                  {controller.consentApply ? (
+                    <CheckWhiteOn />
+                  ) : (
+                    <CheckWhiteOff />
+                  )}
                   <Text style={styles.consentText} font={'I14Semibold'}>
                     {t('signUp:iAgree')}
                   </Text>
@@ -66,10 +86,10 @@ const SignUpPager: FC<Props> = () => {
                   <View style={styles.divider} />
                 </View>
                 <View style={[styles.socialsRow, styles.mt16]}>
-                  <TouchableOpacity>
+                  <TouchableOpacity onPress={controller.onGooglePressed}>
                     <Google />
                   </TouchableOpacity>
-                  <TouchableOpacity>
+                  <TouchableOpacity onPress={controller.onApplePressed}>
                     <Apple />
                   </TouchableOpacity>
                 </View>
@@ -77,7 +97,8 @@ const SignUpPager: FC<Props> = () => {
                   <Text style={styles.alreadyText} font={'I14'}>
                     {t('signUp:alreadyRegistered')}
                   </Text>
-                  <TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('Login')}>
                     <Text style={styles.loginText} font={'I14'}>
                       {t('signUp:login')}
                     </Text>
@@ -99,25 +120,76 @@ const SignUpPager: FC<Props> = () => {
                   {t('signUp:chooseWhichInformation')}
                 </Text>
                 <View style={[styles.rowContactSelector, styles.mt16]}>
-                  <TouchableOpacity>
-                    <Text style={styles.phoneEmailActive} font={'I14'}>
+                  <TouchableOpacity
+                    onPress={() => controller.setCreditalType('phone')}>
+                    <Text
+                      style={
+                        controller.creditalType === 'phone'
+                          ? styles.phoneEmailActive
+                          : styles.phoneEmailInactive
+                      }
+                      font={'I14'}>
                       {t('signUp:phone')}
                     </Text>
                   </TouchableOpacity>
-                  <TouchableOpacity>
-                    <Text style={styles.phoneEmailInactive} font={'I14'}>
+                  <TouchableOpacity
+                    onPress={() => controller.setCreditalType('email')}>
+                    <Text
+                      style={
+                        controller.creditalType === 'email'
+                          ? styles.phoneEmailActive
+                          : styles.phoneEmailInactive
+                      }
+                      font={'I14'}>
                       {t('signUp:email')}
                     </Text>
                   </TouchableOpacity>
                 </View>
                 <TextInput
+                  textContentType={
+                    controller.creditalType === 'phone'
+                      ? 'telephoneNumber'
+                      : 'emailAddress'
+                  }
+                  keyboardType={
+                    controller.creditalType === 'phone'
+                      ? 'phone-pad'
+                      : 'email-address'
+                  }
+                  value={
+                    controller.creditalType === 'phone'
+                      ? controller.registerPhone
+                      : controller.registerEmail
+                  }
+                  onChangeText={
+                    controller.creditalType === 'phone'
+                      ? controller.setRegisterPhone
+                      : controller.setRegisterEmail
+                  }
                   containerStyle={[styles.input, styles.mt16]}
-                  placeholder={t('signUp:enterPhone')}
+                  placeholder={
+                    controller.creditalType === 'phone'
+                      ? t('signUp:enterPhone')
+                      : t('signUp:enterEmail')
+                  }
                 />
                 <Button
+                  onPress={controller.onSendCodePressed}
+                  disabled={
+                    (controller.creditalType === 'phone' &&
+                      !controller.registerPhone) ||
+                    (controller.creditalType === 'email' &&
+                      !validateEmail(controller.registerEmail))
+                  }
+                  loading={controller.loadingType === 'getCode'}
                   style={[styles.button, styles.mt10]}
                   text={t('signUp:getCode')}
                 />
+                {controller.errorCredentials ? (
+                  <Text font={'I12'} style={styles.errorText}>
+                    {controller.errorCredentials}
+                  </Text>
+                ) : null}
                 <View style={[styles.orRow, styles.mt16]}>
                   <View style={styles.divider} />
                   <Text style={styles.orText} font={'I14'}>
@@ -126,10 +198,10 @@ const SignUpPager: FC<Props> = () => {
                   <View style={styles.divider} />
                 </View>
                 <View style={[styles.socialsRow, styles.mt16]}>
-                  <TouchableOpacity>
+                  <TouchableOpacity onPress={controller.onGooglePressed}>
                     <Google />
                   </TouchableOpacity>
-                  <TouchableOpacity>
+                  <TouchableOpacity onPress={controller.onApplePressed}>
                     <Apple />
                   </TouchableOpacity>
                 </View>
@@ -137,7 +209,8 @@ const SignUpPager: FC<Props> = () => {
                   <Text style={styles.alreadyText} font={'I14'}>
                     {t('signUp:alreadyRegistered')}
                   </Text>
-                  <TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('Login')}>
                     <Text style={styles.loginText} font={'I14'}>
                       {t('signUp:login')}
                     </Text>
@@ -159,13 +232,25 @@ const SignUpPager: FC<Props> = () => {
                   {t('signUp:verificationCodeCaption')}
                 </Text>
                 <TextInput
+                  value={controller.verificationCode}
+                  onChangeText={controller.setVerificationCode}
+                  keyboardType={'numeric'}
+                  textContentType={'oneTimeCode'}
                   containerStyle={[styles.input, styles.mt16]}
                   placeholder={t('signUp:enterVerificationCode')}
                 />
                 <Button
+                  onPress={controller.onConfirmCodePressed}
+                  disabled={controller.verificationCode.length<6}
+                  loading={controller.loadingType === 'confirmCode'}
                   style={[styles.button, styles.mt10]}
                   text={t('signUp:confirm')}
                 />
+                {controller.errorCode ? (
+                  <Text font={'I12'} style={styles.errorText}>
+                    {controller.errorCode}
+                  </Text>
+                ) : null}
                 <View style={[styles.alreadyRow, styles.mt16]}>
                   <Text style={styles.alreadyText} font={'I14'}>
                     {t('signUp:resendCodeIn')}
@@ -210,7 +295,7 @@ const SignUpPager: FC<Props> = () => {
           </View>
         </PagerView>
         <PageIndicator
-          page={page}
+          page={controller.page}
           size={4}
           containerStyle={styles.indicatorContainer}
         />
@@ -258,6 +343,10 @@ const styles = StyleSheet.create((theme, rt) => ({
     opacity: 0.08,
     width: rt.screen.width / 2 - 40,
   },
+  errorText: {
+    color: theme.text.red,
+    marginTop: 16,
+  },
   indicatorContainer: {
     alignContent: 'center',
     position: 'absolute',
@@ -273,12 +362,12 @@ const styles = StyleSheet.create((theme, rt) => ({
   orText: {
     color: theme.background.white,
   },
+
   page: {
     alignItems: 'center',
     flex: 1,
     justifyContent: 'flex-end',
   },
-
   pagerView: {
     flex: 1,
   },

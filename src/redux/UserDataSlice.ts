@@ -21,9 +21,9 @@ const initialState = {
 const dataSlice = createSlice({
   initialState,
   extraReducers: builder => {
-    builder.addCase(signIn.fulfilled, state => {
-      state.isAuthenticated = true;
-    });
+    // builder.addCase(signIn.fulfilled, state => {
+    //   state.isAuthenticated = true;
+    // });
     builder.addCase(fetchPostsList.fulfilled, (state, action) => {
       state.posts = action.payload;
     });

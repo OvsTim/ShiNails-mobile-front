@@ -48,7 +48,7 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
     <Pressable
       onPress={onPress}
       style={[styles.container(isFocused, props.error), props.containerStyle]}>
-      {props.type === 'password' && <View style={styles.empty} />}
+      {/*{props.type === 'password' && <View style={styles.empty} />}≈*/}
       <RNTextInput
         {...props}
         ref={innerRef}
@@ -85,9 +85,9 @@ const styles = StyleSheet.create(theme => ({
     backgroundColor: theme.colors.inputBackgroundColor,
     borderColor: error
       ? theme.text.red
-      : focused
-      ? theme.text.primary
-      : theme.background.transparent,
+      : // : focused
+        // ? theme.text.white
+        theme.background.transparent,
     borderRadius: 26,
     borderWidth: 1,
     flexDirection: 'row',
@@ -107,14 +107,14 @@ const styles = StyleSheet.create(theme => ({
     marginLeft: 20,
   },
   textInput: {
-    color: theme.text.primary,
+    color: theme.text.white,
     flex: 1,
     fontFamily: 'Involve-Medium',
     fontSize: 14,
     fontWeight: '500',
     height: 22,
     margin: 0,
-    marginTop: Platform.OS === 'ios' ? -5 : 0,
+    marginTop: Platform.OS === 'ios' ? -5 : -5,
     padding: 0,
     textAlign: 'left',
   },

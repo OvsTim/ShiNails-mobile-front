@@ -40,7 +40,7 @@ export const Button: FC<Props> = ({
 }) => {
   const getTextColor = () => {
     if (textColor) return textColor;
-    if (variant === 'outline' || variant == 'white') return 'green';
+    if (variant === 'outline' || variant === 'white') return 'green';
     return 'contrast';
   };
 
@@ -54,7 +54,11 @@ export const Button: FC<Props> = ({
         {loading ? (
           <Progress size={20} />
         ) : (
-          <Text numberOfLines={1} font={font} color={getTextColor()}>
+          <Text
+            numberOfLines={1}
+            font={font}
+            style={styles.text(disabled)}
+            color={getTextColor()}>
             {text}
           </Text>
         )}
@@ -64,6 +68,9 @@ export const Button: FC<Props> = ({
 };
 
 const styles = StyleSheet.create(theme => ({
+  text: disabled => ({
+    opacity: disabled ? 0.5 : 1,
+  }),
   touchable: (disabled: boolean, color?: ColorValue, variant?: string) => ({
     alignItems: 'center',
     backgroundColor:
@@ -79,7 +86,7 @@ const styles = StyleSheet.create(theme => ({
     borderWidth: variant === 'outline' ? 1 : 0,
     height: 52,
     justifyContent: 'center',
-    opacity: disabled ? 0.5 : 1,
+    // opacity: disabled ? 0.5 : 1,
     paddingHorizontal: 12,
     paddingVertical: 8,
   }),

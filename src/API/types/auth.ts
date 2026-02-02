@@ -9,8 +9,10 @@ import {
   authPasswordResetRequestScheme,
   authPasswordVerifyCodeRequestScheme,
   authPhoneSendCodeRequestScheme,
+  authPhoneSendCodeResponseScheme,
   authPhoneVerifyCodeRequestScheme,
-  authRefreshTokenRequestScheme,
+  authPhoneVerifyCodeResponseScheme,
+  authRefreshTokenScheme,
 } from 'scheme/auth.ts';
 import {z} from 'zod';
 
@@ -28,14 +30,22 @@ type AuthPasswordForgotRequest = z.infer<
 type AuthPasswordVerifyCodeRequest = z.infer<
   typeof authPasswordVerifyCodeRequestScheme
 >;
+
 type AuthPasswordResetRequest = z.infer<typeof authPasswordResetRequestScheme>;
 type AuthGoogleLoginRequest = z.infer<typeof authGoogleLoginRequestScheme>;
 type AuthAppleLoginRequest = z.infer<typeof authAppleLoginRequestScheme>;
 type AuthPhoneSendCodeRequest = z.infer<typeof authPhoneSendCodeRequestScheme>;
+type AuthPhoneSendCodeResponse = z.infer<
+  typeof authPhoneSendCodeResponseScheme
+>;
 type AuthPhoneVerifyCodeRequest = z.infer<
   typeof authPhoneVerifyCodeRequestScheme
 >;
-type AuthRefreshTokenRequest = z.infer<typeof authRefreshTokenRequestScheme>;
+
+type AuthPhoneVerifyCodeResponse = z.infer<
+  typeof authPhoneVerifyCodeResponseScheme
+>;
+type AuthRefreshTokenRequest = z.infer<typeof authRefreshTokenScheme>;
 
 export type {
   AuthAppleLoginRequest,
@@ -48,6 +58,8 @@ export type {
   AuthPasswordResetRequest,
   AuthPasswordVerifyCodeRequest,
   AuthPhoneSendCodeRequest,
+  AuthPhoneSendCodeResponse,
   AuthPhoneVerifyCodeRequest,
+  AuthPhoneVerifyCodeResponse,
   AuthRefreshTokenRequest,
 };

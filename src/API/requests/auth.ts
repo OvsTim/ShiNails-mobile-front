@@ -10,6 +10,7 @@ import {
   AuthPasswordResetRequest,
   AuthPasswordVerifyCodeRequest,
   AuthPhoneSendCodeRequest,
+  AuthPhoneSendCodeResponse,
   AuthPhoneVerifyCodeRequest,
   AuthRefreshTokenRequest,
 } from 'api/types';
@@ -42,7 +43,10 @@ const authAppleLogin = async (data: AuthAppleLoginRequest) =>
   axiosApiInstance.post('auth/apple/login', data);
 
 const authPhoneSendCode = async (data: AuthPhoneSendCodeRequest) =>
-  axiosApiInstance.post('auth/phone/send-code', data);
+  axiosApiInstance.post<AuthPhoneSendCodeResponse>(
+    'auth/phone/send-code',
+    data,
+  );
 
 const authPhoneVerifyCode = async (data: AuthPhoneVerifyCodeRequest) =>
   axiosApiInstance.post('auth/phone/verify-code', data);
