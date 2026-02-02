@@ -1,34 +1,75 @@
+import {axiosApiInstance} from 'api/index.ts';
 import {
-  RefreshRequest,
-  RefreshResponse,
-  SignInRequest,
-  SignInResponse,
+  AuthAppleLoginRequest,
+  AuthEmailLoginRequest,
+  AuthEmailRegisterRequest,
+  AuthEmailResend2FaCodeRequest,
+  AuthEmailVerify2FaRequest,
+  AuthGoogleLoginRequest,
+  AuthPasswordForgotRequest,
+  AuthPasswordResetRequest,
+  AuthPasswordVerifyCodeRequest,
+  AuthPhoneSendCodeRequest,
+  AuthPhoneVerifyCodeRequest,
+  AuthRefreshTokenRequest,
 } from 'api/types';
-import {AxiosResponse} from 'axios';
 
-const signIn = async (_: SignInRequest) =>
-  new Promise<AxiosResponse<SignInResponse>>(resolve =>
-    setTimeout(() => {
-      //@ts-ignore
-      resolve({
-        data: {
-          access_token:
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNjc4ODg0MDAwLCJleHAiOjE2Nzg4ODc2MDB9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
-          refresh_token:
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNjc4ODg0MDAwLCJleHAiOjE2Nzg4ODc2MDB9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
-        },
-      });
-    }, 4000),
-  );
+const authEmailRegister = async (data: AuthEmailRegisterRequest) =>
+  axiosApiInstance.post('auth/email/register', data);
 
-const refresh = async (_: RefreshRequest) =>
-  new Promise<AxiosResponse<RefreshResponse>>((__, reject) =>
-    setTimeout(() => {
-      reject('Failed to refresh');
-    }, 4000),
-  );
+const authEmailLogin = async (data: AuthEmailLoginRequest) =>
+  axiosApiInstance.post('auth/email/login', data);
+
+const authEmailVerify2FA = async (data: AuthEmailVerify2FaRequest) =>
+  axiosApiInstance.post('auth/email/verify-2fa', data);
+
+const authEmailResend2FACode = async (data: AuthEmailResend2FaCodeRequest) =>
+  axiosApiInstance.post('auth/email/resend-2fa-code', data);
+
+const authPasswordForgot = async (data: AuthPasswordForgotRequest) =>
+  axiosApiInstance.post('auth/password/forgot', data);
+
+const authPasswordVerifyCode = async (data: AuthPasswordVerifyCodeRequest) =>
+  axiosApiInstance.post('auth/password/verify-code', data);
+
+const authPasswordReset = async (data: AuthPasswordResetRequest) =>
+  axiosApiInstance.post('auth/password/reset', data);
+
+const authGoogleLogin = async (data: AuthGoogleLoginRequest) =>
+  axiosApiInstance.post('auth/google/login', data);
+
+const authAppleLogin = async (data: AuthAppleLoginRequest) =>
+  axiosApiInstance.post('auth/apple/login', data);
+
+const authPhoneSendCode = async (data: AuthPhoneSendCodeRequest) =>
+  axiosApiInstance.post('auth/phone/send-code', data);
+
+const authPhoneVerifyCode = async (data: AuthPhoneVerifyCodeRequest) =>
+  axiosApiInstance.post('auth/phone/verify-code', data);
+
+const authRefreshToken = async (data: AuthRefreshTokenRequest) =>
+  axiosApiInstance.post('auth/refresh-token', data);
+
+const refresh = async (_: AuthRefreshTokenRequest) => {
+  new Promise<void>(resolve => setTimeout(resolve, 1000));
+};
 
 const signOut = async () =>
   new Promise<void>(resolve => setTimeout(resolve, 1000));
 
-export {refresh, signIn, signOut};
+export {
+  authAppleLogin,
+  authEmailLogin,
+  authEmailRegister,
+  authEmailResend2FACode,
+  authEmailVerify2FA,
+  authGoogleLogin,
+  authPasswordForgot,
+  authPasswordReset,
+  authPasswordVerifyCode,
+  authPhoneSendCode,
+  authPhoneVerifyCode,
+  authRefreshToken,
+  refresh,
+  signOut,
+};

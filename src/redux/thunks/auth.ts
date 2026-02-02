@@ -1,11 +1,208 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
-import {RefreshRequest, SignInRequest} from 'api/types';
+import {
+  AuthAppleLoginRequest,
+  AuthEmailLoginRequest,
+  AuthEmailRegisterRequest,
+  AuthEmailResend2FaCodeRequest,
+  AuthEmailVerify2FaRequest,
+  AuthGoogleLoginRequest,
+  AuthPasswordForgotRequest,
+  AuthPasswordResetRequest,
+  AuthPasswordVerifyCodeRequest,
+  AuthPhoneSendCodeRequest,
+  AuthPhoneVerifyCodeRequest,
+  AuthRefreshTokenRequest,
+  RefreshRequest,
+  SignInRequest,
+} from 'api/types';
 import storage, {AUTH_SETTINGS} from 'appRedux/storage';
 import {refreshResponseScheme, signInResponseScheme} from 'scheme/auth';
 import {handleBaseError} from 'utils/handler';
 import {thunkLog} from 'utils/logging';
 import {reset} from './index';
+
+const authEmailRegisterRequest = createAsyncThunk(
+  'auth/emailRegister',
+  async (data: AuthEmailRegisterRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authEmailRegister(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authEmailLoginRequest = createAsyncThunk(
+  'auth/emailLogin',
+  async (data: AuthEmailLoginRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authEmailLogin(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authEmailVerify2FARequest = createAsyncThunk(
+  'auth/emailVerify2FA',
+  async (data: AuthEmailVerify2FaRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authEmailVerify2FA(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authEmailVerify2FARequest = createAsyncThunk(
+  'auth/emailVerify2FA',
+  async (data: AuthEmailVerify2FaRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authEmailVerify2FA(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authEmailResend2FACodeRequest = createAsyncThunk(
+  'auth/emailResend2FACode',
+  async (data: AuthEmailResend2FaCodeRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authEmailResend2FACode(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authPasswordFprgotRequest = createAsyncThunk(
+  'auth/passwordForgotRequest',
+  async (data: AuthPasswordForgotRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authPasswordForgot(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authPasswordVerifyCodeRequest = createAsyncThunk(
+  'auth/passwordVerifyCodeRequest',
+  async (data: AuthPasswordVerifyCodeRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authPasswordVerifyCode(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authPasswordResetRequest = createAsyncThunk(
+  'auth/passwordResetRequest',
+  async (data: AuthPasswordResetRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authPasswordReset(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authGoogleLoginRequest = createAsyncThunk(
+  'auth/googleLoginRequest',
+  async (data: AuthGoogleLoginRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authGoogleLogin(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authAppleLoginRequest = createAsyncThunk(
+  'auth/appleLoginRequest',
+  async (data: AuthAppleLoginRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authAppleLogin(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authPhoneSendCodeRequest = createAsyncThunk(
+  'auth/authPhoneSendCodeRequest',
+  async (data: AuthPhoneSendCodeRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authPhoneSendCode(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authPhoneVerifyCodeRequest = createAsyncThunk(
+  'auth/phoneVerifyCodeRequest',
+  async (data: AuthPhoneVerifyCodeRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authPhoneSendCode(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authRefreshTokenRequest = createAsyncThunk(
+  'auth/refreshTokenRequest',
+  async (data: AuthRefreshTokenRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authRefreshToken(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
 
 /**
  * Вход в приложение с выбранным аккаунтом.
@@ -78,4 +275,20 @@ const logout = createAsyncThunk('auth/logout', async (_, {dispatch}) => {
   await dispatch(reset());
 });
 
-export {logout, refresh, signIn};
+export {
+  authAppleLoginRequest,
+  authEmailLoginRequest,
+  authEmailRegisterRequest,
+  authEmailResend2FACodeRequest,
+  authEmailVerify2FARequest,
+  authGoogleLoginRequest,
+  authPasswordFprgotRequest,
+  authPasswordResetRequest,
+  authPasswordVerifyCodeRequest,
+  authPhoneSendCodeRequest,
+  authPhoneVerifyCodeRequest,
+  authRefreshTokenRequest,
+  logout,
+  refresh,
+  signIn,
+};
