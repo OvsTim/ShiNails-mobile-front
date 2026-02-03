@@ -158,6 +158,8 @@ const authGoogleLoginRequest = createAsyncThunk(
     try {
       const response = await API.Auth.authGoogleLogin(data);
 
+      const res = authRegisterVerifyCodeResponseScheme.parse(response.data);
+
       return response.data;
     } catch (error) {
       const appError = handleBaseError(error, false);

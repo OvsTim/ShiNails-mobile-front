@@ -3,6 +3,7 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {AuthRegisterInitRequest, AuthRegisterVerifyRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {
+  authGoogleLoginRequest,
   authRegisterCompleteRequest,
   authRegisterInitRequest,
   authRegisterVerifyRequest,
@@ -12,6 +13,13 @@ import {useTimeout} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import PagerView from 'react-native-pager-view';
 import {screenLog} from 'utils/logging';
+import {
+  appleLoginAndroid,
+  appleLoginiOS,
+  googleInit,
+  googleLogin,
+} from 'utils/socials.ts';
+import {Platform} from 'react-native';
 
 type LoadingType = 'getCode' | 'confirmCode' | 'setPassword' | '';
 type CreditalType = 'phone' | 'email';
@@ -40,9 +48,33 @@ const useSignUpPagerController = () => {
     pagerRef.current?.setPage(page + 1);
   };
 
-  const onGooglePressed = () => {};
+  const onGooglePressed = () => {
+    googleInit();
+    googleLogin()
+      .then(res => {
+        if (res.idToken)
+        {
+          dispatch(authGoogleLoginRequest({idToken:res.idToken}))
+            .then(unwrapResult)
+            .then(res=>{
+              console.log('res', res);
+            })
+        }
+      })
+      .catch(error => {
+        screenLog.error('Error', error);
+      });
+  };
 
-  const onApplePressed = () => {};
+  const onApplePressed = () => {
+    if (Platform.OS === 'android'){
+      appleLoginAndroid()
+    }
+    else if (Platform.OS === 'ios'){
+      appleLoginiOS()
+    }
+
+  };
 
   const onSendCodePressed = () => {
     setErrorCredentials('');
