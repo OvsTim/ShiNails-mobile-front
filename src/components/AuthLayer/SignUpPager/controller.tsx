@@ -1,13 +1,17 @@
 import {useRef, useState} from 'react';
 import {unwrapResult} from '@reduxjs/toolkit';
+import {AuthRegisterInitRequest, AuthRegisterVerifyRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {
-  authPhoneSendCodeRequest,
-  authPhoneVerifyCodeRequest,
+  authRegisterCompleteRequest,
+  authRegisterInitRequest,
+  authRegisterVerifyRequest,
+  authResendCodeRequest,
 } from 'appRedux/thunks';
 import {useTimeout} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import PagerView from 'react-native-pager-view';
+import {screenLog} from 'utils/logging';
 
 type LoadingType = 'getCode' | 'confirmCode' | 'setPassword' | '';
 type CreditalType = 'phone' | 'email';
@@ -23,10 +27,11 @@ const useSignUpPagerController = () => {
   const [repeatPassword, setRepeatPassword] = useState('');
   const [loadingType, setLoadingType] = useState<LoadingType>('');
   const [creditalType, setCreditalType] = useState<CreditalType>('phone');
-  const [consentApply, setConsentApply] = useState<boolean>(false);
+  const [consentApply, setConsentApply] = useState<boolean>(true);
   const [errorCredentials, setErrorCredentials] = useState<string>('');
   const [errorCode, setErrorCode] = useState<string>('');
   const [session, setSession] = useState<string>('');
+  const [registerToken, setRegisterToken] = useState<string>('');
   const pagerRef = useRef<PagerView>(null);
 
   const {timeString, reset, stop, start, isRunning} = useTimeout();
@@ -42,65 +47,75 @@ const useSignUpPagerController = () => {
   const onSendCodePressed = () => {
     setErrorCredentials('');
     setLoadingType('getCode');
-    if (creditalType === 'phone') {
-      dispatch(authPhoneSendCodeRequest({phoneNumber: registerPhone}))
-        .then(unwrapResult)
-        .then(res => {
-          console.log('res', res);
-          start();
-          setSession(res.sessionInfo);
-          pagerRef.current?.setPage(page + 1);
-        })
-        .catch(err => {
-          setErrorCredentials(t('signUp:error'));
-          console.log(err);
-        })
-        .finally(() => setLoadingType(''));
-    } else {
-      // dispatch(authEmailRe({phoneNumber: registerPhone}))
-      //   .then(unwrapResult)
-      //   .then(res => {
-      //     console.log('res',res)
-      //     pagerRef.current?.setPage(page + 1);
-      //   })
-      //   .catch(err => {
-      //     console.log(err);
-      //   })
-      //   .finally(() => setLoadingType(''));
-    }
+    const data: AuthRegisterInitRequest =
+      creditalType === 'phone'
+        ? {
+            fullName: registerName.trim(),
+            phoneNumber: registerPhone,
+          }
+        : {
+            email: registerEmail,
+            fullName: registerName.trim(),
+          };
+
+    dispatch(authRegisterInitRequest(data))
+      .then(unwrapResult)
+      .then(res => {
+        console.log('res', res);
+        start();
+        setSession(res.sessionInfo);
+        pagerRef.current?.setPage(page + 1);
+      })
+      .catch(err => {
+        setErrorCredentials(t('signUp:error'));
+        console.log(err);
+      })
+      .finally(() => setLoadingType(''));
   };
 
   const onResendCodePressed = () => {
     reset();
-    if (creditalType === 'phone') {
-      dispatch(authPhoneSendCodeRequest({phoneNumber: registerPhone}))
-        .then(unwrapResult)
-        .then(res => {
-          console.log('res', res);
-          start();
-          setSession(res.sessionInfo);
-        })
-        .catch(err => {
-          setErrorCredentials(t('signUp:error'));
-          console.log(err);
-        })
-        .finally(() => setLoadingType(''));
-    } else {
-    }
+    dispatch(
+      authResendCodeRequest(
+        creditalType === 'phone'
+          ? {phoneNumber: registerPhone}
+          : {email: registerEmail},
+      ),
+    )
+      .then(unwrapResult)
+      .then(res => {
+        console.log('res', res);
+        start();
+        setSession(res.sessionInfo);
+      })
+      .catch(err => {
+        setErrorCredentials(t('signUp:error'));
+        console.log(err);
+      })
+      .finally(() => setLoadingType(''));
   };
 
   const onConfirmCodePressed = () => {
     setErrorCode('');
     setLoadingType('confirmCode');
-    dispatch(
-      authPhoneVerifyCodeRequest({
-        code: verificationCode,
-        sessionInfo: session,
-      }),
-    )
+    const data: AuthRegisterVerifyRequest =
+      creditalType === 'phone'
+        ? {
+            code: verificationCode,
+            phoneNumber: registerPhone,
+            sessionInfo: session,
+          }
+        : {
+            code: verificationCode,
+            email: registerEmail,
+            sessionInfo: session,
+          };
+
+    dispatch(authRegisterVerifyRequest(data))
       .then(unwrapResult)
       .then(res => {
         console.log('res', res);
+        setRegisterToken(res.registrationToken);
         pagerRef.current?.setPage(page + 1);
       })
       .catch(e => {
@@ -109,16 +124,35 @@ const useSignUpPagerController = () => {
       .finally(() => setLoadingType(''));
   };
 
+  const onPasswordSet = () => {
+    setLoadingType('setPassword');
+    screenLog.warn('data', password, registerToken);
+    dispatch(
+      authRegisterCompleteRequest({password, registrationToken: registerToken}),
+    )
+      .then(unwrapResult)
+      .then(res => {
+        console.log('res', res);
+      })
+      .catch(err => {
+        console.log(err);
+      })
+      .finally(() => setLoadingType(''));
+  };
+
   return {
     consentApply,
     creditalType,
+    errorCode,
     errorCredentials,
+    isRunning,
     loadingType,
     onApplePressed,
     onConfirmCodePressed,
     onCreateAccountPressed,
-    errorCode,
     onGooglePressed,
+    onPasswordSet,
+    onResendCodePressed,
     onSendCodePressed,
     page,
     pagerRef,
@@ -129,9 +163,7 @@ const useSignUpPagerController = () => {
     repeatPassword,
     setConsentApply,
     setCreditalType,
-    isRunning,
     setPage,
-    onResendCodePressed,
     setPassword,
     setRegisterEmail,
     setRegisterName,

@@ -4,19 +4,21 @@ import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
 import {useAppDispatch} from 'appRedux';
-import {setAuthData} from 'appRedux/UserDataSlice.ts';
+import useConfirmContactController from 'AuthLayer/ConfirmContact/controller.tsx';
 import {Button, Text, TextInput, Wrapper} from 'common/components';
 import {useKeyboard} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
-type Props = StaticScreenProps<{cred: 'phone' | 'email'}>;
+type Props = StaticScreenProps<{cred: 'phone' | 'email'; value: string,uid:string}>;
 const ConfirmContact: FC<Props> = ({route}: Props) => {
-  const {t} = useTranslation(['confirmContact']);
+  const {t} = useTranslation(['confirmContact', 'signUp']);
   const navigation = useNavigation();
   const {cred} = route.params;
   const {height: keyboardHeight} = useKeyboard();
   const dispatch = useAppDispatch();
+  const controller = useConfirmContactController(route.params);
+
   return (
     <Wrapper style={styles.container}>
       <ImageBackground
@@ -38,25 +40,44 @@ const ConfirmContact: FC<Props> = ({route}: Props) => {
                 : t('confirmContact:emailSubtitle')}
             </Text>
             <TextInput
+              textContentType={'oneTimeCode'}
+              keyboardType={'numeric'}
+              value={controller.code}
+              onChangeText={controller.setCode}
               containerStyle={[styles.input, styles.mt16]}
               placeholder={t('confirmContact:enterCode')}
             />
 
             <Button
-              onPress={() => dispatch(setAuthData(true))}
+              disabled={controller.code.length < 6}
+              loading={controller.loading}
+              onPress={controller.onConfirm}
               style={[styles.skip, styles.mt16]}
               text={t('confirmContact:completeLogin')}
             />
-            <View style={[styles.alreadyRow, styles.mt16]}>
-              <Text style={styles.alreadyText} font={'I14'}>
-                {t('confirmContact:resendCodeIn')}
+            {controller.errorCode ? (
+              <Text font={'I12'} style={styles.errorText}>
+                {controller.errorCode}
               </Text>
-              <TouchableOpacity>
-                <Text style={styles.loginText} font={'I14'}>
-                  {'0:59'}
+            ) : null}
+            {controller.isRunning ? (
+              <View style={[styles.alreadyRow, styles.mt16]}>
+                <Text style={styles.alreadyText} font={'I14'}>
+                  {t('signUp:resendCodeIn')}
                 </Text>
-              </TouchableOpacity>
-            </View>
+                <TouchableOpacity>
+                  <Text style={styles.loginText} font={'I14'}>
+                    {controller.timeString}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <Button
+                text={t('signUp:resend')}
+                style={[styles.button, styles.mt10,styles.resentBtn]}
+                onPress={controller.onResend}
+              />
+            )}
           </View>
         </BlurView>
       </ImageBackground>
@@ -70,6 +91,10 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     flexDirection: 'row',
     gap: 4,
+    marginBottom:
+      Platform.OS === 'ios' ? rt.insets.bottom + 32 : rt.insets.bottom + 16,
+  },
+  resentBtn:{
     marginBottom:
       Platform.OS === 'ios' ? rt.insets.bottom + 32 : rt.insets.bottom + 16,
   },
@@ -88,6 +113,9 @@ const styles = StyleSheet.create((theme, rt) => ({
 
     width: '100%',
   },
+  button: {
+    width: rt.screen.width - 32,
+  },
   container: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -100,6 +128,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     height: 1,
     opacity: 0.08,
     width: rt.screen.width / 2 - 40,
+  },
+  errorText: {
+    color: theme.text.red,
+    marginTop: 16,
+    paddingHorizontal: 20,
+    textAlign: 'center',
   },
   forgotText: {
     color: theme.background.white,

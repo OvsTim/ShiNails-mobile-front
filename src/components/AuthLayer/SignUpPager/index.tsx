@@ -285,16 +285,27 @@ const SignUpPager: FC<Props> = () => {
                   {t('signUp:createPasswordCaption')}
                 </Text>
                 <TextInput
+                  value={controller.password}
+                  onChangeText={controller.setPassword}
                   type={'password'}
                   containerStyle={[styles.input, styles.mt16]}
                   placeholder={t('signUp:createPassword')}
                 />
                 <TextInput
+                  value={controller.repeatPassword}
+                  onChangeText={controller.setRepeatPassword}
                   type={'password'}
                   containerStyle={[styles.input, styles.mt10]}
                   placeholder={t('signUp:repeatPassword')}
                 />
                 <Button
+                  loading={controller.loadingType === 'setPassword'}
+                  onPress={controller.onPasswordSet}
+                  disabled={
+                    !controller.repeatPassword ||
+                    !controller.password ||
+                    controller.password !== controller.repeatPassword
+                  }
                   style={[styles.button, styles.mt10]}
                   text={t('completeRegistration')}
                 />

@@ -10,12 +10,12 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
 
-type Props = StaticScreenProps<undefined>;
-const ResetNewPassword: FC<Props> = () => {
+type Props = StaticScreenProps<{resetToken:string}>;
+const ResetNewPassword: FC<Props> = ({route}:Props) => {
   const {t} = useTranslation(['signUp']);
   const navigation = useNavigation();
   const {height: keyboardHeight} = useKeyboard();
-  const controller = useResetNewPasswordController();
+  const controller = useResetNewPasswordController(route);
 
   return (
     <Wrapper style={styles.container}>

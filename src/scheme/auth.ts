@@ -21,41 +21,66 @@ const authAppleLoginRequestScheme = z.object({
   idToken: z.string(),
 });
 
-const authEmailLoginRequestScheme = z.object({
-  email: z.email(),
-  password: z.string(),
-});
-const authEmailRegisterRequestScheme = z.object({
-  email: z.email(),
-  password: z.string(),
-});
-const authEmailResend2faCodeRequestScheme = z.object({
-  uid: z.string(),
-});
-const authEmailVerify2faRequestScheme = z.object({
+const authRegisterVerifyRequestScheme = z.object({
   code: z.string(),
+  email: z.email().optional(),
+  phoneNumber: z.string().optional(),
+  sessionInfo: z.string(),
+});
+
+const authLoginRequestScheme = z.object({
+  password: z.string(),
+  email: z.email().optional(),
+  phoneNumber: z.string().optional(),
+});
+
+const authLoginResponseScheme = z.object({
+  requires2FA: z.boolean(),
   uid: z.string(),
 });
+
+const authVerifyRequestScheme = z.object({
+  uid: z.string(),
+  code: z.string(),
+});
+const authRegisterCompleteRequestScheme = z.object({
+  password: z.string(),
+  registrationToken: z.string(),
+});
+const authRegisterInitRequestScheme = z.object({
+  email: z.email().optional(),
+  fullName: z.string(),
+  phoneNumber: z.string().optional(),
+});
+const authRegisterVerifyResponseScheme = z.object({
+  registrationToken: z.string(),
+})
+const authResendCodeRequestScheme = z.object({
+  email: z.email().optional(),
+  phoneNumber: z.string().optional(),
+});
+
 const authGoogleLoginRequestScheme = z.object({
   idToken: z.string(),
 });
 const authPasswordForgotRequestScheme = z.object({
-  email: z.email(),
+  email: z.email().optional(),
+  phoneNumber: z.email().optional(),
 });
 const authPasswordResetRequestScheme = z.object({
   newPassword: z.string(),
   resetToken: z.string(),
 });
+
+const authPasswordVerifyCodeResponseScheme = z.object({
+  resetToken: z.string(),
+});
+
 const authPasswordVerifyCodeRequestScheme = z.object({
   code: z.string(),
-  email: z.email(),
-});
-const authPhoneSendCodeRequestScheme = z.object({
-  phoneNumber: z.string(),
-});
-const authPhoneVerifyCodeRequestScheme = z.object({
-  code: z.string(),
-  sessionInfo: z.string(),
+  email: z.email().optional(),
+  phoneNumber: z.email().optional(),
+  sessionInfo: z.string().optional(),
 });
 
 const userResponseScheme = z.object({
@@ -74,7 +99,7 @@ const userResponseScheme = z.object({
   updated_at: z.string().nullable(),
 });
 
-const authPhoneVerifyCodeResponseScheme = z.object({
+const authRegisterVerifyCodeResponseScheme = z.object({
   success: z.boolean(),
   tokens: z.object({
     accessToken: z.jwt(),
@@ -93,23 +118,26 @@ const authRefreshTokenScheme = z.object({
 });
 
 export {
+  authLoginResponseScheme,
+  authVerifyRequestScheme,
   authAppleLoginRequestScheme,
-  authEmailLoginRequestScheme,
-  authEmailRegisterRequestScheme,
-  authEmailResend2faCodeRequestScheme,
-  authEmailVerify2faRequestScheme,
   authGoogleLoginRequestScheme,
   authPasswordForgotRequestScheme,
   authPasswordResetRequestScheme,
   authPasswordVerifyCodeRequestScheme,
-  authPhoneSendCodeRequestScheme,
   authPhoneSendCodeResponseScheme,
-  authPhoneVerifyCodeRequestScheme,
-  authPhoneVerifyCodeResponseScheme,
+  authRegisterVerifyCodeResponseScheme,
   authRefreshTokenScheme,
+  authRegisterInitRequestScheme,
+  authRegisterCompleteRequestScheme,
+  authResendCodeRequestScheme,
+  authRegisterVerifyRequestScheme,
   refreshRequestScheme,
   refreshResponseScheme,
   signInRequestScheme,
   signInResponseScheme,
   userResponseScheme,
+  authLoginRequestScheme,
+  authRegisterVerifyResponseScheme,
+  authPasswordVerifyCodeResponseScheme,
 };

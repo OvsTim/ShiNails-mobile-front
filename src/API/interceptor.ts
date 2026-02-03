@@ -154,7 +154,8 @@ const setupInterceptors = () => {
           error?.config?.isLogout
         )
       ) {
-        return handleUnauthorizedError(error);
+        // return handleUnauthorizedError(error);
+        return Promise.reject(error);
       }
 
       return Promise.reject(error);

@@ -1,29 +1,40 @@
 import {
   authAppleLoginRequestScheme,
-  authEmailLoginRequestScheme,
-  authEmailRegisterRequestScheme,
-  authEmailResend2faCodeRequestScheme,
-  authEmailVerify2faRequestScheme,
+  authRegisterVerifyRequestScheme,
+  authRegisterInitRequestScheme,
   authGoogleLoginRequestScheme,
   authPasswordForgotRequestScheme,
   authPasswordResetRequestScheme,
   authPasswordVerifyCodeRequestScheme,
-  authPhoneSendCodeRequestScheme,
-  authPhoneSendCodeResponseScheme,
-  authPhoneVerifyCodeRequestScheme,
-  authPhoneVerifyCodeResponseScheme,
+  authRegisterVerifyCodeResponseScheme,
   authRefreshTokenScheme,
+  authRegisterCompleteRequestScheme,
+  authResendCodeRequestScheme,
+  authLoginRequestScheme,
+  authVerifyRequestScheme,
+  authRegisterVerifyResponseScheme,
+  authLoginResponseScheme,
+  authPasswordVerifyCodeResponseScheme,
 } from 'scheme/auth.ts';
 import {z} from 'zod';
 
-type AuthEmailRegisterRequest = z.infer<typeof authEmailRegisterRequestScheme>;
-type AuthEmailLoginRequest = z.infer<typeof authEmailLoginRequestScheme>;
-type AuthEmailVerify2FaRequest = z.infer<
-  typeof authEmailVerify2faRequestScheme
+type AuthRegisterInitRequest = z.infer<typeof authRegisterInitRequestScheme>;
+type AuthRegisterVerifyResponse = z.infer<
+  typeof authRegisterVerifyResponseScheme
 >;
-type AuthEmailResend2FaCodeRequest = z.infer<
-  typeof authEmailResend2faCodeRequestScheme
+type AuthRegisterVerifyCodeResponse = z.infer<
+  typeof authRegisterVerifyCodeResponseScheme
 >;
+type AuthRegisterVerifyRequest = z.infer<
+  typeof authRegisterVerifyRequestScheme
+>;
+type AuthRegisterCompleteRequest = z.infer<
+  typeof authRegisterCompleteRequestScheme
+>;
+type AuthResendCodeRequest = z.infer<typeof authResendCodeRequestScheme>;
+type AuthVerifyRequest = z.infer<typeof authVerifyRequestScheme>;
+type AuthLoginRequest = z.infer<typeof authLoginRequestScheme>;
+type AuthLoginResponse = z.infer<typeof authLoginResponseScheme>;
 type AuthPasswordForgotRequest = z.infer<
   typeof authPasswordForgotRequestScheme
 >;
@@ -34,32 +45,27 @@ type AuthPasswordVerifyCodeRequest = z.infer<
 type AuthPasswordResetRequest = z.infer<typeof authPasswordResetRequestScheme>;
 type AuthGoogleLoginRequest = z.infer<typeof authGoogleLoginRequestScheme>;
 type AuthAppleLoginRequest = z.infer<typeof authAppleLoginRequestScheme>;
-type AuthPhoneSendCodeRequest = z.infer<typeof authPhoneSendCodeRequestScheme>;
-type AuthPhoneSendCodeResponse = z.infer<
-  typeof authPhoneSendCodeResponseScheme
->;
-type AuthPhoneVerifyCodeRequest = z.infer<
-  typeof authPhoneVerifyCodeRequestScheme
->;
 
-type AuthPhoneVerifyCodeResponse = z.infer<
-  typeof authPhoneVerifyCodeResponseScheme
->;
 type AuthRefreshTokenRequest = z.infer<typeof authRefreshTokenScheme>;
+type AuthPasswordVerifyCodeResponse = z.infer<
+  typeof authPasswordVerifyCodeResponseScheme
+>;
 
 export type {
   AuthAppleLoginRequest,
-  AuthEmailLoginRequest,
-  AuthEmailRegisterRequest,
-  AuthEmailResend2FaCodeRequest,
-  AuthEmailVerify2FaRequest,
   AuthGoogleLoginRequest,
+  AuthLoginRequest,
+  AuthLoginResponse,
   AuthPasswordForgotRequest,
   AuthPasswordResetRequest,
   AuthPasswordVerifyCodeRequest,
-  AuthPhoneSendCodeRequest,
-  AuthPhoneSendCodeResponse,
-  AuthPhoneVerifyCodeRequest,
-  AuthPhoneVerifyCodeResponse,
+  AuthPasswordVerifyCodeResponse,
   AuthRefreshTokenRequest,
+  AuthRegisterCompleteRequest,
+  AuthRegisterInitRequest,
+  AuthRegisterVerifyCodeResponse,
+  AuthRegisterVerifyRequest,
+  AuthRegisterVerifyResponse,
+  AuthResendCodeRequest,
+  AuthVerifyRequest,
 };

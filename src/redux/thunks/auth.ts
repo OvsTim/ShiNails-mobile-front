@@ -2,32 +2,32 @@ import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import {
   AuthAppleLoginRequest,
-  AuthEmailLoginRequest,
-  AuthEmailRegisterRequest,
-  AuthEmailResend2FaCodeRequest,
-  AuthEmailVerify2FaRequest,
+  AuthRegisterVerifyRequest,
+  AuthRegisterInitRequest,
   AuthGoogleLoginRequest,
   AuthPasswordForgotRequest,
   AuthPasswordResetRequest,
   AuthPasswordVerifyCodeRequest,
-  AuthPhoneSendCodeRequest,
-  AuthPhoneVerifyCodeRequest,
   AuthRefreshTokenRequest,
+  AuthRegisterCompleteRequest,
+  AuthResendCodeRequest,
+  AuthLoginRequest,
+  AuthVerifyRequest,
 } from 'api/types';
-import storage, {AUTH_SETTINGS} from 'appRedux/storage';
+import {
+  authPasswordVerifyCodeResponseScheme,
+  authRegisterVerifyCodeResponseScheme,
+  authRegisterVerifyResponseScheme,
+} from 'scheme/auth.ts';
 import {handleBaseError} from 'utils/handler';
 import {thunkLog} from 'utils/logging';
 import {reset} from './index';
-import {
-  authPhoneSendCodeResponseScheme,
-  authPhoneVerifyCodeResponseScheme,
-} from 'scheme/auth.ts';
 
-const authEmailRegisterRequest = createAsyncThunk(
-  'auth/emailRegister',
-  async (data: AuthEmailRegisterRequest, {rejectWithValue}) => {
+const authRegisterInitRequest = createAsyncThunk(
+  'auth/authRegisterInitRequest',
+  async (data: AuthRegisterInitRequest, {rejectWithValue}) => {
     try {
-      const response = await API.Auth.authEmailRegister(data);
+      const response = await API.Auth.authRegisterInit(data);
 
       return response.data;
     } catch (error) {
@@ -37,11 +37,28 @@ const authEmailRegisterRequest = createAsyncThunk(
   },
 );
 
-const authEmailLoginRequest = createAsyncThunk(
-  'auth/emailLogin',
-  async (data: AuthEmailLoginRequest, {rejectWithValue}) => {
+const authRegisterVerifyRequest = createAsyncThunk(
+  'auth/authRegisterVerifyRequest',
+  async (data: AuthRegisterVerifyRequest, {rejectWithValue}) => {
     try {
-      const response = await API.Auth.authEmailLogin(data);
+      const response = await API.Auth.authRegisterVerify(data);
+
+      return authRegisterVerifyResponseScheme.parse(response.data);
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authRegisterCompleteRequest = createAsyncThunk(
+  'auth/authRegisterCompleteRequest',
+  async (data: AuthRegisterCompleteRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authRegisterComplete(data);
+      const res = authRegisterVerifyCodeResponseScheme.parse(response.data);
+      //       storage.set(AUTH_SETTINGS.ACCESS_TOKEN, tokens?.access_token);
+      //       storage.set(AUTH_SETTINGS.REFRESH_TOKEN, tokens?.refresh_token);
 
       return response.data;
     } catch (error) {
@@ -51,11 +68,11 @@ const authEmailLoginRequest = createAsyncThunk(
   },
 );
 
-const authEmailVerify2FARequest = createAsyncThunk(
-  'auth/emailVerify2FA',
-  async (data: AuthEmailVerify2FaRequest, {rejectWithValue}) => {
+const authResendCodeRequest = createAsyncThunk(
+  'auth/authResendCodeRequest',
+  async (data: AuthResendCodeRequest, {rejectWithValue}) => {
     try {
-      const response = await API.Auth.authEmailVerify2FA(data);
+      const response = await API.Auth.authResendCode(data);
 
       return response.data;
     } catch (error) {
@@ -65,12 +82,25 @@ const authEmailVerify2FARequest = createAsyncThunk(
   },
 );
 
-
-const authEmailResend2FACodeRequest = createAsyncThunk(
-  'auth/emailResend2FACode',
-  async (data: AuthEmailResend2FaCodeRequest, {rejectWithValue}) => {
+const authLoginRequest = createAsyncThunk(
+  'auth/authLoginRequest',
+  async (data: AuthLoginRequest, {rejectWithValue}) => {
     try {
-      const response = await API.Auth.authEmailResend2FACode(data);
+      const response = await API.Auth.authLogin(data);
+
+      return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authVerifyRequest = createAsyncThunk(
+  'auth/authVerifyRequest',
+  async (data: AuthVerifyRequest, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authVerify(data);
 
       return response.data;
     } catch (error) {
@@ -100,7 +130,7 @@ const authPasswordVerifyCodeRequest = createAsyncThunk(
     try {
       const response = await API.Auth.authPasswordVerifyCode(data);
 
-      return response.data;
+      return authPasswordVerifyCodeResponseScheme.parse(response.data);
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
@@ -143,36 +173,6 @@ const authAppleLoginRequest = createAsyncThunk(
       const response = await API.Auth.authAppleLogin(data);
 
       return response.data;
-    } catch (error) {
-      const appError = handleBaseError(error, false);
-      return rejectWithValue(appError);
-    }
-  },
-);
-
-const authPhoneSendCodeRequest = createAsyncThunk(
-  'auth/authPhoneSendCodeRequest',
-  async (data: AuthPhoneSendCodeRequest, {rejectWithValue}) => {
-    try {
-      const response = await API.Auth.authPhoneSendCode(data);
-
-      return authPhoneSendCodeResponseScheme.parse(response.data);
-    } catch (error) {
-      const appError = handleBaseError(error, false);
-      return rejectWithValue(appError);
-    }
-  },
-);
-
-const authPhoneVerifyCodeRequest = createAsyncThunk(
-  'auth/phoneVerifyCodeRequest',
-  async (data: AuthPhoneVerifyCodeRequest, {rejectWithValue}) => {
-    try {
-      const response = await API.Auth.authPhoneVerifyCode(data);
-      const tokens = authPhoneVerifyCodeResponseScheme.parse(response.data);
-      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, tokens?.tokens.accessToken);
-      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, tokens?.tokens.refreshToken);
-      return authPhoneVerifyCodeResponseScheme.parse(response.data);
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
@@ -267,16 +267,16 @@ const logout = createAsyncThunk('auth/logout', async (_, {dispatch}) => {
 
 export {
   authAppleLoginRequest,
-  authEmailLoginRequest,
-  authEmailRegisterRequest,
-  authEmailResend2FACodeRequest,
-  authEmailVerify2FARequest,
   authGoogleLoginRequest,
+  authLoginRequest,
   authPasswordForgotRequest,
   authPasswordResetRequest,
   authPasswordVerifyCodeRequest,
-  authPhoneSendCodeRequest,
-  authPhoneVerifyCodeRequest,
   authRefreshTokenRequest,
+  authRegisterCompleteRequest,
+  authRegisterInitRequest,
+  authRegisterVerifyRequest,
+  authResendCodeRequest,
+  authVerifyRequest,
   logout,
 };

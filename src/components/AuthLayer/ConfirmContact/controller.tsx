@@ -1,0 +1,77 @@
+import {useCallback, useState} from 'react';
+import {useFocusEffect} from '@react-navigation/core';
+import {unwrapResult} from '@reduxjs/toolkit';
+import {AuthResendCodeRequest} from 'api/types';
+import {useAppDispatch} from 'appRedux';
+import {authResendCodeRequest, authVerifyRequest} from 'appRedux/thunks';
+import {useTimeout} from 'hooks';
+import {useTranslation} from 'react-i18next';
+
+const useConfirmContactController = (params: {
+  cred: 'phone' | 'email';
+  value: string;
+  uid: string;
+}) => {
+  const dispatch = useAppDispatch();
+  const [code, setCode] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errorCode, setErrorCode] = useState('');
+const {t} = useTranslation(['signUp']);
+
+  const {isRunning, timeString, start, reset} = useTimeout();
+
+  useFocusEffect(
+    useCallback(() => {
+      start();
+    }, []),
+  );
+
+  const onConfirm = () => {
+    if (loading) {
+      return;
+    }
+
+    setLoading(true);
+    dispatch(authVerifyRequest({code, uid: params.uid}))
+      .then(unwrapResult)
+      .then(res => {
+
+        console.log('res',res);
+      })
+      .catch(err => {
+        console.log(err);
+        setErrorCode(t('error'));
+      })
+      .finally(() => setLoading(false));
+  };
+
+  const onResend = () => {
+    reset();
+    const data: AuthResendCodeRequest =
+      params.cred === 'phone'
+        ? {phoneNumber: params.value}
+        : {email: params.value};
+    dispatch(authResendCodeRequest(data))
+      .then(unwrapResult)
+      .then(res => {
+        start();
+      })
+      .catch(error => {
+        console.log(error);
+      });
+  };
+
+  return {
+    code,
+    errorCode,
+    isRunning,
+    loading,
+    onConfirm,
+    onResend,
+    setCode,
+    setLoading,
+    timeString,
+  };
+};
+
+export default useConfirmContactController;

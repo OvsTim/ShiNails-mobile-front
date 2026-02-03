@@ -1,37 +1,47 @@
 import {axiosApiInstance} from 'api/index.ts';
 import {
   AuthAppleLoginRequest,
-  AuthEmailLoginRequest,
-  AuthEmailRegisterRequest,
-  AuthEmailResend2FaCodeRequest,
-  AuthEmailVerify2FaRequest,
+  AuthRegisterVerifyRequest,
+  AuthRegisterInitRequest,
   AuthGoogleLoginRequest,
   AuthPasswordForgotRequest,
   AuthPasswordResetRequest,
   AuthPasswordVerifyCodeRequest,
-  AuthPhoneSendCodeRequest,
-  AuthPhoneSendCodeResponse,
-  AuthPhoneVerifyCodeRequest,
   AuthRefreshTokenRequest,
+  AuthRegisterCompleteRequest,
+  AuthResendCodeRequest,
+  AuthLoginRequest,
+  AuthVerifyRequest,
+  AuthRegisterVerifyResponse,
+  AuthLoginResponse,
+  AuthPasswordVerifyCodeResponse,
 } from 'api/types';
 
-const authEmailRegister = async (data: AuthEmailRegisterRequest) =>
-  axiosApiInstance.post('auth/email/register', data);
+const authRegisterInit = async (data: AuthRegisterInitRequest) =>
+  axiosApiInstance.post('auth/register/init', data);
 
-const authEmailLogin = async (data: AuthEmailLoginRequest) =>
-  axiosApiInstance.post('auth/email/login', data);
+const authRegisterVerify = async (data: AuthRegisterVerifyRequest) =>
+  axiosApiInstance.post('auth/register/verify', data);
 
-const authEmailVerify2FA = async (data: AuthEmailVerify2FaRequest) =>
-  axiosApiInstance.post('auth/email/verify-2fa', data);
+const authRegisterComplete = async (data: AuthRegisterCompleteRequest) =>
+  axiosApiInstance.post('auth/register/complete', data);
 
-const authEmailResend2FACode = async (data: AuthEmailResend2FaCodeRequest) =>
-  axiosApiInstance.post('auth/email/resend-2fa-code', data);
+const authResendCode = async (data: AuthResendCodeRequest) =>
+  axiosApiInstance.post('auth/resend-code', data);
+
+const authLogin = async (data: AuthLoginRequest) =>
+  axiosApiInstance.post<AuthLoginResponse>('auth/login', data);
+const authVerify = async (data: AuthVerifyRequest) =>
+  axiosApiInstance.post<AuthRegisterVerifyResponse>('auth/verify-2fa', data);
 
 const authPasswordForgot = async (data: AuthPasswordForgotRequest) =>
   axiosApiInstance.post('auth/password/forgot', data);
 
 const authPasswordVerifyCode = async (data: AuthPasswordVerifyCodeRequest) =>
-  axiosApiInstance.post('auth/password/verify-code', data);
+  axiosApiInstance.post<AuthPasswordVerifyCodeResponse>(
+    'auth/password/verify-code',
+    data,
+  );
 
 const authPasswordReset = async (data: AuthPasswordResetRequest) =>
   axiosApiInstance.post('auth/password/reset', data);
@@ -41,15 +51,6 @@ const authGoogleLogin = async (data: AuthGoogleLoginRequest) =>
 
 const authAppleLogin = async (data: AuthAppleLoginRequest) =>
   axiosApiInstance.post('auth/apple/login', data);
-
-const authPhoneSendCode = async (data: AuthPhoneSendCodeRequest) =>
-  axiosApiInstance.post<AuthPhoneSendCodeResponse>(
-    'auth/phone/send-code',
-    data,
-  );
-
-const authPhoneVerifyCode = async (data: AuthPhoneVerifyCodeRequest) =>
-  axiosApiInstance.post('auth/phone/verify-code', data);
 
 const authRefreshToken = async (data: AuthRefreshTokenRequest) =>
   axiosApiInstance.post('auth/refresh-token', data);
@@ -63,17 +64,17 @@ const signOut = async () =>
 
 export {
   authAppleLogin,
-  authEmailLogin,
-  authEmailRegister,
-  authEmailResend2FACode,
-  authEmailVerify2FA,
   authGoogleLogin,
+  authLogin,
   authPasswordForgot,
   authPasswordReset,
   authPasswordVerifyCode,
-  authPhoneSendCode,
-  authPhoneVerifyCode,
   authRefreshToken,
+  authRegisterComplete,
+  authRegisterInit,
+  authRegisterVerify,
+  authResendCode,
+  authVerify,
   refresh,
   signOut,
 };

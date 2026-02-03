@@ -1,11 +1,12 @@
 import {useCallback, useState} from 'react';
 import {useFocusEffect} from '@react-navigation/core';
+import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
+import {AuthPasswordVerifyCodeRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {authPasswordVerifyCodeRequest} from 'appRedux/thunks';
 import {useTimeout} from 'hooks';
 import {useTranslation} from 'react-i18next';
-import {useNavigation} from '@react-navigation/native';
 
 const useResetCodeController = (type: 'phone' | 'email', value: string) => {
   const dispatch = useAppDispatch();
@@ -13,7 +14,7 @@ const useResetCodeController = (type: 'phone' | 'email', value: string) => {
   const [code, setCode] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
-const navigation = useNavigation();
+  const navigation = useNavigation();
 
   const {timeString, start, stop, reset, isRunning} = useTimeout();
 
@@ -26,36 +27,20 @@ const navigation = useNavigation();
   const onConfirm = () => {
     setError('');
     setLoading(true);
-    if (type === 'phone') {
-      // dispatch(authPhoneSendCodeRequest({phoneNumber: registerPhone}))
-      //   .then(unwrapResult)
-      //   .then(res => {
-      //     console.log('res', res);
-      //     start();
-      //     // setSession(res.sessionInfo);
-      //     // pagerRef.current?.setPage(page + 1);
-      //   })
-      //   .catch(err => {
-      //     setError(t('signUp:error'));
-      //     console.log(err);
-      //   })
-      //   .finally(() => setLoading(false));
-    } else {
-      dispatch(authPasswordVerifyCodeRequest({code, email: value}))
-        .then(unwrapResult)
-        .then(res => {
-          console.log('res', res);
-          start();
-          // setSession(res.sessionInfo);
-          // pagerRef.current?.setPage(page + 1);
-        })
-        .catch(err => {
-          setError(t('signUp:error'));
-          console.log(err);
-          navigation.navigate('ResetNewPassword')
-        })
-        .finally(() => setLoading(false));
-    }
+    const data: AuthPasswordVerifyCodeRequest =
+      type === 'phone' ? {code, phoneNumber: value} : {code, email: value};
+
+    dispatch(authPasswordVerifyCodeRequest(data))
+      .then(unwrapResult)
+      .then(res => {
+        console.log('res', res);
+        navigation.navigate('ResetNewPassword', {resetToken: res.resetToken});
+      })
+      .catch(err => {
+        setError(t('signUp:error'));
+        console.log(err);
+      })
+      .finally(() => setLoading(false));
   };
 
   const onRepeat = () => {
