@@ -10,11 +10,13 @@ import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
 import Apple from '../../../assets/svg/Apple.tsx';
 import Google from '../../../assets/svg/Google.tsx';
+import useLoginController from 'AuthLayer/Login/controller.tsx';
 type Props = StaticScreenProps<undefined>;
 const Login: FC<Props> = () => {
   const {t} = useTranslation(['login']);
   const navigation = useNavigation();
   const {height: keyboardHeight} = useKeyboard();
+  const controller = useLoginController();
 
   return (
     <Wrapper style={styles.container}>
@@ -33,10 +35,14 @@ const Login: FC<Props> = () => {
               {t('login:loginSubtitle')}
             </Text>
             <TextInput
+              value={controller.login}
+              onChangeText={controller.setLogin}
               containerStyle={[styles.input, styles.mt16]}
               placeholder={t('login:phoneOrEmail')}
             />
             <TextInput
+              value={controller.password}
+              onChangeText={controller.setPassword}
               type={'password'}
               containerStyle={[styles.input, styles.mt16]}
               placeholder={t('login:password')}
@@ -48,10 +54,17 @@ const Login: FC<Props> = () => {
               </Text>
             </TouchableOpacity>
             <Button
+              disabled={!controller.login|| !controller.password}
+              loading={controller.loading}
               style={styles.skip}
               text={t('login:login')}
-              onPress={() => navigation.navigate('ConfirmContact')}
+              onPress={controller.onLoginPressed}
             />
+            {controller.error ? (
+              <Text font={'I12'} style={styles.errorText}>
+                {controller.error}
+              </Text>
+            ) : null}
             <View style={[styles.orRow, styles.mt16]}>
               <View style={styles.divider} />
               <Text style={styles.orText} font={'I14'}>
@@ -60,10 +73,10 @@ const Login: FC<Props> = () => {
               <View style={styles.divider} />
             </View>
             <View style={[styles.socialsRow, styles.mt16]}>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={controller.onGooglePressed}>
                 <Google />
               </TouchableOpacity>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={controller.onApplePressed}>
                 <Apple />
               </TouchableOpacity>
             </View>
@@ -71,9 +84,10 @@ const Login: FC<Props> = () => {
               <Text style={styles.alreadyText} font={'I14'}>
                 {t('login:dontHaveAccount')}
               </Text>
-              <TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('SignUpPager')}>
                 <Text style={styles.loginText} font={'I14'}>
-                  {t('login:login')}
+                  {t('login:register')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -97,6 +111,12 @@ const styles = StyleSheet.create((theme, rt) => ({
 
   blurInnerView: {
     alignItems: 'center',
+  },
+  errorText: {
+    color: theme.text.red,
+    marginTop: 16,
+    textAlign:'center',
+    paddingHorizontal:20,
   },
   blurView: {
     alignItems: 'center',

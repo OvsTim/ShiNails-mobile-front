@@ -14,6 +14,8 @@ import Login from 'AuthLayer/Login';
 import ResetPassword from 'AuthLayer/ResetPassword';
 import SignUpPager from 'AuthLayer/SignUpPager';
 import StartAuth from 'AuthLayer/StartAuth';
+import ResetCode from 'AuthLayer/ResetCode';
+import ResetNewPassword from 'AuthLayer/ResetNewPassword';
 import {BackButton} from 'common/components';
 import {useIsNotSignedIn, useIsSignedIn} from 'hooks';
 import {useIsNotPassedQuiz} from 'hooks/useIsNotPassedQuiz.ts';
@@ -102,6 +104,8 @@ const RootStack = createStackNavigator({
         Login,
         ResetPassword,
         ConfirmContact,
+        ResetCode,
+        ResetNewPassword,
       },
     },
     Quiz: {

@@ -5,6 +5,7 @@ import {
   authPhoneSendCodeRequest,
   authPhoneVerifyCodeRequest,
 } from 'appRedux/thunks';
+import {useTimeout} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import PagerView from 'react-native-pager-view';
 
@@ -28,6 +29,8 @@ const useSignUpPagerController = () => {
   const [session, setSession] = useState<string>('');
   const pagerRef = useRef<PagerView>(null);
 
+  const {timeString, reset, stop, start, isRunning} = useTimeout();
+
   const onCreateAccountPressed = () => {
     pagerRef.current?.setPage(page + 1);
   };
@@ -44,6 +47,7 @@ const useSignUpPagerController = () => {
         .then(unwrapResult)
         .then(res => {
           console.log('res', res);
+          start();
           setSession(res.sessionInfo);
           pagerRef.current?.setPage(page + 1);
         })
@@ -63,6 +67,25 @@ const useSignUpPagerController = () => {
       //     console.log(err);
       //   })
       //   .finally(() => setLoadingType(''));
+    }
+  };
+
+  const onResendCodePressed = () => {
+    reset();
+    if (creditalType === 'phone') {
+      dispatch(authPhoneSendCodeRequest({phoneNumber: registerPhone}))
+        .then(unwrapResult)
+        .then(res => {
+          console.log('res', res);
+          start();
+          setSession(res.sessionInfo);
+        })
+        .catch(err => {
+          setErrorCredentials(t('signUp:error'));
+          console.log(err);
+        })
+        .finally(() => setLoadingType(''));
+    } else {
     }
   };
 
@@ -92,7 +115,9 @@ const useSignUpPagerController = () => {
     errorCredentials,
     loadingType,
     onApplePressed,
+    onConfirmCodePressed,
     onCreateAccountPressed,
+    errorCode,
     onGooglePressed,
     onSendCodePressed,
     page,
@@ -102,17 +127,18 @@ const useSignUpPagerController = () => {
     registerName,
     registerPhone,
     repeatPassword,
-    onConfirmCodePressed,
     setConsentApply,
-    errorCode,
     setCreditalType,
+    isRunning,
     setPage,
+    onResendCodePressed,
     setPassword,
     setRegisterEmail,
     setRegisterName,
     setRegisterPhone,
     setRepeatPassword,
     setVerificationCode,
+    timeString,
     verificationCode,
   };
 };

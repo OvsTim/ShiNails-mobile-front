@@ -10,10 +10,11 @@ import {useKeyboard} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
-type Props = StaticScreenProps<undefined>;
-const ConfirmContact: FC<Props> = () => {
+type Props = StaticScreenProps<{cred: 'phone' | 'email'}>;
+const ConfirmContact: FC<Props> = ({route}: Props) => {
   const {t} = useTranslation(['confirmContact']);
   const navigation = useNavigation();
+  const {cred} = route.params;
   const {height: keyboardHeight} = useKeyboard();
   const dispatch = useAppDispatch();
   return (
@@ -27,10 +28,14 @@ const ConfirmContact: FC<Props> = () => {
           style={styles.blurView}>
           <View style={[styles.blurInnerView, {paddingBottom: keyboardHeight}]}>
             <Text style={styles.title} font={'I22Semibold'}>
-              {t('confirmContact:phoneTitle')}
+              {cred === 'phone'
+                ? t('confirmContact:phoneTitle')
+                : t('confirmContact:emailTitle')}
             </Text>
             <Text style={styles.subtitle} font={'I14'}>
-              {t('confirmContact:phoneSubtitle')}
+              {cred === 'phone'
+                ? t('confirmContact:phoneSubtitle')
+                : t('confirmContact:emailSubtitle')}
             </Text>
             <TextInput
               containerStyle={[styles.input, styles.mt16]}

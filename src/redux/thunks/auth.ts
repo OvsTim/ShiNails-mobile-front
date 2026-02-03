@@ -80,7 +80,7 @@ const authEmailResend2FACodeRequest = createAsyncThunk(
   },
 );
 
-const authPasswordFprgotRequest = createAsyncThunk(
+const authPasswordForgotRequest = createAsyncThunk(
   'auth/passwordForgotRequest',
   async (data: AuthPasswordForgotRequest, {rejectWithValue}) => {
     try {
@@ -272,7 +272,7 @@ export {
   authEmailResend2FACodeRequest,
   authEmailVerify2FARequest,
   authGoogleLoginRequest,
-  authPasswordFprgotRequest,
+  authPasswordForgotRequest,
   authPasswordResetRequest,
   authPasswordVerifyCodeRequest,
   authPhoneSendCodeRequest,

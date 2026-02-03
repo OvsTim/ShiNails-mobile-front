@@ -1,0 +1,58 @@
+import {useState} from 'react';
+import {useNavigation} from '@react-navigation/native';
+import {unwrapResult} from '@reduxjs/toolkit';
+import {useAppDispatch} from 'appRedux';
+import {authEmailLoginRequest} from 'appRedux/thunks';
+import {useTranslation} from 'react-i18next';
+import {validateEmail} from 'utils/textUtils.ts';
+
+const useLoginController = () => {
+  const dispatch = useAppDispatch();
+  const {t} = useTranslation(['login', 'signUp']);
+  const [login, setLogin] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>('');
+  const navigation = useNavigation();
+
+  const onLoginPressed = () => {
+    if (loading) {
+      return;
+    }
+
+    setError('');
+
+    if (validateEmail(login)) {
+      setLoading(true);
+      dispatch(authEmailLoginRequest({password, email: login}))
+        .then(unwrapResult)
+        .then(res => {
+          console.log('res', res);
+          navigation.navigate('ConfirmContact', {cred: 'email'});
+        })
+        .catch(err => {
+          setError(t('login:errorLogin'));
+          console.log(err);
+        })
+        .finally(() => setLoading(false));
+    }
+  };
+
+  const onGooglePressed = () => {};
+
+  const onApplePressed = () => {};
+
+  return {
+    error,
+    loading,
+    login,
+    onApplePressed,
+    onGooglePressed,
+    onLoginPressed,
+    password,
+    setLogin,
+    setPassword,
+  };
+};
+
+export default useLoginController;

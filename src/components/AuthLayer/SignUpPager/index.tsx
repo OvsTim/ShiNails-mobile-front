@@ -241,7 +241,7 @@ const SignUpPager: FC<Props> = () => {
                 />
                 <Button
                   onPress={controller.onConfirmCodePressed}
-                  disabled={controller.verificationCode.length<6}
+                  disabled={controller.verificationCode.length < 6}
                   loading={controller.loadingType === 'confirmCode'}
                   style={[styles.button, styles.mt10]}
                   text={t('signUp:confirm')}
@@ -251,16 +251,24 @@ const SignUpPager: FC<Props> = () => {
                     {controller.errorCode}
                   </Text>
                 ) : null}
-                <View style={[styles.alreadyRow, styles.mt16]}>
-                  <Text style={styles.alreadyText} font={'I14'}>
-                    {t('signUp:resendCodeIn')}
-                  </Text>
-                  <TouchableOpacity>
-                    <Text style={styles.loginText} font={'I14'}>
-                      {'0:59'}
+                {controller.isRunning ? (
+                  <View style={[styles.alreadyRow, styles.mt16]}>
+                    <Text style={styles.alreadyText} font={'I14'}>
+                      {t('signUp:resendCodeIn')}
                     </Text>
-                  </TouchableOpacity>
-                </View>
+                    <TouchableOpacity>
+                      <Text style={styles.loginText} font={'I14'}>
+                        {controller.timeString}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <Button
+                    text={t('signUp:resend')}
+                    style={[styles.button, styles.mt10]}
+                    onPress={controller.onResendCodePressed}
+                  />
+                )}
               </View>
             </BlurView>
           </View>

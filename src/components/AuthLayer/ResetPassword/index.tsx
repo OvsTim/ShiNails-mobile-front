@@ -3,16 +3,19 @@ import {ImageBackground, Platform, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
+import useResetPasswordController from 'AuthLayer/ResetPassword/controller.tsx';
 import {Button, Text, TextInput, Wrapper} from 'common/components';
 import {useKeyboard} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import {validateEmail} from 'utils/textUtils.ts';
 import images from '../../../assets/images';
 type Props = StaticScreenProps<undefined>;
 const ResetPassword: FC<Props> = () => {
   const {t} = useTranslation(['resetPassword']);
   const navigation = useNavigation();
   const {height: keyboardHeight} = useKeyboard();
+  const controller = useResetPasswordController();
 
   return (
     <Wrapper style={styles.container}>
@@ -31,25 +34,76 @@ const ResetPassword: FC<Props> = () => {
               {t('resetPassword:subtitle')}
             </Text>
             <View style={[styles.rowContactSelector, styles.mt16]}>
-              <TouchableOpacity>
-                <Text style={styles.phoneEmailActive} font={'I14'}>
+              <TouchableOpacity
+                onPress={() => controller.setCreditalType('phone')}>
+                <Text
+                  style={
+                    controller.creditalType === 'phone'
+                      ? styles.phoneEmailActive
+                      : styles.phoneEmailInactive
+                  }
+                  font={'I14'}>
                   {t('resetPassword:phone')}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity>
-                <Text style={styles.phoneEmailInactive} font={'I14'}>
+              <TouchableOpacity
+                onPress={() => controller.setCreditalType('email')}>
+                <Text
+                  style={
+                    controller.creditalType === 'email'
+                      ? styles.phoneEmailActive
+                      : styles.phoneEmailInactive
+                  }
+                  font={'I14'}>
                   {t('resetPassword:email')}
                 </Text>
               </TouchableOpacity>
             </View>
             <TextInput
+              textContentType={
+                controller.creditalType === 'phone'
+                  ? 'telephoneNumber'
+                  : 'emailAddress'
+              }
+              keyboardType={
+                controller.creditalType === 'phone'
+                  ? 'phone-pad'
+                  : 'email-address'
+              }
+              value={
+                controller.creditalType === 'phone'
+                  ? controller.resetPhone
+                  : controller.resetEmail
+              }
+              onChangeText={
+                controller.creditalType === 'phone'
+                  ? controller.setResetPhone
+                  : controller.setResetEmail
+              }
               containerStyle={[styles.input, styles.mt16]}
-              placeholder={t('resetPassword:confirmPhone')}
+              placeholder={
+                controller.creditalType === 'phone'
+                  ? t('resetPassword:confirmPhone')
+                  : t('resetPassword:confirmEmail')
+              }
             />
             <Button
+              onPress={controller.onResetPressed}
+              disabled={
+                (controller.creditalType === 'phone' &&
+                  !controller.resetPhone) ||
+                (controller.creditalType === 'email' &&
+                  !validateEmail(controller.resetEmail))
+              }
+              loading={controller.loading}
               style={[styles.skip, styles.mt10]}
               text={t('resetPassword:resetPassword')}
             />
+            {controller.error ? (
+              <Text font={'I12'} style={styles.errorText}>
+                {controller.error}
+              </Text>
+            ) : null}
             <TouchableOpacity
               style={styles.bottomBtn}
               onPress={() => navigation.goBack()}>
@@ -89,6 +143,12 @@ const styles = StyleSheet.create((theme, rt) => {
     },
     bottomText: {
       color: theme.background.white,
+    },
+    errorText: {
+      color: theme.text.red,
+      marginTop: 16,
+      textAlign:'center',
+      paddingHorizontal:20,
     },
     container: {
       flex: 1,
