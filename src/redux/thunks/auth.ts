@@ -216,7 +216,6 @@ const authLogoutRequest = createAsyncThunk(
       storage.remove(AUTH_SETTINGS.ACCESS_TOKEN);
       storage.remove(AUTH_SETTINGS.REFRESH_TOKEN);
       await store.dispatch(reset());
-      await store.dispatch(reset());
 
       return response.data;
     } catch (error) {

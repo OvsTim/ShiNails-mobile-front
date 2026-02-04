@@ -58,9 +58,9 @@ const dataSlice = createSlice({
       state.isAuthenticated = true;
     });
 
-    builder.addCase(authLogoutRequest.fulfilled, (state, action) => {
-      state.user = action.payload.user;
-      state.isAuthenticated = true;
+    builder.addCase(authLogoutRequest.fulfilled, state => {
+      state.user = undefined;
+      state.isAuthenticated = false;
     });
     builder.addCase(fetchPostsList.fulfilled, (state, action) => {
       state.posts = action.payload;
