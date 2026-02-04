@@ -29,22 +29,22 @@ const useResetPasswordController = () => {
         ? {phoneNumber: resetPhone}
         : {email: resetEmail};
 
-    if (creditalType === 'email') {
-      dispatch(authPasswordForgotRequest(data))
-        .then(unwrapResult)
-        .then(res => {
-          console.log('res', res);
+    dispatch(authPasswordForgotRequest(data))
+      .then(unwrapResult)
+      .then(res => {
+        console.log('res', res);
+        if (creditalType) {
           navigation.navigate('ResetCode', {
             type: creditalType,
             value: creditalType === 'email' ? resetEmail : resetPhone,
           });
-        })
-        .catch(err => {
-          console.log(err);
-          setError(t('signUp:error'));
-        })
-        .finally(() => setLoading(false));
-    }
+        }
+      })
+      .catch(err => {
+        console.log(err);
+        setError(t('signUp:error'));
+      })
+      .finally(() => setLoading(false));
   };
 
   return {

@@ -9,14 +9,16 @@ import {useKeyboard} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
-import useResetNewPasswordController from 'AuthLayer/ResetNewPassword/controller.tsx';
 
 type Props = StaticScreenProps<{type: 'phone' | 'email'; value: string}>;
-const ResetCode: FC<Props> = ({route}:Props) => {
+const ResetCode: FC<Props> = ({route}: Props) => {
   const {t} = useTranslation(['signUp']);
   const navigation = useNavigation();
   const {height: keyboardHeight} = useKeyboard();
-  const controller = useResetCodeController();
+  const controller = useResetCodeController(
+    route.params.type,
+    route.params.value,
+  );
 
   return (
     <Wrapper style={styles.container}>
@@ -82,7 +84,6 @@ const ResetCode: FC<Props> = ({route}:Props) => {
 export default ResetCode;
 const styles = StyleSheet.create((theme, rt) => {
   return {
-    alreadyText: {color: theme.background.white, opacity: 0.54},
     alreadyRow: {
       alignItems: 'center',
       flexDirection: 'row',
@@ -90,11 +91,9 @@ const styles = StyleSheet.create((theme, rt) => {
       marginBottom:
         Platform.OS === 'ios' ? rt.insets.bottom + 32 : rt.insets.bottom + 16,
     },
+    alreadyText: {color: theme.background.white, opacity: 0.54},
     blurInnerView: {
       alignItems: 'center',
-    },
-    button: {
-      width: rt.screen.width - 32,
     },
     blurView: {
       alignItems: 'center',
@@ -114,6 +113,9 @@ const styles = StyleSheet.create((theme, rt) => {
     },
     bottomText: {
       color: theme.background.white,
+    },
+    button: {
+      width: rt.screen.width - 32,
     },
     container: {
       flex: 1,
