@@ -1,7 +1,15 @@
-import {FC} from 'react';
-import {I18nManager, TouchableOpacity, View} from 'react-native';
+import {FC, useCallback, useState} from 'react';
+import {
+  I18nManager,
+  RefreshControl,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
+import {useAppDispatch, useAppSelector} from 'appRedux';
 import storage, {APP_SETTINGS} from 'appRedux/storage';
+import {authLogoutRequest, authMeRequest} from 'appRedux/thunks';
 import {Text} from 'common/components';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
@@ -17,11 +25,18 @@ import Location from '../../../assets/svg/Location.tsx';
 import NotificationIcon from '../../../assets/svg/NotificationIcon.tsx';
 import Sun from '../../../assets/svg/Sun.tsx';
 import Time from '../../../assets/svg/Time.tsx';
-import {useAppDispatch} from 'appRedux';
-import {authLogoutRequest} from 'appRedux/thunks';
+import {useFocusEffect} from '@react-navigation/native';
 const Profile: FC<BottomTabScreenProps<{}>> = () => {
   const {t, i18n} = useTranslation(['profile']);
   const dispatch = useAppDispatch();
+  const [refreshing, setRefreshing] = useState(false);
+  const user = useAppSelector(state => state.data.user);
+
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(authMeRequest());
+    }, [])
+  );
 
   const changeLang = () => {
     if (i18n.language === 'en') {
@@ -41,9 +56,18 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
     }
   };
 
-  const logout = ()=>{
-    dispatch(authLogoutRequest())
-  }
+  const logout = () => {
+    dispatch(authLogoutRequest());
+  };
+
+  const onRefresh = () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    dispatch(authMeRequest())
+      .then(_ => {})
+      .catch(er => console.log(er))
+      .finally(() => setRefreshing(false));
+  };
 
   const renderHeader = () => {
     return (
@@ -75,25 +99,37 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
       <TouchableOpacity style={styles.userCard}>
         <View style={styles.usernameRow}>
           <Text style={styles.userTitle} font={'I14Semibold'}>
-            {'Maria'}
+            {user?.name || ''}
           </Text>
           <ChewroneLeftWhite style={styles.arrowUserCard} />
         </View>
-        <Text style={styles.userSubtitle} font={'I12'}>
-          {'maria@gmail.com'}
-        </Text>
-        <Text style={styles.userSubtitle} font={'I12'}>
-          {'+966552324020'}
-        </Text>
+        {user?.email ? (
+          <Text style={styles.userSubtitle} font={'I12'}>
+            {user.email || ''}
+          </Text>
+        ) : null}
+        {user?.phoneNumber ? (
+          <Text style={styles.userSubtitle} font={'I12'}>
+            {user.phoneNumber || ''}
+          </Text>
+        ) : null}
       </TouchableOpacity>
     );
   };
 
   return (
     <>
-      <View style={styles.container}>
+      <ScrollView
+        refreshControl={
+          <RefreshControl
+            progressViewOffset={100}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+          />
+        }
+        contentContainerStyle={styles.container}>
         {renderHeader()}
-        {renderUserCard()}
+        {user && user.id ? renderUserCard() : null}
         {renderMenuItem(<Time />, t('profile:visitHistory'))}
         {renderMenuItem(<Card />, t('profile:paymentMethods'))}
         {renderMenuItem(<Location />, t('profile:yourAddress'))}
@@ -107,7 +143,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
         <Text font={'I12'}>
           {t('profile:version') + ': ' + getReadableVersion()}
         </Text>
-      </View>
+      </ScrollView>
       <TabHint index={2} />
     </>
   );
@@ -196,8 +232,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  versionTxt:{
-    color:theme.text.brownGrey,
+  versionTxt: {
+    color: theme.text.brownGrey,
   },
   welcome: {
     color: theme.text.green,

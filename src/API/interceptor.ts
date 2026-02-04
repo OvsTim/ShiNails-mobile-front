@@ -145,7 +145,7 @@ const setupInterceptors = () => {
             : ''
         }`,
       );
-      apiLog.warn('response error data',error.response?.data);
+      apiLog.warn('response error data', error.response?.data);
       if (
         errorCode === 401 &&
         !(
@@ -154,8 +154,7 @@ const setupInterceptors = () => {
           error?.config?.isLogout
         )
       ) {
-        // return handleUnauthorizedError(error);
-        return Promise.reject(error);
+        return handleUnauthorizedError(error);
       }
 
       return Promise.reject(error);

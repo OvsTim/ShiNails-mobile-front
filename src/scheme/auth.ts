@@ -107,6 +107,10 @@ const authRegisterVerifyCodeResponseScheme = z.object({
   }),
   user: userResponseScheme,
 });
+const authMeResponseScheme = z.object({
+  success: z.boolean(),
+  user: userResponseScheme,
+});
 
 const authPhoneSendCodeResponseScheme = z.object({
   sessionInfo: z.string(),
@@ -122,6 +126,7 @@ const authRefreshTokenSchemeResponse = z.object({
 });
 
 export {
+  authMeResponseScheme,
   authRefreshTokenSchemeResponse,
   authLoginResponseScheme,
   authVerifyRequestScheme,

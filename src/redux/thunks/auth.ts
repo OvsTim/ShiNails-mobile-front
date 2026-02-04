@@ -15,10 +15,12 @@ import {
   AuthVerifyRequest,
 } from 'api/types';
 import {
+  authMeResponseScheme,
   authPasswordVerifyCodeResponseScheme,
   authRefreshTokenSchemeResponse,
   authRegisterVerifyCodeResponseScheme,
   authRegisterVerifyResponseScheme,
+  userResponseScheme,
 } from 'scheme/auth.ts';
 import {handleBaseError} from 'utils/handler';
 import {thunkLog} from 'utils/logging';
@@ -151,6 +153,19 @@ const authPasswordResetRequest = createAsyncThunk(
       const response = await API.Auth.authPasswordReset(data);
 
       return response.data;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authMeRequest = createAsyncThunk(
+  'auth/authMeRequest',
+  async (_, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authMe();
+      return authMeResponseScheme.parse(response.data);
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
@@ -297,6 +312,7 @@ const logout = createAsyncThunk('auth/logout', async (_, {dispatch}) => {
 });
 
 export {
+  authMeRequest,
   authLogoutRequest,
   authAppleLoginRequest,
   authGoogleLoginRequest,

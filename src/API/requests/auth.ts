@@ -16,6 +16,8 @@ import {
   AuthLoginResponse,
   AuthPasswordVerifyCodeResponse,
   AuthRegisterVerifyCodeResponse,
+  User,
+  AuthMeResponse,
 } from 'api/types';
 
 const authRegisterInit = async (data: AuthRegisterInitRequest) =>
@@ -72,10 +74,14 @@ const authRefreshToken = async (data: AuthRefreshTokenRequest) =>
 const authLogout = async () =>
   axiosApiInstance.post('auth/logout', {}, {isLogout: true});
 
+const authMe = async () =>
+  axiosApiInstance.get<AuthMeResponse>('auth/me');
+
 const signOut = async () =>
   new Promise<void>(resolve => setTimeout(resolve, 1000));
 
 export {
+  authMe,
   authLogout,
   authAppleLogin,
   authGoogleLogin,

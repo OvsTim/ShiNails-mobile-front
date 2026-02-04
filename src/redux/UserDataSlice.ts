@@ -4,6 +4,7 @@ import {
   authAppleLoginRequest,
   authGoogleLoginRequest,
   authLogoutRequest,
+  authMeRequest,
   authRegisterCompleteRequest,
   authVerifyRequest,
   fetchPostsList,
@@ -61,6 +62,9 @@ const dataSlice = createSlice({
     builder.addCase(authLogoutRequest.fulfilled, state => {
       state.user = undefined;
       state.isAuthenticated = false;
+    });
+    builder.addCase(authMeRequest.fulfilled, (state, action) => {
+      state.user = action.payload.user;
     });
     builder.addCase(fetchPostsList.fulfilled, (state, action) => {
       state.posts = action.payload;
