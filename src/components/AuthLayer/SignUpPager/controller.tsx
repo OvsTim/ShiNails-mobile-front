@@ -1,4 +1,5 @@
 import {useRef, useState} from 'react';
+import {Platform} from 'react-native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {AuthRegisterInitRequest, AuthRegisterVerifyRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
@@ -19,7 +20,6 @@ import {
   googleInit,
   googleLogin,
 } from 'utils/socials.ts';
-import {Platform} from 'react-native';
 
 type LoadingType = 'getCode' | 'confirmCode' | 'setPassword' | '';
 type CreditalType = 'phone' | 'email';
@@ -52,13 +52,12 @@ const useSignUpPagerController = () => {
     googleInit();
     googleLogin()
       .then(res => {
-        if (res.idToken)
-        {
-          dispatch(authGoogleLoginRequest({idToken:res.idToken}))
+        if (res.idToken) {
+          dispatch(authGoogleLoginRequest({idToken: res.idToken}))
             .then(unwrapResult)
-            .then(res=>{
+            .then(res => {
               console.log('res', res);
-            })
+            });
         }
       })
       .catch(error => {
@@ -67,13 +66,11 @@ const useSignUpPagerController = () => {
   };
 
   const onApplePressed = () => {
-    if (Platform.OS === 'android'){
-      appleLoginAndroid()
+    if (Platform.OS === 'android') {
+      appleLoginAndroid();
+    } else if (Platform.OS === 'ios') {
+      appleLoginiOS();
     }
-    else if (Platform.OS === 'ios'){
-      appleLoginiOS()
-    }
-
   };
 
   const onSendCodePressed = () => {

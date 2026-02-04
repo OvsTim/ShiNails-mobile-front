@@ -26,7 +26,8 @@ export default {
     Main: 'Главный экран',
   },
   start: {
-    title: 'تم إنشاء هذا التطبيق بعناية تامة ليمنحك تجربة استثنائية من الراحة والرفاهية.',
+    title:
+      'تم إنشاء هذا التطبيق بعناية تامة ليمنحك تجربة استثنائية من الراحة والرفاهية.',
     subtitle:
       'نقدّم لك خدمات شي في منزلك، في الوقت الذي تختارينه، مع نخبة من الأخصائيات، واهتمام دقيق بكل تفصيلة — لتنعمي بالاسترخاء الذي تستحقينه.',
     continue: 'متابعة',
@@ -101,10 +102,9 @@ export default {
     completeRegistration: 'أكمل التسجيل',
     errorPassword: 'هذه الكلمة المرور لا تلبي المعايير المطلوبة',
     passwordRules: '8 أحرف، 1 رقم، 1 رمز !&؟',
-    error:'يرجى مراجعة الحقول المميزة وحاول مرة أخرى',
-    resend:'إعادة الإرسال',
-    saveAndLogin:'احفظ وسجل الدخول',
-
+    error: 'يرجى مراجعة الحقول المميزة وحاول مرة أخرى',
+    resend: 'إعادة الإرسال',
+    saveAndLogin: 'احفظ وسجل الدخول',
   },
   login: {
     loginTitle: 'دخول',
@@ -189,18 +189,18 @@ export default {
     supportTitle: 'هل لديك سؤال أو طلب خاص؟',
     supportSubtitle: 'لا تترددي في مراسلتنا — كل طلب يُقابل بعناية واهتمام',
   },
-  profile:{
+  profile: {
     welcome: 'مرحبًا ماريا!',
-    goodMorning:'مرحبًا ماريا!',
-    signTitle:'سجّل الدخول أو أنشئ حسابًا',
-    signSubtitle:'لإدارة زياراتك وتفضيلاتك وإعداداتك',
-    createAccount:'إنشاء حساب',
-    version:'الإصدار',
-    visitHistory:'زيارة التاريخ',
-    paymentMethods:'طرق الدفع',
-    yourAddress:'عنوانك',
-    notifications:'عنوانك',
-    giftCards:'بطاقات الهدايا',
-    logOut:'تسجيل الخروج',
+    goodMorning: 'مرحبًا ماريا!',
+    signTitle: 'سجّل الدخول أو أنشئ حسابًا',
+    signSubtitle: 'لإدارة زياراتك وتفضيلاتك وإعداداتك',
+    createAccount: 'إنشاء حساب',
+    version: 'الإصدار',
+    visitHistory: 'زيارة التاريخ',
+    paymentMethods: 'طرق الدفع',
+    yourAddress: 'عنوانك',
+    notifications: 'عنوانك',
+    giftCards: 'بطاقات الهدايا',
+    logOut: 'تسجيل الخروج',
   },
 };

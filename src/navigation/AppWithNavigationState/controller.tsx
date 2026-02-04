@@ -3,11 +3,11 @@ import SplashScreen from '@nfsmonstr/react-native-splash-screen';
 import {getCrashlytics} from '@react-native-firebase/crashlytics';
 import {useNavigationContainerRef} from '@react-navigation/native';
 import {APP_SETTINGS} from 'appRedux/storage';
+import {useFirebase} from 'navigation/AppWithNavigationState/hooks/useFirebase.ts';
 import {RootStackParamList} from 'navigation/Navigator';
 import {SystemBarsProps} from 'react-native-edge-to-edge';
 import {useMMKVString} from 'react-native-mmkv';
 import {MMMKVString} from 'types/index';
-import {useFirebase} from 'navigation/AppWithNavigationState/hooks/useFirebase.ts';
 
 const crashlytics = getCrashlytics();
 

@@ -28,7 +28,6 @@ const initialState = {
   posts: [],
 } as dataState;
 
-
 const initialStateLogout = {
   isAuthenticated: false,
   isPassedOnboarding: true,
@@ -84,7 +83,7 @@ const dataSlice = createSlice({
     setPassedOnboarding(state, action: PayloadAction<boolean>) {
       state.isPassedOnboarding = action.payload;
 
-      console.log('STATE',state)
+      console.log('STATE', state);
     },
     setPassedQuiz(state, action: PayloadAction<boolean>) {
       state.isPassedQuiz = action.payload;

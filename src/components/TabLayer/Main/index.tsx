@@ -56,10 +56,14 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
           <Button text="Request permission" onPress={handleRequestPermission} />
           <Button text="Add event to calendar" onPress={handleAddEvent} />
           {permissionStatus ? (
-            <Text font={'I14'} style={styles.status}>{permissionStatus}</Text>
+            <Text font={'I14'} style={styles.status}>
+              {permissionStatus}
+            </Text>
           ) : null}
           {addResult ? (
-            <Text font={'I14'} style={styles.status}>{addResult}</Text>
+            <Text font={'I14'} style={styles.status}>
+              {addResult}
+            </Text>
           ) : null}
         </View>
       </View>
@@ -71,14 +75,14 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
 export default Main;
 
 const styles = StyleSheet.create((theme, rt) => ({
+  calendarSection: {
+    alignItems: 'center',
+    marginTop: 24,
+  },
   container: {
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
-  },
-  calendarSection: {
-    alignItems: 'center',
-    marginTop: 24,
   },
   status: {
     marginTop: 8,

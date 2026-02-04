@@ -88,8 +88,8 @@ export default {
     errorPassword: 'This password doesn’t meet the required criteria',
     passwordRules: '8 letters, 1 number, 1 symbol !&?',
     error: 'Please review the highlighted fields and try again',
-    resend:'Resend',
-    saveAndLogin:'Save and log in',
+    resend: 'Resend',
+    saveAndLogin: 'Save and log in',
   },
   login: {
     loginTitle: 'Log In',

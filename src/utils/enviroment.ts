@@ -1,5 +1,4 @@
 import storage, {APP_SETTINGS} from 'appRedux/storage';
-import {colors} from 'assets';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ru';
 import 'dayjs/locale/ar';
@@ -7,7 +6,6 @@ import calendar from 'dayjs/plugin/calendar';
 import duration from 'dayjs/plugin/duration';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
-import {UnistylesRuntime} from 'react-native-unistyles';
 import NativeRNConfig from '../../specs/NativeRNConfig';
 
 dayjs.extend(duration);
@@ -44,8 +42,8 @@ const updateTheme = (theme: 'light' | 'dark') => {
 
   // setImmediate(() => {
   //   UnistylesRuntime.setRootViewBackgroundColor(
-      // isDark ? colors.background.primary : colors.background.primary,
-    // );
+  // isDark ? colors.background.primary : colors.background.primary,
+  // );
   // });
 };
 

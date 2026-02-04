@@ -16,7 +16,7 @@ const useConfirmContactController = (params: {
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorCode, setErrorCode] = useState('');
-const {t} = useTranslation(['signUp']);
+  const {t} = useTranslation(['signUp']);
 
   const {isRunning, timeString, start, reset} = useTimeout();
 
@@ -35,8 +35,7 @@ const {t} = useTranslation(['signUp']);
     dispatch(authVerifyRequest({code, uid: params.uid}))
       .then(unwrapResult)
       .then(res => {
-
-        console.log('res',res);
+        console.log('res', res);
       })
       .catch(err => {
         console.log(err);

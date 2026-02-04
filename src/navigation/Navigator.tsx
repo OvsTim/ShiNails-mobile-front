@@ -11,11 +11,11 @@ import {fonts} from 'assets';
 import Auth from 'AuthLayer/Auth';
 import ConfirmContact from 'AuthLayer/ConfirmContact';
 import Login from 'AuthLayer/Login';
+import ResetCode from 'AuthLayer/ResetCode';
+import ResetNewPassword from 'AuthLayer/ResetNewPassword';
 import ResetPassword from 'AuthLayer/ResetPassword';
 import SignUpPager from 'AuthLayer/SignUpPager';
 import StartAuth from 'AuthLayer/StartAuth';
-import ResetCode from 'AuthLayer/ResetCode';
-import ResetNewPassword from 'AuthLayer/ResetNewPassword';
 import {BackButton} from 'common/components';
 import {useIsNotSignedIn, useIsSignedIn} from 'hooks';
 import {useIsNotPassedQuiz} from 'hooks/useIsNotPassedQuiz.ts';
@@ -67,7 +67,7 @@ const TabStack = createBottomTabNavigator({
 const RootStack = createStackNavigator({
   groups: {
     LoggedIn: {
-      if: useIsSignedIn,
+      if: () => Boolean(useIsSignedIn()),
       screenOptions: ({route}) => ({
         headerShown: false,
         // ...sharedHederOptions,
@@ -82,7 +82,7 @@ const RootStack = createStackNavigator({
       },
     },
     Start: {
-      if: useIsNotPassOnboarding,
+      if: () => Boolean(useIsNotPassOnboarding()),
       screenOptions: {headerShown: false},
       screens: {
         /* eslint-disable sort-keys-plus/sort-keys */
@@ -92,7 +92,7 @@ const RootStack = createStackNavigator({
       },
     },
     AuthLayer: {
-      if: useIsNotSignedIn,
+      if: () => Boolean(useIsNotSignedIn()),
       screenOptions: ({route}) => ({
         ...sharedHederOptions,
         headerShown: false,
@@ -109,7 +109,7 @@ const RootStack = createStackNavigator({
       },
     },
     Quiz: {
-      if: useIsNotPassedQuiz,
+      if: () => Boolean(useIsNotPassedQuiz()),
       screenOptions: ({route}) => ({
         ...sharedHederOptions,
         headerShown: false,
@@ -124,8 +124,21 @@ const RootStack = createStackNavigator({
   },
 });
 
-type RootStackParamList = StaticParamList<typeof RootStack>;
+type InferredRootParamList = StaticParamList<typeof RootStack>;
 type TabStackParamList = StaticParamList<typeof TabStack>;
+
+// Explicit param types for screens that have params (static inference can fail for grouped screens)
+type RootStackScreenParams = {
+  ConfirmContact: {cred: 'phone' | 'email'; value: string; uid: string};
+  ResetCode: {type: 'phone' | 'email'; value: string};
+  ResetNewPassword: {resetToken: string};
+};
+
+type RootStackParamList = Omit<
+  InferredRootParamList,
+  keyof RootStackScreenParams
+> &
+  RootStackScreenParams;
 
 declare global {
   namespace ReactNavigation {

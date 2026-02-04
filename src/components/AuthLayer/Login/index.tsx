@@ -3,6 +3,7 @@ import {ImageBackground, Platform, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
+import useLoginController from 'AuthLayer/Login/controller.tsx';
 import {Button, Text, TextInput, Wrapper} from 'common/components';
 import {useKeyboard} from 'hooks';
 import {useTranslation} from 'react-i18next';
@@ -10,7 +11,6 @@ import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
 import Apple from '../../../assets/svg/Apple.tsx';
 import Google from '../../../assets/svg/Google.tsx';
-import useLoginController from 'AuthLayer/Login/controller.tsx';
 type Props = StaticScreenProps<undefined>;
 const Login: FC<Props> = () => {
   const {t} = useTranslation(['login']);
@@ -54,7 +54,7 @@ const Login: FC<Props> = () => {
               </Text>
             </TouchableOpacity>
             <Button
-              disabled={!controller.login|| !controller.password}
+              disabled={!controller.login || !controller.password}
               loading={controller.loading}
               style={styles.skip}
               text={t('login:login')}
@@ -112,12 +112,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   blurInnerView: {
     alignItems: 'center',
   },
-  errorText: {
-    color: theme.text.red,
-    marginTop: 16,
-    textAlign:'center',
-    paddingHorizontal:20,
-  },
   blurView: {
     alignItems: 'center',
     borderTopEndRadius: 20,
@@ -140,6 +134,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     height: 1,
     opacity: 0.08,
     width: rt.screen.width / 2 - 40,
+  },
+  errorText: {
+    color: theme.text.red,
+    marginTop: 16,
+    paddingHorizontal: 20,
+    textAlign: 'center',
   },
   forgotText: {
     color: theme.background.white,

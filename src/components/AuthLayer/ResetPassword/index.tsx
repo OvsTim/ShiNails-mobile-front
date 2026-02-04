@@ -144,12 +144,6 @@ const styles = StyleSheet.create((theme, rt) => {
     bottomText: {
       color: theme.background.white,
     },
-    errorText: {
-      color: theme.text.red,
-      marginTop: 16,
-      textAlign:'center',
-      paddingHorizontal:20,
-    },
     container: {
       flex: 1,
       justifyContent: 'flex-end',
@@ -162,6 +156,12 @@ const styles = StyleSheet.create((theme, rt) => {
       height: 1,
       opacity: 0.08,
       width: rt.screen.width / 2 - 40,
+    },
+    errorText: {
+      color: theme.text.red,
+      marginTop: 16,
+      paddingHorizontal: 20,
+      textAlign: 'center',
     },
     forgotText: {
       color: theme.background.white,

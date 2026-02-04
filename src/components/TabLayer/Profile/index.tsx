@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
+import {useFocusEffect} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import storage, {APP_SETTINGS} from 'appRedux/storage';
 import {authLogoutRequest, authMeRequest} from 'appRedux/thunks';
@@ -25,7 +26,6 @@ import Location from '../../../assets/svg/Location.tsx';
 import NotificationIcon from '../../../assets/svg/NotificationIcon.tsx';
 import Sun from '../../../assets/svg/Sun.tsx';
 import Time from '../../../assets/svg/Time.tsx';
-import {useFocusEffect} from '@react-navigation/native';
 const Profile: FC<BottomTabScreenProps<{}>> = () => {
   const {t, i18n} = useTranslation(['profile']);
   const dispatch = useAppDispatch();
@@ -35,7 +35,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
   useFocusEffect(
     useCallback(() => {
       dispatch(authMeRequest());
-    }, [])
+    }, []),
   );
 
   const changeLang = () => {

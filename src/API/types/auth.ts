@@ -56,20 +56,19 @@ type AuthPasswordVerifyCodeResponse = z.infer<
 type User = z.infer<typeof userResponseScheme>;
 type AuthMeResponse = z.infer<typeof authMeResponseScheme>;
 
-
 export type {
-  AuthMeResponse,
-  User,
   AuthAppleLoginRequest,
   AuthGoogleLoginRequest,
   AuthLoginRequest,
   AuthLoginResponse,
+  AuthMeResponse,
   AuthPasswordForgotRequest,
   AuthPasswordResetRequest,
   AuthPasswordVerifyCodeRequest,
   AuthPasswordVerifyCodeResponse,
   AuthRefreshTokenRequest,
   AuthRegisterCompleteRequest,
+  User,
   AuthRegisterInitRequest,
   AuthRegisterVerifyCodeResponse,
   AuthRegisterVerifyRequest,

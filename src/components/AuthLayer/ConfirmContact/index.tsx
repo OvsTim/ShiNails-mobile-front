@@ -10,7 +10,11 @@ import {useKeyboard} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
-type Props = StaticScreenProps<{cred: 'phone' | 'email'; value: string,uid:string}>;
+type Props = StaticScreenProps<{
+  cred: 'phone' | 'email';
+  value: string;
+  uid: string;
+}>;
 const ConfirmContact: FC<Props> = ({route}: Props) => {
   const {t} = useTranslation(['confirmContact', 'signUp']);
   const navigation = useNavigation();
@@ -74,7 +78,7 @@ const ConfirmContact: FC<Props> = ({route}: Props) => {
             ) : (
               <Button
                 text={t('signUp:resend')}
-                style={[styles.button, styles.mt10,styles.resentBtn]}
+                style={[styles.button, styles.mt10, styles.resentBtn]}
                 onPress={controller.onResend}
               />
             )}
@@ -94,15 +98,11 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginBottom:
       Platform.OS === 'ios' ? rt.insets.bottom + 32 : rt.insets.bottom + 16,
   },
-  resentBtn:{
-    marginBottom:
-      Platform.OS === 'ios' ? rt.insets.bottom + 32 : rt.insets.bottom + 16,
-  },
   alreadyText: {color: theme.background.white, opacity: 0.54},
-
   blurInnerView: {
     alignItems: 'center',
   },
+
   blurView: {
     alignItems: 'center',
     borderTopEndRadius: 20,
@@ -139,9 +139,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     color: theme.background.white,
     paddingVertical: 16,
   },
-
   input: {
     marginHorizontal: 16,
+  },
+
+  resentBtn:{
+    marginBottom:
+      Platform.OS === 'ios' ? rt.insets.bottom + 32 : rt.insets.bottom + 16,
   },
   loginText: {color: theme.background.white},
 

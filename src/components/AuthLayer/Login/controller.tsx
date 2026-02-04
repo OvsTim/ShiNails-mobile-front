@@ -1,14 +1,19 @@
 import {useState} from 'react';
+import {Platform} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {AuthLoginRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {authGoogleLoginRequest, authLoginRequest} from 'appRedux/thunks';
 import {useTranslation} from 'react-i18next';
-import {validateEmail} from 'utils/textUtils.ts';
-import {appleLoginAndroid, appleLoginiOS, googleInit, googleLogin} from 'utils/socials.ts';
 import {screenLog} from 'utils/logging';
-import {Platform} from 'react-native';
+import {
+  appleLoginAndroid,
+  appleLoginiOS,
+  googleInit,
+  googleLogin,
+} from 'utils/socials.ts';
+import {validateEmail} from 'utils/textUtils.ts';
 
 const useLoginController = () => {
   const dispatch = useAppDispatch();
@@ -38,8 +43,8 @@ const useLoginController = () => {
         console.log('res', res);
         navigation.navigate('ConfirmContact', {
           cred: validateEmail(login) ? 'email' : 'phone',
-          value:login,
-          uid:res.uid,
+          uid: res.uid,
+          value: login,
         });
       })
       .catch(err => {
@@ -53,13 +58,12 @@ const useLoginController = () => {
     googleInit();
     googleLogin()
       .then(res => {
-        if (res.idToken)
-        {
-          dispatch(authGoogleLoginRequest({idToken:res.idToken}))
+        if (res.idToken) {
+          dispatch(authGoogleLoginRequest({idToken: res.idToken}))
             .then(unwrapResult)
-            .then(res=>{
+            .then(res => {
               console.log('res', res);
-            })
+            });
         }
       })
       .catch(error => {
@@ -73,7 +77,7 @@ const useLoginController = () => {
     } else if (Platform.OS === 'ios') {
       appleLoginiOS();
     }
-  }
+  };
 
   return {
     error,

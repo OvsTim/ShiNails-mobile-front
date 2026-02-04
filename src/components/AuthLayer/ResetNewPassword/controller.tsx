@@ -29,13 +29,13 @@ const useResetNewPasswordController = (params: {resetToken: string}) => {
   };
 
   return {
+    error,
     loading,
     newPassword,
     onConfirm,
     repeatPassword,
     setNewPassword,
     setRepeatPassword,
-    error,
   };
 };
 

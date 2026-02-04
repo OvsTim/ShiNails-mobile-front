@@ -90,7 +90,7 @@ export const useFirebase = (
       }
     });
 
-    setAnalyticsCollectionEnabled(analytics,env === 'prod');
+    setAnalyticsCollectionEnabled(analytics, env === 'prod');
   }, [dispatch, requestUserPermission]);
 
   // useEffect(() => {
@@ -175,7 +175,7 @@ export const useFirebase = (
   // );
 
   useEffect(() => {
-    return onTokenRefresh(messaging,token => {
+    return onTokenRefresh(messaging, token => {
       console.log('firebase token refreshed', token);
       // dispatch(setFcmToken(token));
     });
@@ -183,7 +183,7 @@ export const useFirebase = (
 
   useEffect(
     () => {
-      return onMessage(messaging,async remoteMessage => {
+      return onMessage(messaging, async remoteMessage => {
         console.log(
           '---------------------------------------------------------',
         );
@@ -206,7 +206,7 @@ export const useFirebase = (
   );
 
   useEffect(() => {
-    onNotificationOpenedApp(messaging,handleBackgroundMessage);
+    onNotificationOpenedApp(messaging, handleBackgroundMessage);
 
     getInitialNotification(messaging).then(handleBackgroundMessage);
     // messaging().setBackgroundMessageHandler(handleBackgroundMessage);

@@ -89,7 +89,7 @@ export const lightTheme = {
     primary: colors.text.black,
     purple: colors.accent.purple,
     red: colors.accent.red,
-    yellow: colors.accent.yellow,
     white: colors.background.white,
+    yellow: colors.accent.yellow,
   },
 } as const;

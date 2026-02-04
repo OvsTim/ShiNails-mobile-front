@@ -4,11 +4,11 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch} from 'appRedux';
 import {logout} from 'appRedux/thunks';
-import {RootStackParamList} from 'navigation/Navigator.tsx';
+import {RootStackParamList, TabStackParamList} from 'navigation/Navigator.tsx';
 
 type Props = {
-  navigation: StackNavigationProp<RootStackParamList, 'Main'>;
-  route: RouteProp<RootStackParamList, 'Main'>;
+  navigation: StackNavigationProp<RootStackParamList>;
+  route: RouteProp<TabStackParamList, 'Main'>;
 };
 
 const useMainController = () => {

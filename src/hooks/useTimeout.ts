@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import {useState, useCallback, useEffect} from 'react';
 
 const formatTime = (seconds: number): string => {
   const m = Math.floor(seconds / 60);
@@ -34,6 +34,7 @@ export const useTimeout = (initialSeconds = DEFAULT_SECONDS) => {
           setIsRunning(false);
           return 0;
         }
+
         return prev - 1;
       });
     }, 1000);
@@ -42,5 +43,5 @@ export const useTimeout = (initialSeconds = DEFAULT_SECONDS) => {
 
   const timeString = formatTime(secondsRemaining);
 
-  return { timeString, secondsRemaining, isRunning, start, stop, reset };
+  return {isRunning, reset, secondsRemaining, start, stop, timeString};
 };

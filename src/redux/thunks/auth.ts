@@ -14,19 +14,18 @@ import {
   AuthResendCodeRequest,
   AuthVerifyRequest,
 } from 'api/types';
+import store from 'appRedux/index.ts';
+import storage, {AUTH_SETTINGS} from 'appRedux/storage';
 import {
   authMeResponseScheme,
   authPasswordVerifyCodeResponseScheme,
   authRefreshTokenSchemeResponse,
   authRegisterVerifyCodeResponseScheme,
   authRegisterVerifyResponseScheme,
-  userResponseScheme,
 } from 'scheme/auth.ts';
 import {handleBaseError} from 'utils/handler';
 import {thunkLog} from 'utils/logging';
 import {reset} from './index';
-import storage, {AUTH_SETTINGS} from 'appRedux/storage';
-import store from 'appRedux/index.ts';
 
 const authRegisterInitRequest = createAsyncThunk(
   'auth/authRegisterInitRequest',
@@ -65,7 +64,6 @@ const authRegisterCompleteRequest = createAsyncThunk(
       storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
       storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
       return result;
-
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
@@ -196,8 +194,8 @@ const authAppleLoginRequest = createAsyncThunk(
     try {
       const response = await API.Auth.authAppleLogin(data);
       const result = authRegisterVerifyCodeResponseScheme.parse(response.data);
-       storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
-       storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
+      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
+      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
       return result;
     } catch (error) {
       const appError = handleBaseError(error, false);
@@ -312,11 +310,11 @@ const logout = createAsyncThunk('auth/logout', async (_, {dispatch}) => {
 });
 
 export {
-  authMeRequest,
-  authLogoutRequest,
   authAppleLoginRequest,
   authGoogleLoginRequest,
   authLoginRequest,
+  authLogoutRequest,
+  authMeRequest,
   authPasswordForgotRequest,
   authPasswordResetRequest,
   authPasswordVerifyCodeRequest,

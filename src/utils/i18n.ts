@@ -1,10 +1,10 @@
 import 'intl-pluralrules';
+import storage, {APP_SETTINGS} from 'appRedux/storage';
 import i18n from 'i18next';
 import {initReactI18next} from 'react-i18next';
 import * as RNLocalize from 'react-native-localize';
 
 import {en, ar} from './locales/';
-import storage, {APP_SETTINGS} from 'appRedux/storage';
 
 let lang = 'en';
 const locales = RNLocalize.getLocales();
@@ -12,8 +12,7 @@ if (Array.isArray(locales)) {
   let storedLang = storage.getString(APP_SETTINGS.lang);
   if (storedLang) {
     lang = storedLang;
-  }
-  else lang = locales[0].languageCode;
+  } else lang = locales[0].languageCode;
 }
 
 export const resources = {

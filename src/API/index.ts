@@ -1,6 +1,6 @@
-import axios, {AxiosError, AxiosResponse} from 'axios';
-import {base_url} from 'utils/enviroment.ts';
 import setupInterceptors from 'api/interceptor.ts';
+import axios from 'axios';
+import {base_url} from 'utils/enviroment.ts';
 
 export const axiosApiInstance = axios.create({
   baseURL: base_url,

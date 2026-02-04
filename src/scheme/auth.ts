@@ -29,8 +29,8 @@ const authRegisterVerifyRequestScheme = z.object({
 });
 
 const authLoginRequestScheme = z.object({
-  password: z.string(),
   email: z.email().optional(),
+  password: z.string(),
   phoneNumber: z.string().optional(),
 });
 
@@ -40,8 +40,8 @@ const authLoginResponseScheme = z.object({
 });
 
 const authVerifyRequestScheme = z.object({
-  uid: z.string(),
   code: z.string(),
+  uid: z.string(),
 });
 const authRegisterCompleteRequestScheme = z.object({
   password: z.string(),
@@ -54,7 +54,7 @@ const authRegisterInitRequestScheme = z.object({
 });
 const authRegisterVerifyResponseScheme = z.object({
   registrationToken: z.string(),
-})
+});
 const authResendCodeRequestScheme = z.object({
   email: z.email().optional(),
   phoneNumber: z.string().optional(),
@@ -121,33 +121,33 @@ const authRefreshTokenScheme = z.object({
   refreshToken: z.string(),
 });
 const authRefreshTokenSchemeResponse = z.object({
-  success: z.boolean(),
   accessToken: z.jwt(),
+  success: z.boolean(),
 });
 
 export {
-  authMeResponseScheme,
-  authRefreshTokenSchemeResponse,
-  authLoginResponseScheme,
-  authVerifyRequestScheme,
   authAppleLoginRequestScheme,
   authGoogleLoginRequestScheme,
+  authLoginResponseScheme,
+  authMeResponseScheme,
   authPasswordForgotRequestScheme,
   authPasswordResetRequestScheme,
   authPasswordVerifyCodeRequestScheme,
   authPhoneSendCodeResponseScheme,
-  authRegisterVerifyCodeResponseScheme,
   authRefreshTokenScheme,
-  authRegisterInitRequestScheme,
+  authRefreshTokenSchemeResponse,
   authRegisterCompleteRequestScheme,
-  authResendCodeRequestScheme,
+  authRegisterInitRequestScheme,
+  authLoginRequestScheme,
+  authVerifyRequestScheme,
+  authPasswordVerifyCodeResponseScheme,
+  authRegisterVerifyCodeResponseScheme,
   authRegisterVerifyRequestScheme,
+  authRegisterVerifyResponseScheme,
+  authResendCodeRequestScheme,
   refreshRequestScheme,
   refreshResponseScheme,
   signInRequestScheme,
   signInResponseScheme,
   userResponseScheme,
-  authLoginRequestScheme,
-  authRegisterVerifyResponseScheme,
-  authPasswordVerifyCodeResponseScheme,
 };

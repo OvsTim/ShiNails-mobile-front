@@ -1,4 +1,5 @@
 import {View} from 'react-native';
+import {BottomTabBarProps} from '@react-navigation/bottom-tabs';
 import {PlatformPressable} from '@react-navigation/elements';
 import {useLinkBuilder, useTheme} from '@react-navigation/native';
 import {StyleSheet} from 'react-native-unistyles';
@@ -11,7 +12,7 @@ import ReserveInactive from '../assets/svg/tabs/ReserveInactive.tsx';
 import SupportActive from '../assets/svg/tabs/SupportActive.tsx';
 import SupportInactive from '../assets/svg/tabs/SupportIncative.tsx';
 
-const MyTabBar = ({state, descriptors, navigation}) => {
+const MyTabBar = ({state, descriptors, navigation}: BottomTabBarProps) => {
   const {colors} = useTheme();
   const {buildHref} = useLinkBuilder();
 
