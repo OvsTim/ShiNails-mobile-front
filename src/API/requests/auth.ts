@@ -15,54 +15,68 @@ import {
   AuthRegisterVerifyResponse,
   AuthLoginResponse,
   AuthPasswordVerifyCodeResponse,
+  AuthRegisterVerifyCodeResponse,
 } from 'api/types';
 
 const authRegisterInit = async (data: AuthRegisterInitRequest) =>
-  axiosApiInstance.post('auth/register/init', data);
+  axiosApiInstance.post('auth/register/init', data, {isUnauthorized: true});
 
 const authRegisterVerify = async (data: AuthRegisterVerifyRequest) =>
-  axiosApiInstance.post('auth/register/verify', data);
+  axiosApiInstance.post('auth/register/verify', data, {isUnauthorized: true});
 
 const authRegisterComplete = async (data: AuthRegisterCompleteRequest) =>
   axiosApiInstance.post('auth/register/complete', data);
 
 const authResendCode = async (data: AuthResendCodeRequest) =>
-  axiosApiInstance.post('auth/resend-code', data);
+  axiosApiInstance.post('auth/resend-code', data, {isUnauthorized: true});
 
 const authLogin = async (data: AuthLoginRequest) =>
-  axiosApiInstance.post<AuthLoginResponse>('auth/login', data);
+  axiosApiInstance.post<AuthLoginResponse>('auth/login', data, {
+    isUnauthorized: true,
+  });
 const authVerify = async (data: AuthVerifyRequest) =>
-  axiosApiInstance.post<AuthRegisterVerifyResponse>('auth/verify-2fa', data);
+  axiosApiInstance.post<AuthRegisterVerifyResponse>('auth/verify-2fa', data, {
+    isUnauthorized: true,
+  });
 
 const authPasswordForgot = async (data: AuthPasswordForgotRequest) =>
-  axiosApiInstance.post('auth/password/forgot', data);
+  axiosApiInstance.post('auth/password/forgot', data, {isUnauthorized: true});
 
 const authPasswordVerifyCode = async (data: AuthPasswordVerifyCodeRequest) =>
   axiosApiInstance.post<AuthPasswordVerifyCodeResponse>(
     'auth/password/verify-code',
     data,
+    {isUnauthorized: true},
   );
 
 const authPasswordReset = async (data: AuthPasswordResetRequest) =>
-  axiosApiInstance.post('auth/password/reset', data);
+  axiosApiInstance.post('auth/password/reset', data, {isUnauthorized: true});
 
 const authGoogleLogin = async (data: AuthGoogleLoginRequest) =>
-  axiosApiInstance.post('auth/google/login', data);
+  axiosApiInstance.post<AuthRegisterVerifyCodeResponse>(
+    'auth/google/login',
+    data,
+    {isUnauthorized: true},
+  );
 
 const authAppleLogin = async (data: AuthAppleLoginRequest) =>
-  axiosApiInstance.post('auth/apple/login', data);
+  axiosApiInstance.post<AuthRegisterVerifyCodeResponse>(
+    'auth/apple/login',
+    data,
+    {isUnauthorized: true},
+  );
 
 const authRefreshToken = async (data: AuthRefreshTokenRequest) =>
-  axiosApiInstance.post('auth/refresh-token', data);
+  axiosApiInstance.post('auth/refresh-token', data, {isRefresh: true});
 
-const refresh = async (_: AuthRefreshTokenRequest) => {
-  new Promise<void>(resolve => setTimeout(resolve, 1000));
-};
+const authLogout = async () =>
+  axiosApiInstance.post('auth/logout', {}, {isLogout: true});
 
 const signOut = async () =>
   new Promise<void>(resolve => setTimeout(resolve, 1000));
 
 export {
+  authLogout,
   authAppleLogin,
   authGoogleLogin,
   authLogin,
@@ -75,6 +89,5 @@ export {
   authRegisterVerify,
   authResendCode,
   authVerify,
-  refresh,
   signOut,
 };

@@ -1,28 +1,42 @@
-import {useDispatch} from 'react-redux';
-import {useAppDispatch} from 'appRedux';
 import {useState} from 'react';
+import {StackActions, useNavigation} from '@react-navigation/native';
+import {unwrapResult} from '@reduxjs/toolkit';
+import {useAppDispatch} from 'appRedux';
+import {authPasswordResetRequest} from 'appRedux/thunks';
 
-
-const useResetNewPasswordController = () => {
-
+const useResetNewPasswordController = (params: {resetToken: string}) => {
   const dispatch = useAppDispatch();
   const [newPassword, setNewPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
+  const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState(false);
-
-
+  const navigation = useNavigation();
 
   const onConfirm = () => {
+    setError('');
+    if (loading) {
+      return;
+    }
 
-  }
+    setLoading(true);
+    dispatch(
+      authPasswordResetRequest({newPassword, resetToken: params.resetToken}),
+    )
+      .then(unwrapResult)
+      .then(() => {
+        navigation.dispatch(StackActions.popToTop());
+      });
+  };
+
   return {
-    newPassword,
-    setNewPassword,
-    repeatPassword,
-    setRepeatPassword,
     loading,
+    newPassword,
     onConfirm,
-  }
-}
+    repeatPassword,
+    setNewPassword,
+    setRepeatPassword,
+    error,
+  };
+};
 
 export default useResetNewPasswordController;

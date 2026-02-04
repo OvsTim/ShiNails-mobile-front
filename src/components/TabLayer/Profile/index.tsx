@@ -17,8 +17,11 @@ import Location from '../../../assets/svg/Location.tsx';
 import NotificationIcon from '../../../assets/svg/NotificationIcon.tsx';
 import Sun from '../../../assets/svg/Sun.tsx';
 import Time from '../../../assets/svg/Time.tsx';
+import {useAppDispatch} from 'appRedux';
+import {authLogoutRequest} from 'appRedux/thunks';
 const Profile: FC<BottomTabScreenProps<{}>> = () => {
   const {t, i18n} = useTranslation(['profile']);
+  const dispatch = useAppDispatch();
 
   const changeLang = () => {
     if (i18n.language === 'en') {
@@ -37,6 +40,10 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
       }
     }
   };
+
+  const logout = ()=>{
+    dispatch(authLogoutRequest())
+  }
 
   const renderHeader = () => {
     return (
@@ -92,7 +99,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
         {renderMenuItem(<Location />, t('profile:yourAddress'))}
         {renderMenuItem(<NotificationIcon />, t('profile:notifications'))}
         {renderMenuItem(<Time />, t('profile:giftCards'))}
-        <TouchableOpacity style={styles.logout}>
+        <TouchableOpacity style={styles.logout} onPress={logout}>
           <Text style={styles.logoutTxt} font={'I14Semibold'}>
             {t('profile:logOut')}
           </Text>

@@ -15,6 +15,7 @@ import {
   authRegisterVerifyResponseScheme,
   authLoginResponseScheme,
   authPasswordVerifyCodeResponseScheme,
+  userResponseScheme,
 } from 'scheme/auth.ts';
 import {z} from 'zod';
 
@@ -51,7 +52,11 @@ type AuthPasswordVerifyCodeResponse = z.infer<
   typeof authPasswordVerifyCodeResponseScheme
 >;
 
+type User = z.infer<typeof userResponseScheme>;
+
+
 export type {
+  User,
   AuthAppleLoginRequest,
   AuthGoogleLoginRequest,
   AuthLoginRequest,

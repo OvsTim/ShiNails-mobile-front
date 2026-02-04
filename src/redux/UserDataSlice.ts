@@ -1,6 +1,14 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
-import {Post} from 'api/types';
-import {fetchPostsList, reset, signIn} from './thunks';
+import {Post, User} from 'api/types';
+import {
+  authAppleLoginRequest,
+  authGoogleLoginRequest,
+  authLogoutRequest,
+  authRegisterCompleteRequest,
+  authVerifyRequest,
+  fetchPostsList,
+  reset,
+} from './thunks';
 
 interface dataState {
   isAuthenticated?: boolean;
@@ -9,11 +17,20 @@ interface dataState {
   posts: Post[];
   hiddenHints?: number[];
   fcmToken?: string;
+  user?: User;
 }
 
 const initialState = {
   isAuthenticated: false,
   isPassedOnboarding: false,
+  isPassedQuiz: false,
+  posts: [],
+} as dataState;
+
+
+const initialStateLogout = {
+  isAuthenticated: false,
+  isPassedOnboarding: true,
   isPassedQuiz: false,
   posts: [],
 } as dataState;
@@ -24,10 +41,31 @@ const dataSlice = createSlice({
     // builder.addCase(signIn.fulfilled, state => {
     //   state.isAuthenticated = true;
     // });
+    builder.addCase(authRegisterCompleteRequest.fulfilled, (state, action) => {
+      state.user = action.payload.user;
+      state.isAuthenticated = true;
+    });
+    builder.addCase(authVerifyRequest.fulfilled, (state, action) => {
+      state.user = action.payload.user;
+      state.isAuthenticated = true;
+    });
+    builder.addCase(authGoogleLoginRequest.fulfilled, (state, action) => {
+      state.user = action.payload.user;
+      state.isAuthenticated = true;
+    });
+    builder.addCase(authAppleLoginRequest.fulfilled, (state, action) => {
+      state.user = action.payload.user;
+      state.isAuthenticated = true;
+    });
+
+    builder.addCase(authLogoutRequest.fulfilled, (state, action) => {
+      state.user = action.payload.user;
+      state.isAuthenticated = true;
+    });
     builder.addCase(fetchPostsList.fulfilled, (state, action) => {
       state.posts = action.payload;
     });
-    builder.addCase(reset.fulfilled, () => initialState);
+    builder.addCase(reset.fulfilled, () => initialStateLogout);
   },
   name: 'data',
   reducers: {
@@ -41,6 +79,8 @@ const dataSlice = createSlice({
     },
     setPassedOnboarding(state, action: PayloadAction<boolean>) {
       state.isPassedOnboarding = action.payload;
+
+      console.log('STATE',state)
     },
     setPassedQuiz(state, action: PayloadAction<boolean>) {
       state.isPassedQuiz = action.payload;

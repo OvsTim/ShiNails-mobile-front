@@ -3,9 +3,12 @@ import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {AuthLoginRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
-import {authLoginRequest} from 'appRedux/thunks';
+import {authGoogleLoginRequest, authLoginRequest} from 'appRedux/thunks';
 import {useTranslation} from 'react-i18next';
 import {validateEmail} from 'utils/textUtils.ts';
+import {appleLoginAndroid, appleLoginiOS, googleInit, googleLogin} from 'utils/socials.ts';
+import {screenLog} from 'utils/logging';
+import {Platform} from 'react-native';
 
 const useLoginController = () => {
   const dispatch = useAppDispatch();
@@ -46,9 +49,31 @@ const useLoginController = () => {
       .finally(() => setLoading(false));
   };
 
-  const onGooglePressed = () => {};
+  const onGooglePressed = () => {
+    googleInit();
+    googleLogin()
+      .then(res => {
+        if (res.idToken)
+        {
+          dispatch(authGoogleLoginRequest({idToken:res.idToken}))
+            .then(unwrapResult)
+            .then(res=>{
+              console.log('res', res);
+            })
+        }
+      })
+      .catch(error => {
+        screenLog.error('Error', error);
+      });
+  };
 
-  const onApplePressed = () => {};
+  const onApplePressed = () => {
+    if (Platform.OS === 'android') {
+      appleLoginAndroid();
+    } else if (Platform.OS === 'ios') {
+      appleLoginiOS();
+    }
+  }
 
   return {
     error,

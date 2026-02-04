@@ -2,9 +2,12 @@ import {useCallback, useState} from 'react';
 import {useFocusEffect} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
-import {AuthPasswordVerifyCodeRequest} from 'api/types';
+import {AuthPasswordVerifyCodeRequest, AuthResendCodeRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
-import {authPasswordVerifyCodeRequest} from 'appRedux/thunks';
+import {
+  authPasswordVerifyCodeRequest,
+  authResendCodeRequest,
+} from 'appRedux/thunks';
 import {useTimeout} from 'hooks';
 import {useTranslation} from 'react-i18next';
 
@@ -44,35 +47,22 @@ const useResetCodeController = (type: 'phone' | 'email', value: string) => {
   };
 
   const onRepeat = () => {
-    start();
-    if (type === 'phone') {
-      // dispatch(authPhoneSendCodeRequest({phoneNumber: registerPhone}))
-      //   .then(unwrapResult)
-      //   .then(res => {
-      //     console.log('res', res);
-      //     start();
-      //     setSession(res.sessionInfo);
-      //   })
-      //   .catch(err => {
-      //     setError(t('signUp:error'));
-      //     console.log(err);
-      //   })
-      //   .finally(() => setLoading(false));
-    } else {
-      dispatch(authPasswordVerifyCodeRequest({code, email: value}))
-        .then(unwrapResult)
-        .then(res => {
-          console.log('res', res);
-          // start();
-          // setSession(res.sessionInfo);
-          // pagerRef.current?.setPage(page + 1);
-        })
-        .catch(err => {
-          setError(t('signUp:error'));
-          console.log(err);
-        })
-        .finally(() => setLoading(false));
-    }
+    const data: AuthResendCodeRequest =
+      type === 'phone' ? {phoneNumber: value} : {email: value};
+
+    dispatch(authResendCodeRequest(data))
+      .then(unwrapResult)
+      .then(res => {
+        console.log('res', res);
+        start();
+        // setSession(res.sessionInfo);
+        // pagerRef.current?.setPage(page + 1);
+      })
+      .catch(err => {
+        setError(t('signUp:error'));
+        console.log(err);
+      })
+      .finally(() => setLoading(false));
   };
 
   return {

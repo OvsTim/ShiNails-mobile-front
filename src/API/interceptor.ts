@@ -2,7 +2,7 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {ErrorResponse} from 'api/types';
 import store from 'appRedux';
 import storage, {AUTH_SETTINGS} from 'appRedux/storage';
-import {refresh, reset} from 'appRedux/thunks';
+import {authRefreshTokenRequest, reset} from 'appRedux/thunks';
 import axios, {
   AxiosError,
   AxiosResponse,
@@ -82,13 +82,13 @@ const handleUnauthorizedError = async (error: AxiosError) => {
     apiLog.info('Starting token refresh...');
     // Получаем новый токен и обновляем его в хранилище
     const tokens = await store
-      .dispatch(refresh({refresh_token: refreshToken}))
+      .dispatch(authRefreshTokenRequest({refreshToken}))
       .then(unwrapResult);
     // Обновляем заголовок авторизации для оригинального запроса
-    originalRequest.headers.Authorization = `Bearer ${tokens?.access_token}`;
+    originalRequest.headers.Authorization = `Bearer ${tokens?.accessToken}`;
 
     // Обрабатываем очередь запросов с новым токеном
-    processQueue(null, tokens?.access_token);
+    processQueue(null, tokens?.accessToken);
 
     apiLog.info('Token refresh successful');
     return axiosApiInstance(originalRequest);
@@ -107,7 +107,7 @@ const setupInterceptors = () => {
   axiosApiInstance.interceptors.request.use(
     async (config: InternalAxiosRequestConfig) => {
       //Расскоментировать
-      // addAuthorizationHeader(config);
+      addAuthorizationHeader(config);
       config.headers.Accept = 'application/json';
       config.headers['Content-Type'] =
         config.headers?.['Content-Type'] || 'application/json';

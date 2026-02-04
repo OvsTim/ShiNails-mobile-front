@@ -116,8 +116,13 @@ const authPhoneSendCodeResponseScheme = z.object({
 const authRefreshTokenScheme = z.object({
   refreshToken: z.string(),
 });
+const authRefreshTokenSchemeResponse = z.object({
+  success: z.boolean(),
+  accessToken: z.jwt(),
+});
 
 export {
+  authRefreshTokenSchemeResponse,
   authLoginResponseScheme,
   authVerifyRequestScheme,
   authAppleLoginRequestScheme,

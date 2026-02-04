@@ -10,9 +10,9 @@ export default {
     Main: 'Главный экран',
   },
   start: {
-    title: 'This app is created entirely for your comfort',
+    title: 'Enjoy Shi services in the comfort of your home, at a time',
     subtitle:
-      'Premium care and SPA rituals — delivered to your home, at a time that suits you. We thoughtfully select specialists, services, and every detail, so you can truly relax',
+      'This application has been thoughtfully designed to offer you an exceptional experience of comfort and luxury of your choice, delivered by our expert specialists with meticulous attention to every detail — so you can truly relax and indulge.',
     continue: 'Continue',
     skip: 'Skip',
   },

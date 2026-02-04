@@ -2,26 +2,29 @@ import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import {
   AuthAppleLoginRequest,
-  AuthRegisterVerifyRequest,
-  AuthRegisterInitRequest,
   AuthGoogleLoginRequest,
+  AuthLoginRequest,
   AuthPasswordForgotRequest,
   AuthPasswordResetRequest,
   AuthPasswordVerifyCodeRequest,
   AuthRefreshTokenRequest,
   AuthRegisterCompleteRequest,
+  AuthRegisterInitRequest,
+  AuthRegisterVerifyRequest,
   AuthResendCodeRequest,
-  AuthLoginRequest,
   AuthVerifyRequest,
 } from 'api/types';
 import {
   authPasswordVerifyCodeResponseScheme,
+  authRefreshTokenSchemeResponse,
   authRegisterVerifyCodeResponseScheme,
   authRegisterVerifyResponseScheme,
 } from 'scheme/auth.ts';
 import {handleBaseError} from 'utils/handler';
 import {thunkLog} from 'utils/logging';
 import {reset} from './index';
+import storage, {AUTH_SETTINGS} from 'appRedux/storage';
+import store from 'appRedux/index.ts';
 
 const authRegisterInitRequest = createAsyncThunk(
   'auth/authRegisterInitRequest',
@@ -56,11 +59,11 @@ const authRegisterCompleteRequest = createAsyncThunk(
   async (data: AuthRegisterCompleteRequest, {rejectWithValue}) => {
     try {
       const response = await API.Auth.authRegisterComplete(data);
-      const res = authRegisterVerifyCodeResponseScheme.parse(response.data);
-      //       storage.set(AUTH_SETTINGS.ACCESS_TOKEN, tokens?.access_token);
-      //       storage.set(AUTH_SETTINGS.REFRESH_TOKEN, tokens?.refresh_token);
+      const result = authRegisterVerifyCodeResponseScheme.parse(response.data);
+      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
+      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
+      return result;
 
-      return response.data;
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
@@ -102,7 +105,10 @@ const authVerifyRequest = createAsyncThunk(
     try {
       const response = await API.Auth.authVerify(data);
 
-      return response.data;
+      const result = authRegisterVerifyCodeResponseScheme.parse(response.data);
+      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
+      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
+      return result;
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
@@ -158,9 +164,10 @@ const authGoogleLoginRequest = createAsyncThunk(
     try {
       const response = await API.Auth.authGoogleLogin(data);
 
-      const res = authRegisterVerifyCodeResponseScheme.parse(response.data);
-
-      return response.data;
+      const result = authRegisterVerifyCodeResponseScheme.parse(response.data);
+      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
+      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
+      return result;
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
@@ -173,8 +180,10 @@ const authAppleLoginRequest = createAsyncThunk(
   async (data: AuthAppleLoginRequest, {rejectWithValue}) => {
     try {
       const response = await API.Auth.authAppleLogin(data);
-
-      return response.data;
+      const result = authRegisterVerifyCodeResponseScheme.parse(response.data);
+       storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
+       storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
+      return result;
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
@@ -187,11 +196,32 @@ const authRefreshTokenRequest = createAsyncThunk(
   async (data: AuthRefreshTokenRequest, {rejectWithValue}) => {
     try {
       const response = await API.Auth.authRefreshToken(data);
+      const result = authRefreshTokenSchemeResponse.parse(response.data);
+      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.accessToken);
+      // storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.accessToken);
 
-      return response.data;
+      return result;
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
+    }
+  },
+);
+
+const authLogoutRequest = createAsyncThunk(
+  'auth/authLogoutRequest',
+  async (_, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authLogout();
+      storage.remove(AUTH_SETTINGS.ACCESS_TOKEN);
+      storage.remove(AUTH_SETTINGS.REFRESH_TOKEN);
+      await store.dispatch(reset());
+      await store.dispatch(reset());
+
+      return response.data;
+    } catch (error) {
+      // const appError = handleBaseError(error, false);
+      // return rejectWithValue(appError);
     }
   },
 );
@@ -268,6 +298,7 @@ const logout = createAsyncThunk('auth/logout', async (_, {dispatch}) => {
 });
 
 export {
+  authLogoutRequest,
   authAppleLoginRequest,
   authGoogleLoginRequest,
   authLoginRequest,
