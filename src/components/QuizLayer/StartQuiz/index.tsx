@@ -1,8 +1,9 @@
-import {FC} from 'react';
+import {FC, useEffect} from 'react';
 import {Image, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import {useAppDispatch} from 'appRedux';
+import {quizQuestionsRequest} from 'appRedux/thunks';
 import {setPassedQuiz} from 'appRedux/UserDataSlice.ts';
 import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
@@ -14,6 +15,10 @@ const StartQuiz: FC<Props> = () => {
   const {t} = useTranslation(['quizStart']);
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
+
+  useEffect(() => {
+    dispatch(quizQuestionsRequest());
+  }, [dispatch]);
 
   return (
     <View style={styles.container}>

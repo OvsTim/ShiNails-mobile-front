@@ -1,5 +1,5 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
-import {Post, User} from 'api/types';
+import {Post, QuizAnswerRequest, QuizQuestion, User} from 'api/types';
 import {
   authAppleLoginRequest,
   authGoogleLoginRequest,
@@ -8,6 +8,8 @@ import {
   authRegisterCompleteRequest,
   authVerifyRequest,
   fetchPostsList,
+  quizAnswerRequest,
+  quizQuestionsRequest,
   reset,
 } from './thunks';
 
@@ -19,6 +21,8 @@ interface dataState {
   hiddenHints?: number[];
   fcmToken?: string;
   user?: User;
+  quizQuestions?: QuizQuestion[];
+  quizAnswers?: Record<number, string[]>;
 }
 
 const initialState = {
@@ -68,13 +72,21 @@ const dataSlice = createSlice({
     builder.addCase(fetchPostsList.fulfilled, (state, action) => {
       state.posts = action.payload;
     });
+    builder.addCase(quizQuestionsRequest.fulfilled, (state, action) => {
+      state.quizQuestions = action.payload.questions.sort((a, b) => {
+        return a.order - b.order;
+      });
+    });
+    builder.addCase(quizAnswerRequest.fulfilled, (state, action) => {
+      // if (!state.quizAnswers) state.quizAnswers = {};
+      //
+      // state.quizAnswers[action.meta.arg.questionId] =
+      //   action.meta.arg.selectedOptions;
+    });
     builder.addCase(reset.fulfilled, () => initialStateLogout);
   },
   name: 'data',
   reducers: {
-    setAuthData(state, action) {
-      state.isAuthenticated = action.payload;
-    },
     setHiddenHints(state, action: PayloadAction<number>) {
       if (!state.hiddenHints) {
         state.hiddenHints = [action.payload];
@@ -83,15 +95,22 @@ const dataSlice = createSlice({
     setPassedOnboarding(state, action: PayloadAction<boolean>) {
       state.isPassedOnboarding = action.payload;
 
-      console.log('STATE', state);
     },
     setPassedQuiz(state, action: PayloadAction<boolean>) {
       state.isPassedQuiz = action.payload;
     },
+    setQuizAnswer(state, action: PayloadAction<QuizAnswerRequest>) {
+      if (!state.quizAnswers) {
+        state.quizAnswers = {};
+      }
+
+      state.quizAnswers[action.payload.questionId] =
+        action.payload.selectedOptions;
+    },
   },
 });
 
-export const {setAuthData, setPassedOnboarding, setPassedQuiz, setHiddenHints} =
+export const {setQuizAnswer, setPassedOnboarding, setPassedQuiz, setHiddenHints} =
   dataSlice.actions;
 dataSlice.actions;
 export default dataSlice.reducer;
