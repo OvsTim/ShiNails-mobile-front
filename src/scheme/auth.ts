@@ -19,6 +19,7 @@ const refreshResponseScheme = signInResponseScheme;
 const authAppleLoginRequestScheme = z.object({
   authorizationCode: z.string(),
   idToken: z.string(),
+  nonce: z.string(),
 });
 
 const authRegisterVerifyRequestScheme = z.object({

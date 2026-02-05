@@ -84,6 +84,7 @@ const useLoginController = () => {
               authAppleLoginRequest({
                 authorizationCode: res.code,
                 idToken: res.id_token,
+                nonce: res.nonce || '',
               }),
             )
               .then(unwrapResult)
@@ -103,6 +104,7 @@ const useLoginController = () => {
               authAppleLoginRequest({
                 authorizationCode: res.authorizationCode,
                 idToken: res.identityToken,
+                nonce: res.nonce,
               }),
             )
               .then(unwrapResult)
