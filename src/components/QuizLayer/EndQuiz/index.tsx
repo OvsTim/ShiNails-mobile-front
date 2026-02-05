@@ -1,5 +1,7 @@
 import {FC} from 'react';
 import {Image, View} from 'react-native';
+import {useAppDispatch} from 'appRedux';
+import {setPassedQuiz} from 'appRedux/UserDataSlice';
 import {StaticScreenProps} from '@react-navigation/core';
 import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
@@ -9,6 +11,7 @@ import images from '../../../assets/images';
 type Props = StaticScreenProps<undefined>;
 const EndQuiz: FC<Props> = () => {
   const {t} = useTranslation(['quizEnd']);
+  const dispatch = useAppDispatch();
 
   return (
     <View style={styles.container}>
@@ -20,7 +23,7 @@ const EndQuiz: FC<Props> = () => {
         {t('quizEnd:subtitle')}
       </Text>
       <Button
-        onPress={() => {}}
+        onPress={() => dispatch(setPassedQuiz(true))}
         style={styles.button}
         text={t('quizEnd:continue')}
       />

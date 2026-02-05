@@ -1,5 +1,6 @@
 import {useRef, useState} from 'react';
 import {FlatList, Image, TouchableOpacity, View} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
 import PageIndicator from 'AuthLayer/SignUpPager/PageIndicator.tsx';
 import {Button, Text} from 'common/components';
 import CheckItem from 'QuizLayer/Quiz/CheckItem.tsx';
@@ -16,6 +17,7 @@ type PageData = {
 const Quiz = () => {
   const [page, setPage] = useState(0);
   const pagerRef = useRef<PagerView>(null);
+  const navigation = useNavigation();
   const {t, i18n} = useTranslation(['quiz']);
   const data: PageData[] = [
     {
@@ -93,10 +95,14 @@ const Quiz = () => {
             if (page < data.length - 1) {
               pagerRef.current?.setPage(page + 1);
               setPage(prevState => prevState + 1);
+            } else {
+              navigation.navigate('EndQuiz');
             }
           }}
         />
-        <TouchableOpacity style={styles.skip}>
+        <TouchableOpacity
+          style={styles.skip}
+          onPress={() => navigation.navigate('EndQuiz')}>
           <Text font={'I14'} style={styles.skipTxt}>
             {t('skip')}
           </Text>

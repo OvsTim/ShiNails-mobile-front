@@ -3,7 +3,7 @@ import {Image, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import {useAppDispatch} from 'appRedux';
-import {setAuthData} from 'appRedux/UserDataSlice.ts';
+import {setPassedQuiz} from 'appRedux/UserDataSlice.ts';
 import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -28,7 +28,7 @@ const StartQuiz: FC<Props> = () => {
         />
         <TouchableOpacity
           style={styles.button}
-          onPress={() => dispatch(setAuthData(true))}>
+          onPress={() => dispatch(setPassedQuiz(true))}>
           <Text font={'I14'} style={styles.skipTxt}>
             {t('quizStart:skip')}
           </Text>

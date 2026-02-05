@@ -66,21 +66,6 @@ const TabStack = createBottomTabNavigator({
 
 const RootStack = createStackNavigator({
   groups: {
-    LoggedIn: {
-      if: () => Boolean(useIsSignedIn()),
-      screenOptions: ({route}) => ({
-        headerShown: false,
-        // ...sharedHederOptions,
-        // title: i18n.t(`screen_title:${route.name as ScreenTitleKeys}`),
-      }),
-      screens: {
-        /* eslint-disable sort-keys-plus/sort-keys */
-        TabStack: {
-          screen: TabStack,
-        },
-        ApiDemo,
-      },
-    },
     Start: {
       if: () => Boolean(useIsNotPassOnboarding()),
       screenOptions: {headerShown: false},
@@ -119,6 +104,21 @@ const RootStack = createStackNavigator({
         StartQuiz,
         Quiz,
         EndQuiz,
+      },
+    },
+    LoggedIn: {
+      if: () => Boolean(useIsSignedIn()),
+      screenOptions: ({route}) => ({
+        headerShown: false,
+        // ...sharedHederOptions,
+        // title: i18n.t(`screen_title:${route.name as ScreenTitleKeys}`),
+      }),
+      screens: {
+        /* eslint-disable sort-keys-plus/sort-keys */
+        TabStack: {
+          screen: TabStack,
+        },
+        ApiDemo,
       },
     },
   },
