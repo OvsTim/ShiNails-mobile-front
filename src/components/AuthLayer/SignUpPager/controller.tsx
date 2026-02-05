@@ -4,6 +4,7 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {AuthRegisterInitRequest, AuthRegisterVerifyRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {
+  authAppleLoginRequest,
   authGoogleLoginRequest,
   authRegisterCompleteRequest,
   authRegisterInitRequest,
@@ -67,9 +68,43 @@ const useSignUpPagerController = () => {
 
   const onApplePressed = () => {
     if (Platform.OS === 'android') {
-      appleLoginAndroid();
+      appleLoginAndroid()
+        .then(res => {
+          if (res.id_token && res.code) {
+            dispatch(
+              authAppleLoginRequest({
+                authorizationCode: res.code,
+                idToken: res.id_token,
+              }),
+            )
+              .then(unwrapResult)
+              .then(res => {
+                console.log('res', res);
+              });
+          }
+        })
+        .catch(error => {
+          screenLog.error('Error', error);
+        });
     } else if (Platform.OS === 'ios') {
-      appleLoginiOS();
+      appleLoginiOS()
+        .then(res => {
+          if (res.identityToken && res.authorizationCode) {
+            dispatch(
+              authAppleLoginRequest({
+                authorizationCode: res.authorizationCode,
+                idToken: res.identityToken,
+              }),
+            )
+              .then(unwrapResult)
+              .then(res => {
+                console.log('res', res);
+              });
+          }
+        })
+        .catch(error => {
+          screenLog.error('Error', error);
+        });
     }
   };
 
