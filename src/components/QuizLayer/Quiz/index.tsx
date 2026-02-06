@@ -1,28 +1,54 @@
 import {useRef, useState} from 'react';
 import {TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
+import {unwrapResult} from '@reduxjs/toolkit';
 import {QuizOption} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {quizAnswerRequest} from 'appRedux/thunks';
-import {setQuizAnswer} from 'appRedux/UserDataSlice.ts';
+import {quizAnswerRequest, quizFinishRequest} from 'appRedux/thunks';
+import {
+  setPassedQuiz,
+  setQuizAnswer,
+  setQuizPage,
+} from 'appRedux/UserDataSlice.ts';
 import PageIndicator from 'AuthLayer/SignUpPager/PageIndicator.tsx';
 import {Button, Text} from 'common/components';
+import {ProgressDark} from 'common/components/Progress.tsx';
 import QuizPage from 'QuizLayer/Quiz/QuizPage.tsx';
 import {useTranslation} from 'react-i18next';
 import PagerView from 'react-native-pager-view';
 import {StyleSheet} from 'react-native-unistyles';
+import {screenLog} from 'utils/logging';
 
 const EMPTY = [];
 const Quiz = () => {
-  const [page, setPage] = useState(0);
+  const passedPage = useAppSelector(state =>
+    state.data.quizPage!==undefined ? state.data.quizPage : -1,
+  );
+
   const pagerRef = useRef<PagerView>(null);
   const questions = useAppSelector(state => state.data.quizQuestions || EMPTY);
+  const [page, setPage] = useState(
+    questions[passedPage + 1] ? passedPage + 1 : 0,
+  );
+
   const navigation = useNavigation();
   const {t, i18n} = useTranslation(['quiz']);
   const dispatch = useAppDispatch();
-  console.log('questions:', JSON.stringify(questions));
+  const [loading, setLoading] = useState(false);
 
   const answers = useAppSelector(state => state.data.quizAnswers || {});
+  const onSkipPressed = () => {
+    setLoading(true);
+    dispatch(quizFinishRequest())
+      .then(unwrapResult)
+      .then(_ => {
+        dispatch(setPassedQuiz(true));
+      })
+      .catch(e => {
+        screenLog.error(e);
+      })
+      .finally(() => setLoading(false));
+  };
 
   return (
     <View style={styles.container}>
@@ -32,7 +58,8 @@ const Quiz = () => {
           setPage(event.nativeEvent.position);
         }}
         style={styles.pagerView}
-        initialPage={0}>
+        scrollEnabled={false}
+        initialPage={page}>
         {questions.map((it, index) => (
           <QuizPage
             data={it}
@@ -86,7 +113,11 @@ const Quiz = () => {
                   ),
                 };
             dispatch(quizAnswerRequest(answer));
+            dispatch(setQuizPage(page));
+
             if (page < questions.length - 1) {
+              console.log('page', page);
+              dispatch(setQuizPage(page));
               pagerRef.current?.setPage(page + 1);
               setPage(prevState => prevState + 1);
             } else {
@@ -94,12 +125,14 @@ const Quiz = () => {
             }
           }}
         />
-        <TouchableOpacity
-          style={styles.skip}
-          onPress={() => navigation.navigate('EndQuiz')}>
-          <Text font={'I14'} style={styles.skipTxt}>
-            {t('skip')}
-          </Text>
+        <TouchableOpacity style={styles.skip} onPress={onSkipPressed}>
+          {loading ? (
+            <ProgressDark />
+          ) : (
+            <Text font={'I14'} style={styles.skipTxt}>
+              {t('skip')}
+            </Text>
+          )}
         </TouchableOpacity>
       </View>
     </View>

@@ -1,13 +1,16 @@
-import {FC, useEffect} from 'react';
+import {FC, useCallback, useEffect, useState} from 'react';
 import {Image, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
-import {useNavigation} from '@react-navigation/native';
-import {useAppDispatch} from 'appRedux';
-import {quizQuestionsRequest} from 'appRedux/thunks';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {unwrapResult} from '@reduxjs/toolkit';
+import {useAppDispatch, useAppSelector} from 'appRedux';
+import {quizFinishRequest, quizQuestionsRequest} from 'appRedux/thunks';
 import {setPassedQuiz} from 'appRedux/UserDataSlice.ts';
 import {Button, Text} from 'common/components';
+import {ProgressDark} from 'common/components/Progress.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import {screenLog} from 'utils/logging';
 import images from '../../../assets/images';
 
 type Props = StaticScreenProps<undefined>;
@@ -15,10 +18,38 @@ const StartQuiz: FC<Props> = () => {
   const {t} = useTranslation(['quizStart']);
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const passedPage = useAppSelector(state =>
+    state.data.quizPage !== undefined ? state.data.quizPage : -1,
+  );
 
   useEffect(() => {
     dispatch(quizQuestionsRequest());
   }, [dispatch]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (passedPage >= 0) navigation.navigate('Quiz');
+    }, [navigation, passedPage]),
+  );
+
+  // useEffect(() => {
+  //   if (passedPage >= 0) navigation.navigate('Quiz');
+  // }, [navigation, passedPage]);
+
+  const onSkipPressed = () => {
+    setLoading(true);
+    dispatch(quizFinishRequest())
+      .then(unwrapResult)
+      .then(_ => {
+        dispatch(setPassedQuiz(true));
+      })
+      .catch(e => {
+        screenLog.error(e);
+      })
+      .finally(() => setLoading(false));
+  };
 
   return (
     <View style={styles.container}>
@@ -32,11 +63,16 @@ const StartQuiz: FC<Props> = () => {
           text={t('quizStart:continue')}
         />
         <TouchableOpacity
+          disabled={loading}
           style={styles.button}
-          onPress={() => dispatch(setPassedQuiz(true))}>
-          <Text font={'I14'} style={styles.skipTxt}>
-            {t('quizStart:skip')}
-          </Text>
+          onPress={onSkipPressed}>
+          {loading ? (
+            <ProgressDark />
+          ) : (
+            <Text font={'I14'} style={styles.skipTxt}>
+              {t('quizStart:skip')}
+            </Text>
+          )}
         </TouchableOpacity>
       </View>
     </View>

@@ -1,17 +1,34 @@
-import {FC} from 'react';
+import {FC, useState} from 'react';
 import {Image, View} from 'react-native';
-import {useAppDispatch} from 'appRedux';
-import {setPassedQuiz} from 'appRedux/UserDataSlice';
 import {StaticScreenProps} from '@react-navigation/core';
+import {unwrapResult} from '@reduxjs/toolkit';
+import {useAppDispatch} from 'appRedux';
+import {quizFinishRequest} from 'appRedux/thunks';
+import {setPassedQuiz} from 'appRedux/UserDataSlice';
 import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import {screenLog} from 'utils/logging';
 import images from '../../../assets/images';
 
 type Props = StaticScreenProps<undefined>;
 const EndQuiz: FC<Props> = () => {
   const {t} = useTranslation(['quizEnd']);
   const dispatch = useAppDispatch();
+  const [loading, setLoading] = useState(false);
+
+  const onSkipPressed = () => {
+    setLoading(true);
+    dispatch(quizFinishRequest())
+      .then(unwrapResult)
+      .then(_ => {
+        dispatch(setPassedQuiz(true));
+      })
+      .catch(e => {
+        screenLog.error(e);
+      })
+      .finally(() => setLoading(false));
+  };
 
   return (
     <View style={styles.container}>
@@ -23,7 +40,8 @@ const EndQuiz: FC<Props> = () => {
         {t('quizEnd:subtitle')}
       </Text>
       <Button
-        onPress={() => dispatch(setPassedQuiz(true))}
+        loading={loading}
+        onPress={onSkipPressed}
         style={styles.button}
         text={t('quizEnd:continue')}
       />

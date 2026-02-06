@@ -16,6 +16,7 @@ import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
 import {getReadableVersion} from 'react-native-device-info';
 import {StyleSheet} from 'react-native-unistyles';
+import {screenLog} from 'utils/logging';
 import {restartApp} from 'utils/restart';
 import Ar from '../../../assets/svg/Ar.tsx';
 import Card from '../../../assets/svg/Card.tsx';
@@ -37,6 +38,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
       dispatch(authMeRequest());
     }, []),
   );
+  console.log('user', user);
 
   const changeLang = () => {
     if (i18n.language === 'en') {

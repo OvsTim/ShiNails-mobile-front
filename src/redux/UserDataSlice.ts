@@ -1,5 +1,11 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
-import {Post, QuizAnswerRequest, QuizQuestion, User} from 'api/types';
+import {
+  AuthRegisterVerifyCodeResponse,
+  Post,
+  QuizAnswerRequest,
+  QuizQuestion,
+  User,
+} from 'api/types';
 import {
   authAppleLoginRequest,
   authGoogleLoginRequest,
@@ -23,6 +29,7 @@ interface dataState {
   user?: User;
   quizQuestions?: QuizQuestion[];
   quizAnswers?: Record<number, string[]>;
+  quizPage?: number;
 }
 
 const initialState = {
@@ -46,26 +53,19 @@ const dataSlice = createSlice({
     //   state.isAuthenticated = true;
     // });
     builder.addCase(authRegisterCompleteRequest.fulfilled, (state, action) => {
-      state.user = action.payload.user;
-      state.isAuthenticated = true;
+      syncUserState(state, action);
     });
     builder.addCase(authVerifyRequest.fulfilled, (state, action) => {
-      state.user = action.payload.user;
-      state.isAuthenticated = true;
+      syncUserState(state, action);
     });
     builder.addCase(authGoogleLoginRequest.fulfilled, (state, action) => {
-      state.user = action.payload.user;
-      state.isAuthenticated = true;
+      syncUserState(state, action);
     });
     builder.addCase(authAppleLoginRequest.fulfilled, (state, action) => {
-      state.user = action.payload.user;
-      state.isAuthenticated = true;
+      syncUserState(state, action);
     });
 
-    builder.addCase(authLogoutRequest.fulfilled, state => {
-      state.user = undefined;
-      state.isAuthenticated = false;
-    });
+    builder.addCase(authLogoutRequest.fulfilled, () => initialStateLogout);
     builder.addCase(authMeRequest.fulfilled, (state, action) => {
       state.user = action.payload.user;
     });
@@ -94,10 +94,12 @@ const dataSlice = createSlice({
     },
     setPassedOnboarding(state, action: PayloadAction<boolean>) {
       state.isPassedOnboarding = action.payload;
-
     },
     setPassedQuiz(state, action: PayloadAction<boolean>) {
       state.isPassedQuiz = action.payload;
+    },
+    setQuizPage(state, action: PayloadAction<number>) {
+      state.quizPage = action.payload;
     },
     setQuizAnswer(state, action: PayloadAction<QuizAnswerRequest>) {
       if (!state.quizAnswers) {
@@ -110,7 +112,20 @@ const dataSlice = createSlice({
   },
 });
 
-export const {setQuizAnswer, setPassedOnboarding, setPassedQuiz, setHiddenHints} =
-  dataSlice.actions;
+const syncUserState = (
+  state: dataState,
+  action: PayloadAction<AuthRegisterVerifyCodeResponse>,
+) => {
+  state.user = action.payload.user;
+  state.isAuthenticated = true;
+};
+
+export const {
+  setQuizAnswer,
+  setPassedOnboarding,
+  setPassedQuiz,
+  setHiddenHints,
+  setQuizPage,
+} = dataSlice.actions;
 dataSlice.actions;
 export default dataSlice.reducer;
