@@ -1,16 +1,15 @@
-import {FC, useCallback, useEffect, useState} from 'react';
+import {FC, useEffect, useState} from 'react';
 import {Image, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {quizFinishRequest, quizQuestionsRequest} from 'appRedux/thunks';
+import {quizQuestionsRequest} from 'appRedux/thunks';
 import {setPassedQuiz} from 'appRedux/UserDataSlice.ts';
 import {Button, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {screenLog} from 'utils/logging';
 import images from '../../../assets/images';
 
 type Props = StaticScreenProps<undefined>;
@@ -25,30 +24,38 @@ const StartQuiz: FC<Props> = () => {
   );
 
   useEffect(() => {
-    dispatch(quizQuestionsRequest());
+    dispatch(quizQuestionsRequest())
+      .then(unwrapResult)
+      .then(r => {
+        console.log('quest', r.questions);
+      });
   }, [dispatch]);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (passedPage >= 0) navigation.navigate('Quiz');
-    }, [navigation, passedPage]),
-  );
+  useEffect(() => {
+    if (passedPage >= 0) navigation.navigate('Quiz');
+  }, [navigation, passedPage]);
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     if (passedPage >= 0) navigation.navigate('Quiz');
+  //   }, [navigation, passedPage]),
+  // );
 
   // useEffect(() => {
   //   if (passedPage >= 0) navigation.navigate('Quiz');
   // }, [navigation, passedPage]);
 
   const onSkipPressed = () => {
-    setLoading(true);
-    dispatch(quizFinishRequest())
-      .then(unwrapResult)
-      .then(_ => {
-        dispatch(setPassedQuiz(true));
-      })
-      .catch(e => {
-        screenLog.error(e);
-      })
-      .finally(() => setLoading(false));
+    // setLoading(true);
+    // dispatch(quizFinishRequest())
+    //   .then(unwrapResult)
+    //   .then(_ => {
+    //     dispatch(setPassedQuiz(true));
+    //   })
+    //   .catch(e => {
+    //     screenLog.error(e);
+    //   })
+    //   .finally(() => setLoading(false));
+    dispatch(setPassedQuiz(true));
   };
 
   return (

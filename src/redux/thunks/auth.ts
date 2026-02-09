@@ -170,6 +170,18 @@ const authMeRequest = createAsyncThunk(
     }
   },
 );
+const authMeRequestInitial = createAsyncThunk(
+  'auth/authMeRequestInitial',
+  async (_, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authMe();
+      return authMeResponseScheme.parse(response.data);
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
 
 const authGoogleLoginRequest = createAsyncThunk(
   'auth/googleLoginRequest',
@@ -325,4 +337,5 @@ export {
   authResendCodeRequest,
   authVerifyRequest,
   logout,
+  authMeRequestInitial,
 };

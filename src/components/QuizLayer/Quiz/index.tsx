@@ -1,6 +1,6 @@
 import {useRef, useState} from 'react';
 import {TouchableOpacity, View} from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation, usePreventRemove} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {QuizOption} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
@@ -22,7 +22,7 @@ import {screenLog} from 'utils/logging';
 const EMPTY = [];
 const Quiz = () => {
   const passedPage = useAppSelector(state =>
-    state.data.quizPage!==undefined ? state.data.quizPage : -1,
+    state.data.quizPage !== undefined ? state.data.quizPage : -1,
   );
 
   const pagerRef = useRef<PagerView>(null);
@@ -38,17 +38,22 @@ const Quiz = () => {
 
   const answers = useAppSelector(state => state.data.quizAnswers || {});
   const onSkipPressed = () => {
-    setLoading(true);
-    dispatch(quizFinishRequest())
-      .then(unwrapResult)
-      .then(_ => {
-        dispatch(setPassedQuiz(true));
-      })
-      .catch(e => {
-        screenLog.error(e);
-      })
-      .finally(() => setLoading(false));
+    // setLoading(true);
+    // dispatch(quizFinishRequest())
+    //   .then(unwrapResult)
+    //   .then(_ => {
+    //     dispatch(setPassedQuiz(true));
+    //   })
+    //   .catch(e => {
+    //     screenLog.error(e);
+    //   })
+    //   .finally(() => setLoading(false));
+    dispatch(setPassedQuiz(true));
   };
+
+  usePreventRemove(page !== 0, ({data}) => {
+    pagerRef.current?.setPage(page - 1);
+  });
 
   return (
     <View style={styles.container}>

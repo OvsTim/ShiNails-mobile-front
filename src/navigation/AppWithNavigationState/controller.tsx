@@ -2,7 +2,10 @@ import {useEffect, useRef} from 'react';
 import SplashScreen from '@nfsmonstr/react-native-splash-screen';
 import {getCrashlytics} from '@react-native-firebase/crashlytics';
 import {useNavigationContainerRef} from '@react-navigation/native';
+import {unwrapResult} from '@reduxjs/toolkit';
+import {useAppDispatch, useAppSelector} from 'appRedux';
 import {APP_SETTINGS} from 'appRedux/storage';
+import {authMeRequestInitial} from 'appRedux/thunks';
 import {useFirebase} from 'navigation/AppWithNavigationState/hooks/useFirebase.ts';
 import {RootStackParamList} from 'navigation/Navigator';
 import {SystemBarsProps} from 'react-native-edge-to-edge';
@@ -12,12 +15,21 @@ import {MMMKVString} from 'types/index';
 const crashlytics = getCrashlytics();
 
 const useAppWithNavigationStateController = () => {
+  const isAuthenticated = useAppSelector(
+    state => state.data.isAuthenticated || false,
+  );
+  const dispatch = useAppDispatch();
+
   useEffect(() => {
-    console.log('useEffect splash');
-    SplashScreen.hide();
+    if (isAuthenticated) {
+      dispatch(authMeRequestInitial())
+        .then(unwrapResult)
+        .then(_ => SplashScreen.hide())
+        .catch(_ => SplashScreen.hide());
+    } else SplashScreen.hide();
 
     // setTimeout(() => crash(crashlytics), 1000);
-  }, []);
+  }, [dispatch, isAuthenticated]);
   const routeNameRef = useRef<string | undefined>('');
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   useFirebase(navigationRef);

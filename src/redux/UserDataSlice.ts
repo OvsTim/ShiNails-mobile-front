@@ -11,6 +11,7 @@ import {
   authGoogleLoginRequest,
   authLogoutRequest,
   authMeRequest,
+  authMeRequestInitial,
   authRegisterCompleteRequest,
   authVerifyRequest,
   fetchPostsList,
@@ -23,6 +24,8 @@ interface dataState {
   isAuthenticated?: boolean;
   isPassedOnboarding?: boolean;
   isPassedQuiz?: boolean;
+  /** Only true after authMeRequestInitial has settled (fulfilled or rejected). Used to avoid showing Main from stale persisted isPassedQuiz before we know from server. */
+  isInitialProfileFetched?: boolean;
   posts: Post[];
   hiddenHints?: number[];
   fcmToken?: string;
@@ -36,6 +39,7 @@ const initialState = {
   isAuthenticated: false,
   isPassedOnboarding: false,
   isPassedQuiz: false,
+  isInitialProfileFetched: false,
   posts: [],
 } as dataState;
 
@@ -43,6 +47,7 @@ const initialStateLogout = {
   isAuthenticated: false,
   isPassedOnboarding: true,
   isPassedQuiz: false,
+  isInitialProfileFetched: false,
   posts: [],
 } as dataState;
 
@@ -69,6 +74,14 @@ const dataSlice = createSlice({
     builder.addCase(authMeRequest.fulfilled, (state, action) => {
       state.user = action.payload.user;
     });
+    builder.addCase(authMeRequestInitial.fulfilled, (state, action) => {
+      state.isInitialProfileFetched = true;
+      state.isPassedQuiz = action.payload.user.quizFinished || false;
+      state.user = action.payload.user;
+    });
+    builder.addCase(authMeRequestInitial.rejected, state => {
+      state.isInitialProfileFetched = true;
+    });
     builder.addCase(fetchPostsList.fulfilled, (state, action) => {
       state.posts = action.payload;
     });
@@ -76,6 +89,13 @@ const dataSlice = createSlice({
       state.quizQuestions = action.payload.questions.sort((a, b) => {
         return a.order - b.order;
       });
+      if (!state.quizAnswers) state.quizAnswers = {};
+      for (let i = 0; i < action.payload.questions.length; i++) {
+        const userAnswer = action.payload.questions[i].userAnswer;
+        if (userAnswer != null) {
+          state.quizAnswers[action.payload.questions[i].id] = userAnswer;
+        }
+      }
     });
     builder.addCase(quizAnswerRequest.fulfilled, (state, action) => {
       // if (!state.quizAnswers) state.quizAnswers = {};
@@ -98,9 +118,6 @@ const dataSlice = createSlice({
     setPassedQuiz(state, action: PayloadAction<boolean>) {
       state.isPassedQuiz = action.payload;
     },
-    setQuizPage(state, action: PayloadAction<number>) {
-      state.quizPage = action.payload;
-    },
     setQuizAnswer(state, action: PayloadAction<QuizAnswerRequest>) {
       if (!state.quizAnswers) {
         state.quizAnswers = {};
@@ -108,6 +125,9 @@ const dataSlice = createSlice({
 
       state.quizAnswers[action.payload.questionId] =
         action.payload.selectedOptions;
+    },
+    setQuizPage(state, action: PayloadAction<number>) {
+      state.quizPage = action.payload;
     },
   },
 });
@@ -118,6 +138,8 @@ const syncUserState = (
 ) => {
   state.user = action.payload.user;
   state.isAuthenticated = true;
+  state.isPassedQuiz = action.payload.user.quizFinished || false;
+  state.isInitialProfileFetched = true;
 };
 
 export const {

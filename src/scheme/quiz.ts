@@ -14,6 +14,7 @@ const quizQuestionScheme = z.object({
   options: z.array(quizOptionScheme),
   order: z.number(),
   title: z.string(),
+  userAnswer: z.array(z.string()).nullable(),
 });
 
 const quizAnswerRequestScheme = z.object({
