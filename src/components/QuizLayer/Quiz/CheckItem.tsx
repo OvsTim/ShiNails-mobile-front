@@ -1,4 +1,4 @@
-import {TouchableOpacity} from 'react-native';
+import {TouchableOpacity, View} from 'react-native';
 import {QuizOption} from 'api/types';
 import {Text} from 'common/components';
 import {StyleSheet} from 'react-native-unistyles';
@@ -19,9 +19,13 @@ const CheckItem = ({question, value, onChange, isMultiple}: Props) => {
     <TouchableOpacity style={styles.container} onPress={() => onChange(!value)}>
       {isMultiple ? (
         value === true ? (
-          <RadioOn />
+          <View style={styles.radioFix}>
+            <RadioOn />
+          </View>
         ) : (
-          <RadioOff />
+          <View style={styles.radioFix}>
+            <RadioOff />
+          </View>
         )
       ) : value === true ? (
         <CheckOn />
@@ -49,4 +53,5 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: 8,
     marginVertical: 4,
   },
+  radioFix: {marginTop: 2},
 }));

@@ -73,12 +73,16 @@ const Login: FC<Props> = () => {
               <View style={styles.divider} />
             </View>
             <View style={[styles.socialsRow, styles.mt16]}>
-              <TouchableOpacity onPress={controller.onGooglePressed}>
-                <Google />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={controller.onApplePressed}>
-                <Apple />
-              </TouchableOpacity>
+              {controller.googleSupported ? (
+                <TouchableOpacity onPress={controller.onGooglePressed}>
+                  <Google />
+                </TouchableOpacity>
+              ) : null}
+              {controller.appleSupported ? (
+                <TouchableOpacity onPress={controller.onApplePressed}>
+                  <Apple />
+                </TouchableOpacity>
+              ) : null}
             </View>
             <View style={[styles.alreadyRow, styles.mt16]}>
               <Text style={styles.alreadyText} font={'I14'}>

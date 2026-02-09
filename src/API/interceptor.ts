@@ -10,6 +10,7 @@ import axios, {
 } from 'axios';
 import {apiLog} from 'utils/logging';
 import {axiosApiInstance} from './index';
+import i18next from 'i18next';
 
 const source = axios.CancelToken.source();
 
@@ -106,11 +107,13 @@ const setupInterceptors = () => {
   // Interceptor для обработки запросов
   axiosApiInstance.interceptors.request.use(
     async (config: InternalAxiosRequestConfig) => {
+      let lang = i18next.language;
       //Расскоментировать
       addAuthorizationHeader(config);
       config.headers.Accept = 'application/json';
       config.headers['Content-Type'] =
         config.headers?.['Content-Type'] || 'application/json';
+      config.headers['Accept-Language'] = lang;
       config.cancelToken = source.token;
       apiLog.info(
         `${config?.method ?? ''} ${config?.url ?? ''}${

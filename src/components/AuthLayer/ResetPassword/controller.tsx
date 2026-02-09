@@ -5,6 +5,7 @@ import {AuthPasswordForgotRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {authPasswordForgotRequest} from 'appRedux/thunks';
 import {useTranslation} from 'react-i18next';
+import {AppError} from 'utils/handler.tsx';
 
 type CreditalType = 'phone' | 'email';
 const useResetPasswordController = () => {
@@ -40,9 +41,9 @@ const useResetPasswordController = () => {
           });
         }
       })
-      .catch(err => {
+      .catch((err: AppError) => {
         console.log(err);
-        setError(t('signUp:error'));
+        setError(err.message);
       })
       .finally(() => setLoading(false));
   };

@@ -78,6 +78,11 @@ const SignUpPager: FC<Props> = () => {
                     {t('signUp:iAgree')}
                   </Text>
                 </TouchableOpacity>
+                {controller.errorSocial ? (
+                  <Text font={'I12'} style={styles.errorText}>
+                    {controller.errorSocial}
+                  </Text>
+                ) : null}
                 <View style={[styles.orRow, styles.mt16]}>
                   <View style={styles.divider} />
                   <Text style={styles.orText} font={'I14'}>
@@ -86,12 +91,16 @@ const SignUpPager: FC<Props> = () => {
                   <View style={styles.divider} />
                 </View>
                 <View style={[styles.socialsRow, styles.mt16]}>
-                  <TouchableOpacity onPress={controller.onGooglePressed}>
-                    <Google />
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={controller.onApplePressed}>
-                    <Apple />
-                  </TouchableOpacity>
+                  {controller.googleSupported ? (
+                    <TouchableOpacity onPress={controller.onGooglePressed}>
+                      <Google />
+                    </TouchableOpacity>
+                  ) : null}
+                  {controller.appleSupported ? (
+                    <TouchableOpacity onPress={controller.onApplePressed}>
+                      <Apple />
+                    </TouchableOpacity>
+                  ) : null}
                 </View>
                 <View style={[styles.alreadyRow, styles.mt16]}>
                   <Text style={styles.alreadyText} font={'I14'}>

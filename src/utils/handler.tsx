@@ -1,6 +1,5 @@
 import {ErrorResponse} from 'api/types';
 import {AxiosError} from 'axios';
-import i18n from 'utils/i18n';
 import {handlerLog} from 'utils/logging';
 import {ZodError} from 'zod';
 import {
@@ -119,18 +118,11 @@ const handleAxiosError = (
   canShow?: boolean,
 ): AppError => {
   if (er.message === 'Network Error' || !er.status) {
-    canShow && errorToast(i18n.t('basicErrors:NETWORK_ERROR'));
-    return new NetworkError(
-      i18n.t('basicErrors:NETWORK_ERROR'),
-      i18n.t('basicErrors:NETWORK_ERROR'),
-    );
+    canShow && errorToast('Network Error');
+    return new NetworkError('Network Error', 'Network Error');
   }
 
-  let message = i18n.t('basicErrors:SERVER_ERROR', {
-    error: er?.status,
-    interpolation: {escapeValue: false},
-    request: er?.config?.url?.replace(er?.config?.baseURL ?? '', ''),
-  });
+  let message = er?.response?.data?.message || 'Server Error';
 
   // const serverError = er?.response?.data?.errorCode as ServerErrors | undefined;
   //
@@ -143,7 +135,7 @@ const handleAxiosError = (
   }
 
   return new ServerError(
-    i18n.t('basicErrors:SERVER_ERROR_title'),
+    'Server Error',
     message,
     er,
     // serverError
@@ -160,16 +152,16 @@ const handleValidationError = (
   const validationError: ZodValidationError = fromError(error);
   handlerLog.warn('Validation Error:', validationError.toString());
 
-  canShow && errorToast(i18n.t('basicErrors:VALIDATION_ERROR'));
+  canShow && errorToast('Validation Error');
   return new ValidationError(
-    i18n.t('basicErrors:VALIDATION_ERROR'),
-    i18n.t('basicErrors:VALIDATION_ERROR'),
+    'Validation Error',
+    'Validation Error',
     validationError,
   );
 };
 
 const handleAbortError = (er: Error): AppError => {
-  return new AbortError(i18n.t('basicErrors:ABORT_ERROR'), er?.message);
+  return new AbortError('abort_error', er?.message);
 };
 
 /**
@@ -178,12 +170,12 @@ const handleAbortError = (er: Error): AppError => {
 const handleGenericError = (er: Error, canShow?: boolean): AppError => {
   // Исключаем ошибку "No internet connection" из обработки
   if (er.message === 'No internet connection') {
-    return new NetworkError(i18n.t('basicErrors:NETWORK_ERROR'), er.message);
+    return new NetworkError('Network Error', er.message);
   }
 
   // Показываем тост для остальных ошибок
   canShow && errorToast(er.message);
-  return new AppError(i18n.t('basicErrors:APP_ERROR'), er.message);
+  return new AppError('Network Error', er.message);
 };
 
 export {
@@ -214,8 +206,8 @@ const handleBaseError = (er: unknown, handled?: boolean): AppError => {
     appError = handleGenericError(er, canShow);
   } else {
     appError = new AppError(
-      i18n.t('basicErrors:UNEXPECTED_ERROR'),
-      i18n.t('basicErrors:UNEXPECTED_ERROR'),
+      'Unexpected error occurred',
+      'Unexpected error occurred',
     );
   }
 

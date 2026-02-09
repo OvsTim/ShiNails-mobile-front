@@ -62,6 +62,7 @@ const Quiz = () => {
         initialPage={page}>
         {questions.map((it, index) => (
           <QuizPage
+            key={it.id}
             data={it}
             index={index}
             answers={

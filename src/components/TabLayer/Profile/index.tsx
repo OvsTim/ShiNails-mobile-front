@@ -16,7 +16,6 @@ import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
 import {getReadableVersion} from 'react-native-device-info';
 import {StyleSheet} from 'react-native-unistyles';
-import {screenLog} from 'utils/logging';
 import {restartApp} from 'utils/restart';
 import Ar from '../../../assets/svg/Ar.tsx';
 import Card from '../../../assets/svg/Card.tsx';
@@ -91,7 +90,9 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
       <TouchableOpacity style={styles.menuTouchable}>
         {icon}
         <Text font={'I14Semibold'}>{text}</Text>
-        <ChewroneLeft style={styles.arrowMenu} />
+        <ChewroneLeft
+          style={I18nManager.isRTL ? styles.arrowMenuRtl : styles.arrowMenu}
+        />
       </TouchableOpacity>
     );
   };
@@ -103,7 +104,11 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
           <Text style={styles.userTitle} font={'I14Semibold'}>
             {user?.name || ''}
           </Text>
-          <ChewroneLeftWhite style={styles.arrowUserCard} />
+          <ChewroneLeftWhite
+            style={
+              I18nManager.isRTL ? styles.arrowUserCardRtl : styles.arrowUserCard
+            }
+          />
         </View>
         {user?.email ? (
           <Text style={styles.userSubtitle} font={'I12'}>
@@ -162,9 +167,14 @@ const styles = StyleSheet.create((theme, rt) => ({
     right: 16,
     transform: [{rotate: '180deg'}],
   },
+  arrowMenuRtl: {
+    position: 'absolute',
+    right: 16,
+  },
   arrowUserCard: {
     transform: [{rotate: '180deg'}],
   },
+  arrowUserCardRtl: {},
   container: {
     alignItems: 'center',
     flex: 1,

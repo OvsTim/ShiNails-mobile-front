@@ -10,6 +10,7 @@ import {
 } from 'appRedux/thunks';
 import {useTimeout} from 'hooks';
 import {useTranslation} from 'react-i18next';
+import {AppError} from 'utils/handler.tsx';
 
 const useResetCodeController = (type: 'phone' | 'email', value: string) => {
   const dispatch = useAppDispatch();
@@ -39,8 +40,8 @@ const useResetCodeController = (type: 'phone' | 'email', value: string) => {
         console.log('res', res);
         navigation.navigate('ResetNewPassword', {resetToken: res.resetToken});
       })
-      .catch(err => {
-        setError(t('signUp:error'));
+      .catch((err: AppError) => {
+        setError(err.message);
         console.log(err);
       })
       .finally(() => setLoading(false));
@@ -58,8 +59,8 @@ const useResetCodeController = (type: 'phone' | 'email', value: string) => {
         // setSession(res.sessionInfo);
         // pagerRef.current?.setPage(page + 1);
       })
-      .catch(err => {
-        setError(t('signUp:error'));
+      .catch((err: AppError) => {
+        setError(err.message);
         console.log(err);
       })
       .finally(() => setLoading(false));

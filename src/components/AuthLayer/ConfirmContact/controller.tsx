@@ -6,6 +6,7 @@ import {useAppDispatch} from 'appRedux';
 import {authResendCodeRequest, authVerifyRequest} from 'appRedux/thunks';
 import {useTimeout} from 'hooks';
 import {useTranslation} from 'react-i18next';
+import {AppError} from 'utils/handler.tsx';
 
 const useConfirmContactController = (params: {
   cred: 'phone' | 'email';
@@ -37,9 +38,9 @@ const useConfirmContactController = (params: {
       .then(res => {
         console.log('res', res);
       })
-      .catch(err => {
+      .catch((err: AppError) => {
         console.log(err);
-        setErrorCode(t('error'));
+        setErrorCode(err.message);
       })
       .finally(() => setLoading(false));
   };
@@ -55,8 +56,9 @@ const useConfirmContactController = (params: {
       .then(res => {
         start();
       })
-      .catch(error => {
-        console.log(error);
+      .catch((err: AppError) => {
+        console.log(err);
+        setErrorCode(err.message);
       });
   };
 

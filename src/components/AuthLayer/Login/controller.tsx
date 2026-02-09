@@ -1,5 +1,7 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Platform} from 'react-native';
+import {appleAuthAndroid} from '@invertase/react-native-apple-authentication';
+import GoogleSignin from '@novastera-oss/rn-google-signin';
 import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {AuthLoginRequest} from 'api/types';
@@ -10,7 +12,7 @@ import {
   authLoginRequest,
 } from 'appRedux/thunks';
 import {useTranslation} from 'react-i18next';
-import {screenLog} from 'utils/logging';
+import {AppError} from 'utils/handler.tsx';
 import {
   appleLoginAndroid,
   appleLoginiOS,
@@ -26,7 +28,24 @@ const useLoginController = () => {
   const [password, setPassword] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
+  const [appleSupported, setAppleSupported] = useState<boolean>(false);
+  const [googleSupported, setGoogleSupported] = useState<boolean>(false);
+
   const navigation = useNavigation();
+
+  useEffect(() => {
+    GoogleSignin.hasPlayServices({showPlayServicesUpdateDialog: false}).then(
+      r => {
+        setGoogleSupported(r);
+      },
+    );
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      setAppleSupported(appleAuthAndroid.isSupported);
+    } else setAppleSupported(true);
+  }, []);
 
   const onLoginPressed = () => {
     if (loading) {
@@ -44,16 +63,14 @@ const useLoginController = () => {
     dispatch(authLoginRequest(data))
       .then(unwrapResult)
       .then(res => {
-        console.log('res', res);
         navigation.navigate('ConfirmContact', {
           cred: validateEmail(login) ? 'email' : 'phone',
           uid: res.uid,
           value: login,
         });
       })
-      .catch(err => {
-        setError(t('login:errorLogin'));
-        console.log(err);
+      .catch((err: AppError) => {
+        setError(err.message);
       })
       .finally(() => setLoading(false));
   };
@@ -70,8 +87,8 @@ const useLoginController = () => {
             });
         }
       })
-      .catch(error => {
-        screenLog.error('Error', error);
+      .catch((err: AppError) => {
+        setError(err.message);
       });
   };
 
@@ -93,8 +110,8 @@ const useLoginController = () => {
               });
           }
         })
-        .catch(error => {
-          screenLog.error('Error', error);
+        .catch((err: AppError) => {
+          setError(err.message);
         });
     } else if (Platform.OS === 'ios') {
       appleLoginiOS()
@@ -113,14 +130,16 @@ const useLoginController = () => {
               });
           }
         })
-        .catch(error => {
-          screenLog.error('Error', error);
+        .catch((err: AppError) => {
+          setError(err.message);
         });
     }
   };
 
   return {
+    appleSupported,
     error,
+    googleSupported,
     loading,
     login,
     onApplePressed,

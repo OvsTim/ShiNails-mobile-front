@@ -1,5 +1,7 @@
-import {useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Platform} from 'react-native';
+import {appleAuthAndroid} from '@invertase/react-native-apple-authentication';
+import GoogleSignin from '@novastera-oss/rn-google-signin';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {AuthRegisterInitRequest, AuthRegisterVerifyRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
@@ -14,6 +16,7 @@ import {
 import {useTimeout} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import PagerView from 'react-native-pager-view';
+import {AppError} from 'utils/handler.tsx';
 import {screenLog} from 'utils/logging';
 import {
   appleLoginAndroid,
@@ -39,11 +42,28 @@ const useSignUpPagerController = () => {
   const [consentApply, setConsentApply] = useState<boolean>(true);
   const [errorCredentials, setErrorCredentials] = useState<string>('');
   const [errorCode, setErrorCode] = useState<string>('');
+  const [errorSocial, setErrorSocial] = useState<string>('');
   const [session, setSession] = useState<string>('');
   const [registerToken, setRegisterToken] = useState<string>('');
+  const [appleSupported, setAppleSupported] = useState<boolean>(false);
+  const [googleSupported, setGoogleSupported] = useState<boolean>(false);
   const pagerRef = useRef<PagerView>(null);
 
   const {timeString, reset, stop, start, isRunning} = useTimeout();
+
+  useEffect(() => {
+    GoogleSignin.hasPlayServices({showPlayServicesUpdateDialog: false}).then(
+      r => {
+        setGoogleSupported(r);
+      },
+    );
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      setAppleSupported(appleAuthAndroid.isSupported);
+    } else setAppleSupported(true);
+  }, []);
 
   const onCreateAccountPressed = () => {
     pagerRef.current?.setPage(page + 1);
@@ -61,8 +81,9 @@ const useSignUpPagerController = () => {
             });
         }
       })
-      .catch(error => {
-        screenLog.error('Error', error);
+      .catch((err: AppError) => {
+        screenLog.error('Error', err);
+        setErrorSocial(err.message);
       });
   };
 
@@ -84,8 +105,9 @@ const useSignUpPagerController = () => {
               });
           }
         })
-        .catch(error => {
-          screenLog.error('Error', error);
+        .catch((err: AppError) => {
+          screenLog.error('Error', err);
+          setErrorSocial(err.message);
         });
     } else if (Platform.OS === 'ios') {
       appleLoginiOS()
@@ -104,8 +126,9 @@ const useSignUpPagerController = () => {
               });
           }
         })
-        .catch(error => {
-          screenLog.error('Error', error);
+        .catch((err: AppError) => {
+          screenLog.error('Error', err);
+          setErrorSocial(err.message);
         });
     }
   };
@@ -132,8 +155,8 @@ const useSignUpPagerController = () => {
         setSession(res.sessionInfo);
         pagerRef.current?.setPage(page + 1);
       })
-      .catch(err => {
-        setErrorCredentials(t('signUp:error'));
+      .catch((err: AppError) => {
+        setErrorCredentials(err.message);
         console.log(err);
       })
       .finally(() => setLoadingType(''));
@@ -154,8 +177,8 @@ const useSignUpPagerController = () => {
         start();
         setSession(res.sessionInfo);
       })
-      .catch(err => {
-        setErrorCredentials(t('signUp:error'));
+      .catch((err: AppError) => {
+        setErrorCredentials(err.message);
         console.log(err);
       })
       .finally(() => setLoadingType(''));
@@ -184,8 +207,8 @@ const useSignUpPagerController = () => {
         setRegisterToken(res.registrationToken);
         pagerRef.current?.setPage(page + 1);
       })
-      .catch(e => {
-        setErrorCode(t('signUp:error'));
+      .catch((err: AppError) => {
+        setErrorCode(err.message);
       })
       .finally(() => setLoadingType(''));
   };
@@ -207,10 +230,13 @@ const useSignUpPagerController = () => {
   };
 
   return {
+    appleSupported,
     consentApply,
     creditalType,
     errorCode,
     errorCredentials,
+    errorSocial,
+    googleSupported,
     isRunning,
     loadingType,
     onApplePressed,
@@ -229,6 +255,7 @@ const useSignUpPagerController = () => {
     repeatPassword,
     setConsentApply,
     setCreditalType,
+    setErrorSocial,
     setPage,
     setPassword,
     setRegisterEmail,

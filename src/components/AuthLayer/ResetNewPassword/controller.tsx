@@ -3,6 +3,7 @@ import {StackActions, useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch} from 'appRedux';
 import {authPasswordResetRequest} from 'appRedux/thunks';
+import {AppError} from 'utils/handler.tsx';
 
 const useResetNewPasswordController = (params: {resetToken: string}) => {
   const dispatch = useAppDispatch();
@@ -25,6 +26,10 @@ const useResetNewPasswordController = (params: {resetToken: string}) => {
       .then(unwrapResult)
       .then(() => {
         navigation.dispatch(StackActions.popToTop());
+      })
+      .catch((err: AppError) => {
+        setError(err.message);
+        setLoading(false);
       });
   };
 
