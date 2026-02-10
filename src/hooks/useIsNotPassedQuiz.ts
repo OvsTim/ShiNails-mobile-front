@@ -15,5 +15,6 @@ export const useIsNotPassedQuiz = () => {
   if (isAuthenticated && !isInitialProfileFetched) {
     return true;
   }
+
   return !isPassedQuiz;
 };

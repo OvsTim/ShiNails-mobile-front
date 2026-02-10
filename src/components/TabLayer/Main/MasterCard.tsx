@@ -1,0 +1,56 @@
+import {Image, View} from 'react-native';
+import {images} from 'assets';
+import {Text} from 'common/components';
+import {useTranslation} from 'react-i18next';
+import {StyleSheet} from 'react-native-unistyles';
+import Info from '../../../assets/svg/Info.tsx';
+import Star from '../../../assets/svg/Star.tsx';
+
+const MasterCard = () => {
+  const {t} = useTranslation(['main']);
+  return (
+    <View style={styles.container}>
+      <Image style={styles.avatar} source={images.master_ph} />
+      <View style={styles.txtColumn}>
+        <View style={styles.firstRow}>
+          <Text font={'I14Semibold'} style={styles.title}>
+            {'Raquel Palma'}
+          </Text>
+          <Info />
+        </View>
+        <View style={styles.secondRow}>
+          <Text font={'I12'} style={styles.subtitle}>
+            {'Manicure & pedicure specialist'}
+          </Text>
+          <View style={styles.ratingRow}>
+            <Star style={{marginBottom: 2}} />
+            <Text font={'I12'}>5</Text>
+          </View>
+        </View>
+        <Text style={styles.select} font={'I14Semibold'}>
+          {t('main:select')}
+        </Text>
+      </View>
+    </View>
+  );
+};
+
+export default MasterCard;
+
+const styles = StyleSheet.create((theme, rt) => ({
+  avatar: {borderRadius: 31, height: 62, width: 62},
+  container: {
+    borderBottomWidth: 1,
+    borderColor: '#F1EBDE',
+    flexDirection: 'row',
+    marginHorizontal: 16,
+    paddingVertical: 16,
+  },
+  firstRow: {flexDirection: 'row', justifyContent: 'space-between'},
+  ratingRow: {alignItems: 'center', flexDirection: 'row', gap: 5},
+  secondRow: {flexDirection: 'row', justifyContent: 'space-between'},
+  select: {color: theme.text.green, marginTop: 3},
+  subtitle: {color: theme.text.brownGrey},
+  title: {color: theme.text.green},
+  txtColumn: {gap: 5, marginLeft: 16, width: '77%'},
+}));

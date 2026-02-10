@@ -5,13 +5,11 @@ import {
 import GoogleSignin from '@novastera-oss/rn-google-signin';
 import 'react-native-get-random-values';
 import {v4 as uuid} from 'uuid';
-import {Alert} from 'react-native';
 import NativeRNConfig from '../../specs/NativeRNConfig.ts';
 type GoogleConfigureResult = Awaited<ReturnType<typeof GoogleSignin.configure>>;
 export default GoogleConfigureResult;
 export type GoogleUserInfo = Awaited<ReturnType<typeof GoogleSignin.signIn>>;
 const env = NativeRNConfig.getENV();
-
 
 export const appleLoginAndroid = () => {
   const rawNonce = uuid();
@@ -27,10 +25,9 @@ export const appleLoginAndroid = () => {
   });
 
   return appleAuthAndroid.signIn();
-
 };
 
-export const appleLoginiOS =  () => {
+export const appleLoginiOS = () => {
   return appleAuth.performRequest({
     requestedOperation: appleAuth.Operation.LOGIN,
     requestedScopes: [appleAuth.Scope.FULL_NAME, appleAuth.Scope.EMAIL],
@@ -42,7 +39,7 @@ export const googleInit = (): void => {
     iosClientId:
       env === 'dev'
         ? '887000539220-vobo3nuqihofs5go7g994nes721cn2qn.apps.googleusercontent.com'
-        : '887000539220-ttivlcavhrmmdkfnojd4b4mvlks8cj1q.apps.googleusercontent.com'
+        : '887000539220-ttivlcavhrmmdkfnojd4b4mvlks8cj1q.apps.googleusercontent.com',
   });
 };
 

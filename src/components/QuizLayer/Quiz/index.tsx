@@ -1,10 +1,9 @@
 import {useRef, useState} from 'react';
 import {TouchableOpacity, View} from 'react-native';
 import {useNavigation, usePreventRemove} from '@react-navigation/native';
-import {unwrapResult} from '@reduxjs/toolkit';
 import {QuizOption} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {quizAnswerRequest, quizFinishRequest} from 'appRedux/thunks';
+import {quizAnswerRequest} from 'appRedux/thunks';
 import {
   setPassedQuiz,
   setQuizAnswer,
@@ -17,7 +16,6 @@ import QuizPage from 'QuizLayer/Quiz/QuizPage.tsx';
 import {useTranslation} from 'react-i18next';
 import PagerView from 'react-native-pager-view';
 import {StyleSheet} from 'react-native-unistyles';
-import {screenLog} from 'utils/logging';
 
 const EMPTY = [];
 const Quiz = () => {
@@ -52,6 +50,7 @@ const Quiz = () => {
   };
 
   usePreventRemove(page !== 0, ({data}) => {
+    console.log('PREVENT');
     pagerRef.current?.setPage(page - 1);
   });
 
@@ -119,13 +118,11 @@ const Quiz = () => {
                   ),
                 };
             dispatch(quizAnswerRequest(answer));
-            dispatch(setQuizPage(page));
 
             if (page < questions.length - 1) {
               console.log('page', page);
               dispatch(setQuizPage(page));
               pagerRef.current?.setPage(page + 1);
-              setPage(prevState => prevState + 1);
             } else {
               navigation.navigate('EndQuiz');
             }

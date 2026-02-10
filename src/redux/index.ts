@@ -6,10 +6,12 @@ import {persistReducer} from 'redux-persist';
 import dataSlice from './UserDataSlice';
 
 const dataPersistConfig = {
-  key: 'data',
-  storage: reduxStorage,
   // Don't persist so each cold start we re-fetch profile and get quizFinished from server
   blacklist: ['isInitialProfileFetched'],
+
+  key: 'data',
+
+  storage: reduxStorage,
 };
 
 const AppReducer = combineReducers({

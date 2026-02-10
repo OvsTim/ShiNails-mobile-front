@@ -1,72 +1,122 @@
-import {FC, useState} from 'react';
-import {View} from 'react-native';
+import {FC, useRef} from 'react';
+import {
+  FlatList,
+  ImageBackground,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
+import {useScrollToTop} from '@react-navigation/native';
+import {BlurView} from '@sbaiahmed1/react-native-blur';
+import {useAppSelector} from 'appRedux';
+import {images} from 'assets';
 import {Text, Button} from 'common/components';
 import TabHint from 'navigation/TabHint.tsx';
+import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import NativeCalendar from '../../../../specs/NativeCalendar';
+import MasterCard from 'TabLayer/Main/MasterCard.tsx';
+import ServiceCard from 'TabLayer/Main/ServiceCard.tsx';
+import VisitCard from 'TabLayer/Main/VisitCard.tsx';
+import Notifications from '../../../assets/svg/Notifications.tsx';
+import Star from '../../../assets/svg/Star.tsx';
+import Sun from '../../../assets/svg/Sun.tsx';
 
 const Main: FC<BottomTabScreenProps<{}>> = () => {
-  const [permissionStatus, setPermissionStatus] = useState<string>('');
-  const [addResult, setAddResult] = useState<string>('');
+  const user = useAppSelector(state => state.data.user);
 
-  const handleCheckPermission = async () => {
-    try {
-      const status = await NativeCalendar.checkPermission();
-      setPermissionStatus(`Permission: ${status}`);
-    } catch (e) {
-      setPermissionStatus(`Error: ${(e as Error).message}`);
-    }
-  };
-
-  const handleRequestPermission = async () => {
-    try {
-      const status = await NativeCalendar.requestPermission();
-      setPermissionStatus(`After request: ${status}`);
-    } catch (e) {
-      setPermissionStatus(`Error: ${(e as Error).message}`);
-    }
-  };
-
-  const handleAddEvent = async () => {
-    setAddResult('');
-    try {
-      const now = Date.now();
-      const oneHour = 60 * 60 * 1000;
-      await NativeCalendar.addEvent(
-        'ShiNails Demo Event',
-        now,
-        now + oneHour,
-        'Demo Location',
-        'Added from app example',
-      );
-      setAddResult('Event added to calendar');
-    } catch (e) {
-      setAddResult(`Error: ${(e as Error).message}`);
-    }
-  };
-
+  const {t} = useTranslation(['main']);
+  const scrollRef = useRef(null);
+  useScrollToTop(scrollRef);
   return (
     <>
-      <View style={styles.container}>
-        <Text font={'I20'}>{'MainScreen'}</Text>
-        <View style={styles.calendarSection}>
-          <Text font={'I14'}>{'Calendar module example'}</Text>
-          <Button text="Check permission" onPress={handleCheckPermission} />
-          <Button text="Request permission" onPress={handleRequestPermission} />
-          <Button text="Add event to calendar" onPress={handleAddEvent} />
-          {permissionStatus ? (
-            <Text font={'I14'} style={styles.status}>
-              {permissionStatus}
-            </Text>
-          ) : null}
-          {addResult ? (
-            <Text font={'I14'} style={styles.status}>
-              {addResult}
-            </Text>
-          ) : null}
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
+        <TouchableOpacity>
+          <Notifications style={styles.notificationTouchable} />
+        </TouchableOpacity>
+        <View style={styles.header}>
+          <Text style={styles.welcome} font={'I14'}>
+            {t('main:welcome') + ', ' + (user?.name || '') + '!'}
+          </Text>
+          <Sun />
         </View>
-      </View>
+        <Text style={styles.headerCaption} font={'I14'}>
+          {t('main:header')}
+        </Text>
+        <Button text={t('main:bookVisit')} style={styles.bookBtn} />
+        <VisitCard />
+        <Text font={'I20'} style={styles.defaultTitle}>
+          {t('main:recommendedHeader')}
+        </Text>
+        <Text font={'I14'} style={styles.defaultCaption}>
+          {t('main:recommendedCaption')}
+        </Text>
+        <FlatList
+          contentContainerStyle={styles.serviceList}
+          data={[1, 2, 3]}
+          horizontal
+          ListHeaderComponent={<View style={{width: 8}} />}
+          ListFooterComponent={<View style={{width: 8}} />}
+          showsHorizontalScrollIndicator={false}
+          renderItem={() => <ServiceCard />}
+        />
+        <Button
+          text={t('main:toServiceCatalog')}
+          variant={'white'}
+          style={styles.bookBtn}
+        />
+        <Text font={'I20'} style={styles.defaultTitle70}>
+          {t('main:premiumCareHeader')}
+        </Text>
+
+        <TouchableOpacity>
+          <ImageBackground
+            style={styles.categoryImage}
+            source={images.category_card}>
+            <Star />
+            <View style={styles.categoryRow}>
+              <Text style={styles.categoryTitle} font={'I20'}>
+                {'Manicure &\nPedicure'}
+              </Text>
+              <Text style={styles.categoryView} font={'I14'}>
+                {t('main:viewServices')}
+              </Text>
+            </View>
+          </ImageBackground>
+        </TouchableOpacity>
+
+        <Text font={'I20'} style={[styles.defaultTitle, styles.mastersTitle]}>
+          {t('main:allMasters')}
+        </Text>
+        <MasterCard />
+        <MasterCard />
+        <MasterCard />
+        <MasterCard />
+        <MasterCard />
+        <Button
+          text={t('main:allMasters')}
+          variant={'white'}
+          style={styles.bookBtn}
+        />
+        <ImageBackground style={styles.cardImage} source={images.vipBackground}>
+          <BlurView blurType={'light'} blurAmount={30} style={styles.cardBlur}>
+            <Text style={styles.cardTitle} font={'I20'}>
+              {t('main:onlineCard')}
+            </Text>
+            <Button containerStyle={{height: 40}} text={t('main:select')} />
+          </BlurView>
+        </ImageBackground>
+        <ImageBackground
+          style={styles.cardImage}
+          source={images.giftBackground}>
+          <BlurView blurType={'light'} blurAmount={30} style={styles.cardBlur}>
+            <Text style={styles.cardTitle} font={'I20'}>
+              {t('main:vipCard')}
+            </Text>
+            <Button containerStyle={{height: 40}} text={t('main:select')} />
+          </BlurView>
+        </ImageBackground>
+      </ScrollView>
       <TabHint index={0} />
     </>
   );
@@ -75,17 +125,97 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
 export default Main;
 
 const styles = StyleSheet.create((theme, rt) => ({
+  bookBtn: {marginBottom: 40, marginTop: 16, paddingHorizontal: 16},
   calendarSection: {
     alignItems: 'center',
     marginTop: 24,
   },
-  container: {
+  cardBlur: {
     alignItems: 'center',
-    flex: 1,
-    justifyContent: 'center',
+    borderRadius: 20,
+    bottom: 0,
+    gap: 16,
+    padding: 16,
+    position: 'absolute',
+    right: 0,
+    width: '100%',
+  },
+  cardImage: {
+    alignSelf: 'center',
+    height: ((rt.screen.width - 32) / 328) * 280,
+    marginBottom: 10,
+    width: rt.screen.width - 32,
+  },
+  cardTitle: {color: theme.text.green},
+  categoryImage: {
+    alignSelf: 'center',
+    aspectRatio: 328 / 146,
+    gap: 10,
+    justifyContent: 'flex-end',
+    padding: 16,
+    width: rt.screen.width - 32,
+  },
+  categoryRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  categoryTitle: {
+    color: theme.text.black,
+  },
+  categoryView: {
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+  },
+  container: {
+    paddingTop: rt.insets.top + 16,
+  },
+  defaultCaption: {
+    color: theme.text.brownGrey,
+    marginTop: 16,
+    paddingHorizontal: 16,
+  },
+  defaultTitle: {color: theme.text.green, paddingHorizontal: 16},
+  defaultTitle70: {
+    color: theme.text.green,
+    marginBottom: 20,
+    paddingHorizontal: 16,
+    width: '70%',
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    marginLeft: 16,
+    width: '80%',
+  },
+  headerCaption: {
+    color: theme.text.brownGrey,
+    marginLeft: 16,
+    marginTop: 12,
+    width: '80%',
+  },
+  mastersTitle: {
+    marginBottom: 16,
+    marginTop: 40,
+  },
+  notificationTouchable: {
+    position: 'absolute',
+    right: 16,
+    top: 0,
+  },
+  serviceList: {
+    gap: 8,
+    marginTop: 20,
   },
   status: {
     marginTop: 8,
     textAlign: 'center',
+  },
+  welcome: {
+    color: theme.text.green,
   },
 }));

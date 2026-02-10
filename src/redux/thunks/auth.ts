@@ -327,6 +327,7 @@ export {
   authLoginRequest,
   authLogoutRequest,
   authMeRequest,
+  authMeRequestInitial,
   authPasswordForgotRequest,
   authPasswordResetRequest,
   authPasswordVerifyCodeRequest,
@@ -337,5 +338,4 @@ export {
   authResendCodeRequest,
   authVerifyRequest,
   logout,
-  authMeRequestInitial,
 };

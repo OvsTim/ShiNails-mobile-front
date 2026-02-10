@@ -74,7 +74,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
     return (
       <View style={styles.header}>
         <Text style={styles.welcome} font={'I14'}>
-          {t('profile:welcome')}
+          {t('profile:welcome') + ', ' + (user?.name || '') + '!'}
         </Text>
         <Sun />
         <TouchableOpacity onPress={changeLang} style={styles.langTouchable}>

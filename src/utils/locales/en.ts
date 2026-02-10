@@ -1,9 +1,5 @@
 /* eslint-disable sort-keys-plus/sort-keys */
 export default {
-  main: {
-    localization_sample: 'Localization sample',
-    screen_title: 'Screen title',
-  },
   screen_title: {
     ApiDemo: 'Демо API',
     Auth: 'Авторизация',
@@ -189,5 +185,47 @@ export default {
     notifications: 'Notifications',
     giftCards: 'Gift cards',
     logOut: 'Log Out',
+  },
+  main: {
+    welcome: 'Welcome',
+    header:
+      'We thoughtfully adapt our care to your rhythm, so self-care becomes a natural part of your day',
+    yourVisitHeader: 'Your  visit',
+    scheduled: 'Scheduled',
+    scheduledCaption: 'Your visit is planned. We are already preparing for it',
+    onTheWay: 'On the way',
+    onTheWayCaption: 'The master is already on his way to you',
+    beforeVisit: 'before the visit',
+    completed: 'Completed',
+    completedCaption: 'The treatment is complete. We hope you enjoyed it',
+    cancelled: 'Canceled',
+    cancelledCaption: 'The order was cancelled',
+    editVisit: 'Change visit',
+    repeatHeader: 'Repeat Your Favorite Care Experience',
+    repeatCaption:
+      'If you loved your previous visit, you can easily repeat it again. Your selected services are already saved — simply choose a convenient time',
+    repeatAppointment: 'Repeat Appointment',
+    leaveAReview: 'Leave a Review',
+    bookVisit: 'Book a visit',
+    recommendedHeader: 'Recommended for You',
+    recommendedCaption:
+      'This selection is curated especially for you.Choose any option or explore the full catalog',
+    select: 'Select',
+    toServiceCatalog: 'To the service catalog',
+    premiumCareHeader: 'Premium care, delivered to your home',
+    viewServices: 'View services',
+    caringMastersHeader: 'Caring masters',
+    allMasters: 'All masters',
+    onlineCard: 'Online card',
+    vipCard: 'VIP card with delivery',
+    cancelTitle: 'Are you sure you want to cancel your visit?',
+    cancelSubtitle: 'Your reservation will be cancelled',
+    cancelYesText: 'Yes',
+    cancelNoText: 'No',
+    noteTitle: 'Please note',
+    noteSubtitle:
+      "Less than 2 hours remain until the tour starts. We've already started preparing, so cancellations are currently unavailable",
+    iGotIt: 'I got it',
+    writeSupport: 'Write to support',
   },
 };

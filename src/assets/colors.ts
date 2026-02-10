@@ -12,11 +12,14 @@ const colors = {
   /* Background */
   background: {
     white: '#FFFFFF',
+    whiteOpacity: '#FFFFFF33',
     green: '#697B48',
     card: '#F1F0E3',
     transparent: 'transparent',
     bg: '#F8F8EC',
     input: '#FFFFFF3D',
+    divider: '#FFFFFF29',
+    dividerLight: '#F1EBDE',
   },
 
   /* Stroke */

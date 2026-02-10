@@ -18,6 +18,18 @@ const fonts = StyleSheet.create({
     fontWeight: '600',
     lineHeight: 14 * 1.4,
   },
+  I16: {
+    fontFamily: 'Involve-Medium',
+    fontSize: 16,
+    fontWeight: '500',
+    lineHeight: 16 * 1.2,
+  },
+  I18: {
+    fontFamily: 'Involve-Medium',
+    fontSize: 18,
+    fontWeight: '500',
+    lineHeight: 18 * 1.2,
+  },
   I20: {
     fontFamily: 'Involve-Medium',
     fontSize: 20,

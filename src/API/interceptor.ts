@@ -8,9 +8,9 @@ import axios, {
   AxiosResponse,
   InternalAxiosRequestConfig,
 } from 'axios';
+import i18next from 'i18next';
 import {apiLog} from 'utils/logging';
 import {axiosApiInstance} from './index';
-import i18next from 'i18next';
 
 const source = axios.CancelToken.source();
 

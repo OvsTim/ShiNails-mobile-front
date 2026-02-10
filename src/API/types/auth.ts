@@ -68,11 +68,11 @@ export type {
   AuthPasswordVerifyCodeResponse,
   AuthRefreshTokenRequest,
   AuthRegisterCompleteRequest,
-  User,
   AuthRegisterInitRequest,
   AuthRegisterVerifyCodeResponse,
   AuthRegisterVerifyRequest,
   AuthRegisterVerifyResponse,
   AuthResendCodeRequest,
   AuthVerifyRequest,
+  User,
 };

@@ -11,4 +11,4 @@ type QuizOption = z.infer<typeof quizOptionScheme>;
 type QuizAnswerRequest = z.infer<typeof quizAnswerRequestScheme>;
 type QuizResponse = z.infer<typeof quizResponseScheme>;
 
-export type {QuizAnswerRequest, QuizOption, QuizQuestion,QuizResponse};
+export type {QuizAnswerRequest, QuizOption, QuizQuestion, QuizResponse};

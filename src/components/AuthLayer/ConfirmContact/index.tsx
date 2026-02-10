@@ -143,17 +143,17 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginHorizontal: 16,
   },
 
-  resentBtn:{
-    marginBottom:
-      Platform.OS === 'ios' ? rt.insets.bottom + 32 : rt.insets.bottom + 16,
-  },
   loginText: {color: theme.background.white},
-
   mt10: {marginTop: 10},
+
   mt16: {marginTop: 16},
   orRow: {alignItems: 'center', flexDirection: 'row', gap: 12},
   orText: {
     color: theme.background.white,
+  },
+  resentBtn: {
+    marginBottom:
+      Platform.OS === 'ios' ? rt.insets.bottom + 32 : rt.insets.bottom + 16,
   },
   skip: {
     marginHorizontal: 16,

@@ -37,17 +37,17 @@ interface dataState {
 
 const initialState = {
   isAuthenticated: false,
+  isInitialProfileFetched: false,
   isPassedOnboarding: false,
   isPassedQuiz: false,
-  isInitialProfileFetched: false,
   posts: [],
 } as dataState;
 
 const initialStateLogout = {
   isAuthenticated: false,
+  isInitialProfileFetched: false,
   isPassedOnboarding: true,
   isPassedQuiz: false,
-  isInitialProfileFetched: false,
   posts: [],
 } as dataState;
 
