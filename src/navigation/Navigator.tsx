@@ -33,6 +33,9 @@ import Profile from 'TabLayer/Profile';
 import Reserve from 'TabLayer/Reserve';
 import Support from 'TabLayer/Support';
 import {en} from 'utils/locales';
+import AllServices from 'AppLayer/AllServices';
+import SelectDateTime from 'AppLayer/SelectDateTime';
+import i18n from 'utils/i18n.ts';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
@@ -109,14 +112,34 @@ const RootStack = createStackNavigator({
     LoggedIn: {
       if: () => Boolean(useIsSignedIn()),
       screenOptions: ({route}) => ({
-        headerShown: false,
-        // ...sharedHederOptions,
+        // headerShown: false,
+        ...sharedHederOptions,
         // title: i18n.t(`screen_title:${route.name as ScreenTitleKeys}`),
       }),
       screens: {
         /* eslint-disable sort-keys-plus/sort-keys */
         TabStack: {
+          screenOptions: ({route}) => ({
+            headerShown: false,
+            // ...sharedHederOptions,
+            // title: i18n.t(`screen_title:${route.name as ScreenTitleKeys}`),
+          }),
           screen: TabStack,
+          options: ({route}) => ({
+            headerShown: false,
+          })
+        },
+        AllServices:{
+          screen: AllServices,
+          options: ({route}) => ({
+            title: i18n.t('allServices:title')
+          })
+        },
+        SelectDateTime:{
+          screen: SelectDateTime,
+          options: ({route}) => ({
+            title: i18n.t('selectDateAndTime:title')
+          })
         },
         ApiDemo,
       },
@@ -132,6 +155,8 @@ type RootStackScreenParams = {
   ConfirmContact: {cred: 'phone' | 'email'; value: string; uid: string};
   ResetCode: {type: 'phone' | 'email'; value: string};
   ResetNewPassword: {resetToken: string};
+  AllServices: {categoryId: number};
+  SelectDateTime: {categoryId: number; serviceID: number};
 };
 
 type RootStackParamList = Omit<

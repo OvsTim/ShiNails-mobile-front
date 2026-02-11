@@ -1,0 +1,135 @@
+import {FC} from 'react';
+import {FlatList, TouchableOpacity, View} from 'react-native';
+import {StaticScreenProps} from '@react-navigation/core';
+import useAllServicesController from 'AppLayer/AllServices/controller.tsx';
+import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
+import {Text} from 'common/components';
+import {useTranslation} from 'react-i18next';
+import {StyleSheet} from 'react-native-unistyles';
+import Calendar from '../../../assets/svg/Calendar.tsx';
+import ChewroneLeft from '../../../assets/svg/ChewroneLeft.tsx';
+
+type Props = StaticScreenProps<{
+  categoryId: number;
+}>;
+const AllServices: FC<Props> = ({route}: Props) => {
+  const controller = useAllServicesController(route.params);
+  const {t} = useTranslation(['allServices']);
+
+  const renderHeader = () => {
+    return (
+      <View>
+        <Text style={styles.caption} font={'I14'}>
+          {t('allServices:caption')}
+        </Text>
+        <TouchableOpacity style={styles.selectTouchable}>
+          <View style={styles.calendarBackground}>
+            <Calendar />
+          </View>
+          <Text font={'I14Semibold'} style={styles.selectDateTxt}>
+            {t('allServices:selectDateAndTime')}
+          </Text>
+          <ChewroneLeft style={styles.icon} />
+        </TouchableOpacity>
+        <View
+          style={styles.categoryRow}>
+          {controller.categories.map(it => (
+            <TouchableOpacity
+              onPress={() => controller.setSelectedCategory(it.id)}
+              style={
+                controller.selectedCategory === it.id
+                  ? styles.categoryTouchableSelected
+                  : styles.categoryTouchable
+              }>
+              <Text font={'I14'} style={styles.categoryText}>
+                {it.name}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <View style={styles.topContainer}>
+      <FlatList
+        ListHeaderComponent={renderHeader}
+        contentContainerStyle={styles.container}
+        columnWrapperStyle={styles.columnWrapper}
+        data={controller.services}
+        numColumns={2}
+        renderItem={({item}) => <ServiceCardHalf service={item} />}
+      />
+    </View>
+  );
+};
+
+export default AllServices;
+
+const GAP = 10;
+const HORIZONTAL_PADDING = 16;
+
+const styles = StyleSheet.create((theme, rt) => ({
+  calendarBackground: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    height: 40,
+    justifyContent: 'center',
+    width: 40,
+  },
+  caption: {
+    color: theme.text.brownGrey,
+    marginBottom: 24,
+    marginTop: 12,
+  },
+  categoryText: {
+    color: theme.text.green,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  },
+  categoryRow:{
+    flexDirection: 'row', flexWrap: 'wrap', marginBottom: 16
+  },
+  categoryTouchable: {
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+  },
+
+  categoryTouchableSelected: {
+    borderColor: theme.background.green,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  columnWrapper: {
+    gap: GAP,
+    marginBottom: GAP,
+  },
+  container: {
+    paddingHorizontal: HORIZONTAL_PADDING,
+  },
+  icon: {
+    alignSelf: 'center',
+    position: 'absolute',
+    right: 0,
+    top: 12,
+    transform: [{rotate: '180deg'}],
+  },
+  selectDateTxt: {
+    color: theme.text.green,
+  },
+  selectTouchable: {
+    alignItems: 'center',
+    borderBottomColor: '#F1EBDE',
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 16,
+    paddingBottom: 16,
+  },
+  topContainer: {
+    alignItems: 'center',
+    backgroundColor: theme.background.bg,
+  },
+}));

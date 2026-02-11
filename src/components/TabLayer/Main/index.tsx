@@ -1,33 +1,36 @@
 import {FC, useRef} from 'react';
 import {
   FlatList,
+  Image,
   ImageBackground,
   ScrollView,
   TouchableOpacity,
   View,
 } from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {useScrollToTop} from '@react-navigation/native';
+import {useNavigation, useScrollToTop} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
-import {useAppSelector} from 'appRedux';
 import {images} from 'assets';
 import {Text, Button} from 'common/components';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import useMainController from 'TabLayer/Main/controller.ts';
 import MasterCard from 'TabLayer/Main/MasterCard.tsx';
 import ServiceCard from 'TabLayer/Main/ServiceCard.tsx';
 import VisitCard from 'TabLayer/Main/VisitCard.tsx';
+import {getImagePath} from 'utils/images.ts';
 import Notifications from '../../../assets/svg/Notifications.tsx';
-import Star from '../../../assets/svg/Star.tsx';
 import Sun from '../../../assets/svg/Sun.tsx';
 
 const Main: FC<BottomTabScreenProps<{}>> = () => {
-  const user = useAppSelector(state => state.data.user);
+  const controller = useMainController();
 
   const {t} = useTranslation(['main']);
+  const navigation = useNavigation();
   const scrollRef = useRef(null);
   useScrollToTop(scrollRef);
+
   return (
     <>
       <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
@@ -36,7 +39,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         </TouchableOpacity>
         <View style={styles.header}>
           <Text style={styles.welcome} font={'I14'}>
-            {t('main:welcome') + ', ' + (user?.name || '') + '!'}
+            {t('main:welcome') + ', ' + (controller.user?.name || '') + '!'}
           </Text>
           <Sun />
         </View>
@@ -61,29 +64,43 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
           renderItem={() => <ServiceCard />}
         />
         <Button
+          onPress={()=>{
+            navigation.navigate('AllServices', {categoryId: 0})
+          }}
           text={t('main:toServiceCatalog')}
           variant={'white'}
           style={styles.bookBtn}
         />
-        <Text font={'I20'} style={styles.defaultTitle70}>
-          {t('main:premiumCareHeader')}
-        </Text>
+        {controller.categories ? (
+          <Text font={'I20'} style={styles.defaultTitle70}>
+            {t('main:premiumCareHeader')}
+          </Text>
+        ) : null}
 
-        <TouchableOpacity>
-          <ImageBackground
-            style={styles.categoryImage}
-            source={images.category_card}>
-            <Star />
-            <View style={styles.categoryRow}>
-              <Text style={styles.categoryTitle} font={'I20'}>
-                {'Manicure &\nPedicure'}
-              </Text>
-              <Text style={styles.categoryView} font={'I14'}>
-                {t('main:viewServices')}
-              </Text>
-            </View>
-          </ImageBackground>
-        </TouchableOpacity>
+        {controller.categories.map(it => (
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('AllServices', {categoryId: it.id})
+            }
+            key={it.id}>
+            <ImageBackground
+              style={styles.categoryImage}
+              source={images.category_card}>
+              <Image
+                style={styles.categoryIcon}
+                source={{uri: getImagePath(it.imageUrl)}}
+              />
+              <View style={styles.categoryRow}>
+                <Text style={styles.categoryTitle} font={'I20'}>
+                  {it.name}
+                </Text>
+                <Text style={styles.categoryView} font={'I14'}>
+                  {t('main:viewServices')}
+                </Text>
+              </View>
+            </ImageBackground>
+          </TouchableOpacity>
+        ))}
 
         <Text font={'I20'} style={[styles.defaultTitle, styles.mastersTitle]}>
           {t('main:allMasters')}
@@ -147,11 +164,16 @@ const styles = StyleSheet.create((theme, rt) => ({
     width: rt.screen.width - 32,
   },
   cardTitle: {color: theme.text.green},
+  categoryIcon: {
+    height: 56,
+    width: 56,
+  },
   categoryImage: {
     alignSelf: 'center',
     aspectRatio: 328 / 146,
     gap: 10,
     justifyContent: 'flex-end',
+    marginBottom: 10,
     padding: 16,
     width: rt.screen.width - 32,
   },

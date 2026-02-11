@@ -1,0 +1,134 @@
+import {useRef, useState} from 'react';
+import {Image, TouchableOpacity, useWindowDimensions, View} from 'react-native';
+import {BlurView} from '@sbaiahmed1/react-native-blur';
+import {Service} from 'api/types';
+import {images} from 'assets';
+import {Text} from 'common/components';
+import {useTranslation} from 'react-i18next';
+import {ICarouselInstance} from 'react-native-reanimated-carousel';
+import Carousel from 'react-native-reanimated-carousel/src/components/Carousel.tsx';
+import {StyleSheet} from 'react-native-unistyles';
+import StarWhite from '../../../assets/svg/StawWhite.tsx';
+
+const HORIZONTAL_PADDING = 16;
+const GAP = 10;
+const CARD_WIDTH = (screenWidth: number) =>
+  (screenWidth - 2 * HORIZONTAL_PADDING - GAP) / 2;
+
+type Props = {
+  service: Service;
+};
+
+const ServiceCardHalf = ({service}: Props) => {
+  const [imageData] = useState([images.service_2, images.service]);
+
+  const {t} = useTranslation(['main']);
+  const ref = useRef<ICarouselInstance>(null);
+  const {width} = useWindowDimensions();
+  const cardWidth = CARD_WIDTH(width);
+  return (
+    <View style={styles.border}>
+      <View style={[styles.container, {width: cardWidth}]}>
+        <Carousel
+          ref={ref}
+          onConfigurePanGesture={gestureChain =>
+            gestureChain.activeOffsetX([-10, 10])
+          }
+          height={260}
+          width={cardWidth}
+          style={{height: 260, width: cardWidth}}
+          data={imageData}
+          // onProgressChange={progress}
+          renderItem={({index}) => (
+            <Image style={styles.image} source={imageData[index]} />
+          )}
+        />
+
+        <BlurView
+          blurType={'systemUltraThinMaterialDark'}
+          blurAmount={10}
+          style={styles.blurView}>
+          <TouchableOpacity>
+            <Text style={styles.title} font={'I14'}>
+              {service.name}
+            </Text>
+            <View style={styles.timeDurationRow}>
+              <Text font={'I12'} style={styles.timeDurationText}>
+                {service.duration + ' ' + t('main:min')}
+              </Text>
+              <View style={styles.dot} />
+              <Text font={'I12'} style={styles.timeDurationText}>
+                {service.price + ' ' + t('sar')}
+              </Text>
+              <View style={styles.dot} />
+            </View>
+            <View style={styles.timeDurationRow}>
+              <Text font={'I12'} style={styles.timeDurationText}>
+                {'5'}
+              </Text>
+              <StarWhite />
+            </View>
+            <View style={styles.selectBtn}>
+              <Text font={'I14Semibold'} style={styles.selectTxt}>
+                {t('main:select')}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </BlurView>
+      </View>
+    </View>
+  );
+};
+
+export default ServiceCardHalf;
+
+const styles = StyleSheet.create((theme, rt) => ({
+  blurView: {
+    borderRadius: 20,
+    bottom: 0,
+    padding: 16,
+    position: 'absolute',
+    width: (rt.screen.width - 2 * 16 - 10) / 2,
+  },
+  border: {
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+  container: {},
+  dot: {
+    backgroundColor: theme.background.white,
+    borderRadius: 2,
+    height: 4,
+    width: 4,
+  },
+  image: {
+    height: 260,
+    width: (rt.screen.width - 2 * 16 - 10) / 2,
+  },
+  pagerView: {
+    flex: 1,
+  },
+  selectBtn: {
+    alignSelf: 'flex-start',
+    backgroundColor: theme.background.white,
+    borderRadius: 4,
+    marginTop: 8,
+    paddingHorizontal: 5,
+    paddingVertical: 3,
+  },
+  selectTxt: {color: theme.text.green},
+
+  timeDurationRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    marginVertical: 4,
+  },
+  timeDurationText: {
+    color: theme.text.white,
+    opacity: 0.6,
+  },
+  title: {
+    color: theme.text.white,
+  },
+}));

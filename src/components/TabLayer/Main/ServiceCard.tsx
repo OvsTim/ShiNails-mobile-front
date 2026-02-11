@@ -12,9 +12,6 @@ import StarWhite from '../../../assets/svg/StawWhite.tsx';
 const ServiceCard = () => {
   const [imageData] = useState([images.service_2, images.service]);
   const {t} = useTranslation(['main']);
-  const {width, height} = Dimensions.get('window');
-  const CARD_WIDTH = (width / 360) * 232;
-  const CARD_ASPECT = 260 * 232;
   const ref = useRef<ICarouselInstance>(null);
   return (
     <View style={styles.border}>
@@ -24,8 +21,6 @@ const ServiceCard = () => {
           onConfigurePanGesture={gestureChain =>
             gestureChain.activeOffsetX([-10, 10])
           }
-          // width={CARD_WIDTH}
-          // style={{height: (height / 640) * 260, width: CARD_WIDTH}}
           height={260}
           width={232}
           style={{height: 260, width: 232}}

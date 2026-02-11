@@ -1,9 +1,12 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {
   AuthRegisterVerifyCodeResponse,
+  Category,
   Post,
   QuizAnswerRequest,
   QuizQuestion,
+  Service,
+  Specialist,
   User,
 } from 'api/types';
 import {
@@ -15,6 +18,9 @@ import {
   authRegisterCompleteRequest,
   authVerifyRequest,
   fetchPostsList,
+  getCategoriesRequest,
+  getServiceByCategoryIdRequest,
+  getSpecialistsByServiceIdRequest,
   quizAnswerRequest,
   quizQuestionsRequest,
   reset,
@@ -33,6 +39,9 @@ interface dataState {
   quizQuestions?: QuizQuestion[];
   quizAnswers?: Record<number, string[]>;
   quizPage?: number;
+  categories?: Category[];
+  specialistsByServiceMap?: Record<number, Specialist[]>;
+  serviceByCategoryMap?: Record<number, Service[]>;
 }
 
 const initialState = {
@@ -85,6 +94,31 @@ const dataSlice = createSlice({
     builder.addCase(fetchPostsList.fulfilled, (state, action) => {
       state.posts = action.payload;
     });
+    builder.addCase(getCategoriesRequest.fulfilled, (state, action) => {
+      state.categories = action.payload.categories;
+    });
+
+    builder.addCase(
+      getServiceByCategoryIdRequest.fulfilled,
+      (state, action) => {
+        if (!state.serviceByCategoryMap) {
+          state.serviceByCategoryMap = {};
+        }
+
+        state.serviceByCategoryMap[action.meta.arg] = action.payload.services;
+      },
+    );
+    builder.addCase(
+      getSpecialistsByServiceIdRequest.fulfilled,
+      (state, action) => {
+        if (!state.specialistsByServiceMap) {
+          state.specialistsByServiceMap = {};
+        }
+
+        state.specialistsByServiceMap[action.meta.arg] =
+          action.payload.specialists;
+      },
+    );
     builder.addCase(quizQuestionsRequest.fulfilled, (state, action) => {
       state.quizQuestions = action.payload.questions.sort((a, b) => {
         return a.order - b.order;

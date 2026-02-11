@@ -227,5 +227,24 @@ export default {
       "Less than 2 hours remain until the tour starts. We've already started preparing, so cancellations are currently unavailable",
     iGotIt: 'I got it',
     writeSupport: 'Write to support',
+    min:'min',
+    sar:'SAR',
+  },
+  allServices:{
+    title: 'All services',
+    caption:'Premium care that comes to your home',
+    selectDateAndTime:'Select date and time',
+    select:'Select',
+    continue:'Continue',
+    noServicesTitle:'No services are available at your selected date and time',
+    noServicesCaption:'Try adjusting your preferences — we’ll help you find the perfect match for your moment',
+    changeDateTime:'Change date/time',
+
+  },
+  selectDateAndTime:{
+    title:'Select date and time',
+    date:'Date',
+    time:'Time',
+    save:'Save'
   },
 };
