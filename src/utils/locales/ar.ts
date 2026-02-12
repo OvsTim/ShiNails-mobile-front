@@ -258,4 +258,13 @@ export default {
     time: 'وقت',
     save: 'يحفظ',
   },
+  selectLocation:{
+    title:'اختيار الموقع',
+    enterAddress:'أدخلي عنوانك',
+    enterAddressPh:'أدخل العنوان',
+    pleaseSelectAddress:'يرجى اختيار عنوان ضمن منطقة الخدمة المحددة',
+    addressName:'اسم العنوان',
+    changeAddress:'تغيير العنوان',
+    continue:'متابعة',
+  },
 };

@@ -16,7 +16,7 @@ import {StyleSheet, withUnistyles} from 'react-native-unistyles';
 
 type Props = TextInputProps & {
   error?: boolean;
-  type: 'text' | 'password';
+  type: 'text' | 'textBrown' | 'password';
   containerStyle?: StyleProp<ViewStyle>;
 };
 
@@ -47,7 +47,10 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.container(isFocused, props.error), props.containerStyle]}>
+      style={[
+        styles.container(isFocused, props.type, props.error),
+        props.containerStyle,
+      ]}>
       {/*{props.type === 'password' && <View style={styles.empty} />}≈*/}
       <RNTextInput
         {...props}
@@ -68,7 +71,9 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
         <View
           pointerEvents={'none'}
           style={[StyleSheet.absoluteFill, styles.placeholder]}>
-          <Text font={'I14'} color={'placeholder'}>
+          <Text
+            font={'I14'}
+            style={props.type === 'textBrown' ? styles.phBrownGray : styles.ph}>
             {props.placeholder}
           </Text>
         </View>
@@ -81,8 +86,11 @@ export type {RNTextInput as TextInputRef};
 export default withUnistyles(TextInput);
 
 const styles = StyleSheet.create(theme => ({
-  container: (focused: boolean, error?: boolean) => ({
-    backgroundColor: theme.colors.inputBackgroundColor,
+  container: (focused: boolean, type: string, error?: boolean) => ({
+    backgroundColor:
+      type === 'textBrown'
+        ? theme.background.white
+        : theme.colors.inputBackgroundColor,
     borderColor: error
       ? theme.text.red
       : // : focused
@@ -101,6 +109,9 @@ const styles = StyleSheet.create(theme => ({
     justifyContent: 'center',
     marginLeft: 20,
   },
+
+  ph: {color: theme.text.placeholder},
+  phBrownGray: {color: theme.text.placeholderBrownGray,opacity:0.5},
   placeholder: {
     alignItems: 'flex-start',
     justifyContent: 'center',

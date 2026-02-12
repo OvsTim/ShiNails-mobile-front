@@ -248,4 +248,13 @@ export default {
     time:'Time',
     save:'Save'
   },
+  selectLocation:{
+    title:'Location Selection',
+    enterAddress:'Enter Your Address',
+    enterAddressPh:'Enter address',
+    pleaseSelectAddress:'Please select an address within the highlighted service area',
+    addressName:'Addres Name',
+    changeAddress:'Change Address',
+    continue:'Continue',
+  },
 };

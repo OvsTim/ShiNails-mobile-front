@@ -14,7 +14,7 @@ type Props = {
 const MasterCard = ({specialist}: Props) => {
   const {t} = useTranslation(['main']);
   return (
-    <View style={styles.container}>
+    <View key={specialist.id} style={styles.container}>
       <Image
         style={styles.avatar}
         source={{uri: getImagePath(specialist.photoUrl)}}

@@ -6,7 +6,10 @@ import {
   createStackNavigator,
   StackNavigationOptions,
 } from '@react-navigation/stack';
+import AllServices from 'AppLayer/AllServices';
 import ApiDemo from 'AppLayer/ApiDemo';
+import SelectDateTime from 'AppLayer/SelectDateTime';
+import SelectLocation from 'AppLayer/SelectLocation';
 import {fonts} from 'assets';
 import Auth from 'AuthLayer/Auth';
 import ConfirmContact from 'AuthLayer/ConfirmContact';
@@ -32,10 +35,8 @@ import Main from 'TabLayer/Main';
 import Profile from 'TabLayer/Profile';
 import Reserve from 'TabLayer/Reserve';
 import Support from 'TabLayer/Support';
-import {en} from 'utils/locales';
-import AllServices from 'AppLayer/AllServices';
-import SelectDateTime from 'AppLayer/SelectDateTime';
 import i18n from 'utils/i18n.ts';
+import {en} from 'utils/locales';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
@@ -48,7 +49,10 @@ const sharedHederOptions: StackNavigationOptions = {
     height: 48 + UnistylesRuntime.insets.top,
   },
   headerTitleAlign: 'left',
-  headerTitleStyle: fonts.I20,
+  headerTitleStyle: {
+    ...fonts.I20,
+    color: UnistylesRuntime.getTheme()?.text.green,
+  },
 };
 
 type ScreenTitleKeys = keyof typeof en.screen_title;
@@ -127,19 +131,25 @@ const RootStack = createStackNavigator({
           screen: TabStack,
           options: ({route}) => ({
             headerShown: false,
-          })
+          }),
         },
-        AllServices:{
+        AllServices: {
           screen: AllServices,
           options: ({route}) => ({
-            title: i18n.t('allServices:title')
-          })
+            title: i18n.t('allServices:title'),
+          }),
         },
-        SelectDateTime:{
+        SelectDateTime: {
           screen: SelectDateTime,
           options: ({route}) => ({
-            title: i18n.t('selectDateAndTime:title')
-          })
+            title: i18n.t('selectDateAndTime:title'),
+          }),
+        },
+        SelectLocation: {
+          screen: SelectLocation,
+          options: ({route}) => ({
+            title: i18n.t('selectLocation:title'),
+          }),
         },
         ApiDemo,
       },

@@ -86,6 +86,7 @@ export const lightTheme = {
     contrast: colors.contrast,
     green: colors.text.green,
     placeholder: '#FFFFFF3D',
+    placeholderBrownGray: 'rgba(177, 160, 121,0.5)',
     primary: colors.text.black,
     purple: colors.accent.purple,
     red: colors.accent.red,

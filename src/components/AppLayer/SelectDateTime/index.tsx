@@ -1,8 +1,9 @@
 import {FC, useState} from 'react';
 import {Image, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
+import {useNavigation} from '@react-navigation/native';
 import {fonts, images} from 'assets';
-import {Text} from 'common/components';
+import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import DateTimePicker, {
   DateType,
@@ -34,6 +35,7 @@ const SelectDateTime: FC<Props> = ({route}: Props) => {
   const defaultStyles = useDefaultStyles();
   const [selected, setSelected] = useState<DateType>(new Date());
   const {t, i18n} = useTranslation(['selectDateAndTime']);
+  const navigation = useNavigation();
 
   return (
     <View style={styles.container}>
@@ -75,16 +77,20 @@ const SelectDateTime: FC<Props> = ({route}: Props) => {
         {t('selectDateAndTime:time')}
       </Text>
       <View style={styles.timeRowContainer}>
-        <View
-          style={styles.timeRow}>
+        <View style={styles.timeRow}>
           {mockSelectedTime.map(it => (
-            <TouchableOpacity style={styles.timeContainer}>
+            <TouchableOpacity key={it} style={styles.timeContainer}>
               <Text font={'I14'} style={styles.timeText}>
                 {it}
               </Text>
             </TouchableOpacity>
           ))}
         </View>
+        <Button
+          onPress={() => navigation.navigate('SelectLocation')}
+          style={styles.saveBtn}
+          text={t('selectDateAndTime:save')}
+        />
       </View>
     </View>
   );
@@ -103,16 +109,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     height: 16,
     width: 16,
   },
-  timeRowContainer:{
-    alignItems:'center',
-  },
-  timeRow:{
-    alignItems: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 4,
-    width: '100%',
-  },
   calendarSelectedContainer: {
     backgroundColor: theme.background.green,
     borderRadius: 30,
@@ -128,7 +124,21 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     backgroundColor: theme.background.bg,
   },
+  saveBtn: {
+    marginVertical: 16,
+    width: rt.screen.width - 32,
+  },
   timeContainer: {backgroundColor: theme.background.white, borderRadius: 10},
+  timeRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+    width: '100%',
+  },
+  timeRowContainer: {
+    alignItems: 'center',
+  },
   timeText: {color: theme.text.black, marginHorizontal: 11, marginVertical: 13},
   title: {
     alignSelf: 'flex-start',
