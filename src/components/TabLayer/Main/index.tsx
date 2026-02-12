@@ -30,7 +30,6 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
   const navigation = useNavigation();
   const scrollRef = useRef(null);
   useScrollToTop(scrollRef);
-
   return (
     <>
       <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
@@ -48,24 +47,28 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         </Text>
         <Button text={t('main:bookVisit')} style={styles.bookBtn} />
         <VisitCard />
-        <Text font={'I20'} style={styles.defaultTitle}>
-          {t('main:recommendedHeader')}
-        </Text>
-        <Text font={'I14'} style={styles.defaultCaption}>
-          {t('main:recommendedCaption')}
-        </Text>
+        {controller.recommended && controller.recommended.length > 0 ? (
+          <>
+            <Text font={'I20'} style={styles.defaultTitle}>
+              {t('main:recommendedHeader')}
+            </Text>
+            <Text font={'I14'} style={styles.defaultCaption}>
+              {t('main:recommendedCaption')}
+            </Text>
+          </>
+        ) : null}
         <FlatList
           contentContainerStyle={styles.serviceList}
-          data={[1, 2, 3]}
+          data={controller.recommended}
           horizontal
           ListHeaderComponent={<View style={{width: 8}} />}
           ListFooterComponent={<View style={{width: 8}} />}
           showsHorizontalScrollIndicator={false}
-          renderItem={() => <ServiceCard />}
+          renderItem={({item}) => <ServiceCard service={item} />}
         />
         <Button
-          onPress={()=>{
-            navigation.navigate('AllServices', {categoryId: 0})
+          onPress={() => {
+            navigation.navigate('AllServices', {categoryId: 1});
           }}
           text={t('main:toServiceCatalog')}
           variant={'white'}
@@ -105,11 +108,9 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         <Text font={'I20'} style={[styles.defaultTitle, styles.mastersTitle]}>
           {t('main:allMasters')}
         </Text>
-        <MasterCard />
-        <MasterCard />
-        <MasterCard />
-        <MasterCard />
-        <MasterCard />
+        {controller.masters.map(it => (
+          <MasterCard specialist={it} />
+        ))}
         <Button
           text={t('main:allMasters')}
           variant={'white'}

@@ -2,14 +2,17 @@ import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {
   AuthRegisterVerifyCodeResponse,
   Category,
+  CurrentOrder,
   Post,
   QuizAnswerRequest,
   QuizQuestion,
+  RepeatOrder,
   Service,
   Specialist,
   User,
 } from 'api/types';
 import {
+  authAnonymousLoginRequest,
   authAppleLoginRequest,
   authGoogleLoginRequest,
   authLogoutRequest,
@@ -19,6 +22,7 @@ import {
   authVerifyRequest,
   fetchPostsList,
   getCategoriesRequest,
+  getMainDashboardRequest,
   getServiceByCategoryIdRequest,
   getSpecialistsByServiceIdRequest,
   quizAnswerRequest,
@@ -40,6 +44,10 @@ interface dataState {
   quizAnswers?: Record<number, string[]>;
   quizPage?: number;
   categories?: Category[];
+  specialists?: Specialist[];
+  recommendedServices?: Service[];
+  currentOrder?: CurrentOrder | null;
+  repeatOrder?: RepeatOrder | null;
   specialistsByServiceMap?: Record<number, Specialist[]>;
   serviceByCategoryMap?: Record<number, Service[]>;
 }
@@ -73,6 +81,9 @@ const dataSlice = createSlice({
       syncUserState(state, action);
     });
     builder.addCase(authGoogleLoginRequest.fulfilled, (state, action) => {
+      syncUserState(state, action);
+    });
+    builder.addCase(authAnonymousLoginRequest.fulfilled, (state, action) => {
       syncUserState(state, action);
     });
     builder.addCase(authAppleLoginRequest.fulfilled, (state, action) => {
@@ -136,6 +147,14 @@ const dataSlice = createSlice({
       //
       // state.quizAnswers[action.meta.arg.questionId] =
       //   action.meta.arg.selectedOptions;
+    });
+    builder.addCase(getMainDashboardRequest.fulfilled, (state, action) => {
+      state.categories = action.payload.data.categories;
+      state.specialists = action.payload.data.masters;
+      state.recommendedServices = action.payload.data.recommendations;
+      state.currentOrder = action.payload.data.currentOrder;
+      state.repeatOrder = action.payload.data.repeatOrder;
+      if (state.user) state.user.name = action.payload.userName;
     });
     builder.addCase(reset.fulfilled, () => initialStateLogout);
   },

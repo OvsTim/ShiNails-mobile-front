@@ -1,5 +1,6 @@
 import {axiosApiInstance} from 'api/index.ts';
 import {
+  AuthAnonymousLoginRequest,
   AuthAppleLoginRequest,
   AuthRegisterVerifyRequest,
   AuthRegisterInitRequest,
@@ -60,6 +61,13 @@ const authGoogleLogin = async (data: AuthGoogleLoginRequest) =>
     {isUnauthorized: true},
   );
 
+const authAnonymousLogin = async (data: AuthAnonymousLoginRequest) =>
+  axiosApiInstance.post<AuthRegisterVerifyCodeResponse>(
+    'auth/anonymous/login',
+    data,
+    {isUnauthorized: true},
+  );
+
 const authAppleLogin = async (data: AuthAppleLoginRequest) =>
   axiosApiInstance.post<AuthRegisterVerifyCodeResponse>(
     'auth/apple/login',
@@ -79,6 +87,7 @@ const signOut = async () =>
   new Promise<void>(resolve => setTimeout(resolve, 1000));
 
 export {
+  authAnonymousLogin,
   authAppleLogin,
   authGoogleLogin,
   authLogin,

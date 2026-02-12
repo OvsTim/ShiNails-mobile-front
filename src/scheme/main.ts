@@ -1,7 +1,7 @@
 import {z} from 'zod';
 
 const baseResponseSchema = z.object({
-  success: z.boolean()
+  success: z.boolean(),
 });
 
 const createResponseSchema = <T extends z.ZodRawShape>(additionalFields: T) =>
@@ -25,16 +25,42 @@ const serviceScheme = z.object({
 
 const specialistScheme = z.object({
   description: z.string(),
-  gallery: z.array(z.string()),
+  gallery: z.array(z.string()).nullable(),
   id: z.number(),
   name: z.string(),
   photoUrl: z.string(),
   rating: z.string(),
 });
 
+const currentOrderScheme = z.object({
+  canCancel: z.boolean(),
+  date: z.string(),
+  id: z.number(),
+  services: z.array(z.string()),
+  specialist: specialistScheme,
+  status: z.string(),
+  totalPrice: z.string(),
+});
+
+const repeatOrderScheme = z.object({
+  id: z.number(),
+  services: z.array(z.string()),
+});
+
+const mainScreenScheme = z.object({
+    categories: z.array(categoryScheme),
+    currentOrder: currentOrderScheme.nullable(),
+    masters: z.array(specialistScheme),
+    recommendations: z.array(serviceScheme),
+    repeatOrder: repeatOrderScheme.nullable(),
+});
+
 export {
+  currentOrderScheme,
+  repeatOrderScheme,
   categoryScheme,
   createResponseSchema,
+  mainScreenScheme,
   serviceScheme,
   specialistScheme,
 };

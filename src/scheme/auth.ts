@@ -64,6 +64,10 @@ const authResendCodeRequestScheme = z.object({
 const authGoogleLoginRequestScheme = z.object({
   idToken: z.string(),
 });
+
+const authAnonymousLoginRequestScheme = z.object({
+  idToken: z.string(),
+});
 const authPasswordForgotRequestScheme = z.object({
   email: z.email().optional(),
   phoneNumber: z.email().optional(),
@@ -128,6 +132,7 @@ const authRefreshTokenSchemeResponse = z.object({
 });
 
 export {
+  authAnonymousLoginRequestScheme,
   authAppleLoginRequestScheme,
   authGoogleLoginRequestScheme,
   authLoginRequestScheme,

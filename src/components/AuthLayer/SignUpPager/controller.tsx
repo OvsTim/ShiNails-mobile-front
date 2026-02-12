@@ -6,6 +6,7 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {AuthRegisterInitRequest, AuthRegisterVerifyRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {
+  authAnonymousLoginRequest,
   authAppleLoginRequest,
   authGoogleLoginRequest,
   authRegisterCompleteRequest,
@@ -13,6 +14,7 @@ import {
   authRegisterVerifyRequest,
   authResendCodeRequest,
 } from 'appRedux/thunks';
+import {setPassedQuiz} from 'appRedux/UserDataSlice.ts';
 import {useTimeout} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import PagerView from 'react-native-pager-view';
@@ -229,6 +231,14 @@ const useSignUpPagerController = () => {
       .finally(() => setLoadingType(''));
   };
 
+  const signInAnon = () => {
+    dispatch(authAnonymousLoginRequest())
+      .then(unwrapResult)
+      .then(res => {
+        dispatch(setPassedQuiz(true));
+      });
+  };
+
   return {
     appleSupported,
     consentApply,
@@ -240,6 +250,7 @@ const useSignUpPagerController = () => {
     isRunning,
     loadingType,
     onApplePressed,
+    signInAnon,
     onConfirmCodePressed,
     onCreateAccountPressed,
     onGooglePressed,

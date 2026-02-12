@@ -327,6 +327,13 @@ const SignUpPager: FC<Props> = () => {
           size={4}
           containerStyle={styles.indicatorContainer}
         />
+        <TouchableOpacity
+          style={styles.skipTouchable}
+          onPress={controller.signInAnon}>
+          <Text font={'I12'} style={styles.skipText}>
+            {t('signUp:skip')}
+          </Text>
+        </TouchableOpacity>
       </ImageBackground>
     </Wrapper>
   );
@@ -371,10 +378,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     opacity: 0.08,
     width: rt.screen.width / 2 - 40,
   },
+  skipText: {color: theme.text.green},
   errorText: {
     color: theme.text.red,
     marginTop: 16,
   },
+  skipTouchable:{position:'absolute',top:rt.insets.top+26,right:16,backgroundColor:theme.background.white,paddingVertical:4.5,paddingHorizontal:7,borderRadius:10},
   indicatorContainer: {
     alignContent: 'center',
     position: 'absolute',

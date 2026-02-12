@@ -1,13 +1,12 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
-import {quizResponseScheme} from 'scheme/quiz.ts';
-import {AppError, handleBaseError} from 'utils/handler.tsx';
 import {
   categoriesResponse,
+  mainScreenResponseScheme,
   serviceResponse,
   specialistResponse,
 } from 'api/types';
-
+import {AppError, handleBaseError} from 'utils/handler.tsx';
 
 const getCategoriesRequest = createAsyncThunk(
   'main/getCategories',
@@ -22,9 +21,25 @@ const getCategoriesRequest = createAsyncThunk(
   },
 );
 
+const getMainDashboardRequest = createAsyncThunk(
+  'main/getMainDashboard',
+  async (_, {rejectWithValue}) => {
+    try {
+      const response = await API.Main.getMainDashboard();
+
+      console.log('response',JSON.stringify(response.data));
+      // return mainScreenResponseScheme.parse(response.data);
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 const getServiceByCategoryIdRequest = createAsyncThunk(
   'main/getServiceByCategoryId',
-  async (id:number, {rejectWithValue}) => {
+  async (id: number, {rejectWithValue}) => {
     try {
       const response = await API.Main.getServiceByCategoryId(id);
       return serviceResponse.parse(response.data);
@@ -37,7 +52,7 @@ const getServiceByCategoryIdRequest = createAsyncThunk(
 
 const getSpecialistsByServiceIdRequest = createAsyncThunk(
   'main/getSpecialistsByServiceId',
-  async (id:number, {rejectWithValue}) => {
+  async (id: number, {rejectWithValue}) => {
     try {
       const response = await API.Main.getSpecialistsByServiceId(id);
       return specialistResponse.parse(response.data);
@@ -48,4 +63,9 @@ const getSpecialistsByServiceIdRequest = createAsyncThunk(
   },
 );
 
-export {getCategoriesRequest,getServiceByCategoryIdRequest,getSpecialistsByServiceIdRequest}
+export {
+  getCategoriesRequest,
+  getMainDashboardRequest,
+  getServiceByCategoryIdRequest,
+  getSpecialistsByServiceIdRequest,
+};

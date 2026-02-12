@@ -1,30 +1,38 @@
 import {Image, View} from 'react-native';
-import {images} from 'assets';
+import {Specialist} from 'api/types';
 import {Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import {getImagePath} from 'utils/images.ts';
 import Info from '../../../assets/svg/Info.tsx';
 import Star from '../../../assets/svg/Star.tsx';
 
-const MasterCard = () => {
+type Props = {
+  specialist: Specialist;
+};
+
+const MasterCard = ({specialist}: Props) => {
   const {t} = useTranslation(['main']);
   return (
     <View style={styles.container}>
-      <Image style={styles.avatar} source={images.master_ph} />
+      <Image
+        style={styles.avatar}
+        source={{uri: getImagePath(specialist.photoUrl)}}
+      />
       <View style={styles.txtColumn}>
         <View style={styles.firstRow}>
           <Text font={'I14Semibold'} style={styles.title}>
-            {'Raquel Palma'}
+            {specialist.name}
           </Text>
           <Info />
         </View>
         <View style={styles.secondRow}>
           <Text font={'I12'} style={styles.subtitle}>
-            {'Manicure & pedicure specialist'}
+            {specialist.description}
           </Text>
           <View style={styles.ratingRow}>
             <Star style={{marginBottom: 2}} />
-            <Text font={'I12'}>5</Text>
+            <Text font={'I12'}>{specialist.rating}</Text>
           </View>
         </View>
         <Text style={styles.select} font={'I14Semibold'}>
@@ -50,7 +58,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   ratingRow: {alignItems: 'center', flexDirection: 'row', gap: 5},
   secondRow: {flexDirection: 'row', justifyContent: 'space-between'},
   select: {color: theme.text.green, marginTop: 3},
-  subtitle: {color: theme.text.brownGrey},
+  subtitle: {color: theme.text.brownGrey, width: '80%'},
   title: {color: theme.text.green},
   txtColumn: {gap: 5, marginLeft: 16, width: '77%'},
 }));

@@ -51,6 +51,7 @@ export default {
     skip: 'Skip',
   },
   signUp: {
+    skip: 'Skip',
     signUp: 'Sign Up',
     createAccountCaption:
       'Create an account in under a minute and enjoy effortless booking, priority care, and exclusive offers',

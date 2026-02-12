@@ -1,6 +1,7 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import {
+  AuthAnonymousLoginRequest,
   AuthAppleLoginRequest,
   AuthGoogleLoginRequest,
   AuthLoginRequest,
@@ -23,6 +24,7 @@ import {
   authRegisterVerifyCodeResponseScheme,
   authRegisterVerifyResponseScheme,
 } from 'scheme/auth.ts';
+import { getAuth, signInAnonymously } from '@react-native-firebase/auth';
 import {handleBaseError} from 'utils/handler';
 import {thunkLog} from 'utils/logging';
 import {reset} from './index';
@@ -200,6 +202,27 @@ const authGoogleLoginRequest = createAsyncThunk(
   },
 );
 
+const authAnonymousLoginRequest = createAsyncThunk(
+  'auth/anonymousLoginRequest',
+  async (_, {rejectWithValue}) => {
+    try {
+      const firebaseResult = await signInAnonymously(getAuth());
+      const idToken = await firebaseResult.user.getIdToken();
+      const data: AuthAnonymousLoginRequest = {idToken};
+      const response = await API.Auth.authAnonymousLogin(data);
+
+      const result = authRegisterVerifyCodeResponseScheme.parse(response.data);
+      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
+      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
+
+      return result;
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
 const authAppleLoginRequest = createAsyncThunk(
   'auth/appleLoginRequest',
   async (data: AuthAppleLoginRequest, {rejectWithValue}) => {
@@ -322,6 +345,7 @@ const logout = createAsyncThunk('auth/logout', async (_, {dispatch}) => {
 });
 
 export {
+  authAnonymousLoginRequest,
   authAppleLoginRequest,
   authGoogleLoginRequest,
   authLoginRequest,

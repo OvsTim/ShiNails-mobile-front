@@ -27,4 +27,6 @@ export default {
   service: require('./service.png'),
   service_2: require('./service_2.png'),
   vipBackground: require('./vip_background.png'),
+  arrow_left: require('./icons/arrow_left.png'),
+  arrow_right: require('./icons/arrow_right.png'),
 };

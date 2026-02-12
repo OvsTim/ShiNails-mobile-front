@@ -8,8 +8,13 @@ import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import Carousel from 'react-native-reanimated-carousel/src/components/Carousel.tsx';
 import {StyleSheet} from 'react-native-unistyles';
 import StarWhite from '../../../assets/svg/StawWhite.tsx';
+import {Service} from 'api/types';
 
-const ServiceCard = () => {
+type Props = {
+  service:Service;
+}
+
+const ServiceCard = ({service}:Props) => {
   const [imageData] = useState([images.service_2, images.service]);
   const {t} = useTranslation(['main']);
   const ref = useRef<ICarouselInstance>(null);
@@ -37,15 +42,15 @@ const ServiceCard = () => {
           style={styles.blurView}>
           <TouchableOpacity>
             <Text style={styles.title} font={'I14'}>
-              {'SHI Dry Manicure'}
+              {service.name}
             </Text>
             <View style={styles.timeDurationRow}>
               <Text font={'I12'} style={styles.timeDurationText}>
-                {'60 min'}
+                {service.duration+' '+t('main:min')}
               </Text>
               <View style={styles.dot} />
               <Text font={'I12'} style={styles.timeDurationText}>
-                {'SAR'}
+                {service.price+' ' + t('main:sar')}
               </Text>
               <View style={styles.dot} />
               <Text font={'I12'} style={styles.timeDurationText}>

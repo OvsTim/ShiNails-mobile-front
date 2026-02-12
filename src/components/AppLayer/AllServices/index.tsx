@@ -1,6 +1,7 @@
 import {FC} from 'react';
 import {FlatList, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
+import {useNavigation} from '@react-navigation/native';
 import useAllServicesController from 'AppLayer/AllServices/controller.tsx';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
 import {Text} from 'common/components';
@@ -15,6 +16,7 @@ type Props = StaticScreenProps<{
 const AllServices: FC<Props> = ({route}: Props) => {
   const controller = useAllServicesController(route.params);
   const {t} = useTranslation(['allServices']);
+  const navigation = useNavigation();
 
   const renderHeader = () => {
     return (
@@ -22,7 +24,11 @@ const AllServices: FC<Props> = ({route}: Props) => {
         <Text style={styles.caption} font={'I14'}>
           {t('allServices:caption')}
         </Text>
-        <TouchableOpacity style={styles.selectTouchable}>
+        <TouchableOpacity
+          style={styles.selectTouchable}
+          onPress={() =>
+            navigation.navigate('SelectDateTime', {categoryId: 0, serviceID: 0})
+          }>
           <View style={styles.calendarBackground}>
             <Calendar />
           </View>
@@ -31,10 +37,10 @@ const AllServices: FC<Props> = ({route}: Props) => {
           </Text>
           <ChewroneLeft style={styles.icon} />
         </TouchableOpacity>
-        <View
-          style={styles.categoryRow}>
+        <View style={styles.categoryRow}>
           {controller.categories.map(it => (
             <TouchableOpacity
+              key={it.id}
               onPress={() => controller.setSelectedCategory(it.id)}
               style={
                 controller.selectedCategory === it.id
@@ -84,13 +90,15 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginBottom: 24,
     marginTop: 12,
   },
+  categoryRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: 16,
+  },
   categoryText: {
     color: theme.text.green,
     paddingHorizontal: 20,
     paddingVertical: 10,
-  },
-  categoryRow:{
-    flexDirection: 'row', flexWrap: 'wrap', marginBottom: 16
   },
   categoryTouchable: {
     backgroundColor: theme.background.white,
@@ -107,6 +115,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginBottom: GAP,
   },
   container: {
+    paddingBottom: rt.insets.bottom + 100,
     paddingHorizontal: HORIZONTAL_PADDING,
   },
   icon: {
