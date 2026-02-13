@@ -25,7 +25,7 @@ const serviceScheme = z.object({
 
 const specialistScheme = z.object({
   description: z.string(),
-  gallery: z.array(z.string()).nullable(),
+  gallery: z.array(z.string()).optional(),
   id: z.number(),
   name: z.string(),
   photoUrl: z.string(),

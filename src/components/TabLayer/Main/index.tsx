@@ -61,21 +61,24 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
           contentContainerStyle={styles.serviceList}
           data={controller.recommended}
           horizontal
+          keyExtractor={item => String(item.id)}
           ListHeaderComponent={<View style={{width: 8}} />}
           ListFooterComponent={<View style={{width: 8}} />}
+          nestedScrollEnabled
           showsHorizontalScrollIndicator={false}
+          style={styles.serviceListFlatList}
           renderItem={({item}) => <ServiceCard service={item} />}
         />
-        <Button
-          onPress={() => {
-            navigation.navigate('AllServices', {categoryId: 1});
-          }}
-          text={t('main:toServiceCatalog')}
-          variant={'white'}
-          style={styles.bookBtn}
-        />
+        {/*<Button*/}
+        {/*  onPress={() => {*/}
+        {/*    navigation.navigate('AllServices', {categoryId: 1});*/}
+        {/*  }}*/}
+        {/*  text={t('main:toServiceCatalog')}*/}
+        {/*  variant={'white'}*/}
+        {/*  style={styles.bookBtn}*/}
+        {/*/>*/}
         {controller.categories ? (
-          <Text font={'I20'} style={styles.defaultTitle70}>
+          <Text font={'I20'} style={[styles.defaultTitle70,styles.mt16]}>
             {t('main:premiumCareHeader')}
           </Text>
         ) : null}
@@ -109,13 +112,13 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
           {t('main:allMasters')}
         </Text>
         {controller.masters.map(it => (
-          <MasterCard specialist={it} />
+          <MasterCard key={it.id} specialist={it} />
         ))}
-        <Button
-          text={t('main:allMasters')}
-          variant={'white'}
-          style={styles.bookBtn}
-        />
+        {/*<Button*/}
+        {/*  text={t('main:allMasters')}*/}
+        {/*  variant={'white'}*/}
+        {/*  style={styles.bookBtn}*/}
+        {/*/>*/}
         <ImageBackground style={styles.cardImage} source={images.vipBackground}>
           <BlurView blurType={'light'} blurAmount={30} style={styles.cardBlur}>
             <Text style={styles.cardTitle} font={'I20'}>
@@ -202,6 +205,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingHorizontal: 16,
   },
   defaultTitle: {color: theme.text.green, paddingHorizontal: 16},
+  mt16:{marginTop:16},
   defaultTitle70: {
     color: theme.text.green,
     marginBottom: 20,
@@ -233,6 +237,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   serviceList: {
     gap: 8,
     marginTop: 20,
+  },
+  serviceListFlatList: {
+    height: 280,
   },
   status: {
     marginTop: 8,

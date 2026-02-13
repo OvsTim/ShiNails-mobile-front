@@ -50,6 +50,8 @@ interface dataState {
   repeatOrder?: RepeatOrder | null;
   specialistsByServiceMap?: Record<number, Specialist[]>;
   serviceByCategoryMap?: Record<number, Service[]>;
+  selectedSpecialist?: Specialist;
+  selectedServices?: Service[];
 }
 
 const initialState = {
@@ -96,7 +98,10 @@ const dataSlice = createSlice({
     });
     builder.addCase(authMeRequestInitial.fulfilled, (state, action) => {
       state.isInitialProfileFetched = true;
-      state.isPassedQuiz = action.payload.user.quizFinished || false;
+      state.isPassedQuiz =
+        action.payload.user.authProvider === 'anonymous'
+          ? true
+          : action.payload.user.quizFinished || false;
       state.user = action.payload.user;
     });
     builder.addCase(authMeRequestInitial.rejected, state => {
@@ -160,6 +165,16 @@ const dataSlice = createSlice({
   },
   name: 'data',
   reducers: {
+    addService(state, action: PayloadAction<Service>) {
+      if (!state.selectedServices) state.selectedServices = [];
+      state.selectedServices.push(action.payload);
+    },
+    removeService(state, action: PayloadAction<number>) {
+      if (!state.selectedServices) return;
+      state.selectedServices = state.selectedServices.filter(
+        it => it.id !== action.payload,
+      );
+    },
     setHiddenHints(state, action: PayloadAction<number>) {
       if (!state.hiddenHints) {
         state.hiddenHints = [action.payload];
@@ -182,6 +197,12 @@ const dataSlice = createSlice({
     setQuizPage(state, action: PayloadAction<number>) {
       state.quizPage = action.payload;
     },
+    setSelectedSpecialist(
+      state,
+      action: PayloadAction<Specialist | undefined>,
+    ) {
+      state.selectedSpecialist = action.payload;
+    },
   },
 });
 
@@ -201,6 +222,9 @@ export const {
   setPassedQuiz,
   setHiddenHints,
   setQuizPage,
+  setSelectedSpecialist,
+  addService,
+  removeService,
 } = dataSlice.actions;
 dataSlice.actions;
 export default dataSlice.reducer;

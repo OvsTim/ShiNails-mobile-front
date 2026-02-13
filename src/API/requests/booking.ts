@@ -1,0 +1,42 @@
+import {axiosApiInstance} from 'api/index.ts';
+import {SpecialistResponse} from 'api/types';
+
+const postBookingSpecialists = (serviceIds: number[]) =>
+  axiosApiInstance.post<SpecialistResponse>('booking/specialists', {
+    serviceIds,
+  });
+
+const getBookingSlots = (
+  specialistId: number,
+  date: string,
+  totalDuration: number,
+) =>
+  axiosApiInstance.get('booking/slots', {
+    params: {
+      date,
+      specialistId,
+      totalDuration,
+    },
+  });
+
+const postBookingConfirm = (
+  specialistId: number,
+  appointmentDate: string,
+  serviceIds: number[],
+  address: string,
+  comment: string,
+  locationCoords: {
+    lat: number;
+    lng: number;
+  },
+) =>
+  axiosApiInstance.post('booking/confirm', {
+    address,
+    appointmentDate,
+    comment,
+    locationCoords,
+    serviceIds,
+    specialistId,
+  });
+
+export {getBookingSlots, postBookingConfirm, postBookingSpecialists};

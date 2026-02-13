@@ -2322,10 +2322,10 @@
   resolved "https://registry.yarnpkg.com/@rtsao/scc/-/scc-1.1.0.tgz#927dd2fae9bc3361403ac2c7a00c32ddce9ad7e8"
   integrity sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==
 
-"@sbaiahmed1/react-native-blur@^4.5.2":
-  version "4.5.2"
-  resolved "https://registry.yarnpkg.com/@sbaiahmed1/react-native-blur/-/react-native-blur-4.5.2.tgz#adeb49839031e8abedad9413f78b67be06191d46"
-  integrity sha512-VscNK5Izx0j/iDZH/Qh9frsv5SEzOS2+uB/cRRHIM3kvf7PDCJsJHhvC/qawR7odd3BdqBJDTiqsZ6GrhyhmbQ==
+"@sbaiahmed1/react-native-blur@^4.5.5":
+  version "4.5.5"
+  resolved "https://registry.yarnpkg.com/@sbaiahmed1/react-native-blur/-/react-native-blur-4.5.5.tgz#a4a9705360a3f8c9ceede55827a3e5da164b93b8"
+  integrity sha512-T9nBwgjpIi2kMX2GKEUFjQ9eD9LMng35J0wq8yteQ/ufjLaEmYjLawzWus9q1CBBuhIf8C9hz2n7MM/H+cUo9Q==
 
 "@sideway/address@^4.1.5":
   version "4.1.5"

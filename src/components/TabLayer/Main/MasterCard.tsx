@@ -1,5 +1,7 @@
-import {Image, View} from 'react-native';
+import {Image, TouchableOpacity, View} from 'react-native';
 import {Specialist} from 'api/types';
+import {useAppDispatch, useAppSelector} from 'appRedux';
+import {setSelectedSpecialist} from 'appRedux/UserDataSlice.ts';
 import {Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -13,8 +15,19 @@ type Props = {
 
 const MasterCard = ({specialist}: Props) => {
   const {t} = useTranslation(['main']);
+  const dispatch = useAppDispatch();
+  const selectedSpecialist = useAppSelector(
+    state => state.data.selectedSpecialist,
+  );
   return (
-    <View key={specialist.id} style={styles.container}>
+    <View
+      key={specialist.id}
+      style={
+        selectedSpecialist === undefined ||
+        selectedSpecialist.id !== specialist.id
+          ? styles.container
+          : [styles.container, styles.selected]
+      }>
       <Image
         style={styles.avatar}
         source={{uri: getImagePath(specialist.photoUrl)}}
@@ -28,16 +41,24 @@ const MasterCard = ({specialist}: Props) => {
         </View>
         <View style={styles.secondRow}>
           <Text font={'I12'} style={styles.subtitle}>
-            {specialist.description}
+            {specialist.description.toString()}
           </Text>
           <View style={styles.ratingRow}>
             <Star style={{marginBottom: 2}} />
             <Text font={'I12'}>{specialist.rating}</Text>
           </View>
         </View>
-        <Text style={styles.select} font={'I14Semibold'}>
-          {t('main:select')}
-        </Text>
+
+        <TouchableOpacity
+          onPress={() => {
+            if (selectedSpecialist && specialist.id === selectedSpecialist.id) {
+              dispatch(setSelectedSpecialist(undefined));
+            } else dispatch(setSelectedSpecialist(specialist));
+          }}>
+          <Text style={styles.select} font={'I14Semibold'}>
+            {t('main:select')}
+          </Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -58,6 +79,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   ratingRow: {alignItems: 'center', flexDirection: 'row', gap: 5},
   secondRow: {flexDirection: 'row', justifyContent: 'space-between'},
   select: {color: theme.text.green, marginTop: 3},
+  selected: {opacity: 0.5},
   subtitle: {color: theme.text.brownGrey, width: '80%'},
   title: {color: theme.text.green},
   txtColumn: {gap: 5, marginLeft: 16, width: '77%'},

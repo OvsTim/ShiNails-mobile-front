@@ -37,6 +37,7 @@ import Reserve from 'TabLayer/Reserve';
 import Support from 'TabLayer/Support';
 import i18n from 'utils/i18n.ts';
 import {en} from 'utils/locales';
+import AllMasters from 'AppLayer/AllMasters';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
@@ -151,6 +152,12 @@ const RootStack = createStackNavigator({
             title: i18n.t('selectLocation:title'),
           }),
         },
+        AllMasters: {
+          screen: AllMasters,
+          options: ({route}) => ({
+            title: i18n.t('allMasters:title'),
+          }),
+        },
         ApiDemo,
       },
     },
@@ -166,7 +173,6 @@ type RootStackScreenParams = {
   ResetCode: {type: 'phone' | 'email'; value: string};
   ResetNewPassword: {resetToken: string};
   AllServices: {categoryId: number};
-  SelectDateTime: {categoryId: number; serviceID: number};
 };
 
 type RootStackParamList = Omit<

@@ -10,32 +10,18 @@ import DateTimePicker, {
   useDefaultStyles,
 } from 'react-native-ui-datepicker';
 import {StyleSheet} from 'react-native-unistyles';
+import useSelectDateTimeController from 'AppLayer/SelectDateTime/controller.tsx';
 
 type Props = StaticScreenProps<{
   categoryId: number;
   serviceID: number;
 }>;
-
-const mockSelectedTime = [
-  '10:00',
-  '11:00',
-  '12:00',
-  '13:00',
-  '14:00',
-  '15:00',
-  '16:00',
-  '17:00',
-  '18:00',
-  '19:00',
-  '20:00',
-  '21:00',
-  '22:00',
-];
 const SelectDateTime: FC<Props> = ({route}: Props) => {
   const defaultStyles = useDefaultStyles();
   const [selected, setSelected] = useState<DateType>(new Date());
   const {t, i18n} = useTranslation(['selectDateAndTime']);
   const navigation = useNavigation();
+  const controller = useSelectDateTimeController();
 
   return (
     <View style={styles.container}>
@@ -78,7 +64,7 @@ const SelectDateTime: FC<Props> = ({route}: Props) => {
       </Text>
       <View style={styles.timeRowContainer}>
         <View style={styles.timeRow}>
-          {mockSelectedTime.map(it => (
+          {controller.slots.map(it => (
             <TouchableOpacity key={it} style={styles.timeContainer}>
               <Text font={'I14'} style={styles.timeText}>
                 {it}
@@ -132,6 +118,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   timeRow: {
     alignItems: 'center',
     flexDirection: 'row',
+    alignSelf: 'flex-start',
     flexWrap: 'wrap',
     gap: 4,
     width: '100%',

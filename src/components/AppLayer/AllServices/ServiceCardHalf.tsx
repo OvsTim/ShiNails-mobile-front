@@ -1,6 +1,6 @@
 import {useRef, useState} from 'react';
 import {Image, TouchableOpacity, useWindowDimensions, View} from 'react-native';
-import {BlurView} from '@sbaiahmed1/react-native-blur';
+import {BlurView} from 'common/components';
 import {Service} from 'api/types';
 import {images} from 'assets';
 import {Text} from 'common/components';
@@ -9,6 +9,9 @@ import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import Carousel from 'react-native-reanimated-carousel/src/components/Carousel.tsx';
 import {StyleSheet} from 'react-native-unistyles';
 import StarWhite from '../../../assets/svg/StawWhite.tsx';
+import {useAppDispatch, useAppSelector} from 'appRedux';
+import {addService, removeService} from 'appRedux/UserDataSlice.ts';
+import CheckWhiteOn from '../../../assets/svg/CheckWhiteOn.tsx';
 
 const HORIZONTAL_PADDING = 16;
 const GAP = 10;
@@ -18,13 +21,19 @@ const CARD_WIDTH = (screenWidth: number) =>
 type Props = {
   service: Service;
 };
+const EMPTY_STATE: Service[] = [];
+
 
 const ServiceCardHalf = ({service}: Props) => {
   const [imageData] = useState([images.service_2, images.service]);
-
+  const dispatch = useAppDispatch();
+  const selectedServices = useAppSelector(
+    state => state.data.selectedServices || EMPTY_STATE,
+  );
   const {t} = useTranslation(['main']);
   const ref = useRef<ICarouselInstance>(null);
   const {width} = useWindowDimensions();
+
   const cardWidth = CARD_WIDTH(width);
   return (
     <View style={styles.border}>
@@ -48,7 +57,16 @@ const ServiceCardHalf = ({service}: Props) => {
           blurType={'systemUltraThinMaterialDark'}
           blurAmount={10}
           style={styles.blurView}>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => {
+            if (
+              selectedServices &&
+              selectedServices.filter(it => it.id === service.id).length > 0
+            ) {
+              dispatch(removeService(service.id));
+            } else {
+              dispatch(addService(service));
+            }
+          }}>
             <Text style={styles.title} font={'I14'}>
               {service.name}
             </Text>
@@ -75,6 +93,10 @@ const ServiceCardHalf = ({service}: Props) => {
             </View>
           </TouchableOpacity>
         </BlurView>
+      {selectedServices &&
+      selectedServices.filter(it => it.id === service.id).length > 0 ? (
+        <CheckWhiteOn style={styles.check} />
+      ) : null}
       </View>
     </View>
   );
@@ -95,6 +117,11 @@ const styles = StyleSheet.create((theme, rt) => ({
     overflow: 'hidden',
   },
   container: {},
+  check:{
+    position: 'absolute',
+    top: 19,
+    left: 19,
+  },
   dot: {
     backgroundColor: theme.background.white,
     borderRadius: 2,

@@ -1,21 +1,28 @@
 import {useRef, useState} from 'react';
-import {Dimensions, Image, TouchableOpacity, View} from 'react-native';
-import {BlurView} from '@sbaiahmed1/react-native-blur';
+import {Image, TouchableOpacity, View} from 'react-native';
+import {Service} from 'api/types';
+import {useAppDispatch, useAppSelector} from 'appRedux';
+import {addService, removeService} from 'appRedux/UserDataSlice.ts';
 import {images} from 'assets';
+import {BlurView} from 'common/components';
 import {Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import Carousel from 'react-native-reanimated-carousel/src/components/Carousel.tsx';
 import {StyleSheet} from 'react-native-unistyles';
+import CheckWhiteOn from '../../../assets/svg/CheckWhiteOn.tsx';
 import StarWhite from '../../../assets/svg/StawWhite.tsx';
-import {Service} from 'api/types';
 
 type Props = {
-  service:Service;
-}
-
-const ServiceCard = ({service}:Props) => {
+  service: Service;
+};
+const EMPTY_STATE: Service[] = [];
+const ServiceCard = ({service}: Props) => {
   const [imageData] = useState([images.service_2, images.service]);
+  const dispatch = useAppDispatch();
+  const selectedServices = useAppSelector(
+    state => state.data.selectedServices || EMPTY_STATE,
+  );
   const {t} = useTranslation(['main']);
   const ref = useRef<ICarouselInstance>(null);
   return (
@@ -40,17 +47,27 @@ const ServiceCard = ({service}:Props) => {
           blurType={'systemUltraThinMaterialDark'}
           blurAmount={10}
           style={styles.blurView}>
-          <TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              if (
+                selectedServices &&
+                selectedServices.filter(it => it.id === service.id).length > 0
+              ) {
+                dispatch(removeService(service.id));
+              } else {
+                dispatch(addService(service));
+              }
+            }}>
             <Text style={styles.title} font={'I14'}>
               {service.name}
             </Text>
             <View style={styles.timeDurationRow}>
               <Text font={'I12'} style={styles.timeDurationText}>
-                {service.duration+' '+t('main:min')}
+                {service.duration + ' ' + t('main:min')}
               </Text>
               <View style={styles.dot} />
               <Text font={'I12'} style={styles.timeDurationText}>
-                {service.price+' ' + t('main:sar')}
+                {service.price + ' ' + t('main:sar')}
               </Text>
               <View style={styles.dot} />
               <Text font={'I12'} style={styles.timeDurationText}>
@@ -65,6 +82,10 @@ const ServiceCard = ({service}:Props) => {
             </View>
           </TouchableOpacity>
         </BlurView>
+        {selectedServices &&
+        selectedServices.filter(it => it.id === service.id).length > 0 ? (
+          <CheckWhiteOn style={styles.check} />
+        ) : null}
       </View>
     </View>
   );
@@ -82,6 +103,11 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   border: {
     borderRadius: 20,
+  },
+  check: {
+    left: 19,
+    position: 'absolute',
+    top: 19,
   },
   container: {},
   dot: {

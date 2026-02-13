@@ -4,11 +4,9 @@ import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import useAllServicesController from 'AppLayer/AllServices/controller.tsx';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
-import {Text} from 'common/components';
+import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import Calendar from '../../../assets/svg/Calendar.tsx';
-import ChewroneLeft from '../../../assets/svg/ChewroneLeft.tsx';
 
 type Props = StaticScreenProps<{
   categoryId: number;
@@ -24,19 +22,19 @@ const AllServices: FC<Props> = ({route}: Props) => {
         <Text style={styles.caption} font={'I14'}>
           {t('allServices:caption')}
         </Text>
-        <TouchableOpacity
-          style={styles.selectTouchable}
-          onPress={() =>
-            navigation.navigate('SelectDateTime', {categoryId: 0, serviceID: 0})
-          }>
-          <View style={styles.calendarBackground}>
-            <Calendar />
-          </View>
-          <Text font={'I14Semibold'} style={styles.selectDateTxt}>
-            {t('allServices:selectDateAndTime')}
-          </Text>
-          <ChewroneLeft style={styles.icon} />
-        </TouchableOpacity>
+        {/*<TouchableOpacity*/}
+        {/*  style={styles.selectTouchable}*/}
+        {/*  onPress={() =>*/}
+        {/*    navigation.navigate('SelectDateTime', {categoryId: 0, serviceID: 0})*/}
+        {/*  }>*/}
+        {/*  <View style={styles.calendarBackground}>*/}
+        {/*    <Calendar />*/}
+        {/*  </View>*/}
+        {/*  <Text font={'I14Semibold'} style={styles.selectDateTxt}>*/}
+        {/*    {t('allServices:selectDateAndTime')}*/}
+        {/*  </Text>*/}
+        {/*  <ChewroneLeft style={styles.icon} />*/}
+        {/*</TouchableOpacity>*/}
         <View style={styles.categoryRow}>
           {controller.categories.map(it => (
             <TouchableOpacity
@@ -64,9 +62,17 @@ const AllServices: FC<Props> = ({route}: Props) => {
         contentContainerStyle={styles.container}
         columnWrapperStyle={styles.columnWrapper}
         data={controller.services}
+        keyExtractor={item => String(item.id)}
         numColumns={2}
         renderItem={({item}) => <ServiceCardHalf service={item} />}
       />
+      {controller.selectedServices && controller.selectedServices.length > 0 ? (
+        <Button
+          onPress={controller.onContinuePressed}
+          text={t('allServices:continue')}
+          style={styles.continueBtn}
+        />
+      ) : null}
     </View>
   );
 };
@@ -85,6 +91,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: 'center',
     width: 40,
   },
+
   caption: {
     color: theme.text.brownGrey,
     marginBottom: 24,
@@ -104,12 +111,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     backgroundColor: theme.background.white,
     borderRadius: 20,
   },
-
   categoryTouchableSelected: {
     borderColor: theme.background.green,
     borderRadius: 20,
     borderWidth: 1,
   },
+
   columnWrapper: {
     gap: GAP,
     marginBottom: GAP,
@@ -117,6 +124,11 @@ const styles = StyleSheet.create((theme, rt) => ({
   container: {
     paddingBottom: rt.insets.bottom + 100,
     paddingHorizontal: HORIZONTAL_PADDING,
+  },
+  continueBtn: {
+    bottom: rt.insets.bottom + 16,
+    position: 'absolute',
+    width: rt.screen.width - 32,
   },
   icon: {
     alignSelf: 'center',
@@ -138,6 +150,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingBottom: 16,
   },
   topContainer: {
+    flex:1,
     alignItems: 'center',
     backgroundColor: theme.background.bg,
   },

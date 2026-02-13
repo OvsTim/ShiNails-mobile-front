@@ -11,7 +11,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import storage, {APP_SETTINGS} from 'appRedux/storage';
 import {authLogoutRequest, authMeRequest} from 'appRedux/thunks';
-import {Text} from 'common/components';
+import {Button, Text} from 'common/components';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
 import {getReadableVersion} from 'react-native-device-info';
@@ -37,7 +37,6 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
       dispatch(authMeRequest());
     }, []),
   );
-  console.log('user', user);
 
   const changeLang = () => {
     if (i18n.language === 'en') {
@@ -124,33 +123,55 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
     );
   };
 
+  const renderAnonymous = () => {
+    return (
+      <View style={styles.anonView}>
+        <Text font={'I20'} style={styles.anonTitle}>
+          {t('profile:signTitle')}
+        </Text>
+        <Text font={'I14'} style={styles.anonSubtitle}>
+          {t('profile:signSubtitle')}
+        </Text>
+        <Button
+          onPress={logout}
+          style={styles.createAccount}
+          text={t('profile:createAccount')}
+        />
+      </View>
+    );
+  };
+
   return (
     <>
-      <ScrollView
-        refreshControl={
-          <RefreshControl
-            progressViewOffset={100}
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-          />
-        }
-        contentContainerStyle={styles.container}>
-        {renderHeader()}
-        {user && user.id ? renderUserCard() : null}
-        {renderMenuItem(<Time />, t('profile:visitHistory'))}
-        {renderMenuItem(<Card />, t('profile:paymentMethods'))}
-        {renderMenuItem(<Location />, t('profile:yourAddress'))}
-        {renderMenuItem(<NotificationIcon />, t('profile:notifications'))}
-        {renderMenuItem(<Time />, t('profile:giftCards'))}
-        <TouchableOpacity style={styles.logout} onPress={logout}>
-          <Text style={styles.logoutTxt} font={'I14Semibold'}>
-            {t('profile:logOut')}
+      {user?.authProvider === 'anonymous' ? (
+        renderAnonymous()
+      ) : (
+        <ScrollView
+          refreshControl={
+            <RefreshControl
+              progressViewOffset={100}
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+            />
+          }
+          contentContainerStyle={styles.container}>
+          {renderHeader()}
+          {user && user.id ? renderUserCard() : null}
+          {renderMenuItem(<Time />, t('profile:visitHistory'))}
+          {renderMenuItem(<Card />, t('profile:paymentMethods'))}
+          {renderMenuItem(<Location />, t('profile:yourAddress'))}
+          {renderMenuItem(<NotificationIcon />, t('profile:notifications'))}
+          {renderMenuItem(<Time />, t('profile:giftCards'))}
+          <TouchableOpacity style={styles.logout} onPress={logout}>
+            <Text style={styles.logoutTxt} font={'I14Semibold'}>
+              {t('profile:logOut')}
+            </Text>
+          </TouchableOpacity>
+          <Text font={'I12'}>
+            {t('profile:version') + ': ' + getReadableVersion()}
           </Text>
-        </TouchableOpacity>
-        <Text font={'I12'}>
-          {t('profile:version') + ': ' + getReadableVersion()}
-        </Text>
-      </ScrollView>
+        </ScrollView>
+      )}
       <TabHint index={2} />
     </>
   );
@@ -159,6 +180,15 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
 export default Profile;
 
 const styles = StyleSheet.create((theme, rt) => ({
+  anonSubtitle: {
+    color: theme.text.brownGrey,
+    marginBottom: 20,
+    marginTop: 16,
+    marginVertical: 64,
+    textAlign: 'center',
+  },
+  anonTitle: {color: theme.text.green, textAlign: 'center'},
+  anonView: {alignItems: 'center', flex: 1, justifyContent: 'center'},
   arrow: {
     transform: [{rotate: '270deg'}],
   },
@@ -180,6 +210,10 @@ const styles = StyleSheet.create((theme, rt) => ({
     flex: 1,
     justifyContent: 'flex-start',
     paddingTop: rt.insets.top + 64,
+  },
+  createAccount: {
+    width:'100%',
+    paddingHorizontal:16,
   },
   header: {
     alignSelf: 'center',

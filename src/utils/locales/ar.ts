@@ -267,4 +267,10 @@ export default {
     changeAddress:'تغيير العنوان',
     continue:'متابعة',
   },
+  allMasters: {
+    title:'جميع الماجستير',
+    subtitle:'أساتذة محترفون يهتمون بعملائهم',
+    caringMasters:'رعاية الماجستير',
+    continue:'متابعة',
+  },
 };

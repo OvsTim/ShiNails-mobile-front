@@ -1,0 +1,88 @@
+import {createAsyncThunk} from '@reduxjs/toolkit';
+import * as API from 'api/requests';
+import {specialistResponse} from 'api/types';
+import {AppError, handleBaseError} from 'utils/handler.tsx';
+
+const postBookingSpecialistsRequest = createAsyncThunk(
+  'booking/postBookingSpecialists',
+  async (serviceIds: number[], {rejectWithValue}) => {
+    try {
+      const response = await API.Booking.postBookingSpecialists(serviceIds);
+
+      // return specialistResponse.parse(response.data);
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const getBookingSlotsRequest = createAsyncThunk(
+  'booking/getBookingSlots',
+  async (
+    data: {
+      specialistId: number;
+      date: string;
+      totalDuration: number;
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Booking.getBookingSlots(
+        data.specialistId,
+        data.date,
+        data.totalDuration,
+      );
+
+      console.log('response', JSON.stringify(response.data));
+      // return mainScreenResponseScheme.parse(response.data);
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const postBookingConfirmRequest = createAsyncThunk(
+  'booking/postBookingConfirm',
+  async (
+    data: {
+      specialistId: number;
+      appointmentDate: string;
+      serviceIds: number[];
+      address: string;
+      comment: string;
+      locationCoords: {
+        lat: number;
+        lng: number;
+      };
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Booking.postBookingConfirm(
+        data.specialistId,
+        data.appointmentDate,
+        data.serviceIds,
+        data.address,
+        data.comment,
+        data.locationCoords,
+      );
+
+      console.log('response', JSON.stringify(response.data));
+      // return mainScreenResponseScheme.parse(response.data);
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+export {
+  getBookingSlotsRequest,
+  postBookingConfirmRequest,
+  postBookingSpecialistsRequest,
+};
