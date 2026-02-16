@@ -1,16 +1,13 @@
-import {FC, useState} from 'react';
-import {Image, TouchableOpacity, View} from 'react-native';
+import {FC} from 'react';
+import {Image, ScrollView, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
+import useSelectDateTimeController from 'AppLayer/SelectDateTime/controller.tsx';
 import {fonts, images} from 'assets';
 import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
-import DateTimePicker, {
-  DateType,
-  useDefaultStyles,
-} from 'react-native-ui-datepicker';
+import DateTimePicker, {useDefaultStyles} from 'react-native-ui-datepicker';
 import {StyleSheet} from 'react-native-unistyles';
-import useSelectDateTimeController from 'AppLayer/SelectDateTime/controller.tsx';
 
 type Props = StaticScreenProps<{
   categoryId: number;
@@ -18,13 +15,13 @@ type Props = StaticScreenProps<{
 }>;
 const SelectDateTime: FC<Props> = ({route}: Props) => {
   const defaultStyles = useDefaultStyles();
-  const [selected, setSelected] = useState<DateType>(new Date());
+
   const {t, i18n} = useTranslation(['selectDateAndTime']);
   const navigation = useNavigation();
   const controller = useSelectDateTimeController();
 
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title} font={'I14'}>
         {t('selectDateAndTime:date')}
       </Text>
@@ -45,9 +42,9 @@ const SelectDateTime: FC<Props> = ({route}: Props) => {
               <Image source={images.arrow_left} style={styles.calendarIcon} />
             ),
           }}
-          date={selected}
+          date={controller.selected}
           monthCaptionFormat={'full'}
-          onChange={({date}) => setSelected(date)}
+          onChange={({date}) => controller.setSelected(date)}
           styles={{
             ...defaultStyles,
             month_selector_label: {...fonts.I14},
@@ -65,20 +62,35 @@ const SelectDateTime: FC<Props> = ({route}: Props) => {
       <View style={styles.timeRowContainer}>
         <View style={styles.timeRow}>
           {controller.slots.map(it => (
-            <TouchableOpacity key={it} style={styles.timeContainer}>
-              <Text font={'I14'} style={styles.timeText}>
+            <TouchableOpacity
+              onPress={() => controller.setSelectedSlot(it)}
+              key={it}
+              style={
+                controller.selectedSlot === it
+                  ? styles.timeContainerSelected
+                  : styles.timeContainer
+              }>
+              <Text
+                font={'I14'}
+                style={
+                  controller.selectedSlot === it
+                    ? styles.timeTextSelected
+                    : styles.timeText
+                }>
                 {it}
               </Text>
             </TouchableOpacity>
           ))}
         </View>
-        <Button
-          onPress={() => navigation.navigate('SelectLocation')}
-          style={styles.saveBtn}
-          text={t('selectDateAndTime:save')}
-        />
+        {controller.selectedSlot ? (
+          <Button
+            onPress={controller.onContinuePressed}
+            style={styles.saveBtn}
+            text={t('selectDateAndTime:save')}
+          />
+        ) : null}
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
@@ -115,18 +127,28 @@ const styles = StyleSheet.create((theme, rt) => ({
     width: rt.screen.width - 32,
   },
   timeContainer: {backgroundColor: theme.background.white, borderRadius: 10},
+  timeContainerSelected: {
+    backgroundColor: theme.text.green,
+    borderRadius: 10,
+  },
   timeRow: {
     alignItems: 'center',
-    flexDirection: 'row',
+    justifyContent:'flex-start',
     alignSelf: 'flex-start',
+    flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 4,
-    width: '100%',
+    width: rt.screen.width-32,
   },
   timeRowContainer: {
     alignItems: 'center',
   },
   timeText: {color: theme.text.black, marginHorizontal: 11, marginVertical: 13},
+  timeTextSelected: {
+    color: theme.text.white,
+    marginHorizontal: 11,
+    marginVertical: 13,
+  },
   title: {
     alignSelf: 'flex-start',
     color: theme.text.brownGrey,

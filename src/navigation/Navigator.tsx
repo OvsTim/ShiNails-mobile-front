@@ -38,6 +38,7 @@ import Support from 'TabLayer/Support';
 import i18n from 'utils/i18n.ts';
 import {en} from 'utils/locales';
 import AllMasters from 'AppLayer/AllMasters';
+import ConfirmOrder from 'AppLayer/ConfirmOrder';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
@@ -156,6 +157,12 @@ const RootStack = createStackNavigator({
           screen: AllMasters,
           options: ({route}) => ({
             title: i18n.t('allMasters:title'),
+          }),
+        },
+        ConfirmOrder: {
+          screen: ConfirmOrder,
+          options: ({route}) => ({
+            headerShown: false,
           }),
         },
         ApiDemo,

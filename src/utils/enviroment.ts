@@ -1,6 +1,6 @@
 import storage, {APP_SETTINGS} from 'appRedux/storage';
 import dayjs from 'dayjs';
-import 'dayjs/locale/ru';
+import 'dayjs/locale/en';
 import 'dayjs/locale/ar';
 import calendar from 'dayjs/plugin/calendar';
 import duration from 'dayjs/plugin/duration';

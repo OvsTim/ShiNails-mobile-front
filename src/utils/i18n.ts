@@ -5,6 +5,9 @@ import {initReactI18next} from 'react-i18next';
 import * as RNLocalize from 'react-native-localize';
 
 import {en, ar} from './locales/';
+import 'dayjs/locale/en';
+import 'dayjs/locale/ar';
+import dayjs from 'dayjs';
 
 let lang = 'en';
 const locales = RNLocalize.getLocales();
@@ -12,7 +15,11 @@ if (Array.isArray(locales)) {
   let storedLang = storage.getString(APP_SETTINGS.lang);
   if (storedLang) {
     lang = storedLang;
-  } else lang = locales[0].languageCode;
+    dayjs.locale(storedLang);
+  } else {
+    lang = locales[0].languageCode;
+    dayjs.locale(locales[0].languageCode);
+  }
 }
 
 export const resources = {

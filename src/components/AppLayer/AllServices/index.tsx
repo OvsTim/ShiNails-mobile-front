@@ -7,6 +7,7 @@ import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
 import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import {ProgressDark} from 'common/components/Progress.tsx';
 
 type Props = StaticScreenProps<{
   categoryId: number;
@@ -55,15 +56,25 @@ const AllServices: FC<Props> = ({route}: Props) => {
     );
   };
 
+  const renderEmpty = () => {
+    return (
+      <View style={styles.loader}>
+        <ProgressDark/>
+      </View>
+    )
+  }
+
   return (
     <View style={styles.topContainer}>
       <FlatList
         ListHeaderComponent={renderHeader}
+        ListEmptyComponent={renderEmpty}
         contentContainerStyle={styles.container}
         columnWrapperStyle={styles.columnWrapper}
         data={controller.services}
         keyExtractor={item => String(item.id)}
         numColumns={2}
+
         renderItem={({item}) => <ServiceCardHalf service={item} />}
       />
       {controller.selectedServices && controller.selectedServices.length > 0 ? (
@@ -91,7 +102,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: 'center',
     width: 40,
   },
-
+  loader: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   caption: {
     color: theme.text.brownGrey,
     marginBottom: 24,

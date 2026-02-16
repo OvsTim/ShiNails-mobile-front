@@ -12,6 +12,7 @@ import {useNavigation, useScrollToTop} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
 import {images} from 'assets';
 import {Text, Button} from 'common/components';
+import {ProgressDark} from 'common/components/Progress.tsx';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -30,23 +31,15 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
   const navigation = useNavigation();
   const scrollRef = useRef(null);
   useScrollToTop(scrollRef);
-  return (
-    <>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
-        <TouchableOpacity>
-          <Notifications style={styles.notificationTouchable} />
-        </TouchableOpacity>
-        <View style={styles.header}>
-          <Text style={styles.welcome} font={'I14'}>
-            {t('main:welcome') + ', ' + (controller.user?.name || '') + '!'}
-          </Text>
-          <Sun />
-        </View>
-        <Text style={styles.headerCaption} font={'I14'}>
-          {t('main:header')}
-        </Text>
-        <Button text={t('main:bookVisit')} style={styles.bookBtn} />
-        <VisitCard />
+
+  const renderVisits = () => {
+    return <VisitCard />;
+  };
+
+  const renderRecommended = () => {
+    return (
+      <>
+        {/*<Button text={t('main:bookVisit')} style={styles.bookBtn} />*/}
         {controller.recommended && controller.recommended.length > 0 ? (
           <>
             <Text font={'I20'} style={styles.defaultTitle}>
@@ -69,6 +62,13 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
           style={styles.serviceListFlatList}
           renderItem={({item}) => <ServiceCard service={item} />}
         />
+      </>
+    );
+  };
+
+  const renderCategories = () => {
+    return (
+      <>
         {/*<Button*/}
         {/*  onPress={() => {*/}
         {/*    navigation.navigate('AllServices', {categoryId: 1});*/}
@@ -78,7 +78,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         {/*  style={styles.bookBtn}*/}
         {/*/>*/}
         {controller.categories ? (
-          <Text font={'I20'} style={[styles.defaultTitle70,styles.mt16]}>
+          <Text font={'I20'} style={[styles.defaultTitle70, styles.mt16]}>
             {t('main:premiumCareHeader')}
           </Text>
         ) : null}
@@ -107,13 +107,51 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
             </ImageBackground>
           </TouchableOpacity>
         ))}
+      </>
+    );
+  };
 
+  const renderMasters = () => {
+    return (
+      <>
         <Text font={'I20'} style={[styles.defaultTitle, styles.mastersTitle]}>
           {t('main:allMasters')}
         </Text>
         {controller.masters.map(it => (
           <MasterCard key={it.id} specialist={it} />
         ))}
+      </>
+    );
+  };
+
+  return (
+    <>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
+        <TouchableOpacity>
+          <Notifications style={styles.notificationTouchable} />
+        </TouchableOpacity>
+        <View style={styles.header}>
+          <Text style={styles.welcome} font={'I14'}>
+            {t('main:welcome') + ', ' + (controller.user?.name || '') + '!'}
+          </Text>
+          <Sun />
+        </View>
+        <Text style={styles.headerCaption} font={'I14'}>
+          {t('main:header')}
+        </Text>
+        {!controller.categories ? (
+          <View style={styles.loader}>
+            <ProgressDark />
+          </View>
+        ) : (
+          <>
+            {renderVisits()}
+            {renderRecommended()}
+            {renderCategories()}
+            {renderMasters()}
+          </>
+        )}
+
         {/*<Button*/}
         {/*  text={t('main:allMasters')}*/}
         {/*  variant={'white'}*/}
@@ -205,7 +243,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingHorizontal: 16,
   },
   defaultTitle: {color: theme.text.green, paddingHorizontal: 16},
-  mt16:{marginTop:16},
   defaultTitle70: {
     color: theme.text.green,
     marginBottom: 20,
@@ -225,10 +262,17 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginTop: 12,
     width: '80%',
   },
+  loader: {
+    alignItems: 'center',
+    height: rt.screen.height,
+    justifyContent: 'center',
+    width: rt.screen.width,
+  },
   mastersTitle: {
     marginBottom: 16,
     marginTop: 40,
   },
+  mt16: {marginTop: 16},
   notificationTouchable: {
     position: 'absolute',
     right: 16,

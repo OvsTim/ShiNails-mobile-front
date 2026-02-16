@@ -4,6 +4,7 @@ import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import MasterCard from 'TabLayer/Main/MasterCard.tsx';
+import {ProgressDark} from 'common/components/Progress.tsx';
 
 const AllMasters = () => {
   const controller = useAllMastersController();
@@ -22,10 +23,19 @@ const AllMasters = () => {
     );
   };
 
+  const renderEmpty = () => {
+    return (
+      <View style={styles.loader}>
+        <ProgressDark/>
+      </View>
+    )
+  }
+
   return (
     <View style={styles.container}>
       <FlatList
         ListHeaderComponent={renderHeader}
+        ListEmptyComponent={renderEmpty}
         data={controller.list}
         renderItem={({item}) => <MasterCard specialist={item} />}
       />
@@ -43,13 +53,22 @@ const AllMasters = () => {
 export default AllMasters;
 
 const styles = StyleSheet.create((theme, rt) => ({
-  caring: {},
+  caring: {
+    color: theme.text.green,
+  },
   container: {
     flex:1,
+  },
+  loader: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   continueBtn: {
     bottom: rt.insets.bottom + 16,
     position: 'absolute',
+    alignSelf: 'center',
     width: rt.screen.width - 32,
   },
   header: {
@@ -57,5 +76,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginTop: 12,
     paddingHorizontal: 16,
   },
-  subtitle: {},
+  subtitle: {
+    color: theme.text.brownGrey,
+
+  },
 }));

@@ -48,7 +48,7 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
     <Pressable
       onPress={onPress}
       style={[
-        styles.container(isFocused, props.type, props.error),
+        styles.container(isFocused, props.type, props.error, props.multiline),
         props.containerStyle,
       ]}>
       {/*{props.type === 'password' && <View style={styles.empty} />}≈*/}
@@ -60,7 +60,16 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
         secureTextEntry={props.type === 'password' && !isShowingPassword}
         onFocus={onFocus}
         onBlur={onBlur}
-        style={styles.textInput}
+        style={
+          props.type === 'textBrown'
+            ? [
+                props.multiline
+                  ? styles.textInputBrownMultiline
+                  : styles.textInputBrown,
+                props.style,
+              ]
+            : [styles.textInput, props.style]
+        }
       />
       {props.type === 'password' && (
         <TouchableOpacity onPress={togglePassword} style={styles.password}>
@@ -70,7 +79,10 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
       {!props.value?.length && (
         <View
           pointerEvents={'none'}
-          style={[StyleSheet.absoluteFill, styles.placeholder]}>
+          style={[
+            StyleSheet.absoluteFill,
+            props.multiline ? styles.placeholderMultiline : styles.placeholder,
+          ]}>
           <Text
             font={'I14'}
             style={props.type === 'textBrown' ? styles.phBrownGray : styles.ph}>
@@ -86,7 +98,12 @@ export type {RNTextInput as TextInputRef};
 export default withUnistyles(TextInput);
 
 const styles = StyleSheet.create(theme => ({
-  container: (focused: boolean, type: string, error?: boolean) => ({
+  container: (
+    focused: boolean,
+    type: string,
+    error?: boolean,
+    multiline?: boolean,
+  ) => ({
     backgroundColor:
       type === 'textBrown'
         ? theme.background.white
@@ -99,7 +116,7 @@ const styles = StyleSheet.create(theme => ({
     borderRadius: 26,
     borderWidth: 1,
     flexDirection: 'row',
-    height: 52,
+    ...(multiline ? {minHeight: 52} : {height: 52}),
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 18,
@@ -111,11 +128,17 @@ const styles = StyleSheet.create(theme => ({
   },
 
   ph: {color: theme.text.placeholder},
-  phBrownGray: {color: theme.text.placeholderBrownGray,opacity:0.5},
+  phBrownGray: {color: theme.text.placeholderBrownGray},
   placeholder: {
     alignItems: 'flex-start',
     justifyContent: 'center',
     marginLeft: 20,
+  },
+  placeholderMultiline: {
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+    marginLeft: 20,
+    paddingTop: 18,
   },
   textInput: {
     color: theme.text.white,
@@ -128,5 +151,30 @@ const styles = StyleSheet.create(theme => ({
     marginTop: Platform.OS === 'ios' ? -5 : -5,
     padding: 0,
     textAlign: 'left',
+  },
+  textInputBrown: {
+    color: theme.text.black,
+    flex: 1,
+    fontFamily: 'Involve-Medium',
+    fontSize: 14,
+    fontWeight: '500',
+    height: 22,
+    margin: 0,
+    marginTop: Platform.OS === 'ios' ? -5 : -5,
+    padding: 0,
+    textAlign: 'left',
+  },
+  textInputBrownMultiline: {
+    color: theme.text.black,
+    flex: 1,
+    fontFamily: 'Involve-Medium',
+    fontSize: 14,
+    fontWeight: '500',
+    margin: 0,
+    marginTop: Platform.OS === 'ios' ? -5 : -5,
+    minHeight: 22,
+    padding: 0,
+    textAlign: 'left',
+    textAlignVertical: 'top',
   },
 }));

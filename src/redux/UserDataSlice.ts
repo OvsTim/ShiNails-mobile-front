@@ -11,6 +11,7 @@ import {
   Specialist,
   User,
 } from 'api/types';
+import {LatLng} from 'react-native-maps';
 import {
   authAnonymousLoginRequest,
   authAppleLoginRequest,
@@ -25,6 +26,7 @@ import {
   getMainDashboardRequest,
   getServiceByCategoryIdRequest,
   getSpecialistsByServiceIdRequest,
+  postBookingConfirmRequest,
   quizAnswerRequest,
   quizQuestionsRequest,
   reset,
@@ -52,6 +54,9 @@ interface dataState {
   serviceByCategoryMap?: Record<number, Service[]>;
   selectedSpecialist?: Specialist;
   selectedServices?: Service[];
+  appointmentDate?: string;
+  point?: LatLng;
+  textAddress?: string;
 }
 
 const initialState = {
@@ -153,6 +158,19 @@ const dataSlice = createSlice({
       // state.quizAnswers[action.meta.arg.questionId] =
       //   action.meta.arg.selectedOptions;
     });
+
+    builder.addCase(postBookingConfirmRequest.fulfilled, (state, action) => {
+      state.appointmentDate = undefined;
+      state.point = undefined;
+      state.selectedServices = [];
+      state.selectedSpecialist = undefined;
+      state.textAddress = undefined;
+
+      // if (!state.quizAnswers) state.quizAnswers = {};
+      //
+      // state.quizAnswers[action.meta.arg.questionId] =
+      //   action.meta.arg.selectedOptions;
+    });
     builder.addCase(getMainDashboardRequest.fulfilled, (state, action) => {
       state.categories = action.payload.data.categories;
       state.specialists = action.payload.data.masters;
@@ -175,10 +193,20 @@ const dataSlice = createSlice({
         it => it.id !== action.payload,
       );
     },
+    setAppointmentDate(state, action: PayloadAction<string | undefined>) {
+      state.appointmentDate = action.payload;
+    },
     setHiddenHints(state, action: PayloadAction<number>) {
       if (!state.hiddenHints) {
         state.hiddenHints = [action.payload];
       } else state.hiddenHints.push(action.payload);
+    },
+    setLocation(
+      state,
+      action: PayloadAction<{point: LatLng; address: string}>,
+    ) {
+      state.point = action.payload.point;
+      state.textAddress = action.payload.address;
     },
     setPassedOnboarding(state, action: PayloadAction<boolean>) {
       state.isPassedOnboarding = action.payload;
@@ -225,6 +253,8 @@ export const {
   setSelectedSpecialist,
   addService,
   removeService,
+  setLocation,
+  setAppointmentDate,
 } = dataSlice.actions;
 dataSlice.actions;
 export default dataSlice.reducer;

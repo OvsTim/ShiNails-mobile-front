@@ -1,18 +1,35 @@
 import {useRef, useState} from 'react';
 import {TouchableOpacity, View} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
+import {useAppDispatch} from 'appRedux';
+import {setLocation} from 'appRedux/UserDataSlice.ts';
 import {Button, Text, TextInput} from 'common/components';
 import {useTranslation} from 'react-i18next';
-import MapView from 'react-native-maps';
+import MapView, {Marker} from 'react-native-maps';
+import {LatLng} from 'react-native-maps';
 import {StyleSheet} from 'react-native-unistyles';
 import Location from '../../../assets/svg/Location.tsx';
 import Minus from '../../../assets/svg/Minus.tsx';
-import PencilLine from '../../../assets/svg/PencilLine.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
 
 const SelectLocation = () => {
   const {t} = useTranslation(['selectLocation']);
+  const dispatch = useAppDispatch();
   const mapRef = useRef<MapView>(null);
   const [zoom, setZoom] = useState<number>(0);
+  const navigation = useNavigation();
+
+  const [point, setPoint] = useState<LatLng | null>(null);
+  const [textAddress, setTextAddress] = useState('');
+
+  const onContinue = () => {
+    if (!point || !textAddress) {
+      return;
+    }
+
+    dispatch(setLocation({point, address: textAddress}));
+    navigation.navigate('ConfirmOrder');
+  };
 
   return (
     <View style={styles.container}>
@@ -20,6 +37,8 @@ const SelectLocation = () => {
         {t('selectLocation:enterAddress')}
       </Text>
       <TextInput
+        value={textAddress}
+        onChangeText={setTextAddress}
         style={styles.input}
         type={'textBrown'}
         placeholder={t('selectLocation:enterAddressPh')}
@@ -29,14 +48,22 @@ const SelectLocation = () => {
       </Text>
       <View style={styles.mapView}>
         <MapView
+          initialRegion={{
+            latitude: 24.718219,
+            latitudeDelta: 0.25,
+            longitude: 46.671909,
+            longitudeDelta: 0.25,
+          }}
           ref={mapRef}
+          onPress={e => setPoint(e.nativeEvent.coordinate)}
           onMapLoaded={() => {
             mapRef.current?.getCamera().then(camera => {
               setZoom(camera.zoom || 0);
             });
           }}
-          style={styles.map}
-        />
+          style={styles.map}>
+          {point ? <Marker coordinate={point} /> : null}
+        </MapView>
         <View style={styles.zoomContainer}>
           <TouchableOpacity
             onPress={() => {
@@ -62,16 +89,20 @@ const SelectLocation = () => {
       <View style={styles.addressNameRow}>
         <Location />
         <Text font={'I14'} style={styles.addressName}>
-          {t('selectLocation:addressName')}
+          {point
+            ? point.latitude + ', ' + point.longitude
+            : t('selectLocation:addressName')}
         </Text>
       </View>
-      <TouchableOpacity style={styles.changeTouchable}>
-        <Text font={'I14Semibold'} style={styles.changeText}>
-          {t('selectLocation:changeAddress')}
-        </Text>
-        <PencilLine />
-      </TouchableOpacity>
-      <Button text={t('selectLocation:continue')} />
+      {/*<TouchableOpacity style={styles.changeTouchable}>*/}
+      {/*  <Text font={'I14Semibold'} style={styles.changeText}>*/}
+      {/*    {t('selectLocation:changeAddress')}*/}
+      {/*  </Text>*/}
+      {/*  <PencilLine />*/}
+      {/*</TouchableOpacity>*/}
+      {point && textAddress ? (
+        <Button text={t('selectLocation:continue')} onPress={onContinue} />
+      ) : null}
     </View>
   );
 };
@@ -114,19 +145,19 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginVertical: 12,
   },
   zoomContainer: {
+    alignItems: 'center',
     bottom: 16,
     flexDirection: 'row',
-    alignItems: 'center',
-    position: 'absolute',
     gap: 16,
+    position: 'absolute',
     right: 16,
   },
   zoomTouchhable: {
-    backgroundColor: theme.background.white,
     alignItems: 'center',
-    height: 40,
+    backgroundColor: theme.background.white,
     borderRadius: 20,
-    width:40,
+    height: 40,
     justifyContent: 'center',
+    width: 40,
   },
 }));
