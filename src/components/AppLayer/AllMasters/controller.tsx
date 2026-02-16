@@ -27,7 +27,7 @@ const useAllMastersController = () => {
   );
 
   const onContinuePressed = () => {
-    navigation.navigate('SelectLocation');
+    navigation.navigate('SelectDateTime');
   }
 
   return {

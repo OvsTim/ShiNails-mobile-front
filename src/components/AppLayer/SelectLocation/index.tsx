@@ -1,9 +1,10 @@
-import {useRef, useState} from 'react';
+import {useCallback, useRef, useState} from 'react';
 import {TouchableOpacity, View} from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useAppDispatch} from 'appRedux';
 import {setLocation} from 'appRedux/UserDataSlice.ts';
 import {Button, Text, TextInput} from 'common/components';
+import {useIsAnonymous} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import MapView, {Marker} from 'react-native-maps';
 import {LatLng} from 'react-native-maps';
@@ -18,6 +19,19 @@ const SelectLocation = () => {
   const mapRef = useRef<MapView>(null);
   const [zoom, setZoom] = useState<number>(0);
   const navigation = useNavigation();
+  const isAnonymous = useIsAnonymous();
+
+  useFocusEffect(
+    useCallback(() => {
+      if (isAnonymous) {
+        navigation.navigate('TabStack', {screen: 'Profile'});
+      }
+    }, [isAnonymous, navigation]),
+  );
+
+  if (isAnonymous) {
+    return null;
+  }
 
   const [point, setPoint] = useState<LatLng | null>(null);
   const [textAddress, setTextAddress] = useState('');
