@@ -33,7 +33,9 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
   useScrollToTop(scrollRef);
 
   const renderVisits = () => {
-    return <VisitCard />;
+    if (controller.currentOrder)
+      return <VisitCard order={controller.currentOrder} />;
+    else return null;
   };
 
   const renderRecommended = () => {
@@ -42,7 +44,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         {/*<Button text={t('main:bookVisit')} style={styles.bookBtn} />*/}
         {controller.recommended && controller.recommended.length > 0 ? (
           <>
-            <Text font={'I20'} style={styles.defaultTitle}>
+            <Text font={'I20'} style={[styles.defaultTitle,styles.mt16]}>
               {t('main:recommendedHeader')}
             </Text>
             <Text font={'I14'} style={styles.defaultCaption}>
@@ -243,6 +245,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingHorizontal: 16,
   },
   defaultTitle: {color: theme.text.green, paddingHorizontal: 16},
+  mb:{marginBottom:8},
   defaultTitle70: {
     color: theme.text.green,
     marginBottom: 20,

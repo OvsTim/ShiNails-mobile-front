@@ -1,7 +1,7 @@
 import {useCallback, useRef, useState} from 'react';
 import {TouchableOpacity, View} from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
-import {useAppDispatch} from 'appRedux';
+import {useAppDispatch, useAppSelector} from 'appRedux';
 import {setLocation} from 'appRedux/UserDataSlice.ts';
 import {Button, Text, TextInput} from 'common/components';
 import {useIsAnonymous} from 'hooks';
@@ -16,10 +16,14 @@ import Plus from '../../../assets/svg/Plus.tsx';
 const SelectLocation = () => {
   const {t} = useTranslation(['selectLocation']);
   const dispatch = useAppDispatch();
+  const location = useAppSelector(state => state.data.point);
+  const address = useAppSelector(state => state.data.textAddress);
   const mapRef = useRef<MapView>(null);
   const [zoom, setZoom] = useState<number>(0);
   const navigation = useNavigation();
   const isAnonymous = useIsAnonymous();
+  const [point, setPoint] = useState<LatLng | null>(location || null);
+  const [textAddress, setTextAddress] = useState(address || '');
 
   useFocusEffect(
     useCallback(() => {
@@ -33,8 +37,7 @@ const SelectLocation = () => {
     return null;
   }
 
-  const [point, setPoint] = useState<LatLng | null>(null);
-  const [textAddress, setTextAddress] = useState('');
+
 
   const onContinue = () => {
     if (!point || !textAddress) {

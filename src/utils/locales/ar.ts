@@ -239,7 +239,9 @@ export default {
     iGotIt: 'حصلت عليه',
     writeSupport: 'اكتب لدعم',
     min:'دقيقة',
-    sar:'ريال'
+    sar:'ريال',
+    hours:'ساعات',
+    minutes:'دقائق',
   },
   allServices: {
     title: 'جميع الخدمات',

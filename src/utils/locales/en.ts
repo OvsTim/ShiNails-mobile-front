@@ -193,7 +193,7 @@ export default {
       'We thoughtfully adapt our care to your rhythm, so self-care becomes a natural part of your day',
     yourVisitHeader: 'Your  visit',
     scheduled: 'Scheduled',
-    scheduledCaption: 'Your visit is planned. We are already preparing for it',
+    scheduledCaption: 'Your visit is scheduled. We’re already preparing for it',
     onTheWay: 'On the way',
     onTheWayCaption: 'The master is already on his way to you',
     beforeVisit: 'before the visit',
@@ -201,7 +201,7 @@ export default {
     completedCaption: 'The treatment is complete. We hope you enjoyed it',
     cancelled: 'Canceled',
     cancelledCaption: 'The order was cancelled',
-    editVisit: 'Change visit',
+    editVisit: 'Edit Visit',
     repeatHeader: 'Repeat Your Favorite Care Experience',
     repeatCaption:
       'If you loved your previous visit, you can easily repeat it again. Your selected services are already saved — simply choose a convenient time',
@@ -230,6 +230,8 @@ export default {
     writeSupport: 'Write to support',
     min: 'min',
     sar: 'SAR',
+    hours:'hours',
+    minutes:'minutes',
   },
   allServices: {
     title: 'All services',

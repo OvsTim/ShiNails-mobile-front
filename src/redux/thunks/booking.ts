@@ -1,6 +1,5 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
-import {specialistResponse} from 'api/types';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
 
 const postBookingSpecialistsRequest = createAsyncThunk(
@@ -81,8 +80,23 @@ const postBookingConfirmRequest = createAsyncThunk(
   },
 );
 
+const postBookingCancelRequest = createAsyncThunk(
+  'booking/postBookingCancel',
+  async (id: number, {rejectWithValue}) => {
+    try {
+      const response = await API.Booking.postBookingCancel(id);
+
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
   getBookingSlotsRequest,
+  postBookingCancelRequest,
   postBookingConfirmRequest,
   postBookingSpecialistsRequest,
 };

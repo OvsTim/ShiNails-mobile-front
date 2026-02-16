@@ -23,6 +23,13 @@ const serviceScheme = z.object({
   price: z.string(),
 });
 
+const serviceSchemeShort = z.object({
+  duration: z.number(),
+  id: z.number(),
+  name: z.string(),
+  price: z.string(),
+});
+
 const specialistScheme = z.object({
   description: z.string(),
   gallery: z.array(z.string()).optional(),
@@ -36,7 +43,7 @@ const currentOrderScheme = z.object({
   canCancel: z.boolean(),
   date: z.string(),
   id: z.number(),
-  services: z.array(z.string()),
+  services: z.array(serviceSchemeShort),
   specialist: specialistScheme,
   status: z.string(),
   totalPrice: z.string(),

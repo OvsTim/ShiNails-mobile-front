@@ -39,4 +39,12 @@ const postBookingConfirm = (
     specialistId,
   });
 
-export {getBookingSlots, postBookingConfirm, postBookingSpecialists};
+const postBookingCancel = (id: number) =>
+  axiosApiInstance.patch(`booking/edit/${id}`, {status: 'cancelled'});
+
+export {
+  getBookingSlots,
+  postBookingCancel,
+  postBookingConfirm,
+  postBookingSpecialists,
+};

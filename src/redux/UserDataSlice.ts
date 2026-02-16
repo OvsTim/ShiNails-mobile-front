@@ -161,10 +161,10 @@ const dataSlice = createSlice({
 
     builder.addCase(postBookingConfirmRequest.fulfilled, (state, action) => {
       state.appointmentDate = undefined;
-      state.point = undefined;
+      // state.point = undefined;
       state.selectedServices = [];
       state.selectedSpecialist = undefined;
-      state.textAddress = undefined;
+      // state.textAddress = undefined;
 
       // if (!state.quizAnswers) state.quizAnswers = {};
       //

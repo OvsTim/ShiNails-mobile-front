@@ -1,11 +1,38 @@
+import {useState} from 'react';
 import {TouchableOpacity, View} from 'react-native';
-import {Button, Text} from 'common/components';
+import {unwrapResult} from '@reduxjs/toolkit';
+import {CurrentOrder} from 'api/types';
+import {useAppDispatch} from 'appRedux';
+import {
+  getMainDashboardRequest,
+  postBookingCancelRequest,
+} from 'appRedux/thunks';
+import {Button, DialogView, Text} from 'common/components';
+import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import Delete from '../../../assets/svg/Delete.tsx';
 
-const VisitCard = () => {
+type Props = {
+  order: CurrentOrder;
+};
+
+const VisitCard = ({order}: Props) => {
   const {t} = useTranslation(['main']);
+  const dispatch = useAppDispatch();
+  const [cancelVisible, setCancelVisible] = useState(false);
+  const [supportVisible, setSupportVisible] = useState(false);
+
+  const onCancelPressed = () => {
+    setCancelVisible(false);
+    dispatch(postBookingCancelRequest(order.id))
+      .then(unwrapResult)
+      .then(() => dispatch(getMainDashboardRequest()));
+  };
+
+  const onSupportPressed = () => {
+    setSupportVisible(false);
+  };
 
   return (
     <View style={styles.container}>
@@ -22,19 +49,44 @@ const VisitCard = () => {
       </Text>
       <View style={styles.divider} />
       <Text style={styles.procedureName} font={'I14Semibold'}>
-        {'Full bode massage'}
+        {order.services.map(it => it.name).join('\n')}
       </Text>
       <View style={styles.timeDurationRow}>
         <Text font={'I14'} style={styles.timeDurationText}>
-          {'60 min'}
+          {order.services
+            ? (() => {
+                const totalMinutes = order.services
+                  .map(it => it.duration)
+                  .reduce((a, c) => a + c, 0);
+                const d = dayjs.duration(totalMinutes, 'minutes');
+                const hours = d.hours();
+                const minutes = d.minutes();
+                if (hours > 0 && minutes > 0)
+                  return `${hours} ${t('main:hours')} ${minutes} ${t(
+                    'main:minutes',
+                  )}`;
+                if (hours > 0) return `${hours} ${t('main:hours')}`;
+                return `${minutes} ${t('main:minutes')}`;
+              })()
+            : ''}
         </Text>
         <View style={styles.dot} />
         <Text font={'I14'} style={styles.timeDurationText}>
-          {'SAR'}
+          {t('main:sar') +
+            ' ' +
+            order.services
+              .map(it => parseInt(it.price, 10))
+              .reduce((accumulator, currentValue) => {
+                return accumulator + currentValue;
+              }, 0)}
         </Text>
         <View style={styles.dot} />
         <Text font={'I14'} style={styles.timeDurationText}>
-          {'today'}
+          {dayjs(order.date).format('MMMM DD')}
+        </Text>
+        <View style={styles.dot} />
+        <Text font={'I14'} style={styles.timeDurationText}>
+          {dayjs(order.date).format('HH:mm')}
         </Text>
       </View>
       <View style={styles.lastRow}>
@@ -43,10 +95,73 @@ const VisitCard = () => {
           text={t('main:editVisit')}
           variant={'white'}
         />
-        <TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => {
+            console.log('order', order);
+            if (order.canCancel === true) {
+              setCancelVisible(true);
+            } else setSupportVisible(true);
+          }}>
           <Delete />
         </TouchableOpacity>
       </View>
+      <DialogView
+        isVisible={cancelVisible}
+        modalStyle={{}}
+        onBackButtonPress={() => setCancelVisible(false)}
+        onBackdropPress={() => setCancelVisible(false)}
+        onSwipeComplete={() => setCancelVisible(false)}
+        onModalHide={() => setCancelVisible(false)}>
+        <View style={styles.modalContainer}>
+          <Text style={styles.textAlign} font={'I20'} color={'green'}>
+            {t('main:cancelTitle')}
+          </Text>
+          <Text style={styles.textAlign} font={'I14'} color={'brownGrey'}>
+            {t('main:cancelSubtitle')}
+          </Text>
+          <View style={styles.btnsRow}>
+            <Button
+              onPress={onCancelPressed}
+              style={styles.btnsYesNo}
+              variant={'outline'}
+              text={t('main:cancelYesText')}
+            />
+            <Button
+              onPress={() => setCancelVisible(false)}
+              style={styles.btnsYesNo}
+              variant={'outline'}
+              text={t('main:cancelNoText')}
+            />
+          </View>
+        </View>
+      </DialogView>
+      <DialogView
+        isVisible={supportVisible}
+        modalStyle={{}}
+        onBackButtonPress={() => setSupportVisible(false)}
+        onBackdropPress={() => setSupportVisible(false)}
+        onSwipeComplete={() => setSupportVisible(false)}
+        onModalHide={() => {}}>
+        <View style={styles.modalContainer}>
+          <Text style={styles.textAlign} font={'I20'} color={'green'}>
+            {t('main:noteTitle')}
+          </Text>
+          <Text style={styles.textAlign} font={'I14'} color={'brownGrey'}>
+            {t('main:noteSubtitle')}
+          </Text>
+          <Button
+            style={styles.btns}
+            onPress={() => setSupportVisible(false)}
+            text={t('main:iGotIt')}
+          />
+          <Button
+            onPress={onSupportPressed}
+            style={styles.btns}
+            variant={'outline'}
+            text={t('main:writeSupport')}
+          />
+        </View>
+      </DialogView>
     </View>
   );
 };
@@ -54,6 +169,19 @@ const VisitCard = () => {
 export default VisitCard;
 
 const styles = StyleSheet.create((theme, rt) => ({
+  btns: {
+    width: '100%',
+  },
+  btnsRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  btnsYesNo: {
+    gap: 8,
+    width: '48%',
+  },
   caption: {
     color: theme.text.white,
     marginTop: 3,
@@ -92,6 +220,15 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: 'space-between',
     marginTop: 16,
   },
+
+  modalContainer: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    gap: 16,
+    padding: 16,
+    width: rt.screen.width - 32,
+  },
   procedureName: {
     color: theme.text.white,
     marginBottom: 8,
@@ -102,6 +239,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     color: theme.text.white,
     paddingHorizontal: 8,
     paddingVertical: 4,
+  },
+  textAlign: {
+    textAlign: 'center',
   },
   timeDurationRow: {
     alignItems: 'center',
