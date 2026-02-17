@@ -51,23 +51,24 @@ const currentOrderScheme = z.object({
 
 const repeatOrderScheme = z.object({
   id: z.number(),
-  services: z.array(z.string()),
+  services: z.array(serviceSchemeShort),
+  specialist: specialistScheme,
 });
 
 const mainScreenScheme = z.object({
-    categories: z.array(categoryScheme),
-    currentOrder: currentOrderScheme.nullable(),
-    masters: z.array(specialistScheme),
-    recommendations: z.array(serviceScheme),
-    repeatOrder: repeatOrderScheme.nullable(),
+  categories: z.array(categoryScheme),
+  currentOrder: currentOrderScheme.nullable(),
+  masters: z.array(specialistScheme),
+  recommendations: z.array(serviceScheme),
+  repeatOrder: repeatOrderScheme.nullable(),
 });
 
 export {
-  currentOrderScheme,
-  repeatOrderScheme,
   categoryScheme,
   createResponseSchema,
+  currentOrderScheme,
   mainScreenScheme,
+  repeatOrderScheme,
   serviceScheme,
   specialistScheme,
 };

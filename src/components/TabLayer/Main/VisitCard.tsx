@@ -49,7 +49,7 @@ const VisitCard = ({order}: Props) => {
       </Text>
       <View style={styles.divider} />
       <Text style={styles.procedureName} font={'I14Semibold'}>
-        {order.services.map(it => it.name).join('\n')}
+        {order.services.map(it => it.name).join(',')}
       </Text>
       <View style={styles.timeDurationRow}>
         <Text font={'I14'} style={styles.timeDurationText}>

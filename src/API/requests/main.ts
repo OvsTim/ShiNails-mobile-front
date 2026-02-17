@@ -13,5 +13,9 @@ const getServiceByCategoryId = (categoryId: number) =>
 const getSpecialistsByServiceId = (serviceId: number) =>
   axiosApiInstance.get<CategoryResponse>(`catalog/specialists/${serviceId}`);
 
-
-export {getCategories,getServiceByCategoryId, getSpecialistsByServiceId,getMainDashboard};
+export {
+  getCategories,
+  getMainDashboard,
+  getServiceByCategoryId,
+  getSpecialistsByServiceId,
+};

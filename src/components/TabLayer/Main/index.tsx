@@ -23,6 +23,7 @@ import VisitCard from 'TabLayer/Main/VisitCard.tsx';
 import {getImagePath} from 'utils/images.ts';
 import Notifications from '../../../assets/svg/Notifications.tsx';
 import Sun from '../../../assets/svg/Sun.tsx';
+import RepeatVisitCard from 'TabLayer/Main/RepeatVisitCard.tsx';
 
 const Main: FC<BottomTabScreenProps<{}>> = () => {
   const controller = useMainController();
@@ -35,6 +36,13 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
   const renderVisits = () => {
     if (controller.currentOrder)
       return <VisitCard order={controller.currentOrder} />;
+    else return null;
+  };
+
+
+  const renderRepeatVisits = () => {
+    if (controller.repeatOrder)
+      return <RepeatVisitCard order={controller.repeatOrder} />;
     else return null;
   };
 
@@ -148,6 +156,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         ) : (
           <>
             {renderVisits()}
+            {renderRepeatVisits()}
             {renderRecommended()}
             {renderCategories()}
             {renderMasters()}

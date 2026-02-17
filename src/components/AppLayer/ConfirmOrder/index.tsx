@@ -14,10 +14,10 @@ import {useTranslation} from 'react-i18next';
 
 dayjs.extend(duration);
 import {StyleSheet} from 'react-native-unistyles';
-import RadioOff from '../../../assets/svg/RadioOff.tsx';
-import RadioOn from '../../../assets/svg/RadioOn.tsx';
 import PencilLine from '../../../assets/svg/PencilLine.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
+import RadioOff from '../../../assets/svg/RadioOff.tsx';
+import RadioOn from '../../../assets/svg/RadioOn.tsx';
 
 const NOTES_LINE_HEIGHT = 20;
 const NOTES_VERTICAL_PADDING = 36;

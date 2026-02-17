@@ -193,6 +193,9 @@ const dataSlice = createSlice({
         it => it.id !== action.payload,
       );
     },
+    setServices(state, action: PayloadAction<Service[]>) {
+      state.selectedServices = action.payload;
+    },
     setAppointmentDate(state, action: PayloadAction<string | undefined>) {
       state.appointmentDate = action.payload;
     },
@@ -255,6 +258,7 @@ export const {
   removeService,
   setLocation,
   setAppointmentDate,
+  setServices,
 } = dataSlice.actions;
 dataSlice.actions;
 export default dataSlice.reducer;
