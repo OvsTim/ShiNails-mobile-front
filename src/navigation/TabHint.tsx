@@ -1,5 +1,5 @@
 import {useMemo} from 'react';
-import {Platform, Pressable, View} from 'react-native';
+import {Pressable, useWindowDimensions, View} from 'react-native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {setHiddenHints} from 'appRedux/UserDataSlice.ts';
@@ -58,10 +58,7 @@ const TabHint = ({index}: Props) => {
       onPress={() => {
         dispatch(setHiddenHints(index));
       }}>
-      <BlurView
-        blurType={'light'}
-        blurAmount={30}
-        style={StyleSheet.absoluteFillObject}>
+      <BlurView blurType={'light'} blurAmount={30}         style={StyleSheet.absoluteFillObject}>
         <View style={styles.container}>
           <Text style={styles.title} font={'I14Semibold'}>
             {title}
@@ -82,10 +79,11 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignSelf: 'center',
     backgroundColor: theme.background.white,
     borderRadius: 20,
-    bottom: Platform.OS === 'ios' ? -rt.screen.height + 200 : rt.insets.bottom,
+    // bottom: Platform.OS === 'ios' ? -rt.screen.height + 200 : rt.insets.bottom,
     gap: 8,
 
     padding: 16,
+
     position: 'absolute',
     shadowColor: '#000',
     shadowOffset: {
@@ -94,6 +92,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     },
     shadowOpacity: 0.18,
     shadowRadius: 1.0,
+    top: rt.screen.height - 200,
     width: rt.screen.width - 32,
   },
   subtitle: {color: theme.text.brownGrey, textAlign: 'center'},

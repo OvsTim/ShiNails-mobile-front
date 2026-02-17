@@ -88,18 +88,19 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     backgroundColor: theme.background.white,
     borderRadius: 26,
+    bottom: rt.insets.bottom+16,
     elevation: 1,
     flexDirection: 'row',
     height: 52,
-    marginBottom: rt.insets.bottom,
-    marginHorizontal: 16,
+    left: 16,
+    position: 'absolute',
+    right: 16,
     shadowColor: '#000',
     shadowOffset: {
       height: 1,
       width: 0,
     },
     shadowOpacity: 0.18,
-
     shadowRadius: 1.0,
   },
   tabPressable: {

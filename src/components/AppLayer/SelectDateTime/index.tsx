@@ -126,19 +126,27 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginVertical: 16,
     width: rt.screen.width - 32,
   },
-  timeContainer: {backgroundColor: theme.background.white, borderRadius: 10},
+  timeContainer: {backgroundColor: theme.background.white, borderRadius: 10,width:(rt.screen.width - 32-16)/5,
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   timeContainerSelected: {
     backgroundColor: theme.text.green,
     borderRadius: 10,
+    width:(rt.screen.width - 32)/5,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   timeRow: {
     alignItems: 'center',
     justifyContent:'flex-start',
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 4,
-    width: rt.screen.width-32,
+    marginLeft:16,
+
   },
   timeRowContainer: {
     alignItems: 'center',
