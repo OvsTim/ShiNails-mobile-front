@@ -3,6 +3,7 @@ import {
   FlatList,
   Image,
   ImageBackground,
+  RefreshControl,
   ScrollView,
   TouchableOpacity,
   View,
@@ -136,7 +137,15 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
 
   return (
     <>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
+      <ScrollView
+        refreshControl={
+          <RefreshControl
+            progressViewOffset={100}
+            refreshing={controller.refreshing}
+            onRefresh={controller.onRefresh}
+          />
+        }
+        ref={scrollRef} contentContainerStyle={styles.container}>
         <TouchableOpacity>
           <Notifications style={styles.notificationTouchable} />
         </TouchableOpacity>
@@ -247,6 +256,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   container: {
     paddingTop: rt.insets.top + 16,
+    paddingBottom: rt.insets.bottom + 64,
   },
   defaultCaption: {
     color: theme.text.brownGrey,

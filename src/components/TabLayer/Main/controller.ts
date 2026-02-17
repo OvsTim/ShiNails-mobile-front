@@ -1,9 +1,14 @@
-import {useCallback} from 'react';
+import {useCallback, useState} from 'react';
 import {useFocusEffect} from '@react-navigation/native';
 import {Category, Service, Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {getCategoriesRequest, getMainDashboardRequest} from 'appRedux/thunks';
+import {
+  authMeRequest,
+  getCategoriesRequest,
+  getMainDashboardRequest,
+} from 'appRedux/thunks';
 import {useTranslation} from 'react-i18next';
+import {getMainDashboard} from 'api/requests/main.ts';
 
 const EMPTY_STATE: Array<Category> = [];
 const EMPTY_STATE_RECOMMENDED: Array<Service> = [];
@@ -32,6 +37,17 @@ const useMainController = () => {
     }, [dispatch]),
   );
 
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    dispatch(getMainDashboardRequest())
+      .then(_ => {})
+      .catch(er => console.log(er))
+      .finally(() => setRefreshing(false));
+  };
+
   return {
     user,
     categories,
@@ -39,6 +55,8 @@ const useMainController = () => {
     currentOrder,
     repeatOrder,
     masters,
+    refreshing,
+    onRefresh
   };
 };
 

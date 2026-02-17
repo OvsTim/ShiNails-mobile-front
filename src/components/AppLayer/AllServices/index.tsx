@@ -6,12 +6,11 @@ import useAllServicesController from 'AppLayer/AllServices/controller.tsx';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
 import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
+import {RootStackParamList} from 'navigation/Navigator.tsx';
 import {StyleSheet} from 'react-native-unistyles';
 import {ProgressDark} from 'common/components/Progress.tsx';
 
-type Props = StaticScreenProps<{
-  categoryId: number;
-}>;
+type Props = StaticScreenProps<RootStackParamList['AllServices']>;
 const AllServices: FC<Props> = ({route}: Props) => {
   const controller = useAllServicesController(route.params);
   const {t} = useTranslation(['allServices']);

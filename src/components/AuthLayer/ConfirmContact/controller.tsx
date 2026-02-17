@@ -5,14 +5,13 @@ import {AuthResendCodeRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {authResendCodeRequest, authVerifyRequest} from 'appRedux/thunks';
 import {useTimeout} from 'hooks';
+import {RootStackParamList} from 'navigation/Navigator.tsx';
 import {useTranslation} from 'react-i18next';
 import {AppError} from 'utils/handler.tsx';
 
-const useConfirmContactController = (params: {
-  cred: 'phone' | 'email';
-  value: string;
-  uid: string;
-}) => {
+const useConfirmContactController = (
+  params: RootStackParamList['ConfirmContact'],
+) => {
   const dispatch = useAppDispatch();
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);

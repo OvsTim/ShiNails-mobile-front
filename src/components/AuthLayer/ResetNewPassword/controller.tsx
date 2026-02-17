@@ -3,9 +3,12 @@ import {StackActions, useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch} from 'appRedux';
 import {authPasswordResetRequest} from 'appRedux/thunks';
+import {RootStackParamList} from 'navigation/Navigator.tsx';
 import {AppError} from 'utils/handler.tsx';
 
-const useResetNewPasswordController = (params: {resetToken: string}) => {
+const useResetNewPasswordController = (
+  params: RootStackParamList['ResetNewPassword'],
+) => {
   const dispatch = useAppDispatch();
   const [newPassword, setNewPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');

@@ -3,10 +3,13 @@ import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {Category} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getServiceByCategoryIdRequest} from 'appRedux/thunks';
+import {RootStackParamList} from 'navigation/Navigator.tsx';
 
 const EMPTY_STATE: Array<Category> = [];
 const emptyMap: Record<number, any> = {};
-const useAllServicesController = (params: {categoryId: number}) => {
+const useAllServicesController = (
+  params: RootStackParamList['AllServices'],
+) => {
   const dispatch = useAppDispatch();
   const categories = useAppSelector(
     state => state.data.categories || EMPTY_STATE,
@@ -33,29 +36,22 @@ const useAllServicesController = (params: {categoryId: number}) => {
     }, [dispatch, selectedCategory]),
   );
 
-
   const onContinuePressed = () => {
-    if (!selectedServices)
-      return;
+    if (!selectedServices) return;
 
-
-    if (selectedSpecialist)
-    {
-      navigation.navigate('SelectDateTime')
+    if (selectedSpecialist) {
+      navigation.navigate('SelectDateTime');
+    } else {
+      navigation.navigate('AllMasters');
     }
-    else
-    {
-      navigation.navigate('AllMasters')
-    }
-  }
-
+  };
 
   return {
-    onContinuePressed,
     categories,
+    onContinuePressed,
     selectedCategory,
-    setSelectedCategory,
     selectedServices,
+    setSelectedCategory,
     services:
       serviceCategoryMap &&
       selectedCategory &&

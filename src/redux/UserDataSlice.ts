@@ -3,6 +3,7 @@ import {
   AuthRegisterVerifyCodeResponse,
   Category,
   CurrentOrder,
+  MasterFull,
   Post,
   QuizAnswerRequest,
   QuizQuestion,
@@ -26,6 +27,7 @@ import {
   getMainDashboardRequest,
   getServiceByCategoryIdRequest,
   getSpecialistsByServiceIdRequest,
+  getSpecialistsDetailRequest,
   postBookingConfirmRequest,
   quizAnswerRequest,
   quizQuestionsRequest,
@@ -57,6 +59,7 @@ interface dataState {
   appointmentDate?: string;
   point?: LatLng;
   textAddress?: string;
+  specialistFullMap?: Record<number, MasterFull>;
 }
 
 const initialState = {
@@ -140,6 +143,13 @@ const dataSlice = createSlice({
           action.payload.specialists;
       },
     );
+    builder.addCase(getSpecialistsDetailRequest.fulfilled, (state, action) => {
+      if (!state.specialistFullMap) {
+        state.specialistFullMap = {};
+      }
+
+      state.specialistFullMap[action.meta.arg] = action.payload.data;
+    });
     builder.addCase(quizQuestionsRequest.fulfilled, (state, action) => {
       state.quizQuestions = action.payload.questions.sort((a, b) => {
         return a.order - b.order;
@@ -193,9 +203,6 @@ const dataSlice = createSlice({
         it => it.id !== action.payload,
       );
     },
-    setServices(state, action: PayloadAction<Service[]>) {
-      state.selectedServices = action.payload;
-    },
     setAppointmentDate(state, action: PayloadAction<string | undefined>) {
       state.appointmentDate = action.payload;
     },
@@ -233,6 +240,9 @@ const dataSlice = createSlice({
       action: PayloadAction<Specialist | undefined>,
     ) {
       state.selectedSpecialist = action.payload;
+    },
+    setServices(state, action: PayloadAction<Service[]>) {
+      state.selectedServices = action.payload;
     },
   },
 });

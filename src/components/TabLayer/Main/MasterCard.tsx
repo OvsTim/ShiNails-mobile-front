@@ -1,8 +1,10 @@
 import {Image, TouchableOpacity, View} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
 import {Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {setSelectedSpecialist} from 'appRedux/UserDataSlice.ts';
 import {Text} from 'common/components';
+import {hitSlop} from 'common/constants.ts';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import {getImagePath} from 'utils/images.ts';
@@ -19,6 +21,8 @@ const MasterCard = ({specialist}: Props) => {
   const selectedSpecialist = useAppSelector(
     state => state.data.selectedSpecialist,
   );
+  const navigation = useNavigation();
+
   return (
     <View
       key={specialist.id}
@@ -37,7 +41,13 @@ const MasterCard = ({specialist}: Props) => {
           <Text font={'I14Semibold'} style={styles.title}>
             {specialist.name}
           </Text>
-          <Info />
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('MasterDetail', {id: specialist.id})
+            }
+            hitSlop={hitSlop}>
+            <Info />
+          </TouchableOpacity>
         </View>
         <View style={styles.secondRow}>
           <Text font={'I12'} style={styles.subtitle}>

@@ -9,10 +9,11 @@ import {
   authResendCodeRequest,
 } from 'appRedux/thunks';
 import {useTimeout} from 'hooks';
+import {RootStackParamList} from 'navigation/Navigator.tsx';
 import {useTranslation} from 'react-i18next';
 import {AppError} from 'utils/handler.tsx';
 
-const useResetCodeController = (type: 'phone' | 'email', value: string) => {
+const useResetCodeController = (params: RootStackParamList['ResetCode']) => {
   const dispatch = useAppDispatch();
   const {t} = useTranslation(['signUp']);
   const [code, setCode] = useState<string>('');
@@ -32,7 +33,9 @@ const useResetCodeController = (type: 'phone' | 'email', value: string) => {
     setError('');
     setLoading(true);
     const data: AuthPasswordVerifyCodeRequest =
-      type === 'phone' ? {code, phoneNumber: value} : {code, email: value};
+      params.type === 'phone'
+        ? {code, phoneNumber: params.value}
+        : {code, email: params.value};
 
     dispatch(authPasswordVerifyCodeRequest(data))
       .then(unwrapResult)
@@ -49,7 +52,9 @@ const useResetCodeController = (type: 'phone' | 'email', value: string) => {
 
   const onRepeat = () => {
     const data: AuthResendCodeRequest =
-      type === 'phone' ? {phoneNumber: value} : {email: value};
+      params.type === 'phone'
+        ? {phoneNumber: params.value}
+        : {email: params.value};
 
     dispatch(authResendCodeRequest(data))
       .then(unwrapResult)

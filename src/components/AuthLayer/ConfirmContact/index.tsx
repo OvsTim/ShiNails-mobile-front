@@ -7,14 +7,12 @@ import {useAppDispatch} from 'appRedux';
 import useConfirmContactController from 'AuthLayer/ConfirmContact/controller.tsx';
 import {Button, Text, TextInput, Wrapper} from 'common/components';
 import {useKeyboard} from 'hooks';
+import {RootStackParamList} from 'navigation/Navigator.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
-type Props = StaticScreenProps<{
-  cred: 'phone' | 'email';
-  value: string;
-  uid: string;
-}>;
+
+type Props = StaticScreenProps<RootStackParamList['ConfirmContact']>;
 const ConfirmContact: FC<Props> = ({route}: Props) => {
   const {t} = useTranslation(['confirmContact', 'signUp']);
   const navigation = useNavigation();

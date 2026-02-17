@@ -63,11 +63,23 @@ const mainScreenScheme = z.object({
   repeatOrder: repeatOrderScheme.nullable(),
 });
 
+const masterFullScheme = z.object({
+  description: z.string(),
+  gallery: z.array(z.string()),
+  id: z.number(),
+  name: z.string(),
+  photoUrl: z.string(),
+  rating: z.string(),
+  reviews: z.array(z.object()),
+  tags: z.array(z.string()),
+});
+
 export {
   categoryScheme,
   createResponseSchema,
   currentOrderScheme,
   mainScreenScheme,
+  masterFullScheme,
   repeatOrderScheme,
   serviceScheme,
   specialistScheme,

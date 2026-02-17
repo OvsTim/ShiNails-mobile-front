@@ -1,0 +1,35 @@
+export type ParamsForScreen<T extends keyof RootStackParamList> =
+  RootStackParamList[T];
+
+export type RootStackParamList = RootStackScreenParams & {
+  AllMasters: undefined;
+  ApiDemo: undefined;
+  Auth: undefined;
+  Book: undefined;
+  ConfirmOrder: undefined;
+  EndQuiz: undefined;
+  Login: undefined;
+  Onboarding: undefined;
+  Quiz: undefined;
+  ResetPassword: undefined;
+  SelectLocation: undefined;
+  SignUpPager: undefined;
+  Start: undefined;
+  StartAuth: undefined;
+  StartQuiz: undefined;
+  TabStack: undefined;
+};
+
+/**
+ * Root stack route params – defined here to avoid circular dependency
+ * (Navigator imports screens, screens need RootStackParamList).
+ * Keep in sync with screens in Navigator.tsx.
+ */
+export type RootStackScreenParams = {
+  AllServices: {categoryId: number};
+  ConfirmContact: {cred: 'phone' | 'email'; value: string; uid: string};
+  ResetCode: {type: 'phone' | 'email'; value: string};
+  ResetNewPassword: {resetToken: string};
+  SelectDateTime: {categoryId: number; serviceID: number};
+  MasterDetail: {id: number};
+};

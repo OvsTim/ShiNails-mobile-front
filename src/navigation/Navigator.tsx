@@ -6,8 +6,10 @@ import {
   createStackNavigator,
   StackNavigationOptions,
 } from '@react-navigation/stack';
+import AllMasters from 'AppLayer/AllMasters';
 import AllServices from 'AppLayer/AllServices';
 import ApiDemo from 'AppLayer/ApiDemo';
+import ConfirmOrder from 'AppLayer/ConfirmOrder';
 import SelectDateTime from 'AppLayer/SelectDateTime';
 import SelectLocation from 'AppLayer/SelectLocation';
 import {fonts} from 'assets';
@@ -24,6 +26,7 @@ import {useIsNotSignedIn, useIsSignedIn} from 'hooks';
 import {useIsNotPassedQuiz} from 'hooks/useIsNotPassedQuiz.ts';
 import {useIsNotPassOnboarding} from 'hooks/useIsNotPassOnboarding.ts';
 import MyTabBar from 'navigation/MyTabBar.tsx';
+import {RootStackParamList as RootStackParamListType} from 'navigation/paramList';
 import Book from 'OnboardLayer/Book';
 import Onboarding from 'OnboardLayer/Onboarding';
 import Start from 'OnboardLayer/Start';
@@ -36,9 +39,7 @@ import Profile from 'TabLayer/Profile';
 import Reserve from 'TabLayer/Reserve';
 import Support from 'TabLayer/Support';
 import i18n from 'utils/i18n.ts';
-import {en} from 'utils/locales';
-import AllMasters from 'AppLayer/AllMasters';
-import ConfirmOrder from 'AppLayer/ConfirmOrder';
+import MasterDetail from 'AppLayer/MasterDetail';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
@@ -57,8 +58,6 @@ const sharedHederOptions: StackNavigationOptions = {
   },
 };
 
-type ScreenTitleKeys = keyof typeof en.screen_title;
-
 const TabStack = createBottomTabNavigator({
   screens: {
     /* eslint-disable sort-keys-plus/sort-keys */
@@ -73,6 +72,8 @@ const TabStack = createBottomTabNavigator({
   },
   tabBar: props => <MyTabBar {...props} />,
 });
+
+type TabStackParamList = StaticParamList<typeof TabStack>;
 
 const RootStack = createStackNavigator({
   groups: {
@@ -118,7 +119,7 @@ const RootStack = createStackNavigator({
     },
     LoggedIn: {
       if: () => Boolean(useIsSignedIn()),
-      screenOptions: ({route}) => ({
+      screenOptions: () => ({
         // headerShown: false,
         ...sharedHederOptions,
         // title: i18n.t(`screen_title:${route.name as ScreenTitleKeys}`),
@@ -126,13 +127,8 @@ const RootStack = createStackNavigator({
       screens: {
         /* eslint-disable sort-keys-plus/sort-keys */
         TabStack: {
-          screenOptions: ({route}) => ({
-            headerShown: false,
-            // ...sharedHederOptions,
-            // title: i18n.t(`screen_title:${route.name as ScreenTitleKeys}`),
-          }),
           screen: TabStack,
-          options: ({route}) => ({
+          options: () => ({
             headerShown: false,
           }),
         },
@@ -166,36 +162,25 @@ const RootStack = createStackNavigator({
             headerShown: false,
           }),
         },
+        MasterDetail: {
+          screen: MasterDetail,
+          options: ({route}) => ({
+            headerShown: false,
+          }),
+        },
         ApiDemo,
       },
     },
   },
 });
 
-type InferredRootParamList = StaticParamList<typeof RootStack>;
-type TabStackParamList = StaticParamList<typeof TabStack>;
-
-// Explicit param types for screens that have params (static inference can fail for grouped screens)
-type RootStackScreenParams = {
-  ConfirmContact: {cred: 'phone' | 'email'; value: string; uid: string};
-  ResetCode: {type: 'phone' | 'email'; value: string};
-  ResetNewPassword: {resetToken: string};
-  AllServices: {categoryId: number};
-};
-
-type RootStackParamList = Omit<
-  InferredRootParamList,
-  keyof RootStackScreenParams
-> &
-  RootStackScreenParams;
-
 declare global {
   namespace ReactNavigation {
-    interface RootParamList extends RootStackParamList {}
+    interface RootParamList extends RootStackParamListType {}
     interface TabParamList extends TabStackParamList {}
   }
 }
 
-export type {RootStackParamList};
+export type {ParamsForScreen, RootStackParamList} from 'navigation/paramList';
 export type {TabStackParamList};
 export default createStaticNavigation(RootStack);

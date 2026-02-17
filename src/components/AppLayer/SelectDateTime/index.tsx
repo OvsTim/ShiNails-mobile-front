@@ -5,14 +5,12 @@ import {useNavigation} from '@react-navigation/native';
 import useSelectDateTimeController from 'AppLayer/SelectDateTime/controller.tsx';
 import {fonts, images} from 'assets';
 import {Button, Text} from 'common/components';
+import {RootStackParamList} from 'navigation/Navigator.tsx';
 import {useTranslation} from 'react-i18next';
 import DateTimePicker, {useDefaultStyles} from 'react-native-ui-datepicker';
 import {StyleSheet} from 'react-native-unistyles';
 
-type Props = StaticScreenProps<{
-  categoryId: number;
-  serviceID: number;
-}>;
+type Props = StaticScreenProps<RootStackParamList['SelectDateTime']>;
 const SelectDateTime: FC<Props> = ({route}: Props) => {
   const defaultStyles = useDefaultStyles();
 

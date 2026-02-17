@@ -6,19 +6,17 @@ import {BlurView} from '@sbaiahmed1/react-native-blur';
 import useResetCodeController from 'AuthLayer/ResetCode/controller.tsx';
 import {Button, Text, TextInput, Wrapper} from 'common/components';
 import {useKeyboard} from 'hooks';
+import {RootStackParamList} from 'navigation/Navigator.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
 
-type Props = StaticScreenProps<{type: 'phone' | 'email'; value: string}>;
+type Props = StaticScreenProps<RootStackParamList['ResetCode']>;
 const ResetCode: FC<Props> = ({route}: Props) => {
   const {t} = useTranslation(['signUp']);
   const navigation = useNavigation();
   const {height: keyboardHeight} = useKeyboard();
-  const controller = useResetCodeController(
-    route.params.type,
-    route.params.value,
-  );
+  const controller = useResetCodeController(route.params);
 
   return (
     <Wrapper style={styles.container}>

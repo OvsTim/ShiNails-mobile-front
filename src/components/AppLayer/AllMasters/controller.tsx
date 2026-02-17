@@ -9,7 +9,9 @@ const useAllMastersController = () => {
   const dispatch = useAppDispatch();
   const selectedService = useAppSelector(state => state.data.selectedServices);
   const [list, setList] = useState<Specialist[]>([]);
-  const selectedSpecialist = useAppSelector(state => state.data.selectedSpecialist)
+  const selectedSpecialist = useAppSelector(
+    state => state.data.selectedSpecialist,
+  );
   const navigation = useNavigation();
 
   useFocusEffect(
@@ -28,11 +30,11 @@ const useAllMastersController = () => {
 
   const onContinuePressed = () => {
     navigation.navigate('SelectDateTime');
-  }
+  };
 
   return {
-    onContinuePressed,
     list,
+    onContinuePressed,
     selectedSpecialist,
   };
 };

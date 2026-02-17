@@ -1,5 +1,10 @@
 import {axiosApiInstance} from 'api/index.ts';
-import {CategoryResponse, MainScreenResponse, ServiceResponse} from 'api/types';
+import {
+  CategoryResponse,
+  MainScreenResponse,
+  MasterResponse,
+  ServiceResponse,
+} from 'api/types';
 
 const getCategories = () =>
   axiosApiInstance.get<CategoryResponse>('catalog/categories');
@@ -13,9 +18,14 @@ const getServiceByCategoryId = (categoryId: number) =>
 const getSpecialistsByServiceId = (serviceId: number) =>
   axiosApiInstance.get<CategoryResponse>(`catalog/specialists/${serviceId}`);
 
+
+const getSpecialistsDetail = (id: number) =>
+  axiosApiInstance.get<MasterResponse>(`catalog/specialist/${id}`);
+
 export {
   getCategories,
   getMainDashboard,
   getServiceByCategoryId,
   getSpecialistsByServiceId,
+  getSpecialistsDetail,
 };

@@ -6,11 +6,12 @@ import {BlurView} from '@sbaiahmed1/react-native-blur';
 import useResetNewPasswordController from 'AuthLayer/ResetNewPassword/controller.tsx';
 import {Button, Text, TextInput, Wrapper} from 'common/components';
 import {useKeyboard} from 'hooks';
+import {RootStackParamList} from 'navigation/Navigator.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
 
-type Props = StaticScreenProps<{resetToken: string}>;
+type Props = StaticScreenProps<RootStackParamList['ResetNewPassword']>;
 const ResetNewPassword: FC<Props> = ({route}: Props) => {
   const {t} = useTranslation(['signUp']);
   const navigation = useNavigation();

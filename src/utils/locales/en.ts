@@ -230,8 +230,8 @@ export default {
     writeSupport: 'Write to support',
     min: 'min',
     sar: 'SAR',
-    hours:'hours',
-    minutes:'minutes',
+    hours: 'hours',
+    minutes: 'minutes',
   },
   allServices: {
     title: 'All services',
@@ -288,7 +288,16 @@ export default {
     paymentMethod3: 'STC Pay',
     paymentMethod4: 'Mada',
     payNow: 'Pay Now',
-    hours:'hours',
-    minutes:'minutes',
+    hours: 'hours',
+    minutes: 'minutes',
+  },
+  masterDetail: {
+    age: 'Age',
+    galleryOfWorks: 'Gallery of works',
+    reviews: 'Reviews',
+    shareExperienceTitle: 'Share Your Experience',
+    shareExperienceSubtitle:
+      'Your feedback helps us refine our care and select the best specialists for you',
+    bookAVisit: 'Book a visit',
   },
 };
