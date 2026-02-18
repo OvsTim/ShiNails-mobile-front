@@ -22,7 +22,6 @@ const MasterCard = ({specialist}: Props) => {
     state => state.data.selectedSpecialist,
   );
   const navigation = useNavigation();
-  console.log('specialist', specialist.photoUrl);
   return (
     <View
       key={specialist.id}
