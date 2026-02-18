@@ -7,6 +7,7 @@ import {
   repeatOrderScheme,
   mainScreenScheme,
   masterFullScheme,
+  serviceFullScheme,
 } from 'scheme/main.ts';
 import {z} from 'zod';
 
@@ -29,6 +30,10 @@ const masterResponseScheme = createResponseSchema({
   data: masterFullScheme,
 });
 
+const serviceFullResponseScheme = createResponseSchema({
+  data: serviceFullScheme,
+});
+
 type Category = z.infer<typeof categoryScheme>;
 type Specialist = z.infer<typeof specialistScheme>;
 type Service = z.infer<typeof serviceScheme>;
@@ -40,6 +45,8 @@ type CurrentOrder = z.infer<typeof currentOrderScheme>;
 type RepeatOrder = z.infer<typeof repeatOrderScheme>;
 type MainScreenResponse = z.infer<typeof mainScreenResponseScheme>;
 type MasterResponse = z.infer<typeof masterResponseScheme>;
+type ServiceFullResponse = z.infer<typeof serviceFullResponseScheme>;
+type ServiceFull = z.infer<typeof serviceFullScheme>;
 
 export type {
   Category,
@@ -53,11 +60,14 @@ export type {
   ServiceResponse,
   Specialist,
   SpecialistResponse,
+  ServiceFullResponse,
+  ServiceFull,
 };
 export {
   categoriesResponse,
   mainScreenResponseScheme,
   serviceResponse,
   specialistResponse,
-  masterResponseScheme
+  masterResponseScheme,
+  serviceFullResponseScheme,
 };

@@ -1,5 +1,6 @@
 import {useRef, useState} from 'react';
 import {Image, TouchableOpacity, View} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
 import {Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {addService, removeService} from 'appRedux/UserDataSlice.ts';
@@ -25,23 +26,29 @@ const ServiceCard = ({service}: Props) => {
   );
   const {t} = useTranslation(['main']);
   const ref = useRef<ICarouselInstance>(null);
+  const navigation = useNavigation();
   return (
     <View style={styles.border}>
       <View style={styles.container}>
-        <Carousel
-          ref={ref}
-          onConfigurePanGesture={gestureChain =>
-            gestureChain.activeOffsetX([-10, 10])
-          }
-          height={260}
-          width={232}
-          style={{height: 260, width: 232}}
-          data={imageData}
-          // onProgressChange={progress}
-          renderItem={({index}) => (
-            <Image style={styles.image} source={imageData[index]} />
-          )}
-        />
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate('ServiceDetail', {id: service.id})
+          }>
+          <Carousel
+            ref={ref}
+            onConfigurePanGesture={gestureChain =>
+              gestureChain.activeOffsetX([-10, 10])
+            }
+            height={260}
+            width={232}
+            style={{height: 260, width: 232}}
+            data={imageData}
+            // onProgressChange={progress}
+            renderItem={({index}) => (
+              <Image style={styles.image} source={imageData[index]} />
+            )}
+          />
+        </TouchableOpacity>
 
         <BlurView
           blurType={'systemUltraThinMaterialDark'}

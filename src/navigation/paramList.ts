@@ -18,6 +18,7 @@ export type RootStackParamList = RootStackScreenParams & {
   StartAuth: undefined;
   StartQuiz: undefined;
   TabStack: undefined;
+  SelectDateTime: undefined;
 };
 
 /**
@@ -30,6 +31,6 @@ export type RootStackScreenParams = {
   ConfirmContact: {cred: 'phone' | 'email'; value: string; uid: string};
   ResetCode: {type: 'phone' | 'email'; value: string};
   ResetNewPassword: {resetToken: string};
-  SelectDateTime: {categoryId: number; serviceID: number};
   MasterDetail: {id: number};
+  ServiceDetail: {id: number};
 };

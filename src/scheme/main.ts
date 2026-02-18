@@ -74,7 +74,21 @@ const masterFullScheme = z.object({
   tags: z.array(z.string()),
 });
 
+
+const serviceFullScheme = z.object({
+  id: z.number(),
+  name: z.string(),
+  photoUrl: z.string().optional(),
+  rating: z.string().optional(),
+  description: z.string(),
+  gallery: z.array(z.string()).optional(),
+  tags: z.array(z.string()),
+  reviews: z.array(z.object()),
+})
+
+
 export {
+  serviceFullScheme,
   categoryScheme,
   createResponseSchema,
   currentOrderScheme,

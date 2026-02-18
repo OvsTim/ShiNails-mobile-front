@@ -64,14 +64,6 @@ const MasterDetail = ({route}: Props) => {
     );
   }
 
-  const defaultDataWith6Colors = [
-    '#B0604D',
-    '#899F9C',
-    '#B3C680',
-    '#5C6265',
-    '#F5D399',
-    '#F1F1F1',
-  ];
   const onPressPagination = (index: number) => {
     ref.current?.scrollTo({
       animated: true,
@@ -189,7 +181,7 @@ const MasterDetail = ({route}: Props) => {
             </View>
           </View>
 
-          <Button text={t('masterDetail:bookAVisit')}/>
+          <Button text={t('masterDetail:bookAVisit')} />
         </View>
       </AnimatedScrollView>
     </View>
@@ -214,8 +206,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     flex: 1,
   },
   content: {
+    gap: 8,
     padding: 16,
-    gap:8,
   },
   dot: {
     backgroundColor: theme.text.brownGrey,

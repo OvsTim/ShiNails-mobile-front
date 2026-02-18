@@ -9,6 +9,7 @@ import {
   QuizQuestion,
   RepeatOrder,
   Service,
+  ServiceFull,
   Specialist,
   User,
 } from 'api/types';
@@ -26,6 +27,7 @@ import {
   getCategoriesRequest,
   getMainDashboardRequest,
   getServiceByCategoryIdRequest,
+  getServiceDetailRequest,
   getSpecialistsByServiceIdRequest,
   getSpecialistsDetailRequest,
   postBookingConfirmRequest,
@@ -60,6 +62,7 @@ interface dataState {
   point?: LatLng;
   textAddress?: string;
   specialistFullMap?: Record<number, MasterFull>;
+  serviceFullMap?: Record<number, ServiceFull>;
 }
 
 const initialState = {
@@ -188,6 +191,13 @@ const dataSlice = createSlice({
       state.currentOrder = action.payload.data.currentOrder;
       state.repeatOrder = action.payload.data.repeatOrder;
       if (state.user) state.user.name = action.payload.userName;
+    });
+    builder.addCase(getServiceDetailRequest.fulfilled, (state, action) => {
+      if (!state.serviceFullMap) {
+        state.serviceFullMap = {};
+      }
+
+      state.serviceFullMap[action.meta.arg] = action.payload.data;
     });
     builder.addCase(reset.fulfilled, () => initialStateLogout);
   },

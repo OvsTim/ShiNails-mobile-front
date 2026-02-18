@@ -2,8 +2,8 @@ import {useCallback, useEffect, useState} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {setAppointmentDate} from 'appRedux/UserDataSlice.ts';
 import {getBookingSlotsRequest} from 'appRedux/thunks';
+import {setAppointmentDate} from 'appRedux/UserDataSlice.ts';
 import dayjs from 'dayjs';
 
 const useSelectDateTimeController = () => {

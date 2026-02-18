@@ -300,4 +300,9 @@ export default {
       'Your feedback helps us refine our care and select the best specialists for you',
     bookAVisit: 'Book a visit',
   },
+  serviceDetail:{
+    sar: 'SAR',
+    bookAVisit: 'Book a visit',
+    reviews: 'Reviews',
+  },
 };

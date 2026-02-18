@@ -22,10 +22,15 @@ const getSpecialistsByServiceId = (serviceId: number) =>
 const getSpecialistsDetail = (id: number) =>
   axiosApiInstance.get<MasterResponse>(`catalog/specialist/${id}`);
 
+
+const getServiceDetail = (id: number) =>
+  axiosApiInstance.get<ServiceResponse>(`catalog/service/${id}`);
+
 export {
   getCategories,
   getMainDashboard,
   getServiceByCategoryId,
   getSpecialistsByServiceId,
   getSpecialistsDetail,
+  getServiceDetail,
 };

@@ -4,6 +4,7 @@ import {
   categoriesResponse,
   mainScreenResponseScheme,
   masterResponseScheme,
+  serviceFullResponseScheme,
   serviceResponse,
   specialistResponse,
 } from 'api/types';
@@ -77,10 +78,24 @@ const getSpecialistsDetailRequest = createAsyncThunk(
   },
 );
 
+const getServiceDetailRequest = createAsyncThunk(
+  'main/getServiceDetailRequest',
+  async (id: number, {rejectWithValue}) => {
+    try {
+      const response = await API.Main.getServiceDetail(id);
+      return serviceFullResponseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
   getCategoriesRequest,
   getMainDashboardRequest,
   getServiceByCategoryIdRequest,
   getSpecialistsByServiceIdRequest,
-  getSpecialistsDetailRequest
+  getSpecialistsDetailRequest,
+  getServiceDetailRequest
 };

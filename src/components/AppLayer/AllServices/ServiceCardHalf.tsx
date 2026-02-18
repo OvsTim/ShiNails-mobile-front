@@ -1,17 +1,18 @@
 import {useRef, useState} from 'react';
 import {Image, TouchableOpacity, useWindowDimensions, View} from 'react-native';
-import {BlurView} from 'common/components';
+import {useNavigation} from '@react-navigation/native';
 import {Service} from 'api/types';
+import {useAppDispatch, useAppSelector} from 'appRedux';
+import {addService, removeService} from 'appRedux/UserDataSlice.ts';
 import {images} from 'assets';
+import {BlurView} from 'common/components';
 import {Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import Carousel from 'react-native-reanimated-carousel/src/components/Carousel.tsx';
 import {StyleSheet} from 'react-native-unistyles';
-import StarWhite from '../../../assets/svg/StawWhite.tsx';
-import {useAppDispatch, useAppSelector} from 'appRedux';
-import {addService, removeService} from 'appRedux/UserDataSlice.ts';
 import CheckWhiteOn from '../../../assets/svg/CheckWhiteOn.tsx';
+import StarWhite from '../../../assets/svg/StawWhite.tsx';
 
 const HORIZONTAL_PADDING = 16;
 const GAP = 10;
@@ -23,7 +24,6 @@ type Props = {
 };
 const EMPTY_STATE: Service[] = [];
 
-
 const ServiceCardHalf = ({service}: Props) => {
   const [imageData] = useState([images.service_2, images.service]);
   const dispatch = useAppDispatch();
@@ -33,40 +33,47 @@ const ServiceCardHalf = ({service}: Props) => {
   const {t} = useTranslation(['main']);
   const ref = useRef<ICarouselInstance>(null);
   const {width} = useWindowDimensions();
+  const navigation = useNavigation();
 
   const cardWidth = CARD_WIDTH(width);
   return (
     <View style={styles.border}>
       <View style={[styles.container, {width: cardWidth}]}>
-        <Carousel
-          ref={ref}
-          onConfigurePanGesture={gestureChain =>
-            gestureChain.activeOffsetX([-10, 10])
-          }
-          height={260}
-          width={cardWidth}
-          style={{height: 260, width: cardWidth}}
-          data={imageData}
-          // onProgressChange={progress}
-          renderItem={({index}) => (
-            <Image style={styles.image} source={imageData[index]} />
-          )}
-        />
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate('ServiceDetail', {id: service.id})
+          }>
+          <Carousel
+            ref={ref}
+            onConfigurePanGesture={gestureChain =>
+              gestureChain.activeOffsetX([-10, 10])
+            }
+            height={260}
+            width={cardWidth}
+            style={{height: 260, width: cardWidth}}
+            data={imageData}
+            // onProgressChange={progress}
+            renderItem={({index}) => (
+              <Image style={styles.image} source={imageData[index]} />
+            )}
+          />
+        </TouchableOpacity>
 
         <BlurView
           blurType={'systemUltraThinMaterialDark'}
           blurAmount={10}
           style={styles.blurView}>
-          <TouchableOpacity onPress={() => {
-            if (
-              selectedServices &&
-              selectedServices.filter(it => it.id === service.id).length > 0
-            ) {
-              dispatch(removeService(service.id));
-            } else {
-              dispatch(addService(service));
-            }
-          }}>
+          <TouchableOpacity
+            onPress={() => {
+              if (
+                selectedServices &&
+                selectedServices.filter(it => it.id === service.id).length > 0
+              ) {
+                dispatch(removeService(service.id));
+              } else {
+                dispatch(addService(service));
+              }
+            }}>
             <Text style={styles.title} font={'I14'}>
               {service.name}
             </Text>
@@ -93,10 +100,10 @@ const ServiceCardHalf = ({service}: Props) => {
             </View>
           </TouchableOpacity>
         </BlurView>
-      {selectedServices &&
-      selectedServices.filter(it => it.id === service.id).length > 0 ? (
-        <CheckWhiteOn style={styles.check} />
-      ) : null}
+        {selectedServices &&
+        selectedServices.filter(it => it.id === service.id).length > 0 ? (
+          <CheckWhiteOn style={styles.check} />
+        ) : null}
       </View>
     </View>
   );
@@ -116,12 +123,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderRadius: 20,
     overflow: 'hidden',
   },
-  container: {},
-  check:{
+  check: {
+    left: 19,
     position: 'absolute',
     top: 19,
-    left: 19,
   },
+  container: {},
   dot: {
     backgroundColor: theme.background.white,
     borderRadius: 2,

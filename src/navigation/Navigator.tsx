@@ -40,6 +40,7 @@ import Reserve from 'TabLayer/Reserve';
 import Support from 'TabLayer/Support';
 import i18n from 'utils/i18n.ts';
 import MasterDetail from 'AppLayer/MasterDetail';
+import ServiceDetail from 'AppLayer/ServiceDetail';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
@@ -49,7 +50,8 @@ const sharedHederOptions: StackNavigationOptions = {
   headerShadowVisible: false,
   headerStyle: {
     backgroundColor: UnistylesRuntime.getTheme()?.background.bg,
-    height: 48 + UnistylesRuntime.insets.top,
+    // Do not set height here – let the stack use its default (status bar + header)
+    // so the header position matches safe area from SafeAreaProvider.
   },
   headerTitleAlign: 'left',
   headerTitleStyle: {
@@ -164,6 +166,12 @@ const RootStack = createStackNavigator({
         },
         MasterDetail: {
           screen: MasterDetail,
+          options: ({route}) => ({
+            headerShown: false,
+          }),
+        },
+        ServiceDetail: {
+          screen: ServiceDetail,
           options: ({route}) => ({
             headerShown: false,
           }),
