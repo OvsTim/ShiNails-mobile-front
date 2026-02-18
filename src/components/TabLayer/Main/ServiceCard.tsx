@@ -9,8 +9,8 @@ import {BlurView} from 'common/components';
 import {Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {ICarouselInstance} from 'react-native-reanimated-carousel';
-import Carousel from 'react-native-reanimated-carousel/src/components/Carousel.tsx';
 import {StyleSheet} from 'react-native-unistyles';
+import {getImagePath} from 'utils/images.ts';
 import CheckWhiteOn from '../../../assets/svg/CheckWhiteOn.tsx';
 import StarWhite from '../../../assets/svg/StawWhite.tsx';
 
@@ -34,20 +34,24 @@ const ServiceCard = ({service}: Props) => {
           onPress={() =>
             navigation.navigate('ServiceDetail', {id: service.id})
           }>
-          <Carousel
-            ref={ref}
-            onConfigurePanGesture={gestureChain =>
-              gestureChain.activeOffsetX([-10, 10])
-            }
-            height={260}
-            width={232}
-            style={{height: 260, width: 232}}
-            data={imageData}
-            // onProgressChange={progress}
-            renderItem={({index}) => (
-              <Image style={styles.image} source={imageData[index]} />
-            )}
+          <Image
+            style={{borderRadius: 20, height: 260, width: 232}}
+            source={{uri: getImagePath(service.imageUrl)}}
           />
+          {/*<Carousel*/}
+          {/*  ref={ref}*/}
+          {/*  onConfigurePanGesture={gestureChain =>*/}
+          {/*    gestureChain.activeOffsetX([-10, 10])*/}
+          {/*  }*/}
+          {/*  height={260}*/}
+          {/*  width={232}*/}
+          {/*  style={{height: 260, width: 232}}*/}
+          {/*  data={imageData}*/}
+          {/*  // onProgressChange={progress}*/}
+          {/*  renderItem={({index}) => (*/}
+          {/*    <Image style={styles.image} source={imageData[index]} />*/}
+          {/*  )}*/}
+          {/*/>*/}
         </TouchableOpacity>
 
         <BlurView

@@ -1,13 +1,13 @@
 import {View} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
 import {RepeatOrder, Service} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 
+import {setSelectedSpecialist, setServices} from 'appRedux/UserDataSlice.ts';
 import {Button, Text} from 'common/components';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {setSelectedSpecialist, setServices} from 'appRedux/UserDataSlice.ts';
-import {useNavigation} from '@react-navigation/native';
 
 type Props = {
   order: RepeatOrder;
@@ -76,7 +76,7 @@ const RepeatVisitCard = ({order}: Props) => {
             isGroup: false,
           }));
           dispatch(setServices(services));
-          navigation.navigate('SelectDateTime')
+          navigation.navigate('SelectDateTime');
         }}
         containerStyle={[styles.btnsRepeat, styles.btnsRepeatFirst]}
         text={t('main:repeatAppointment')}
@@ -84,6 +84,7 @@ const RepeatVisitCard = ({order}: Props) => {
       <Button
         containerStyle={styles.btnsRepeat}
         variant={'outline'}
+        onPress={() => navigation.navigate('LeaveFeedback', {order})}
         text={t('main:leaveAReview')}
       />
     </View>

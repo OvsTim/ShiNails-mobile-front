@@ -1,3 +1,5 @@
+import {RepeatOrder} from 'api/types';
+
 export type ParamsForScreen<T extends keyof RootStackParamList> =
   RootStackParamList[T];
 
@@ -33,4 +35,5 @@ export type RootStackScreenParams = {
   ResetNewPassword: {resetToken: string};
   MasterDetail: {id: number};
   ServiceDetail: {id: number};
+  LeaveFeedback: {order: RepeatOrder};
 };

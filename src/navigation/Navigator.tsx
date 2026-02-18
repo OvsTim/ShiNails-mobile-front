@@ -41,6 +41,7 @@ import Support from 'TabLayer/Support';
 import i18n from 'utils/i18n.ts';
 import MasterDetail from 'AppLayer/MasterDetail';
 import ServiceDetail from 'AppLayer/ServiceDetail';
+import LeaveFeedback from 'AppLayer/LeaveFeedback';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
@@ -174,6 +175,12 @@ const RootStack = createStackNavigator({
           screen: ServiceDetail,
           options: ({route}) => ({
             headerShown: false,
+          }),
+        },
+        LeaveFeedback: {
+          screen: LeaveFeedback,
+          options: ({route}) => ({
+            title: i18n.t("leaveFeedback:title"),
           }),
         },
         ApiDemo,

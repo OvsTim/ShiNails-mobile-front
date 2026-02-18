@@ -110,7 +110,7 @@ const MasterDetail = ({route}: Props) => {
             </Text>
             <View style={styles.dot} />
             <Text font={'I12'} color={'brownGrey'}>
-              {'Skincare and Massage Therapist'}
+              {controller.specialist.title}
             </Text>
           </View>
           <Text font={'I14'}>{controller.specialist.description}</Text>

@@ -22,7 +22,7 @@ const MasterCard = ({specialist}: Props) => {
     state => state.data.selectedSpecialist,
   );
   const navigation = useNavigation();
-
+  console.log('specialist', specialist.photoUrl);
   return (
     <View
       key={specialist.id}
@@ -51,7 +51,7 @@ const MasterCard = ({specialist}: Props) => {
         </View>
         <View style={styles.secondRow}>
           <Text font={'I12'} style={styles.subtitle}>
-            {specialist.description.toString()}
+            {specialist.title}
           </Text>
           <View style={styles.ratingRow}>
             <Star style={{marginBottom: 2}} />

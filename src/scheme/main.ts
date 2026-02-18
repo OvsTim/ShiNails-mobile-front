@@ -17,6 +17,7 @@ const serviceScheme = z.object({
   description: z.string(),
   duration: z.number(),
   id: z.number(),
+  imageUrl: z.string().optional(),
   images: z.array(z.string()),
   isGroup: z.boolean(),
   name: z.string(),
@@ -37,6 +38,7 @@ const specialistScheme = z.object({
   name: z.string(),
   photoUrl: z.string(),
   rating: z.string(),
+  title: z.string(),
 });
 
 const currentOrderScheme = z.object({
@@ -72,29 +74,29 @@ const masterFullScheme = z.object({
   rating: z.string(),
   reviews: z.array(z.object()),
   tags: z.array(z.string()),
+  title: z.string(),
 });
 
-
 const serviceFullScheme = z.object({
+  description: z.string(),
+  gallery: z.array(z.string()).optional(),
   id: z.number(),
   name: z.string(),
   photoUrl: z.string().optional(),
+  images: z.array(z.string()),
   rating: z.string().optional(),
-  description: z.string(),
-  gallery: z.array(z.string()).optional(),
-  tags: z.array(z.string()),
   reviews: z.array(z.object()),
-})
-
+  tags: z.array(z.string()),
+});
 
 export {
-  serviceFullScheme,
   categoryScheme,
   createResponseSchema,
   currentOrderScheme,
   mainScreenScheme,
   masterFullScheme,
   repeatOrderScheme,
+  serviceFullScheme,
   serviceScheme,
   specialistScheme,
 };

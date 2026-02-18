@@ -308,9 +308,26 @@ export default {
       'تساعدنا ملاحظاتكم على تحسين خدمات الرعاية التي نقدمها واختيار أفضل المتخصصين لكم.',
     bookAVisit: 'احجز زيارة',
   },
-  serviceDetail:{
+  serviceDetail: {
     sar: 'ريال',
     bookAVisit: 'احجز زيارة',
     reviews: 'التقييمات',
+  },
+  leaveFeedback: {
+    title: 'اترك تقييم للخدمة',
+    rating: 'تصنيف',
+    rateYourVisit: 'قيم زيارتك',
+    writeReviewTitle: 'اكتب رأيك',
+    writeReviewSubtitle: 'شاركنا رأيك في الخدمة، والمتخصص، وتجربتك بشكل عام',
+    writeReviewPh: 'اكتب تقييمك* (من 5 كلمات)',
+    attachPhoto: 'إرفاق الصورة',
+    wouldYouRecommend: 'هل توصي بهذه الخدمة؟',
+    yes: 'نعم',
+    no: 'لا',
+    submitReview: 'إرسال المراجعة',
+    thanksTitle: 'شكراً لك على مشاركة تجربتك',
+    thanksSubtitle: 'تم إرسال تقييمك بنجاح',
+    bookAgain: 'احجز مرة أخرى',
+    backToHome: 'العودة إلى المنزل',
   },
 };

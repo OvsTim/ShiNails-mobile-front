@@ -11,6 +11,7 @@ import {useTranslation} from 'react-i18next';
 import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import Carousel from 'react-native-reanimated-carousel/src/components/Carousel.tsx';
 import {StyleSheet} from 'react-native-unistyles';
+import {getImagePath} from 'utils/images.ts';
 import CheckWhiteOn from '../../../assets/svg/CheckWhiteOn.tsx';
 import StarWhite from '../../../assets/svg/StawWhite.tsx';
 
@@ -43,6 +44,10 @@ const ServiceCardHalf = ({service}: Props) => {
           onPress={() =>
             navigation.navigate('ServiceDetail', {id: service.id})
           }>
+          {/*<Image*/}
+          {/*  style={{borderRadius: 20, height: 260, width: cardWidth}}*/}
+          {/*  source={{uri: getImagePath(service.images[0])}}*/}
+          {/*/>*/}
           <Carousel
             ref={ref}
             onConfigurePanGesture={gestureChain =>
@@ -51,10 +56,13 @@ const ServiceCardHalf = ({service}: Props) => {
             height={260}
             width={cardWidth}
             style={{height: 260, width: cardWidth}}
-            data={imageData}
+            data={service.images}
             // onProgressChange={progress}
             renderItem={({index}) => (
-              <Image style={styles.image} source={imageData[index]} />
+              <Image
+                style={styles.image}
+                source={{uri: getImagePath(service.images[index])}}
+              />
             )}
           />
         </TouchableOpacity>

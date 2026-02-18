@@ -17,6 +17,7 @@ import {useSharedValue} from 'react-native-reanimated';
 import Carousel, {ICarouselInstance} from 'react-native-reanimated-carousel';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {StyleSheet} from 'react-native-unistyles';
+import {getImagePath} from 'utils/images.ts';
 import Star from '../../../assets/svg/Star.tsx';
 
 const SCROLL_RANGE = 300;
@@ -86,14 +87,23 @@ const ServiceDetail = ({route}: Props) => {
             height={width}
             width={width}
             style={{height: width, width: width}}
-            data={imageData}
+            data={controller.service.images}
             onProgressChange={(offsetProgress, absoluteProgress) => {
               progress.value = absoluteProgress;
             }}
             renderItem={({index}) => {
-              return <Image style={styles.image} source={imageData[index]} />;
+              return (
+                <Image
+                  style={styles.image}
+                  source={{uri: getImagePath(controller.service.images[index])}}
+                />
+              );
             }}
           />
+          {/*<Image*/}
+          {/*  style={styles.image}*/}
+          {/*  source={{uri: getImagePath(controller.service.photoUrl||'')}}*/}
+          {/*/>*/}
         </Animated.View>
         <View style={styles.content}>
           <Animated.View style={{opacity: imageOpacity}}>
