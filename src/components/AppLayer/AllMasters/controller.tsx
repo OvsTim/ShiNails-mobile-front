@@ -7,10 +7,13 @@ import {postBookingSpecialistsRequest} from 'appRedux/thunks';
 
 const useAllMastersController = () => {
   const dispatch = useAppDispatch();
-  const selectedService = useAppSelector(state => state.data.selectedServices);
+  const isEdit = useAppSelector(state => state.data.isEdit);
+  const selectedService = useAppSelector(state =>
+    isEdit ? state.data.editServices : state.data.selectedServices,
+  );
   const [list, setList] = useState<Specialist[]>([]);
-  const selectedSpecialist = useAppSelector(
-    state => state.data.selectedSpecialist,
+  const selectedSpecialist = useAppSelector(state =>
+    isEdit ? state.data.editSelectedSpecialist : state.data.selectedSpecialist,
   );
   const navigation = useNavigation();
 

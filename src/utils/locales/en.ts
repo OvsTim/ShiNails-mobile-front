@@ -232,6 +232,7 @@ export default {
     sar: 'SAR',
     hours: 'hours',
     minutes: 'minutes',
+    change:'Change',
   },
   allServices: {
     title: 'All services',

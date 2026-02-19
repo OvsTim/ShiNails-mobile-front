@@ -19,12 +19,12 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import useMainController from 'TabLayer/Main/controller.ts';
 import MasterCard from 'TabLayer/Main/MasterCard.tsx';
+import RepeatVisitCard from 'TabLayer/Main/RepeatVisitCard.tsx';
 import ServiceCard from 'TabLayer/Main/ServiceCard.tsx';
 import VisitCard from 'TabLayer/Main/VisitCard.tsx';
 import {getImagePath} from 'utils/images.ts';
 import Notifications from '../../../assets/svg/Notifications.tsx';
 import Sun from '../../../assets/svg/Sun.tsx';
-import RepeatVisitCard from 'TabLayer/Main/RepeatVisitCard.tsx';
 
 const Main: FC<BottomTabScreenProps<{}>> = () => {
   const controller = useMainController();
@@ -40,7 +40,6 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
     else return null;
   };
 
-
   const renderRepeatVisits = () => {
     if (controller.repeatOrder)
       return <RepeatVisitCard order={controller.repeatOrder} />;
@@ -53,7 +52,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         {/*<Button text={t('main:bookVisit')} style={styles.bookBtn} />*/}
         {controller.recommended && controller.recommended.length > 0 ? (
           <>
-            <Text font={'I20'} style={[styles.defaultTitle,styles.mt16]}>
+            <Text font={'I20'} style={[styles.defaultTitle, styles.mt16]}>
               {t('main:recommendedHeader')}
             </Text>
             <Text font={'I14'} style={styles.defaultCaption}>
@@ -145,7 +144,8 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
             onRefresh={controller.onRefresh}
           />
         }
-        ref={scrollRef} contentContainerStyle={styles.container}>
+        ref={scrollRef}
+        contentContainerStyle={styles.container}>
         <TouchableOpacity>
           <Notifications style={styles.notificationTouchable} />
         </TouchableOpacity>
@@ -247,6 +247,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   categoryTitle: {
     color: theme.text.black,
+    width: '50%',
   },
   categoryView: {
     backgroundColor: theme.background.white,
@@ -255,8 +256,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingVertical: 10,
   },
   container: {
-    paddingTop: rt.insets.top + 16,
     paddingBottom: rt.insets.bottom + 64,
+    paddingTop: rt.insets.top + 16,
   },
   defaultCaption: {
     color: theme.text.brownGrey,
@@ -264,7 +265,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingHorizontal: 16,
   },
   defaultTitle: {color: theme.text.green, paddingHorizontal: 16},
-  mb:{marginBottom:8},
   defaultTitle70: {
     color: theme.text.green,
     marginBottom: 20,
@@ -294,6 +294,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginBottom: 16,
     marginTop: 40,
   },
+  mb: {marginBottom: 8},
   mt16: {marginTop: 16},
   notificationTouchable: {
     position: 'absolute',

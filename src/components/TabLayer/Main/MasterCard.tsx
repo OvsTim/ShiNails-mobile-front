@@ -2,7 +2,10 @@ import {Image, TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {setSelectedSpecialist} from 'appRedux/UserDataSlice.ts';
+import {
+  setEditSelectedSpecialist,
+  setSelectedSpecialist,
+} from 'appRedux/UserDataSlice.ts';
 import {Text} from 'common/components';
 import {hitSlop} from 'common/constants.ts';
 import {useTranslation} from 'react-i18next';
@@ -13,13 +16,15 @@ import Star from '../../../assets/svg/Star.tsx';
 
 type Props = {
   specialist: Specialist;
+  isAllMasters?: boolean;
 };
 
-const MasterCard = ({specialist}: Props) => {
+const MasterCard = ({specialist, isAllMasters = false}: Props) => {
   const {t} = useTranslation(['main']);
   const dispatch = useAppDispatch();
+  const isEdit = useAppSelector(state => state.data.isEdit || false);
   const selectedSpecialist = useAppSelector(
-    state => state.data.selectedSpecialist,
+    state => isEdit? state.data.editSelectedSpecialist:state.data.selectedSpecialist,
   );
   const navigation = useNavigation();
   return (
@@ -40,13 +45,15 @@ const MasterCard = ({specialist}: Props) => {
           <Text font={'I14Semibold'} style={styles.title}>
             {specialist.name}
           </Text>
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate('MasterDetail', {id: specialist.id})
-            }
-            hitSlop={hitSlop}>
-            <Info />
-          </TouchableOpacity>
+          {!isEdit ? (
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate('MasterDetail', {id: specialist.id})
+              }
+              hitSlop={hitSlop}>
+              <Info />
+            </TouchableOpacity>
+          ) : null}
         </View>
         <View style={styles.secondRow}>
           <Text font={'I12'} style={styles.subtitle}>
@@ -60,12 +67,28 @@ const MasterCard = ({specialist}: Props) => {
 
         <TouchableOpacity
           onPress={() => {
-            if (selectedSpecialist && specialist.id === selectedSpecialist.id) {
+            if (isEdit  && isAllMasters) {
+              if (
+                selectedSpecialist &&
+                specialist.id === selectedSpecialist.id
+              ) {
+                dispatch(setEditSelectedSpecialist(undefined));
+              } else dispatch(setEditSelectedSpecialist(specialist));
+
+
+            }
+            else  if (isEdit && !isAllMasters) {
+              navigation.navigate('AllMasters')
+            }
+            else if (
+              selectedSpecialist &&
+              specialist.id === selectedSpecialist.id
+            ) {
               dispatch(setSelectedSpecialist(undefined));
             } else dispatch(setSelectedSpecialist(specialist));
           }}>
           <Text style={styles.select} font={'I14Semibold'}>
-            {t('main:select')}
+            {isEdit ? t('main:change') : t('main:select')}
           </Text>
         </TouchableOpacity>
       </View>

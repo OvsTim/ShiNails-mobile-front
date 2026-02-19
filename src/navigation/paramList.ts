@@ -21,11 +21,12 @@ export type RootStackParamList = RootStackScreenParams & {
   StartQuiz: undefined;
   TabStack: undefined;
   SelectDateTime: undefined;
+  EditVisit: undefined;
 };
 
 /**
  * Root stack route params – defined here to avoid circular dependency
- * (Navigator imports screens, screens need RootStackParamList).
+ * (Navigator imports screens, screens need RootStackParamList)Ћ.
  * Keep in sync with screens in Navigator.tsx.
  */
 export type RootStackScreenParams = {

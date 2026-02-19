@@ -89,7 +89,7 @@ export const Toast: FC<ToastProps> = ({
   return (
     <GestureDetector gesture={composedGesture}>
       <Animated.View style={[styles.container, styles[type], animatedStyle]}>
-        <Text font={'SF22'} color={'contrast'}>
+        <Text font={'I16'} color={'contrast'}>
           {message}
         </Text>
       </Animated.View>

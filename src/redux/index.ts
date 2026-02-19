@@ -7,7 +7,15 @@ import dataSlice from './UserDataSlice';
 
 const dataPersistConfig = {
   // Don't persist so each cold start we re-fetch profile and get quizFinished from server
-  blacklist: ['isInitialProfileFetched'],
+  blacklist: [
+    'isInitialProfileFetched',
+    'isEdit',
+    'editSelectedSpecialist',
+    'editServices',
+    'editAppointmentDate',
+    'selectedServices',
+    'selectedSpecialist',
+  ],
 
   key: 'data',
 

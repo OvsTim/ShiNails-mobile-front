@@ -2,6 +2,7 @@ import {useCallback, useState} from 'react';
 import {useFocusEffect} from '@react-navigation/native';
 import {Category, Service, Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
+import {resetEditState} from 'appRedux/UserDataSlice.ts';
 import {
   authMeRequest,
   getCategoriesRequest,
@@ -33,6 +34,7 @@ const useMainController = () => {
 
   useFocusEffect(
     useCallback(() => {
+      dispatch(resetEditState());
       dispatch(getMainDashboardRequest());
     }, [dispatch]),
   );

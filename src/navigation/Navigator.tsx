@@ -42,6 +42,7 @@ import i18n from 'utils/i18n.ts';
 import MasterDetail from 'AppLayer/MasterDetail';
 import ServiceDetail from 'AppLayer/ServiceDetail';
 import LeaveFeedback from 'AppLayer/LeaveFeedback';
+import EditVisit from 'AppLayer/EditVisit';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
@@ -181,6 +182,12 @@ const RootStack = createStackNavigator({
           screen: LeaveFeedback,
           options: ({route}) => ({
             title: i18n.t("leaveFeedback:title"),
+          }),
+        },
+        EditVisit: {
+          screen: EditVisit,
+          options: ({route}) => ({
+            title: i18n.t("main:editVisit"),
           }),
         },
         ApiDemo,

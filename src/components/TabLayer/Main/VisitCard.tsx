@@ -1,12 +1,19 @@
 import {useState} from 'react';
 import {TouchableOpacity, View} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
-import {CurrentOrder} from 'api/types';
+import {CurrentOrder, Service} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {
   getMainDashboardRequest,
   postBookingCancelRequest,
 } from 'appRedux/thunks';
+import {
+  setEditAppointmentDate,
+  setEditSelectedSpecialist,
+  setEditServices,
+  setIsEdit,
+} from 'appRedux/UserDataSlice.ts';
 import {Button, DialogView, Text} from 'common/components';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
@@ -22,6 +29,7 @@ const VisitCard = ({order}: Props) => {
   const dispatch = useAppDispatch();
   const [cancelVisible, setCancelVisible] = useState(false);
   const [supportVisible, setSupportVisible] = useState(false);
+  const navigation = useNavigation();
 
   const onCancelPressed = () => {
     setCancelVisible(false);
@@ -32,6 +40,24 @@ const VisitCard = ({order}: Props) => {
 
   const onSupportPressed = () => {
     setSupportVisible(false);
+  };
+
+  const onEditPressed = () => {
+    if (!order.canCancel) {
+      setSupportVisible(true);
+    } else {
+      dispatch(setIsEdit(true));
+      dispatch(setEditSelectedSpecialist(order.specialist));
+      const services: Service[] = order.services.map(s => ({
+        ...s,
+        description: '',
+        images: [],
+        isGroup: false,
+      }));
+      dispatch(setEditServices(services));
+      dispatch(setEditAppointmentDate(order.date));
+      navigation.navigate('EditVisit');
+    }
   };
 
   return (
@@ -91,6 +117,7 @@ const VisitCard = ({order}: Props) => {
       </View>
       <View style={styles.lastRow}>
         <Button
+          onPress={onEditPressed}
           containerStyle={styles.editBtn}
           text={t('main:editVisit')}
           variant={'white'}
@@ -246,6 +273,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   timeDurationRow: {
     alignItems: 'center',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
   timeDurationText: {

@@ -94,7 +94,34 @@ const postBookingCancelRequest = createAsyncThunk(
   },
 );
 
+const postBookingEditRequest = createAsyncThunk(
+  'booking/postBookingEdit',
+  async (
+    data: {
+      id: number;
+      data: {
+        specialistId?: number;
+        appointmentDate?: string;
+        serviceIds?: number[];
+        address?: string;
+        comment?: string;
+      };
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Booking.postBookingEdit(data.id,data.data);
+
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
+  postBookingEditRequest,
   getBookingSlotsRequest,
   postBookingCancelRequest,
   postBookingConfirmRequest,

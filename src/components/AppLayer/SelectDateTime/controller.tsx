@@ -3,15 +3,22 @@ import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getBookingSlotsRequest} from 'appRedux/thunks';
-import {setAppointmentDate} from 'appRedux/UserDataSlice.ts';
+import {
+  setAppointmentDate,
+  setEditAppointmentDate,
+} from 'appRedux/UserDataSlice.ts';
 import dayjs from 'dayjs';
 
 const useSelectDateTimeController = () => {
   const dispatch = useAppDispatch();
-  const selectedSpecialist = useAppSelector(
-    state => state.data.selectedSpecialist,
+  const isEdit = useAppSelector(state => state.data.isEdit);
+
+  const selectedSpecialist = useAppSelector(state =>
+    isEdit ? state.data.editSelectedSpecialist : state.data.selectedSpecialist,
   );
-  const selectedService = useAppSelector(state => state.data.selectedServices);
+  const selectedService = useAppSelector(state =>
+    isEdit ? state.data.editServices : state.data.selectedServices,
+  );
   const navigation = useNavigation();
   const [selected, setSelected] = useState<Date>(new Date());
   const [slots, setSlots] = useState<string[]>([]);
@@ -56,7 +63,10 @@ const useSelectDateTimeController = () => {
     const date = new Date(selected.getTime());
     date.setHours(hours, minutes, 0, 0);
     const dateStr = date.toISOString().replace(/\.\d{3}Z$/, 'Z');
-    dispatch(setAppointmentDate(dateStr));
+    if (isEdit) {
+      dispatch(setEditAppointmentDate(dateStr));
+    }
+    else dispatch(setAppointmentDate(dateStr));
     navigation.navigate('SelectLocation');
   };
 

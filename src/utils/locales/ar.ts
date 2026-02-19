@@ -242,6 +242,7 @@ export default {
     sar: 'ريال',
     hours: 'ساعات',
     minutes: 'دقائق',
+    change:'يتغير',
   },
   allServices: {
     title: 'جميع الخدمات',

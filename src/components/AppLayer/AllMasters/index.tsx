@@ -37,7 +37,7 @@ const AllMasters = () => {
         ListHeaderComponent={renderHeader}
         ListEmptyComponent={renderEmpty}
         data={controller.list}
-        renderItem={({item}) => <MasterCard specialist={item} />}
+        renderItem={({item}) => <MasterCard isAllMasters specialist={item} />}
       />
       {controller.selectedSpecialist ? (
         <Button

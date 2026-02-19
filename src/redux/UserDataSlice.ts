@@ -37,6 +37,10 @@ import {
 } from './thunks';
 
 interface dataState {
+  isEdit?: boolean;
+  editSelectedSpecialist?: Specialist;
+  editServices?: Service[];
+  editAppointmentDate?: string;
   isAuthenticated?: boolean;
   isPassedOnboarding?: boolean;
   isPassedQuiz?: boolean;
@@ -66,6 +70,10 @@ interface dataState {
 }
 
 const initialState = {
+  isEdit: false,
+  editSelectedSpecialist: undefined,
+  editServices: undefined,
+  editAppointmentDate: undefined,
   isAuthenticated: false,
   isInitialProfileFetched: false,
   isPassedOnboarding: false,
@@ -74,6 +82,10 @@ const initialState = {
 } as dataState;
 
 const initialStateLogout = {
+  isEdit: false,
+  editSelectedSpecialist: undefined,
+  editServices: undefined,
+  editAppointmentDate: undefined,
   isAuthenticated: false,
   isInitialProfileFetched: false,
   isPassedOnboarding: true,
@@ -254,6 +266,30 @@ const dataSlice = createSlice({
     setServices(state, action: PayloadAction<Service[]>) {
       state.selectedServices = action.payload;
     },
+    setIsEdit(state, action: PayloadAction<boolean>) {
+      state.isEdit = action.payload;
+    },
+    setEditSelectedSpecialist(
+      state,
+      action: PayloadAction<Specialist | undefined>,
+    ) {
+      state.editSelectedSpecialist = action.payload;
+    },
+    setEditServices(state, action: PayloadAction<Service[] | undefined>) {
+      state.editServices = action.payload;
+    },
+    setEditAppointmentDate(
+      state,
+      action: PayloadAction<string | undefined>,
+    ) {
+      state.editAppointmentDate = action.payload;
+    },
+    resetEditState(state) {
+      state.isEdit = false;
+      state.editSelectedSpecialist = undefined;
+      state.editServices = undefined;
+      state.editAppointmentDate = undefined;
+    },
   },
 });
 
@@ -279,6 +315,11 @@ export const {
   setLocation,
   setAppointmentDate,
   setServices,
+  setIsEdit,
+  setEditSelectedSpecialist,
+  setEditServices,
+  setEditAppointmentDate,
+  resetEditState,
 } = dataSlice.actions;
 dataSlice.actions;
 export default dataSlice.reducer;
