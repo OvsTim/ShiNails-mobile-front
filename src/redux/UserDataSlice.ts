@@ -60,6 +60,7 @@ interface dataState {
   repeatOrder?: RepeatOrder | null;
   specialistsByServiceMap?: Record<number, Specialist[]>;
   serviceByCategoryMap?: Record<number, Service[]>;
+  fullServices?: Service[];
   selectedSpecialist?: Specialist;
   selectedServices?: Service[];
   appointmentDate?: string;
@@ -70,11 +71,11 @@ interface dataState {
 }
 
 const initialState = {
-  isEdit: false,
+  editAppointmentDate: undefined,
   editSelectedSpecialist: undefined,
   editServices: undefined,
-  editAppointmentDate: undefined,
   isAuthenticated: false,
+  isEdit: false,
   isInitialProfileFetched: false,
   isPassedOnboarding: false,
   isPassedQuiz: false,
@@ -82,11 +83,11 @@ const initialState = {
 } as dataState;
 
 const initialStateLogout = {
-  isEdit: false,
+  editAppointmentDate: undefined,
   editSelectedSpecialist: undefined,
   editServices: undefined,
-  editAppointmentDate: undefined,
   isAuthenticated: false,
+  isEdit: false,
   isInitialProfileFetched: false,
   isPassedOnboarding: true,
   isPassedQuiz: false,
@@ -144,7 +145,12 @@ const dataSlice = createSlice({
           state.serviceByCategoryMap = {};
         }
 
-        state.serviceByCategoryMap[action.meta.arg] = action.payload.services;
+        if (action.meta.arg.id)
+          state.serviceByCategoryMap[action.meta.arg.id] =
+            action.payload.services;
+        else {
+          state.fullServices = action.payload.services;
+        }
       },
     );
     builder.addCase(
@@ -225,13 +231,41 @@ const dataSlice = createSlice({
         it => it.id !== action.payload,
       );
     },
+    addEditService(state, action: PayloadAction<Service>) {
+      if (!state.editServices) state.editServices = [];
+      state.editServices.push(action.payload);
+    },
+    removeEditService(state, action: PayloadAction<number>) {
+      if (!state.editServices) return;
+      state.editServices = state.editServices.filter(
+        it => it.id !== action.payload,
+      );
+    },
     setAppointmentDate(state, action: PayloadAction<string | undefined>) {
       state.appointmentDate = action.payload;
+    },
+    setEditSelectedSpecialist(
+      state,
+      action: PayloadAction<Specialist | undefined>,
+    ) {
+      state.editSelectedSpecialist = action.payload;
     },
     setHiddenHints(state, action: PayloadAction<number>) {
       if (!state.hiddenHints) {
         state.hiddenHints = [action.payload];
       } else state.hiddenHints.push(action.payload);
+    },
+    setEditAppointmentDate(state, action: PayloadAction<string | undefined>) {
+      state.editAppointmentDate = action.payload;
+    },
+    setIsEdit(state, action: PayloadAction<boolean>) {
+      state.isEdit = action.payload;
+    },
+    resetEditState(state) {
+      state.isEdit = false;
+      state.editSelectedSpecialist = undefined;
+      state.editServices = undefined;
+      state.editAppointmentDate = undefined;
     },
     setLocation(
       state,
@@ -239,6 +273,9 @@ const dataSlice = createSlice({
     ) {
       state.point = action.payload.point;
       state.textAddress = action.payload.address;
+    },
+    setEditServices(state, action: PayloadAction<Service[] | undefined>) {
+      state.editServices = action.payload;
     },
     setPassedOnboarding(state, action: PayloadAction<boolean>) {
       state.isPassedOnboarding = action.payload;
@@ -265,30 +302,6 @@ const dataSlice = createSlice({
     },
     setServices(state, action: PayloadAction<Service[]>) {
       state.selectedServices = action.payload;
-    },
-    setIsEdit(state, action: PayloadAction<boolean>) {
-      state.isEdit = action.payload;
-    },
-    setEditSelectedSpecialist(
-      state,
-      action: PayloadAction<Specialist | undefined>,
-    ) {
-      state.editSelectedSpecialist = action.payload;
-    },
-    setEditServices(state, action: PayloadAction<Service[] | undefined>) {
-      state.editServices = action.payload;
-    },
-    setEditAppointmentDate(
-      state,
-      action: PayloadAction<string | undefined>,
-    ) {
-      state.editAppointmentDate = action.payload;
-    },
-    resetEditState(state) {
-      state.isEdit = false;
-      state.editSelectedSpecialist = undefined;
-      state.editServices = undefined;
-      state.editAppointmentDate = undefined;
     },
   },
 });
@@ -319,6 +332,8 @@ export const {
   setEditSelectedSpecialist,
   setEditServices,
   setEditAppointmentDate,
+  addEditService,
+  removeEditService,
   resetEditState,
 } = dataSlice.actions;
 dataSlice.actions;

@@ -59,6 +59,12 @@ const SelectDateTime: FC<Props> = ({route}: Props) => {
       </Text>
       <View style={styles.timeRowContainer}>
         <View style={styles.timeRow}>
+          {!controller.slots.length && !controller.loading ? (
+            <Text font={'I18'} color={'green'}>
+              {t('selectDateAndTime:noTimeSlots')}
+            </Text>
+          ) : null}
+
           {controller.slots.map(it => (
             <TouchableOpacity
               onPress={() => controller.setSelectedSlot(it)}
@@ -124,27 +130,29 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginVertical: 16,
     width: rt.screen.width - 32,
   },
-  timeContainer: {backgroundColor: theme.background.white, borderRadius: 10,width:(rt.screen.width - 32-16)/5,
-
+  timeContainer: {
     alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 10,
+
     justifyContent: 'center',
+    width: (rt.screen.width - 32 - 16) / 5,
   },
   timeContainerSelected: {
+    alignItems: 'center',
     backgroundColor: theme.text.green,
     borderRadius: 10,
-    width:(rt.screen.width - 32)/5,
-    alignItems: 'center',
     justifyContent: 'center',
+    width: (rt.screen.width - 32) / 5,
   },
   timeRow: {
     alignItems: 'center',
-    justifyContent:'flex-start',
     alignSelf: 'center',
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 4,
-    marginLeft:16,
-
+    justifyContent: 'flex-start',
+    marginLeft: 16,
   },
   timeRowContainer: {
     alignItems: 'center',

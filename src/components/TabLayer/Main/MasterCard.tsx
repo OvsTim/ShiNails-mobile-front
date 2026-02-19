@@ -17,20 +17,26 @@ import Star from '../../../assets/svg/Star.tsx';
 type Props = {
   specialist: Specialist;
   isAllMasters?: boolean;
+  isEditVisit?: boolean;
 };
 
-const MasterCard = ({specialist, isAllMasters = false}: Props) => {
+const MasterCard = ({
+  specialist,
+  isAllMasters = false,
+  isEditVisit = false,
+}: Props) => {
   const {t} = useTranslation(['main']);
   const dispatch = useAppDispatch();
   const isEdit = useAppSelector(state => state.data.isEdit || false);
-  const selectedSpecialist = useAppSelector(
-    state => isEdit? state.data.editSelectedSpecialist:state.data.selectedSpecialist,
+  const selectedSpecialist = useAppSelector(state =>
+    isEdit ? state.data.editSelectedSpecialist : state.data.selectedSpecialist,
   );
   const navigation = useNavigation();
   return (
     <View
       key={specialist.id}
       style={
+        isEditVisit ||
         selectedSpecialist === undefined ||
         selectedSpecialist.id !== specialist.id
           ? styles.container
@@ -67,20 +73,16 @@ const MasterCard = ({specialist, isAllMasters = false}: Props) => {
 
         <TouchableOpacity
           onPress={() => {
-            if (isEdit  && isAllMasters) {
+            if (isEdit && isAllMasters) {
               if (
                 selectedSpecialist &&
                 specialist.id === selectedSpecialist.id
               ) {
                 dispatch(setEditSelectedSpecialist(undefined));
               } else dispatch(setEditSelectedSpecialist(specialist));
-
-
-            }
-            else  if (isEdit && !isAllMasters) {
-              navigation.navigate('AllMasters')
-            }
-            else if (
+            } else if (isEdit && !isAllMasters) {
+              navigation.navigate('AllMasters');
+            } else if (
               selectedSpecialist &&
               specialist.id === selectedSpecialist.id
             ) {

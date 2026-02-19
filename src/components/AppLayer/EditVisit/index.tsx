@@ -1,7 +1,8 @@
-import {TouchableOpacity, View} from 'react-native';
+import {FlatList, TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
+import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
 import useEditServiceController from 'AppLayer/EditVisit/controller.ts';
-import {Text} from 'common/components';
+import {Button, Text} from 'common/components';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -14,28 +15,55 @@ const EditVisit = () => {
   const {t} = useTranslation(['allServices']);
   const controller = useEditServiceController();
 
+  const renderHeader = () => {
+    return (
+      <View>
+        <TouchableOpacity
+          style={styles.selectTouchable}
+          onPress={() => navigation.navigate('SelectDateTime')}>
+          <View style={styles.calendarBackground}>
+            <Calendar />
+          </View>
+          <Text font={'I14Semibold'} style={styles.selectDateTxt}>
+            {dayjs(controller.editAppointmentDate).format('MMMM D, YYYY HH:mm')}
+          </Text>
+          <ChewroneLeft style={styles.icon} />
+        </TouchableOpacity>
+        {controller.editSelectedSpecialist ? (
+          <MasterCard
+            isEditVisit
+            specialist={controller.editSelectedSpecialist}
+          />
+        ) : null}
+      </View>
+    );
+  };
+
   return (
-    <View style={styles.container}>
-      <TouchableOpacity
-        style={styles.selectTouchable}
-        onPress={() => navigation.navigate('SelectDateTime')}>
-        <View style={styles.calendarBackground}>
-          <Calendar />
-        </View>
-        <Text font={'I14Semibold'} style={styles.selectDateTxt}>
-          {dayjs(controller.editAppointmentDate).format('MMMM D, YYYY HH:mm')}
-        </Text>
-        <ChewroneLeft style={styles.icon} />
-      </TouchableOpacity>
-      {controller.editSelectedSpecialist ? (
-        <MasterCard specialist={controller.editSelectedSpecialist} />
+    <View>
+    <FlatList
+      ListHeaderComponent={renderHeader}
+      contentContainerStyle={styles.container}
+      columnWrapperStyle={styles.columnWrapper}
+      data={controller.fullServices}
+      keyExtractor={item => String(item.id)}
+      numColumns={2}
+      renderItem={({item}) => <ServiceCardHalf service={item} />}
+    />
+      {controller.isContinueVisible ? (
+        <Button
+          onPress={controller.onContinuePressed}
+          text={t('allServices:continue')}
+          style={styles.continueBtn}
+        />
       ) : null}
     </View>
   );
 };
 
 export default EditVisit;
-
+const GAP = 10;
+const HORIZONTAL_PADDING = 16;
 const styles = StyleSheet.create((theme, rt) => ({
   calendarBackground: {
     alignItems: 'center',
@@ -45,7 +73,20 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: 'center',
     width: 40,
   },
-  container: {},
+  continueBtn: {
+    alignSelf:'center',
+    bottom: rt.insets.bottom + 16,
+    position: 'absolute',
+    width: rt.screen.width - 32,
+  },
+  columnWrapper: {
+    gap: GAP,
+    marginBottom: GAP,
+  },
+  container: {
+    paddingBottom: rt.insets.bottom + 100,
+    paddingHorizontal: HORIZONTAL_PADDING,
+  },
   icon: {
     alignSelf: 'center',
     position: 'absolute',
@@ -63,7 +104,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: 'row',
     gap: 12,
     marginBottom: 16,
+    marginHorizontal: 16,
     paddingBottom: 16,
-    marginHorizontal:16,
   },
 }));

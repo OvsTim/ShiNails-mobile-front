@@ -41,9 +41,10 @@ const getMainDashboardRequest = createAsyncThunk(
 
 const getServiceByCategoryIdRequest = createAsyncThunk(
   'main/getServiceByCategoryId',
-  async (id: number, {rejectWithValue}) => {
+  async (data:{id?: number}, {rejectWithValue}) => {
     try {
-      const response = await API.Main.getServiceByCategoryId(id);
+
+      const response = await API.Main.getServiceByCategoryId(data.id);
       return serviceResponse.parse(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);

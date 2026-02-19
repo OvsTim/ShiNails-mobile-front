@@ -2,7 +2,7 @@ import {useCallback} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getServiceDetailRequest} from 'appRedux/thunks';
-import {addService} from 'appRedux/UserDataSlice.ts';
+import {addEditService, addService} from 'appRedux/UserDataSlice.ts';
 import {RootStackParamList} from 'navigation/paramList.ts';
 
 const useServiceDetailController = (
@@ -14,8 +14,9 @@ const useServiceDetailController = (
       ? state.data.serviceFullMap[params.id]
       : undefined,
   );
-  const selectedSpecialist = useAppSelector(
-    state => state.data.selectedSpecialist,
+  const isEdit = useAppSelector(state => state.data.isEdit);
+  const selectedServices = useAppSelector(state =>
+    isEdit ? state.data.editServices : state.data.selectedServices,
   );
   const navigation = useNavigation();
 
@@ -30,15 +31,25 @@ const useServiceDetailController = (
       return;
     }
 
-    dispatch(addService(service));
-    if (selectedSpecialist) {
-      navigation.navigate('SelectDateTime');
-    } else {
-      navigation.navigate('AllMasters');
+    if (isAlreadyAdded) {
+      return;
     }
+
+    if (isEdit) {
+      dispatch(addEditService(service));
+    } else {
+      dispatch(addService(service));
+    }
+
+    navigation.goBack();
   };
 
+  const isAlreadyAdded = (selectedServices || []).some(
+    selectedService => selectedService.id === params.id,
+  );
+
   return {
+    isAlreadyAdded,
     onBookPressed,
     service,
   };

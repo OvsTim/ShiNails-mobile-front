@@ -25,6 +25,7 @@ const useSelectDateTimeController = () => {
   const [selectedSlot, setSelectedSlot] = useState<string | undefined>(
     undefined,
   );
+  const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
     setSelectedSlot(undefined);
@@ -36,6 +37,7 @@ const useSelectDateTimeController = () => {
         return;
       }
 
+      setLoading(true);
       dispatch(
         getBookingSlotsRequest({
           date: dayjs(selected).format('YYYY-MM-DD'),
@@ -51,7 +53,8 @@ const useSelectDateTimeController = () => {
         .then(unwrapResult)
         .then(res => {
           setSlots(res.slots);
-        });
+        })
+        .finally(() => setLoading(false));
     }, [dispatch, selected, selectedService, selectedSpecialist]),
   );
 
@@ -65,8 +68,7 @@ const useSelectDateTimeController = () => {
     const dateStr = date.toISOString().replace(/\.\d{3}Z$/, 'Z');
     if (isEdit) {
       dispatch(setEditAppointmentDate(dateStr));
-    }
-    else dispatch(setAppointmentDate(dateStr));
+    } else dispatch(setAppointmentDate(dateStr));
     navigation.navigate('SelectLocation');
   };
 
@@ -77,6 +79,7 @@ const useSelectDateTimeController = () => {
     setSelected,
     setSelectedSlot,
     slots,
+    loading,
   };
 };
 

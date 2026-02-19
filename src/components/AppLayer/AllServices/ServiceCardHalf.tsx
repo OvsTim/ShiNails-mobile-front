@@ -3,7 +3,12 @@ import {Image, TouchableOpacity, useWindowDimensions, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {addService, removeService} from 'appRedux/UserDataSlice.ts';
+import {
+  addEditService,
+  addService,
+  removeEditService,
+  removeService,
+} from 'appRedux/UserDataSlice.ts';
 import {images} from 'assets';
 import {BlurView} from 'common/components';
 import {Text} from 'common/components';
@@ -28,8 +33,11 @@ const EMPTY_STATE: Service[] = [];
 const ServiceCardHalf = ({service}: Props) => {
   const [imageData] = useState([images.service_2, images.service]);
   const dispatch = useAppDispatch();
-  const selectedServices = useAppSelector(
-    state => state.data.selectedServices || EMPTY_STATE,
+  const isEdit = useAppSelector(state => state.data.isEdit);
+  const selectedServices = useAppSelector(state =>
+    isEdit
+      ? state.data.editServices
+      : state.data.selectedServices || EMPTY_STATE,
   );
   const {t} = useTranslation(['main']);
   const ref = useRef<ICarouselInstance>(null);
@@ -73,7 +81,16 @@ const ServiceCardHalf = ({service}: Props) => {
           style={styles.blurView}>
           <TouchableOpacity
             onPress={() => {
-              if (
+              if (isEdit) {
+                if (
+                  selectedServices &&
+                  selectedServices.filter(it => it.id === service.id).length > 0
+                ) {
+                  dispatch(removeEditService(service.id));
+                } else {
+                  dispatch(addEditService(service));
+                }
+              } else if (
                 selectedServices &&
                 selectedServices.filter(it => it.id === service.id).length > 0
               ) {

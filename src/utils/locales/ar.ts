@@ -242,7 +242,7 @@ export default {
     sar: 'ريال',
     hours: 'ساعات',
     minutes: 'دقائق',
-    change:'يتغير',
+    change: 'يتغير',
   },
   allServices: {
     title: 'جميع الخدمات',
@@ -260,6 +260,7 @@ export default {
     date: 'تاريخ',
     time: 'وقت',
     save: 'يحفظ',
+    noTimeSlots: 'لا توجد مواعيد متاحة',
   },
   selectLocation: {
     title: 'اختيار الموقع',

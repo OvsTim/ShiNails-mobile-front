@@ -58,22 +58,26 @@ const ConfirmOrder = () => {
             </Text>
           </View>
         ))}
-        <TouchableOpacity
-          onPress={controller.onSelectServices}
-          style={styles.serviceRow}>
-          <Text font={'I14Semibold'} color={'green'}>
-            {t('confirmOrder:selectedServicesAdd')}
-          </Text>
-          <Plus />
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={controller.onSelectServices}
-          style={styles.serviceRow}>
-          <Text font={'I14Semibold'} color={'green'}>
-            {t('confirmOrder:selectedServicesEdit')}
-          </Text>
-          <PencilLine />
-        </TouchableOpacity>
+        {!controller.isEdit ? (
+          <>
+            <TouchableOpacity
+              onPress={controller.onSelectServices}
+              style={styles.serviceRow}>
+              <Text font={'I14Semibold'} color={'green'}>
+                {t('confirmOrder:selectedServicesAdd')}
+              </Text>
+              <Plus />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={controller.onSelectServices}
+              style={styles.serviceRow}>
+              <Text font={'I14Semibold'} color={'green'}>
+                {t('confirmOrder:selectedServicesEdit')}
+              </Text>
+              <PencilLine />
+            </TouchableOpacity>
+          </>
+        ) : null}
       </View>
     );
   };
@@ -92,14 +96,16 @@ const ConfirmOrder = () => {
             {dayjs(controller.appointmentDate).format('HH:mm')}
           </Text>
         </View>
-        <TouchableOpacity
-          onPress={controller.onSelectAnotherMaster}
-          style={styles.serviceRow}>
-          <Text font={'I14Semibold'} color={'green'}>
-            {t('confirmOrder:selectAnotherSpecialist')}
-          </Text>
-          <PencilLine />
-        </TouchableOpacity>
+        {!controller.isEdit ? (
+          <TouchableOpacity
+            onPress={controller.onSelectAnotherMaster}
+            style={styles.serviceRow}>
+            <Text font={'I14Semibold'} color={'green'}>
+              {t('confirmOrder:selectAnotherSpecialist')}
+            </Text>
+            <PencilLine />
+          </TouchableOpacity>
+        ) : null}
       </View>
     );
   };

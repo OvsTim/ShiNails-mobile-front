@@ -30,7 +30,7 @@ export type RootStackParamList = RootStackScreenParams & {
  * Keep in sync with screens in Navigator.tsx.
  */
 export type RootStackScreenParams = {
-  AllServices: {categoryId: number};
+  AllServices: {categoryId?: number};
   ConfirmContact: {cred: 'phone' | 'email'; value: string; uid: string};
   ResetCode: {type: 'phone' | 'email'; value: string};
   ResetNewPassword: {resetToken: string};

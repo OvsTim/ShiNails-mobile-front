@@ -79,14 +79,14 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
   const renderCategories = () => {
     return (
       <>
-        {/*<Button*/}
-        {/*  onPress={() => {*/}
-        {/*    navigation.navigate('AllServices', {categoryId: 1});*/}
-        {/*  }}*/}
-        {/*  text={t('main:toServiceCatalog')}*/}
-        {/*  variant={'white'}*/}
-        {/*  style={styles.bookBtn}*/}
-        {/*/>*/}
+        <Button
+          onPress={() => {
+            navigation.navigate('AllServices', {categoryId: undefined});
+          }}
+          text={t('main:toServiceCatalog')}
+          variant={'white'}
+          style={styles.bookBtn}
+        />
         {controller.categories ? (
           <Text font={'I20'} style={[styles.defaultTitle70, styles.mt16]}>
             {t('main:premiumCareHeader')}

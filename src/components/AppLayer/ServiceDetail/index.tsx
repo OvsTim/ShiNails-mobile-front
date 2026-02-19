@@ -1,4 +1,4 @@
-import {useRef, useState} from 'react';
+import {useRef} from 'react';
 import {
   Animated,
   Image,
@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import useServiceDetailController from 'AppLayer/ServiceDetail/controller.tsx';
-import {images} from 'assets';
 import {BackButton, Button, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import {RootStackParamList} from 'navigation/paramList.ts';
@@ -34,6 +33,7 @@ const ServiceDetail = ({route}: Props) => {
   const ref = useRef<ICarouselInstance>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
   const insets = useSafeAreaInsets();
+
   const imageOpacity = scrollY.interpolate({
     extrapolate: 'clamp',
     inputRange: [0, SCROLL_RANGE],
@@ -137,10 +137,12 @@ const ServiceDetail = ({route}: Props) => {
               <Text font={'I14'}>{controller.service.rating}</Text>
             </View>
           </View>
-          <Button
-            text={t('serviceDetail:bookAVisit')}
-            onPress={controller.onBookPressed}
-          />
+          {!controller.isAlreadyAdded ? (
+            <Button
+              text={t('serviceDetail:bookAVisit')}
+              onPress={controller.onBookPressed}
+            />
+          ) : null}
         </View>
       </AnimatedScrollView>
     </View>

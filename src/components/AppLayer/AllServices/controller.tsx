@@ -1,6 +1,6 @@
-import {useCallback, useState} from 'react';
+import {useCallback, useMemo, useState} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
-import {Category} from 'api/types';
+import {Category, Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getServiceByCategoryIdRequest} from 'appRedux/thunks';
 import {RootStackParamList} from 'navigation/Navigator.tsx';
@@ -20,7 +20,7 @@ const useAllServicesController = (
     state => state.data.selectedSpecialist,
   );
 
-  const [selectedCategory, setSelectedCategory] = useState<number>(
+  const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
     params.categoryId,
   );
 
@@ -29,10 +29,13 @@ const useAllServicesController = (
       ? state.data.serviceByCategoryMap
       : emptyMap,
   );
+  const fullServices = useAppSelector(state => state.data.fullServices);
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(getServiceByCategoryIdRequest(selectedCategory));
+      if (selectedCategory)
+        dispatch(getServiceByCategoryIdRequest({id: selectedCategory}));
+      else dispatch(getServiceByCategoryIdRequest({id: undefined}));
     }, [dispatch, selectedCategory]),
   );
 
@@ -46,18 +49,27 @@ const useAllServicesController = (
     }
   };
 
+  const returnedServices: Service[] = useMemo(() => {
+    if (
+      selectedCategory &&
+      serviceCategoryMap &&
+      serviceCategoryMap[selectedCategory]
+    )
+      return serviceCategoryMap[selectedCategory];
+    else if (!selectedCategory && fullServices) {
+      return fullServices;
+    }
+
+    return [];
+  }, [selectedCategory, fullServices, serviceCategoryMap]);
+
   return {
     categories,
     onContinuePressed,
     selectedCategory,
     selectedServices,
     setSelectedCategory,
-    services:
-      serviceCategoryMap &&
-      selectedCategory &&
-      serviceCategoryMap[selectedCategory]
-        ? serviceCategoryMap[selectedCategory]
-        : [],
+    services: returnedServices,
   };
 };
 

@@ -250,6 +250,7 @@ export default {
     date: 'Date',
     time: 'Time',
     save: 'Save',
+    noTimeSlots:'No time slots available',
   },
   selectLocation: {
     title: 'Location Selection',
