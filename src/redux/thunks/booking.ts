@@ -110,7 +110,7 @@ const postBookingEditRequest = createAsyncThunk(
     {rejectWithValue},
   ) => {
     try {
-      const response = await API.Booking.postBookingEdit(data.id,data.data);
+      const response = await API.Booking.postBookingEdit(data.id, data.data);
 
       return response.data;
     } catch (er) {
@@ -120,10 +120,33 @@ const postBookingEditRequest = createAsyncThunk(
   },
 );
 
+const postReviewCreateRequest = createAsyncThunk(
+  'booking/postReviewCreate',
+  async (
+    data: {
+      appointmentId: number;
+      rating: number;
+      comment: string;
+      images: string[];
+      isRecommended?: boolean;
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Booking.postReviewCreate(data);
+
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
 export {
-  postBookingEditRequest,
+  postReviewCreateRequest,
   getBookingSlotsRequest,
   postBookingCancelRequest,
   postBookingConfirmRequest,
+  postBookingEditRequest,
   postBookingSpecialistsRequest,
 };

@@ -53,10 +53,19 @@ const postBookingEdit = (
   },
 ) => axiosApiInstance.patch(`booking/edit/${id}`, data);
 
+const postReviewCreate = (data: {
+  appointmentId: number;
+  rating: number;
+  comment: string;
+  images: string[];
+  isRecommended?: boolean;
+}) => axiosApiInstance.post(`reviews/create/`, data);
+
 export {
   getBookingSlots,
   postBookingCancel,
   postBookingConfirm,
   postBookingEdit,
   postBookingSpecialists,
+  postReviewCreate,
 };

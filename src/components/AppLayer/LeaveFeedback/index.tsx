@@ -10,12 +10,14 @@ import {
 import {StaticScreenProps} from '@react-navigation/core';
 import {RepeatOrder} from 'api/types';
 import useLeaveFeedbackController from 'AppLayer/LeaveFeedback/controller.tsx';
-import {Text, TextInput} from 'common/components';
+import {Button, Text, TextInput} from 'common/components';
 import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import {getImagePath} from 'utils/images.ts';
+import AddPhoto from '../../../assets/svg/AddPhoto.tsx';
+import Close from '../../../assets/svg/Close.tsx';
 import Star from '../../../assets/svg/Star.tsx';
 import StarBrown from '../../../assets/svg/StarBrown.tsx';
 
@@ -83,9 +85,14 @@ const LeaveFeedback = ({route}: Props) => {
           />
           <View style={styles.specContent}>
             <Text font={'I14Semibold'}>{order.specialist.name}</Text>
-            <View style={styles.specRating}>
-              <Text>{order.specialist.rating}</Text>
-              <Star />
+            <View style={styles.specDescRating}>
+              <Text font={'I12'} color={'brownGrey'}>
+                {order.specialist.title}
+              </Text>
+              <View style={styles.specRating}>
+                <Text>{order.specialist.rating}</Text>
+                <Star />
+              </View>
             </View>
           </View>
         </View>
@@ -144,11 +151,68 @@ const LeaveFeedback = ({route}: Props) => {
     );
   };
 
+  const renderPhotoSelecy = () => {
+    return (
+      <View style={styles.photosContainer}>
+        <Text font={'I14Semibold'} color={'green'}>
+          {t('leaveFeedback:attachPhoto')}
+        </Text>
+        <View style={styles.photosRow}>
+          {controller.photos.map((it, index) => (
+            <TouchableOpacity
+              onPress={() => controller.onPhotoDelete(index)}
+              key={it.uri}>
+              <Image style={styles.asset} source={{uri: it.uri}} />
+              <Close style={styles.close} />
+            </TouchableOpacity>
+          ))}
+          <TouchableOpacity
+            style={styles.addBtnContainer}
+            onPress={() => controller.onPhotoAdd()}>
+            <AddPhoto />
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
+  const renderRecommended = () => {
+    return (
+      <View style={styles.recommendedContainer}>
+        <Text font={'I14Semibold'} color={'green'}>
+          {t('leaveFeedback:wouldYouRecommend')}
+        </Text>
+        <View style={styles.yesNoRow}>
+          <Button
+            containerStyle={styles.yesNoBtns}
+            onPress={() => controller.setRecommend(true)}
+            variant={controller.recommend === true ? 'filled' : 'outline'}
+            text={t('leaveFeedback:yes')}
+          />
+          <Button
+            containerStyle={styles.yesNoBtns}
+            onPress={() => controller.setRecommend(false)}
+            variant={controller.recommend === false ? 'filled' : 'outline'}
+            text={t('leaveFeedback:no')}
+          />
+        </View>
+      </View>
+    );
+  };
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
       {renderOrder(route.params.order)}
       {renderRating()}
       {renderReviewCommentary()}
+      {renderPhotoSelecy()}
+      {renderRecommended()}
+      <Button
+        loading={controller.loading}
+        onPress={() => controller.onSubmit()}
+        disabled={!controller.comment || controller.rating === 0}
+        text={t('submitReview')}
+      />
     </ScrollView>
   );
 };
@@ -156,12 +220,38 @@ const LeaveFeedback = ({route}: Props) => {
 export default LeaveFeedback;
 
 const styles = StyleSheet.create((theme, rt) => ({
-  container: {gap: 16, padding: 16},
+  addBtnContainer: {
+    alignItems: 'center',
+    borderColor: theme.background.dividerLight,
+    borderRadius: 4,
+    borderWidth: 1,
+    height: (rt.screen.width / 360) * 44,
+    justifyContent: 'center',
+    width: (rt.screen.width / 360) * 44,
+  },
+  asset: {
+    borderRadius: 4,
+    height: (rt.screen.width / 360) * 44,
+    width: (rt.screen.width / 360) * 44,
+  },
+  close: {
+    position: 'absolute',
+    right: 3,
+    top: 3,
+  },
+  container: {gap: 16, padding: 16, paddingBottom: 16 + rt.insets.bottom},
   dot: {
     backgroundColor: theme.text.brownGrey,
     borderRadius: 2,
     height: 4,
     width: 4,
+  },
+  notesContainer: {
+    backgroundColor: theme.background.bg,
+    borderRadius: 4,
+  },
+  notesText: {
+    minHeight: NOTES_LINE_HEIGHT,
   },
   orderCard: {
     backgroundColor: theme.colors.card,
@@ -169,18 +259,37 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: 8,
     padding: 16,
   },
-  notesContainer: {
-    backgroundColor: theme.background.bg,
-    borderRadius: 4,
+  photosContainer: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    gap: 8,
+    padding: 16,
+  },
+  specDescRating: {
+    alignItems:'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '90%',
+  },
+  photosRow: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   rateRow: {
     flexDirection: 'row',
     gap: 4,
   },
-  notesText: {
-    minHeight: NOTES_LINE_HEIGHT,
-  },
   ratingContainer: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    gap: 8,
+    padding: 16,
+  },
+  recommendedContainer: {
     alignItems: 'center',
     backgroundColor: theme.background.white,
     borderRadius: 20,
@@ -203,11 +312,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     width: 44,
   },
   specContent: {
+    marginTop:4,
     gap: 8,
   },
   specRating: {
     flexDirection: 'row',
     gap: 5,
+    marginTop:4,
   },
   specRow: {
     alignItems: 'center',
@@ -221,5 +332,15 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   timeDurationText: {
     color: theme.text.brownGrey,
+  },
+  yesNoBtns: {
+    height: 40,
+    width: 72,
+  },
+  yesNoRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
   },
 }));

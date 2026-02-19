@@ -34,8 +34,6 @@ const ServiceDetail = ({route}: Props) => {
   const ref = useRef<ICarouselInstance>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
   const insets = useSafeAreaInsets();
-  const [imageData] = useState([images.service_2, images.service]);
-
   const imageOpacity = scrollY.interpolate({
     extrapolate: 'clamp',
     inputRange: [0, SCROLL_RANGE],

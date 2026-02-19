@@ -12,7 +12,7 @@ const Close = props => {
       <G clipPath="url(#clip0_87_15405)">
         <Path
           d="M11.3 4.7l-6.6 6.6m0-6.6l6.6 6.6"
-          stroke="#697B48"
+          stroke="#fff"
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
