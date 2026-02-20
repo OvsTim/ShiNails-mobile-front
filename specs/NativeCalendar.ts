@@ -13,6 +13,7 @@ export interface Spec extends TurboModule {
     location?: string,
     notes?: string,
   ): Promise<void>;
+  deleteEvent(startDate: number, endDate: number): Promise<void>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('NativeCalendar');

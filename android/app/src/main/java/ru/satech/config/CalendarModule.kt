@@ -1,6 +1,7 @@
 package ru.satech.config
 
 import android.Manifest
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -87,6 +88,36 @@ class CalendarModule(reactContext: ReactApplicationContext) : NativeCalendarSpec
             }
         } catch (e: Exception) {
             promise.reject("E_SAVE_EVENT", e.message, e)
+        }
+    }
+
+    override fun deleteEvent(startDate: Double, endDate: Double, promise: Promise) {
+        if (!hasCalendarPermission()) {
+            promise.reject("E_CALENDAR_PERMISSION", "Calendar permission not granted")
+            return
+        }
+        try {
+            val startMillis = startDate.toLong()
+            val endMillis = endDate.toLong()
+            val projection = arrayOf(CalendarContract.Events._ID)
+            val selection = "${CalendarContract.Events.DTSTART} = ? AND ${CalendarContract.Events.DTEND} = ?"
+            val selectionArgs = arrayOf(startMillis.toString(), endMillis.toString())
+            reactApplicationContext.contentResolver.query(
+                CalendarContract.Events.CONTENT_URI,
+                projection,
+                selection,
+                selectionArgs,
+                null
+            )?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    val eventId = cursor.getLong(0)
+                    val deleteUri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId)
+                    reactApplicationContext.contentResolver.delete(deleteUri, null, null)
+                }
+                promise.resolve(null)
+            } ?: promise.resolve(null)
+        } catch (e: Exception) {
+            promise.reject("E_DELETE_EVENT", e.message, e)
         }
     }
 

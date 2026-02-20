@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {StackActions, useNavigation} from '@react-navigation/native';
+import {CommonActions, StackActions, useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch, useAppSelector} from 'appRedux';
@@ -7,7 +7,9 @@ import {
   postBookingConfirmRequest,
   postBookingEditRequest,
 } from 'appRedux/thunks';
+import dayjs from 'dayjs';
 import {AppError} from 'utils/handler.tsx';
+import NativeCalendar from '../../../../specs/NativeCalendar.ts';
 
 const useConfirmOrderController = () => {
   const isEdit = useAppSelector(state => state.data.isEdit);
@@ -110,8 +112,46 @@ const useConfirmOrderController = () => {
 
       dispatch(postBookingEditRequest({data, id: currentOrder.id}))
         .then(unwrapResult)
-        .then(() => {
-          navigation.popToTop();
+        .then(async () => {
+          try {
+            let granted =
+              (await NativeCalendar.checkPermission()) === 'granted';
+            if (!granted) await NativeCalendar.requestPermission();
+            granted = (await NativeCalendar.checkPermission()) === 'granted';
+            if (granted) {
+              const previousStartMs = dayjs(currentOrder.date).valueOf();
+              const previousMinutes = (currentOrder.services ?? []).reduce(
+                (a, s) => a + s.duration,
+                0,
+              );
+              const previousEndMs =
+                previousStartMs + previousMinutes * 60 * 1000;
+              await NativeCalendar.deleteEvent(previousStartMs, previousEndMs);
+              if (selectedServices?.length) {
+                const title = selectedServices.map(s => s.name).join(', ');
+                const newStartMs = dayjs(appointmentDate).valueOf();
+                const newMinutes = selectedServices.reduce(
+                  (a, s) => a + s.duration,
+                  0,
+                );
+                const newEndMs = newStartMs + newMinutes * 60 * 1000;
+                await NativeCalendar.addEvent(
+                  title,
+                  newStartMs,
+                  newEndMs,
+                  textAddress ?? undefined,
+                  commentary || undefined,
+                );
+              }
+            }
+          } catch (_) {}
+
+          navigation.dispatch(
+            CommonActions.reset({
+              index: 0,
+              routes: [{name: 'TabStack'}],
+            }),
+          );
         })
         .catch((e: AppError) => {})
         .finally(() => setLoading(false));
@@ -130,8 +170,36 @@ const useConfirmOrderController = () => {
         }),
       )
         .then(unwrapResult)
-        .then(() => {
-          navigation.popToTop();
+        .then(async () => {
+          try {
+            let granted =
+              (await NativeCalendar.checkPermission()) === 'granted';
+            if (!granted) await NativeCalendar.requestPermission();
+            granted = (await NativeCalendar.checkPermission()) === 'granted';
+            if (granted && selectedServices?.length) {
+              const title = selectedServices.map(s => s.name).join(', ');
+              const startMs = dayjs(appointmentDate).valueOf();
+              const totalMinutes = selectedServices.reduce(
+                (a, s) => a + s.duration,
+                0,
+              );
+              const endMs = startMs + totalMinutes * 60 * 1000;
+              await NativeCalendar.addEvent(
+                title,
+                startMs,
+                endMs,
+                textAddress ?? undefined,
+                commentary || undefined,
+              );
+            }
+          } catch (_) {}
+
+          navigation.dispatch(
+            CommonActions.reset({
+              index: 0,
+              routes: [{name: 'TabStack'}],
+            }),
+          );
         })
         .catch((e: AppError) => {})
         .finally(() => setLoading(false));

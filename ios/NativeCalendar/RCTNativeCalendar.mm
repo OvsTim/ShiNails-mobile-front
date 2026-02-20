@@ -129,4 +129,31 @@ static EKEventStore *sharedEventStore(void) {
   }
 }
 
+- (void)deleteEvent:(double)startDate
+            endDate:(double)endDate
+            resolve:(RCTPromiseResolveBlock)resolve
+             reject:(RCTPromiseRejectBlock)reject {
+  if (![self hasCalendarAccess]) {
+    reject(@"E_CALENDAR_PERMISSION", @"Calendar permission not granted. Request permission first.", nil);
+    return;
+  }
+
+  NSDate *start = [NSDate dateWithTimeIntervalSince1970:startDate / 1000.0];
+  NSDate *end = [NSDate dateWithTimeIntervalSince1970:endDate / 1000.0];
+  NSPredicate *predicate = [self.eventStore predicateForEventsWithStartDate:start endDate:end calendars:nil];
+  NSArray<EKEvent *> *events = [self.eventStore eventsMatchingPredicate:predicate];
+
+  NSError *error = nil;
+  for (EKEvent *event in events) {
+    if ([event.startDate isEqualToDate:start] && [event.endDate isEqualToDate:end]) {
+      BOOL removed = [self.eventStore removeEvent:event span:EKSpanThisEvent commit:YES error:&error];
+      if (!removed && error) {
+        reject(@"E_DELETE_EVENT", error.localizedDescription ?: @"Failed to delete event", error);
+        return;
+      }
+    }
+  }
+  resolve(nil);
+}
+
 @end
