@@ -184,7 +184,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  scrollContent: {},
+  scrollContent: {
+    paddingBottom:rt.insets.bottom+16
+  },
   stickyHeader: {
     alignItems: 'center',
     flexDirection: 'row',

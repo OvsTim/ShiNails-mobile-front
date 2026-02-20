@@ -58,13 +58,12 @@ const SelectDateTime: FC<Props> = ({route}: Props) => {
         {t('selectDateAndTime:time')}
       </Text>
       <View style={styles.timeRowContainer}>
+        {!controller.slots.length && !controller.loading ? (
+          <Text font={'I18'} color={'green'}>
+            {t('selectDateAndTime:noTimeSlots')}
+          </Text>
+        ) : null}
         <View style={styles.timeRow}>
-          {!controller.slots.length && !controller.loading ? (
-            <Text font={'I18'} color={'green'}>
-              {t('selectDateAndTime:noTimeSlots')}
-            </Text>
-          ) : null}
-
           {controller.slots.map(it => (
             <TouchableOpacity
               onPress={() => controller.setSelectedSlot(it)}

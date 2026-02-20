@@ -72,7 +72,15 @@ const masterFullScheme = z.object({
   name: z.string(),
   photoUrl: z.string(),
   rating: z.string(),
-  reviews: z.array(z.object()),
+  reviews: z.array(
+    z.object({
+      comment: z.string(),
+      images: z.array(z.string()),
+      isRecommended: z.boolean(),
+      rating: z.number(),
+      userName: z.string(),
+    }),
+  ),
   tags: z.array(z.string()),
   title: z.string(),
 });
@@ -81,9 +89,9 @@ const serviceFullScheme = z.object({
   description: z.string(),
   gallery: z.array(z.string()).optional(),
   id: z.number(),
+  images: z.array(z.string()),
   name: z.string(),
   photoUrl: z.string().optional(),
-  images: z.array(z.string()),
   rating: z.string().optional(),
   reviews: z.array(z.object()),
   tags: z.array(z.string()),

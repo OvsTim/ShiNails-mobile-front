@@ -91,6 +91,7 @@ const MasterDetail = ({route}: Props) => {
           [{nativeEvent: {contentOffset: {y: scrollY}}}],
           {useNativeDriver: false},
         )}
+        contentContainerStyle={{paddingBottom: insets.bottom + 16}}
         scrollEventThrottle={16}>
         <AnimatedImage
           resizeMode="cover"
@@ -171,17 +172,38 @@ const MasterDetail = ({route}: Props) => {
               onPress={onPressPagination}
             />
           </View>
+          {!controller.isHidden ? (
+            <Button
+              onPress={controller.onBookPressed}
+              text={t('masterDetail:bookAVisit')}
+            />
+          ) : null}
+
           <View style={styles.reviewsRow}>
             <Text font={'I20'} color={'green'}>
               {t('masterDetail:reviews')}
             </Text>
+
             <View style={styles.ageSpecRow}>
               <Star />
               <Text font={'I14'}>{controller.specialist.rating}</Text>
             </View>
           </View>
+          {controller.specialist.reviews.map((review, index) => (
+            <View style={styles.rewiewContainer} key={index}>
+              <View style={styles.rewiewRow}>
+                <Text font={'I14'}>{review.userName}</Text>
+                <View style={styles.ageSpecRow}>
+                  <Star />
+                  <Text font={'I14'}>{review.rating}</Text>
+                </View>
+              </View>
+              <Text font={'I14'}>
+                {review.comment}
+              </Text>
 
-          <Button text={t('masterDetail:bookAVisit')} />
+            </View>
+          ))}
         </View>
       </AnimatedScrollView>
     </View>
@@ -202,6 +224,14 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderBottomRightRadius: 20,
     width: '100%',
   },
+  rewiewContainer:{
+    backgroundColor:theme.background.white,
+    borderRadius:20,
+    padding:16,
+    gap:8,
+    marginVertical:5,
+  },
+  rewiewRow:{flexDirection:'row',alignItems: 'center',justifyContent:'space-between'},
   container: {
     flex: 1,
   },

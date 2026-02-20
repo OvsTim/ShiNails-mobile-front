@@ -2,6 +2,10 @@ import {useCallback} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getSpecialistsDetailRequest} from 'appRedux/thunks';
+import {
+  setEditSelectedSpecialist,
+  setSelectedSpecialist,
+} from 'appRedux/UserDataSlice.ts';
 import {RootStackParamList} from 'navigation/paramList.ts';
 
 const useMasterDetailController = (
@@ -14,6 +18,10 @@ const useMasterDetailController = (
       ? state.data.specialistFullMap[params.id]
       : undefined,
   );
+  const isEdit = useAppSelector(state => state.data.isEdit);
+  const selectedSpecialist = useAppSelector(state =>
+    isEdit ? state.data.editSelectedSpecialist : state.data.selectedSpecialist,
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -21,8 +29,20 @@ const useMasterDetailController = (
     }, [params.id]),
   );
 
+  const onBookPressed = () => {
+    if (isEdit) {
+      dispatch(setEditSelectedSpecialist(specialist));
+    } else {
+      dispatch(setSelectedSpecialist(specialist));
+    }
+
+    navigation.goBack();
+  };
+
   return {
+    onBookPressed,
     specialist,
+    isHidden: selectedSpecialist && selectedSpecialist.id === params.id,
   };
 };
 
