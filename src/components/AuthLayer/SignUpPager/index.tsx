@@ -378,12 +378,10 @@ const styles = StyleSheet.create((theme, rt) => ({
     opacity: 0.08,
     width: rt.screen.width / 2 - 40,
   },
-  skipText: {color: theme.text.green},
   errorText: {
     color: theme.text.red,
     marginTop: 16,
   },
-  skipTouchable:{position:'absolute',top:rt.insets.top+26,right:16,backgroundColor:theme.background.white,paddingVertical:4.5,paddingHorizontal:7,borderRadius:10},
   indicatorContainer: {
     alignContent: 'center',
     position: 'absolute',
@@ -399,7 +397,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   orText: {
     color: theme.background.white,
   },
-
   page: {
     alignItems: 'center',
     flex: 1,
@@ -408,7 +405,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   pagerView: {
     flex: 1,
   },
+
+  skipText: {color: theme.text.green},
   phoneEmailActive: {color: theme.background.white},
+  skipTouchable:{position:'absolute',top:rt.insets.top+26,right:16,backgroundColor:theme.background.white,paddingVertical:4.5,paddingHorizontal:7,borderRadius:10},
   phoneEmailInactive: {color: theme.background.white, opacity: 0.54},
   rowConsent: {
     flexDirection: 'row',

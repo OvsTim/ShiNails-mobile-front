@@ -185,7 +185,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: 'space-between',
   },
   scrollContent: {
-    paddingBottom:rt.insets.bottom+16
+    paddingBottom: rt.insets.bottom + 16,
   },
   stickyHeader: {
     alignItems: 'center',

@@ -30,25 +30,17 @@ export const BlurView: FC<Props> = ({
 }) => {
   if (Platform.OS === 'android') {
     const isDark =
-      typeof blurType === 'string' &&
-      blurType.toLowerCase().includes('dark');
+      typeof blurType === 'string' && blurType.toLowerCase().includes('dark');
     const opacity = androidOpacity ?? (isDark ? 0.5 : 0.6);
     const backgroundColor = isDark
       ? `rgba(0, 0, 0, ${opacity})`
       : `rgba(255, 255, 255, ${opacity})`;
 
-    return (
-      <View style={[style, {backgroundColor}]}>
-        {children}
-      </View>
-    );
+    return <View style={[style, {backgroundColor}]}>{children}</View>;
   }
 
   return (
-    <NativeBlurView
-      blurAmount={blurAmount}
-      blurType={blurType}
-      style={style}>
+    <NativeBlurView blurAmount={blurAmount} blurType={blurType} style={style}>
       {children}
     </NativeBlurView>
   );

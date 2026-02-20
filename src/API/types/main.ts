@@ -57,17 +57,17 @@ export type {
   MasterResponse,
   RepeatOrder,
   Service,
+  ServiceFull,
+  ServiceFullResponse,
   ServiceResponse,
   Specialist,
   SpecialistResponse,
-  ServiceFullResponse,
-  ServiceFull,
 };
 export {
   categoriesResponse,
   mainScreenResponseScheme,
-  serviceResponse,
-  specialistResponse,
   masterResponseScheme,
   serviceFullResponseScheme,
+  serviceResponse,
+  specialistResponse,
 };

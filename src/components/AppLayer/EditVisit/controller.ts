@@ -28,15 +28,15 @@ const useEditServiceController = () => {
   const hasInitialSortApplied = useRef(false);
 
   const normalizeServiceIds = useCallback((services?: Service[]) => {
-    return Array.from(new Set((services || []).map(service => service.id))).sort(
-      (a, b) => a - b,
-    );
+    return Array.from(
+      new Set((services || []).map(service => service.id)),
+    ).sort((a, b) => a - b);
   }, []);
 
   useFocusEffect(
     useCallback(() => {
       dispatch(getServiceByCategoryIdRequest({id: undefined}));
-    },[]),
+    }, []),
   );
 
   const selectedServiceIds = useMemo(
@@ -86,7 +86,9 @@ const useEditServiceController = () => {
       return true;
     }
 
-    return currentIds.some((id, index) => id !== initialSelectedServiceIds[index]);
+    return currentIds.some(
+      (id, index) => id !== initialSelectedServiceIds[index],
+    );
   }, [editService, initialSelectedServiceIds, normalizeServiceIds]);
 
   useEffect(() => {

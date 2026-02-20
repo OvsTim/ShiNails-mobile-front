@@ -2,7 +2,6 @@ import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import {
   categoriesResponse,
-  mainScreenResponseScheme,
   masterResponseScheme,
   serviceFullResponseScheme,
   serviceResponse,
@@ -29,7 +28,7 @@ const getMainDashboardRequest = createAsyncThunk(
     try {
       const response = await API.Main.getMainDashboard();
 
-      console.log('response',JSON.stringify(response.data));
+      console.log('response', JSON.stringify(response.data));
       // return mainScreenResponseScheme.parse(response.data);
       return response.data;
     } catch (er) {
@@ -41,9 +40,8 @@ const getMainDashboardRequest = createAsyncThunk(
 
 const getServiceByCategoryIdRequest = createAsyncThunk(
   'main/getServiceByCategoryId',
-  async (data:{id?: number}, {rejectWithValue}) => {
+  async (data: {id?: number}, {rejectWithValue}) => {
     try {
-
       const response = await API.Main.getServiceByCategoryId(data.id);
       return serviceResponse.parse(response.data);
     } catch (er) {
@@ -96,7 +94,7 @@ export {
   getCategoriesRequest,
   getMainDashboardRequest,
   getServiceByCategoryIdRequest,
+  getServiceDetailRequest,
   getSpecialistsByServiceIdRequest,
   getSpecialistsDetailRequest,
-  getServiceDetailRequest
 };

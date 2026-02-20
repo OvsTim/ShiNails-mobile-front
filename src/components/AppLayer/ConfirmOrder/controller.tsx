@@ -114,7 +114,7 @@ const useConfirmOrderController = () => {
           navigation.popToTop();
         })
         .catch((e: AppError) => {})
-        .finally(() => setLoading(false));;
+        .finally(() => setLoading(false));
     } else {
       setLoading(true);
       dispatch(

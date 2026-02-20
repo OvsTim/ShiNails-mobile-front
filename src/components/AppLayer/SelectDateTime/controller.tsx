@@ -73,13 +73,13 @@ const useSelectDateTimeController = () => {
   };
 
   return {
+    loading,
     onContinuePressed,
     selected,
     selectedSlot,
     setSelected,
     setSelectedSlot,
     slots,
-    loading,
   };
 };
 

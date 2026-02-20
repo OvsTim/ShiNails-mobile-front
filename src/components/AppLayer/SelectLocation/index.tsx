@@ -44,8 +44,6 @@ const SelectLocation = () => {
     return null;
   }
 
-
-
   const onContinue = () => {
     if (!point || !textAddress) {
       return;
@@ -55,7 +53,10 @@ const SelectLocation = () => {
     navigation.navigate('ConfirmOrder');
   };
 
-  const handleRegionChange = (_region: Region, details: {isGesture?: boolean}) => {
+  const handleRegionChange = (
+    _region: Region,
+    details: {isGesture?: boolean},
+  ) => {
     if (details?.isGesture) {
       setScrollEnabled(false);
     }
@@ -186,14 +187,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   container: {
     margin: 16,
   },
+  input: {},
   keyboardView: {
     flex: 1,
   },
-  scrollContent: {
-    flexGrow: 1,
-    paddingBottom: 40,
-  },
-  input: {},
   map: {
     aspectRatio: 1,
     width: rt.screen.width - 32,
@@ -201,6 +198,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   mapView: {
     borderRadius: 20,
     overflow: 'hidden',
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 40,
   },
   text: {
     marginBottom: 10,

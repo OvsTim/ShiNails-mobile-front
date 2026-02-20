@@ -5,10 +5,10 @@ import {useNavigation} from '@react-navigation/native';
 import useAllServicesController from 'AppLayer/AllServices/controller.tsx';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
 import {Button, Text} from 'common/components';
-import {useTranslation} from 'react-i18next';
-import {RootStackParamList} from 'navigation/Navigator.tsx';
-import {StyleSheet} from 'react-native-unistyles';
 import {ProgressDark} from 'common/components/Progress.tsx';
+import {RootStackParamList} from 'navigation/Navigator.tsx';
+import {useTranslation} from 'react-i18next';
+import {StyleSheet} from 'react-native-unistyles';
 
 type Props = StaticScreenProps<RootStackParamList['AllServices']>;
 const AllServices: FC<Props> = ({route}: Props) => {
@@ -58,10 +58,10 @@ const AllServices: FC<Props> = ({route}: Props) => {
   const renderEmpty = () => {
     return (
       <View style={styles.loader}>
-        <ProgressDark/>
+        <ProgressDark />
       </View>
-    )
-  }
+    );
+  };
 
   return (
     <View style={styles.topContainer}>
@@ -73,7 +73,6 @@ const AllServices: FC<Props> = ({route}: Props) => {
         data={controller.services}
         keyExtractor={item => String(item.id)}
         numColumns={2}
-
         renderItem={({item}) => <ServiceCardHalf service={item} />}
       />
       {controller.selectedServices && controller.selectedServices.length > 0 ? (
@@ -101,12 +100,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: 'center',
     width: 40,
   },
-  loader: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   caption: {
     color: theme.text.brownGrey,
     marginBottom: 24,
@@ -131,11 +124,11 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderRadius: 20,
     borderWidth: 1,
   },
-
   columnWrapper: {
     gap: GAP,
     marginBottom: GAP,
   },
+
   container: {
     paddingBottom: rt.insets.bottom + 100,
     paddingHorizontal: HORIZONTAL_PADDING,
@@ -152,6 +145,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     top: 12,
     transform: [{rotate: '180deg'}],
   },
+  loader: {
+    height: '100%',
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   selectDateTxt: {
     color: theme.text.green,
   },
@@ -165,8 +164,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingBottom: 16,
   },
   topContainer: {
-    flex:1,
     alignItems: 'center',
     backgroundColor: theme.background.bg,
+    flex: 1,
   },
 }));

@@ -1,10 +1,10 @@
 import {FlatList, View} from 'react-native';
 import useAllMastersController from 'AppLayer/AllMasters/controller.tsx';
 import {Button, Text} from 'common/components';
+import {ProgressDark} from 'common/components/Progress.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import MasterCard from 'TabLayer/Main/MasterCard.tsx';
-import {ProgressDark} from 'common/components/Progress.tsx';
 
 const AllMasters = () => {
   const controller = useAllMastersController();
@@ -26,10 +26,10 @@ const AllMasters = () => {
   const renderEmpty = () => {
     return (
       <View style={styles.loader}>
-        <ProgressDark/>
+        <ProgressDark />
       </View>
-    )
-  }
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -57,18 +57,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     color: theme.text.green,
   },
   container: {
-    flex:1,
-  },
-  loader: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flex: 1,
   },
   continueBtn: {
+    alignSelf: 'center',
     bottom: rt.insets.bottom + 16,
     position: 'absolute',
-    alignSelf: 'center',
     width: rt.screen.width - 32,
   },
   header: {
@@ -76,8 +70,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginTop: 12,
     paddingHorizontal: 16,
   },
+  loader: {
+    alignItems: 'center',
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%',
+  },
   subtitle: {
     color: theme.text.brownGrey,
-
   },
 }));

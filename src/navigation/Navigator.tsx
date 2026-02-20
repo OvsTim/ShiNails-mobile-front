@@ -10,8 +10,12 @@ import AllMasters from 'AppLayer/AllMasters';
 import AllServices from 'AppLayer/AllServices';
 import ApiDemo from 'AppLayer/ApiDemo';
 import ConfirmOrder from 'AppLayer/ConfirmOrder';
+import EditVisit from 'AppLayer/EditVisit';
+import LeaveFeedback from 'AppLayer/LeaveFeedback';
+import MasterDetail from 'AppLayer/MasterDetail';
 import SelectDateTime from 'AppLayer/SelectDateTime';
 import SelectLocation from 'AppLayer/SelectLocation';
+import ServiceDetail from 'AppLayer/ServiceDetail';
 import {fonts} from 'assets';
 import Auth from 'AuthLayer/Auth';
 import ConfirmContact from 'AuthLayer/ConfirmContact';
@@ -39,10 +43,6 @@ import Profile from 'TabLayer/Profile';
 import Reserve from 'TabLayer/Reserve';
 import Support from 'TabLayer/Support';
 import i18n from 'utils/i18n.ts';
-import MasterDetail from 'AppLayer/MasterDetail';
-import ServiceDetail from 'AppLayer/ServiceDetail';
-import LeaveFeedback from 'AppLayer/LeaveFeedback';
-import EditVisit from 'AppLayer/EditVisit';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
@@ -181,13 +181,13 @@ const RootStack = createStackNavigator({
         LeaveFeedback: {
           screen: LeaveFeedback,
           options: ({route}) => ({
-            title: i18n.t("leaveFeedback:title"),
+            title: i18n.t('leaveFeedback:title'),
           }),
         },
         EditVisit: {
           screen: EditVisit,
           options: ({route}) => ({
-            title: i18n.t("main:editVisit"),
+            title: i18n.t('main:editVisit'),
           }),
         },
         ApiDemo,

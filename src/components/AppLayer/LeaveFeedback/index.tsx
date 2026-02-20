@@ -266,12 +266,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: 8,
     padding: 16,
   },
-  specDescRating: {
-    alignItems:'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '90%',
-  },
   photosRow: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -312,13 +306,19 @@ const styles = StyleSheet.create((theme, rt) => ({
     width: 44,
   },
   specContent: {
-    marginTop:4,
     gap: 8,
+    marginTop: 4,
+  },
+  specDescRating: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '90%',
   },
   specRating: {
     flexDirection: 'row',
     gap: 5,
-    marginTop:4,
+    marginTop: 4,
   },
   specRow: {
     alignItems: 'center',

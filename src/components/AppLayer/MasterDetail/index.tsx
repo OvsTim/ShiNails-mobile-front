@@ -198,10 +198,7 @@ const MasterDetail = ({route}: Props) => {
                   <Text font={'I14'}>{review.rating}</Text>
                 </View>
               </View>
-              <Text font={'I14'}>
-                {review.comment}
-              </Text>
-
+              <Text font={'I14'}>{review.comment}</Text>
             </View>
           ))}
         </View>
@@ -224,14 +221,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderBottomRightRadius: 20,
     width: '100%',
   },
-  rewiewContainer:{
-    backgroundColor:theme.background.white,
-    borderRadius:20,
-    padding:16,
-    gap:8,
-    marginVertical:5,
-  },
-  rewiewRow:{flexDirection:'row',alignItems: 'center',justifyContent:'space-between'},
   container: {
     flex: 1,
   },
@@ -256,6 +245,18 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: 'center',
   },
   reviewsRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  rewiewContainer: {
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    gap: 8,
+    marginVertical: 5,
+    padding: 16,
+  },
+  rewiewRow: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',

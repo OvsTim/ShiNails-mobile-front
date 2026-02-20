@@ -41,15 +41,15 @@ const EditVisit = () => {
 
   return (
     <View>
-    <FlatList
-      ListHeaderComponent={renderHeader}
-      contentContainerStyle={styles.container}
-      columnWrapperStyle={styles.columnWrapper}
-      data={controller.fullServices}
-      keyExtractor={item => String(item.id)}
-      numColumns={2}
-      renderItem={({item}) => <ServiceCardHalf service={item} />}
-    />
+      <FlatList
+        ListHeaderComponent={renderHeader}
+        contentContainerStyle={styles.container}
+        columnWrapperStyle={styles.columnWrapper}
+        data={controller.fullServices}
+        keyExtractor={item => String(item.id)}
+        numColumns={2}
+        renderItem={({item}) => <ServiceCardHalf service={item} />}
+      />
       {controller.isContinueVisible ? (
         <Button
           onPress={controller.onContinuePressed}
@@ -73,12 +73,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: 'center',
     width: 40,
   },
-  continueBtn: {
-    alignSelf:'center',
-    bottom: rt.insets.bottom + 16,
-    position: 'absolute',
-    width: rt.screen.width - 32,
-  },
   columnWrapper: {
     gap: GAP,
     marginBottom: GAP,
@@ -86,6 +80,12 @@ const styles = StyleSheet.create((theme, rt) => ({
   container: {
     paddingBottom: rt.insets.bottom + 100,
     paddingHorizontal: HORIZONTAL_PADDING,
+  },
+  continueBtn: {
+    alignSelf: 'center',
+    bottom: rt.insets.bottom + 16,
+    position: 'absolute',
+    width: rt.screen.width - 32,
   },
   icon: {
     alignSelf: 'center',

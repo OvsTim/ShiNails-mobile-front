@@ -221,19 +221,13 @@ const dataSlice = createSlice({
   },
   name: 'data',
   reducers: {
-    addService(state, action: PayloadAction<Service>) {
-      if (!state.selectedServices) state.selectedServices = [];
-      state.selectedServices.push(action.payload);
-    },
-    removeService(state, action: PayloadAction<number>) {
-      if (!state.selectedServices) return;
-      state.selectedServices = state.selectedServices.filter(
-        it => it.id !== action.payload,
-      );
-    },
     addEditService(state, action: PayloadAction<Service>) {
       if (!state.editServices) state.editServices = [];
       state.editServices.push(action.payload);
+    },
+    addService(state, action: PayloadAction<Service>) {
+      if (!state.selectedServices) state.selectedServices = [];
+      state.selectedServices.push(action.payload);
     },
     removeEditService(state, action: PayloadAction<number>) {
       if (!state.editServices) return;
@@ -241,25 +235,11 @@ const dataSlice = createSlice({
         it => it.id !== action.payload,
       );
     },
-    setAppointmentDate(state, action: PayloadAction<string | undefined>) {
-      state.appointmentDate = action.payload;
-    },
-    setEditSelectedSpecialist(
-      state,
-      action: PayloadAction<Specialist | undefined>,
-    ) {
-      state.editSelectedSpecialist = action.payload;
-    },
-    setHiddenHints(state, action: PayloadAction<number>) {
-      if (!state.hiddenHints) {
-        state.hiddenHints = [action.payload];
-      } else state.hiddenHints.push(action.payload);
-    },
-    setEditAppointmentDate(state, action: PayloadAction<string | undefined>) {
-      state.editAppointmentDate = action.payload;
-    },
-    setIsEdit(state, action: PayloadAction<boolean>) {
-      state.isEdit = action.payload;
+    removeService(state, action: PayloadAction<number>) {
+      if (!state.selectedServices) return;
+      state.selectedServices = state.selectedServices.filter(
+        it => it.id !== action.payload,
+      );
     },
     resetEditState(state) {
       state.isEdit = false;
@@ -267,15 +247,35 @@ const dataSlice = createSlice({
       state.editServices = undefined;
       state.editAppointmentDate = undefined;
     },
+    setAppointmentDate(state, action: PayloadAction<string | undefined>) {
+      state.appointmentDate = action.payload;
+    },
+    setEditAppointmentDate(state, action: PayloadAction<string | undefined>) {
+      state.editAppointmentDate = action.payload;
+    },
+    setEditSelectedSpecialist(
+      state,
+      action: PayloadAction<Specialist | undefined>,
+    ) {
+      state.editSelectedSpecialist = action.payload;
+    },
+    setEditServices(state, action: PayloadAction<Service[] | undefined>) {
+      state.editServices = action.payload;
+    },
+    setHiddenHints(state, action: PayloadAction<number>) {
+      if (!state.hiddenHints) {
+        state.hiddenHints = [action.payload];
+      } else state.hiddenHints.push(action.payload);
+    },
+    setIsEdit(state, action: PayloadAction<boolean>) {
+      state.isEdit = action.payload;
+    },
     setLocation(
       state,
       action: PayloadAction<{point: LatLng; address: string}>,
     ) {
       state.point = action.payload.point;
       state.textAddress = action.payload.address;
-    },
-    setEditServices(state, action: PayloadAction<Service[] | undefined>) {
-      state.editServices = action.payload;
     },
     setPassedOnboarding(state, action: PayloadAction<boolean>) {
       state.isPassedOnboarding = action.payload;

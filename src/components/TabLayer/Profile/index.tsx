@@ -212,8 +212,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingTop: rt.insets.top + 64,
   },
   createAccount: {
-    width:'100%',
-    paddingHorizontal:16,
+    paddingHorizontal: 16,
+    width: '100%',
   },
   header: {
     alignSelf: 'center',

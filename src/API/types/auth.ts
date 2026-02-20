@@ -47,7 +47,9 @@ type AuthPasswordVerifyCodeRequest = z.infer<
 
 type AuthPasswordResetRequest = z.infer<typeof authPasswordResetRequestScheme>;
 type AuthGoogleLoginRequest = z.infer<typeof authGoogleLoginRequestScheme>;
-type AuthAnonymousLoginRequest = z.infer<typeof authAnonymousLoginRequestScheme>;
+type AuthAnonymousLoginRequest = z.infer<
+  typeof authAnonymousLoginRequestScheme
+>;
 type AuthAppleLoginRequest = z.infer<typeof authAppleLoginRequestScheme>;
 
 type AuthRefreshTokenRequest = z.infer<typeof authRefreshTokenScheme>;

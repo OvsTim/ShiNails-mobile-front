@@ -143,10 +143,10 @@ const postReviewCreateRequest = createAsyncThunk(
   },
 );
 export {
-  postReviewCreateRequest,
   getBookingSlotsRequest,
   postBookingCancelRequest,
   postBookingConfirmRequest,
   postBookingEditRequest,
   postBookingSpecialistsRequest,
+  postReviewCreateRequest,
 };

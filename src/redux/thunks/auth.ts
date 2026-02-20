@@ -1,3 +1,4 @@
+import {getAuth, signInAnonymously} from '@react-native-firebase/auth';
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import {
@@ -24,7 +25,6 @@ import {
   authRegisterVerifyCodeResponseScheme,
   authRegisterVerifyResponseScheme,
 } from 'scheme/auth.ts';
-import { getAuth, signInAnonymously } from '@react-native-firebase/auth';
 import {handleBaseError} from 'utils/handler';
 import {thunkLog} from 'utils/logging';
 import {reset} from './index';

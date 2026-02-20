@@ -88,7 +88,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     backgroundColor: theme.background.white,
     borderRadius: 26,
-    bottom: rt.insets.bottom+16,
+    bottom: rt.insets.bottom + 16,
     elevation: 1,
     flexDirection: 'row',
     height: 52,
