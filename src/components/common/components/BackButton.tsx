@@ -1,5 +1,6 @@
 import {FC} from 'react';
 import {
+  I18nManager,
   Image,
   Keyboard,
   StyleProp,
@@ -50,7 +51,10 @@ export const BackButton: FC<Props> = ({style, onPress, disabled}) => {
       style={[styles.container, style]}
       onPress={handlePress}
       disabled={disabled}>
-      <Image source={images.arrow_btn_white} style={styles.icon} />
+      <Image
+        source={images.arrow_btn_white}
+        style={I18nManager.isRTL ? styles.iconRotate : styles.icon}
+      />
     </TouchableOpacity>
   );
 };
@@ -65,6 +69,10 @@ const styles = StyleSheet.create({
   icon: {
     height: 156 / 3,
     transform: [{rotate: '180deg'}],
+    width: 156 / 3,
+  },
+  iconRotate: {
+    height: 156 / 3,
     width: 156 / 3,
   },
 });

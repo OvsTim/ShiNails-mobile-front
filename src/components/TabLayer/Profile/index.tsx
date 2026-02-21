@@ -87,7 +87,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
   const renderMenuItem = (icon: any, text: string) => {
     return (
       <TouchableOpacity style={styles.menuTouchable}>
-        {icon}
+        <View style={I18nManager.isRTL ? styles.transform : {}}>{icon}</View>
         <Text font={'I14Semibold'}>{text}</Text>
         <ChewroneLeft
           style={I18nManager.isRTL ? styles.arrowMenuRtl : styles.arrowMenu}
@@ -258,6 +258,19 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginVertical: 5,
     padding: 16,
     width: rt.screen.width - 32,
+  },
+  menuTouchableRotate: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    flexDirection: 'row',
+    gap: 10,
+    marginVertical: 5,
+    padding: 16,
+    width: rt.screen.width - 32,
+  },
+  transform: {
+    transform: [{rotateY: '180deg'}],
   },
   userCard: {
     backgroundColor: theme.background.green,

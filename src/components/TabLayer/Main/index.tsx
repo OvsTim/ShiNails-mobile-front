@@ -1,6 +1,7 @@
 import {FC, useRef} from 'react';
 import {
   FlatList,
+  I18nManager,
   Image,
   ImageBackground,
   RefreshControl,
@@ -147,7 +148,13 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         ref={scrollRef}
         contentContainerStyle={styles.container}>
         <TouchableOpacity>
-          <Notifications style={styles.notificationTouchable} />
+          <Notifications
+            style={
+              I18nManager.isRTL
+                ? styles.notificationTouchableRotate
+                : styles.notificationTouchable
+            }
+          />
         </TouchableOpacity>
         <View style={styles.header}>
           <Text style={styles.welcome} font={'I14'}>
@@ -300,6 +307,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     position: 'absolute',
     right: 16,
     top: 0,
+    transform: [{rotateY: '180deg'}],
+  },
+  notificationTouchableRotate: {
+    position: 'absolute',
+    right: 16,
+    top: 0,
+    transform: [{rotateY: '180deg'}],
   },
   serviceList: {
     gap: 8,
