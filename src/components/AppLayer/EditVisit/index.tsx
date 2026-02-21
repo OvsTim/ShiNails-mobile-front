@@ -12,7 +12,7 @@ import ChewroneLeft from '../../../assets/svg/ChewroneLeft.tsx';
 
 const EditVisit = () => {
   const navigation = useNavigation();
-  const {t} = useTranslation(['allServices']);
+  const {t} = useTranslation(['allServices', 'main']);
   const controller = useEditServiceController();
 
   const renderHeader = () => {
@@ -25,7 +25,11 @@ const EditVisit = () => {
             <Calendar />
           </View>
           <Text font={'I14Semibold'} style={styles.selectDateTxt}>
-            {dayjs(controller.editAppointmentDate).format('MMMM D, YYYY HH:mm')}
+            {controller.editAppointmentDate
+              ? dayjs(controller.editAppointmentDate).format(
+                  'MMMM D, YYYY HH:mm',
+                )
+              : t('selectDateAndTime')}
           </Text>
           <ChewroneLeft style={styles.icon} />
         </TouchableOpacity>
@@ -34,7 +38,18 @@ const EditVisit = () => {
             isEditVisit
             specialist={controller.editSelectedSpecialist}
           />
-        ) : null}
+        ) : (
+          <TouchableOpacity
+            style={styles.selectTouchable}
+            onPress={() => navigation.navigate('SelectDateTime')}>
+            <View style={styles.calendarBackground} />
+
+            <Text font={'I14Semibold'} style={styles.selectDateTxt}>
+              {t('allServices:selectMaster')}
+            </Text>
+            <ChewroneLeft style={styles.icon} />
+          </TouchableOpacity>
+        )}
       </View>
     );
   };

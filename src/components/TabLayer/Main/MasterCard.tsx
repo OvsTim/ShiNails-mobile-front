@@ -18,12 +18,14 @@ type Props = {
   specialist: Specialist;
   isAllMasters?: boolean;
   isEditVisit?: boolean;
+  onEditMasterSelect?: (specialist: Specialist) => void;
 };
 
 const MasterCard = ({
   specialist,
   isAllMasters = false,
   isEditVisit = false,
+  onEditMasterSelect,
 }: Props) => {
   const {t} = useTranslation(['main']);
   const dispatch = useAppDispatch();
@@ -73,7 +75,9 @@ const MasterCard = ({
 
         <TouchableOpacity
           onPress={() => {
-            if (isEdit && isAllMasters) {
+            if (isEdit && isAllMasters && onEditMasterSelect) {
+              onEditMasterSelect(specialist);
+            } else if (isEdit && isAllMasters) {
               if (
                 selectedSpecialist &&
                 specialist.id === selectedSpecialist.id

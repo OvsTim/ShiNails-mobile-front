@@ -1,8 +1,9 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
-import {Service} from 'api/types';
+import {Service, Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
+import {setEditSelectedSpecialist} from 'appRedux/UserDataSlice.ts';
 import {
   getServiceByCategoryIdRequest,
   postBookingSpecialistsRequest,
@@ -22,10 +23,11 @@ const useEditServiceController = () => {
   const [initialSortedServices, setInitialSortedServices] = useState<Service[]>(
     [],
   );
-  const [initialSelectedServiceIds, setInitialSelectedServiceIds] = useState<
-    number[] | null
-  >(null);
+  const [specialistsForCurrentServices, setSpecialistsForCurrentServices] =
+    useState<Specialist[] | null>(null);
   const hasInitialSortApplied = useRef(false);
+  const editSelectedSpecialistRef = useRef(editSelectedSpecialist);
+  editSelectedSpecialistRef.current = editSelectedSpecialist;
 
   const normalizeServiceIds = useCallback((services?: Service[]) => {
     return Array.from(
@@ -33,63 +35,61 @@ const useEditServiceController = () => {
     ).sort((a, b) => a - b);
   }, []);
 
+  const editServiceIds = useMemo(
+    () => (editService ?? []).map(s => s.id),
+    [editService],
+  );
+
   useFocusEffect(
     useCallback(() => {
       dispatch(getServiceByCategoryIdRequest({id: undefined}));
-    }, []),
+    }, [dispatch]),
   );
+
+  useEffect(() => {
+    if (!editServiceIds.length) {
+      setSpecialistsForCurrentServices([]);
+      return;
+    }
+    dispatch(postBookingSpecialistsRequest(editServiceIds))
+      .then(unwrapResult)
+      .then(response => {
+        const specialists = response.specialists ?? [];
+        setSpecialistsForCurrentServices(specialists);
+        const current = editSelectedSpecialistRef.current;
+        if (
+          current &&
+          !specialists.some(s => s.id === current.id)
+        ) {
+          dispatch(setEditSelectedSpecialist(undefined));
+        }
+      });
+  }, [dispatch, editServiceIds.join(',')]);
 
   const selectedServiceIds = useMemo(
     () => new Set((editService || []).map(service => service.id)),
     [editService],
   );
 
-  const onContinuePressed = () => {
-    const serviceIds = editService?.map(service => service.id) || [];
-    if (serviceIds.length === 0) {
-      return;
-    }
+  const onContinuePressed = useCallback(() => {
+    navigation.navigate('SelectLocation');
+  }, [navigation]);
 
-    dispatch(postBookingSpecialistsRequest(serviceIds))
-      .then(unwrapResult)
-      .then(response => {
-        const specialists = response.specialists || [];
-        const hasCurrentSpecialist = specialists.some(
-          specialist => specialist.id === editSelectedSpecialist?.id,
-        );
-
-        if (hasCurrentSpecialist) {
-          navigation.navigate('SelectLocation');
-          return;
-        }
-
-        navigation.navigate('AllMasters');
-      });
-  };
-
-  useEffect(() => {
-    if (initialSelectedServiceIds !== null || editService === undefined) {
-      return;
-    }
-
-    setInitialSelectedServiceIds(normalizeServiceIds(editService));
-  }, [editService, initialSelectedServiceIds, normalizeServiceIds]);
-
-  const isContinueVisible = useMemo(() => {
-    if (initialSelectedServiceIds === null) {
-      return false;
-    }
-
-    const currentIds = normalizeServiceIds(editService);
-
-    if (currentIds.length !== initialSelectedServiceIds.length) {
-      return true;
-    }
-
-    return currentIds.some(
-      (id, index) => id !== initialSelectedServiceIds[index],
-    );
-  }, [editService, initialSelectedServiceIds, normalizeServiceIds]);
+  const isContinueVisible = useMemo(
+    () =>
+      Boolean(
+        editAppointmentDate &&
+          editSelectedSpecialist &&
+          specialistsForCurrentServices?.some(
+            s => s.id === editSelectedSpecialist.id,
+          ),
+      ),
+    [
+      editAppointmentDate,
+      editSelectedSpecialist,
+      specialistsForCurrentServices,
+    ],
+  );
 
   useEffect(() => {
     if (

@@ -244,6 +244,7 @@ export default {
     noServicesCaption:
       'Try adjusting your preferences — we’ll help you find the perfect match for your moment',
     changeDateTime: 'Change date/time',
+    selectMaster: 'Select Master',
   },
   selectDateAndTime: {
     title: 'Select date and time',

@@ -253,6 +253,8 @@ export default {
     noServicesTitle: 'لا تتوفر خدمات في هذا الموعد حالياً.',
     noServicesCaption: 'يسعدنا مساعدتك في اختيار وقت آخر يناسبك لتجربة مثالية',
     changeDateTime: 'تغيير التاريخ/الوقت',
+    selectMaster: 'حدد الماجستير',
+
   },
   selectDateAndTime: {
     title:

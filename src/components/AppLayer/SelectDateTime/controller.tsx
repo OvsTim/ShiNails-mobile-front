@@ -12,6 +12,9 @@ import dayjs from 'dayjs';
 const useSelectDateTimeController = () => {
   const dispatch = useAppDispatch();
   const isEdit = useAppSelector(state => state.data.isEdit);
+  const editAppointmentDate = useAppSelector(
+    state => state.data.editAppointmentDate,
+  );
 
   const selectedSpecialist = useAppSelector(state =>
     isEdit ? state.data.editSelectedSpecialist : state.data.selectedSpecialist,
@@ -30,6 +33,18 @@ const useSelectDateTimeController = () => {
   useEffect(() => {
     setSelectedSlot(undefined);
   }, [selected]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (isEdit && editAppointmentDate) {
+        const editDate = dayjs(editAppointmentDate);
+        if (editDate.isValid()) {
+          setSelected(editDate.toDate());
+          setSelectedSlot(editDate.format('HH:mm'));
+        }
+      }
+    }, [isEdit, editAppointmentDate]),
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -68,8 +83,11 @@ const useSelectDateTimeController = () => {
     const dateStr = date.toISOString().replace(/\.\d{3}Z$/, 'Z');
     if (isEdit) {
       dispatch(setEditAppointmentDate(dateStr));
-    } else dispatch(setAppointmentDate(dateStr));
-    navigation.navigate('SelectLocation');
+      navigation.goBack();
+    } else {
+      dispatch(setAppointmentDate(dateStr));
+      navigation.navigate('SelectLocation');
+    }
   };
 
   return {

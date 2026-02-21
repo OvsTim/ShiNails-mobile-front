@@ -1,4 +1,4 @@
-import {FlatList, View} from 'react-native';
+import {ActivityIndicator, FlatList, View} from 'react-native';
 import useAllMastersController from 'AppLayer/AllMasters/controller.tsx';
 import {Button, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
@@ -37,9 +37,20 @@ const AllMasters = () => {
         ListHeaderComponent={renderHeader}
         ListEmptyComponent={renderEmpty}
         data={controller.list}
-        renderItem={({item}) => <MasterCard isAllMasters specialist={item} />}
+        renderItem={({item}) => (
+          <MasterCard
+            isAllMasters
+            onEditMasterSelect={controller.onEditMasterSelect}
+            specialist={item}
+          />
+        )}
       />
-      {controller.selectedSpecialist ? (
+      {controller.editSlotsLoading ? (
+        <View style={styles.loadingOverlay}>
+          <ActivityIndicator size="large" />
+        </View>
+      ) : null}
+      {!controller.isEdit && controller.selectedSpecialist ? (
         <Button
           onPress={controller.onContinuePressed}
           style={styles.continueBtn}
@@ -75,6 +86,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     height: '100%',
     justifyContent: 'center',
     width: '100%',
+  },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.7)',
+    justifyContent: 'center',
   },
   subtitle: {
     color: theme.text.brownGrey,
