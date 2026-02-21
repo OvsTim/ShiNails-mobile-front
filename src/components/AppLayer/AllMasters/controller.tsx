@@ -1,5 +1,5 @@
-import {useCallback, useState} from 'react';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {useCallback, useMemo, useState} from 'react';
+import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
@@ -12,10 +12,13 @@ import {
   setEditSelectedSpecialist,
 } from 'appRedux/UserDataSlice.ts';
 import dayjs from 'dayjs';
+import {RootStackParamList} from 'navigation/paramList';
 
 const useAllMastersController = () => {
   const dispatch = useAppDispatch();
   const isEdit = useAppSelector(state => state.data.isEdit);
+  const route = useRoute<{params?: RootStackParamList['AllMasters']}>();
+  const returnAfterMasterSelection = route.params?.returnAfterMasterSelection;
   const editAppointmentDate = useAppSelector(
     state => state.data.editAppointmentDate,
   );
@@ -96,12 +99,21 @@ const useAllMastersController = () => {
     navigation.navigate('SelectDateTime');
   };
 
+  const onMasterSelectAndReturn = useMemo(
+    () =>
+      returnAfterMasterSelection && !isEdit
+        ? () => navigation.goBack()
+        : undefined,
+    [returnAfterMasterSelection, isEdit, navigation],
+  );
+
   return {
     editSlotsLoading,
     isEdit,
     list,
     onContinuePressed,
     onEditMasterSelect,
+    onMasterSelectAndReturn,
     selectedSpecialist,
   };
 };

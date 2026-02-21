@@ -1,20 +1,22 @@
 import {FC} from 'react';
 import {FlatList, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
-import {useNavigation} from '@react-navigation/native';
 import useAllServicesController from 'AppLayer/AllServices/controller.tsx';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
 import {Button, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
+import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/Navigator.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import Calendar from '../../../assets/svg/Calendar.tsx';
+import ChewroneLeft from '../../../assets/svg/ChewroneLeft.tsx';
+import MasterCard from 'TabLayer/Main/MasterCard.tsx';
 
 type Props = StaticScreenProps<RootStackParamList['AllServices']>;
 const AllServices: FC<Props> = ({route}: Props) => {
   const controller = useAllServicesController(route.params);
   const {t} = useTranslation(['allServices']);
-  const navigation = useNavigation();
 
   const renderHeader = () => {
     return (
@@ -22,6 +24,36 @@ const AllServices: FC<Props> = ({route}: Props) => {
         <Text style={styles.caption} font={'I14'}>
           {t('allServices:caption')}
         </Text>
+        <TouchableOpacity
+          style={styles.selectTouchable}
+          onPress={controller.onDateRowPress}>
+          <View style={styles.calendarBackground}>
+            <Calendar />
+          </View>
+          <Text font={'I14Semibold'} style={styles.selectDateTxt}>
+            {controller.effectiveDate
+              ? dayjs(controller.effectiveDate).format('MMMM D, YYYY HH:mm')
+              : t('selectDateAndTime')}
+          </Text>
+          <ChewroneLeft style={styles.icon} />
+        </TouchableOpacity>
+        {controller.effectiveSpecialist ? (
+          <MasterCard
+            disableSelectedOpacity
+            specialist={controller.effectiveSpecialist}
+          />
+        ) : (
+          <TouchableOpacity
+            style={styles.selectTouchable}
+            onPress={controller.onMasterRowPress}>
+            <View style={styles.calendarBackground} />
+
+            <Text font={'I14Semibold'} style={styles.selectDateTxt}>
+              {t('allServices:selectMaster')}
+            </Text>
+            <ChewroneLeft style={styles.icon} />
+          </TouchableOpacity>
+        )}
         {/*<TouchableOpacity*/}
         {/*  style={styles.selectTouchable}*/}
         {/*  onPress={() =>*/}
@@ -75,7 +107,7 @@ const AllServices: FC<Props> = ({route}: Props) => {
         numColumns={2}
         renderItem={({item}) => <ServiceCardHalf service={item} />}
       />
-      {controller.selectedServices && controller.selectedServices.length > 0 ? (
+      {controller.isContinueVisible ? (
         <Button
           onPress={controller.onContinuePressed}
           text={t('allServices:continue')}
@@ -146,10 +178,10 @@ const styles = StyleSheet.create((theme, rt) => ({
     transform: [{rotate: '180deg'}],
   },
   loader: {
-    height: '100%',
-    width: '100%',
     alignItems: 'center',
+    height: '100%',
     justifyContent: 'center',
+    width: '100%',
   },
   selectDateTxt: {
     color: theme.text.green,

@@ -18,14 +18,19 @@ type Props = {
   specialist: Specialist;
   isAllMasters?: boolean;
   isEditVisit?: boolean;
+  /** When true, selected state is not shown (no opacity). Use on AllServices preview. */
+  disableSelectedOpacity?: boolean;
   onEditMasterSelect?: (specialist: Specialist) => void;
+  onMasterSelectAndReturn?: () => void;
 };
 
 const MasterCard = ({
   specialist,
   isAllMasters = false,
   isEditVisit = false,
+  disableSelectedOpacity = false,
   onEditMasterSelect,
+  onMasterSelectAndReturn,
 }: Props) => {
   const {t} = useTranslation(['main']);
   const dispatch = useAppDispatch();
@@ -34,15 +39,15 @@ const MasterCard = ({
     isEdit ? state.data.editSelectedSpecialist : state.data.selectedSpecialist,
   );
   const navigation = useNavigation();
+  const isSelected =
+    !disableSelectedOpacity &&
+    selectedSpecialist !== undefined &&
+    selectedSpecialist.id === specialist.id;
   return (
     <View
       key={specialist.id}
       style={
-        isEditVisit ||
-        selectedSpecialist === undefined ||
-        selectedSpecialist.id !== specialist.id
-          ? styles.container
-          : [styles.container, styles.selected]
+        isEditVisit || !isSelected ? styles.container : [styles.container, styles.selected]
       }>
       <Image
         style={styles.avatar}
@@ -91,7 +96,10 @@ const MasterCard = ({
               specialist.id === selectedSpecialist.id
             ) {
               dispatch(setSelectedSpecialist(undefined));
-            } else dispatch(setSelectedSpecialist(specialist));
+            } else {
+              dispatch(setSelectedSpecialist(specialist));
+              onMasterSelectAndReturn?.();
+            }
           }}>
           <Text style={styles.select} font={'I14Semibold'}>
             {isEdit ? t('main:change') : t('main:select')}

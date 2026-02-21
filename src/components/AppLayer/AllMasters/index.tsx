@@ -41,6 +41,7 @@ const AllMasters = () => {
           <MasterCard
             isAllMasters
             onEditMasterSelect={controller.onEditMasterSelect}
+            onMasterSelectAndReturn={controller.onMasterSelectAndReturn}
             specialist={item}
           />
         )}

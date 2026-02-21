@@ -4,7 +4,7 @@ export type ParamsForScreen<T extends keyof RootStackParamList> =
   RootStackParamList[T];
 
 export type RootStackParamList = RootStackScreenParams & {
-  AllMasters: undefined;
+  AllMasters: {returnAfterMasterSelection?: boolean} | undefined;
   ApiDemo: undefined;
   Auth: undefined;
   Book: undefined;

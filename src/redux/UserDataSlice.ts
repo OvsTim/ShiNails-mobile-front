@@ -246,6 +246,7 @@ const dataSlice = createSlice({
       state.editSelectedSpecialist = undefined;
       state.editServices = undefined;
       state.editAppointmentDate = undefined;
+      state.appointmentDate = undefined;
     },
     setAppointmentDate(state, action: PayloadAction<string | undefined>) {
       state.appointmentDate = action.payload;
