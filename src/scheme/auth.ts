@@ -90,19 +90,14 @@ const authPasswordVerifyCodeRequestScheme = z.object({
 
 const userResponseScheme = z.object({
   authProvider: z.string(),
-  created_at: z.string(),
-  deletedAt: z.date().nullable(),
   email: z.email().nullable(),
-  emailVerified: z.boolean(),
-  firebaseUid: z.string(),
   id: z.number(),
-  lastLoginAt: z.string().nullable(),
-  metadata: z.object({}),
   name: z.string().nullable(),
+  notifyOrders: z.boolean(),
+  notifyPromos: z.boolean(),
+  notifyReminders: z.boolean(),
   phoneNumber: z.string().nullable(),
-  phoneVerified: z.boolean(),
   quizFinished: z.boolean().nullable(),
-  updated_at: z.string().nullable(),
 });
 
 const authRegisterVerifyCodeResponseScheme = z.object({

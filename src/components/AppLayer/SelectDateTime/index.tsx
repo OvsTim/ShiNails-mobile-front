@@ -45,6 +45,7 @@ const SelectDateTime: FC<Props> = ({route}: Props) => {
           onChange={({date}) => controller.setSelected(date)}
           styles={{
             ...defaultStyles,
+            day_label: styles.dayTxt,
             month_selector_label: {...fonts.I14},
             selected: styles.calendarSelectedContainer,
             selected_label: styles.calendarSelectedLabel,
@@ -124,6 +125,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   container: {
     alignItems: 'center',
     backgroundColor: theme.background.bg,
+  },
+  dayTxt: {
+    color: theme.colors.text,
   },
   saveBtn: {
     marginVertical: 16,

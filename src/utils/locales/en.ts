@@ -187,6 +187,27 @@ export default {
     giftCards: 'Gift cards',
     logOut: 'Log Out',
   },
+  notifications: {
+    title: 'Notifications',
+    orderUpdates: 'Order updates',
+    promotionalOffers: 'Promotional offers',
+    visitReminders: 'Visit reminders',
+  },
+  yourAccount: {
+    title: 'Your account',
+    personalInformation: 'Personal Information',
+    changePassword: 'Change Password',
+    save: 'Save',
+    updatePassword: 'Update Password',
+    namePlaceholder: 'Enter your full name',
+    emailPlaceholder: 'Enter your email address',
+    phonePlaceholder: 'Enter your phone number',
+    currentPasswordPlaceholder: 'Enter your current password',
+    newPasswordPlaceholder: 'Create a new password',
+    reEnterPasswordPlaceholder: 'Re-enter the new password',
+    passwordDontMatch:'Passwords don’t match',
+    passwordLength: 'The password length must be at least 6 characters.',
+  },
   main: {
     welcome: 'Welcome',
     header:

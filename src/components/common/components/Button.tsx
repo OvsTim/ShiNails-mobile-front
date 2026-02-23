@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import {FontsTypes, lightTheme} from 'assets';
 import {StyleSheet} from 'react-native-unistyles';
-import {Progress} from './Progress';
+import {Progress, ProgressDark} from './Progress';
 import {Text} from './Text';
 
 type Props = {
@@ -52,7 +52,11 @@ export const Button: FC<Props> = ({
         onPress={onPress}
         testID={testID}>
         {loading ? (
-          <Progress size={20} />
+          variant === 'outline' ? (
+            <ProgressDark size={20} />
+          ) : (
+            <Progress size={20} />
+          )
         ) : (
           <Text
             numberOfLines={1}

@@ -7,6 +7,7 @@ export type RootStackParamList = RootStackScreenParams & {
   AllMasters: {returnAfterMasterSelection?: boolean} | undefined;
   ApiDemo: undefined;
   Auth: undefined;
+  Notifications: undefined;
   Book: undefined;
   ConfirmOrder: undefined;
   EndQuiz: undefined;
@@ -22,6 +23,7 @@ export type RootStackParamList = RootStackScreenParams & {
   TabStack: undefined;
   SelectDateTime: undefined;
   EditVisit: undefined;
+  YourAccount: undefined;
 };
 
 /**

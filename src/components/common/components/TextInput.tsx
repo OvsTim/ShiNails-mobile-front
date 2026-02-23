@@ -16,7 +16,7 @@ import {StyleSheet, withUnistyles} from 'react-native-unistyles';
 
 type Props = TextInputProps & {
   error?: boolean;
-  type: 'text' | 'textBrown' | 'password';
+  type: 'text' | 'textBrown' | 'password' | 'passwordBrown';
   containerStyle?: StyleProp<ViewStyle>;
 };
 
@@ -61,7 +61,7 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
         onFocus={onFocus}
         onBlur={onBlur}
         style={
-          props.type === 'textBrown'
+          props.type === 'textBrown'||props.type === 'passwordBrown'
             ? [
                 props.multiline
                   ? styles.textInputBrownMultiline
@@ -85,7 +85,7 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
           ]}>
           <Text
             font={'I14'}
-            style={props.type === 'textBrown' ? styles.phBrownGray : styles.ph}>
+            style={props.type === 'textBrown'||props.type === 'passwordBrown' ? styles.phBrownGray : styles.ph}>
             {props.placeholder}
           </Text>
         </View>

@@ -7,10 +7,14 @@ import {
   View,
 } from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {useFocusEffect} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import storage, {APP_SETTINGS} from 'appRedux/storage';
-import {authLogoutRequest, authMeRequest} from 'appRedux/thunks';
+import {
+  authLogoutRequest,
+  authMeRequest,
+  getUserProfileRequest,
+} from 'appRedux/thunks';
 import {Button, Text} from 'common/components';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
@@ -29,12 +33,13 @@ import Time from '../../../assets/svg/Time.tsx';
 const Profile: FC<BottomTabScreenProps<{}>> = () => {
   const {t, i18n} = useTranslation(['profile']);
   const dispatch = useAppDispatch();
+  const navigation = useNavigation();
   const [refreshing, setRefreshing] = useState(false);
   const user = useAppSelector(state => state.data.user);
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(authMeRequest());
+      dispatch(getUserProfileRequest());
     }, []),
   );
 
@@ -63,7 +68,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
   const onRefresh = () => {
     if (refreshing) return;
     setRefreshing(true);
-    dispatch(authMeRequest())
+    dispatch(getUserProfileRequest())
       .then(_ => {})
       .catch(er => console.log(er))
       .finally(() => setRefreshing(false));
@@ -84,9 +89,16 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
     );
   };
 
-  const renderMenuItem = (icon: any, text: string) => {
+  const renderMenuItem = (
+    icon: React.ReactNode,
+    text: string,
+    onPress?: () => void,
+  ) => {
     return (
-      <TouchableOpacity style={styles.menuTouchable}>
+      <TouchableOpacity
+        style={styles.menuTouchable}
+        onPress={onPress}
+        activeOpacity={0.7}>
         <View style={I18nManager.isRTL ? styles.transform : {}}>{icon}</View>
         <Text font={'I14Semibold'}>{text}</Text>
         <ChewroneLeft
@@ -98,7 +110,9 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
 
   const renderUserCard = () => {
     return (
-      <TouchableOpacity style={styles.userCard}>
+      <TouchableOpacity
+        style={styles.userCard}
+        onPress={() => navigation.navigate('YourAccount')}>
         <View style={styles.usernameRow}>
           <Text style={styles.userTitle} font={'I14Semibold'}>
             {user?.name || ''}
@@ -160,7 +174,11 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
           {renderMenuItem(<Time />, t('profile:visitHistory'))}
           {renderMenuItem(<Card />, t('profile:paymentMethods'))}
           {renderMenuItem(<Location />, t('profile:yourAddress'))}
-          {renderMenuItem(<NotificationIcon />, t('profile:notifications'))}
+          {renderMenuItem(
+            <NotificationIcon />,
+            t('profile:notifications'),
+            () => navigation.navigate('Notifications'),
+          )}
           {renderMenuItem(<Time />, t('profile:giftCards'))}
           <TouchableOpacity style={styles.logout} onPress={logout}>
             <Text style={styles.logoutTxt} font={'I14Semibold'}>

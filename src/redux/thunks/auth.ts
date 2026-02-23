@@ -15,6 +15,7 @@ import {
   AuthRegisterVerifyRequest,
   AuthResendCodeRequest,
   AuthVerifyRequest,
+  User,
 } from 'api/types';
 import store from 'appRedux/index.ts';
 import storage, {AUTH_SETTINGS} from 'appRedux/storage';
@@ -165,6 +166,21 @@ const authMeRequest = createAsyncThunk(
   async (_, {rejectWithValue}) => {
     try {
       const response = await API.Auth.authMe();
+      console.log('AUTHME', response.data);
+      return authMeResponseScheme.parse(response.data);
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authMePatchRequest = createAsyncThunk(
+  'auth/authMePatch',
+  async (data: Partial<User>, {rejectWithValue}) => {
+    try {
+      const response = await API.Auth.authMePatch(data);
+
       return authMeResponseScheme.parse(response.data);
     } catch (error) {
       const appError = handleBaseError(error, false);
@@ -178,6 +194,25 @@ const authMeRequestInitial = createAsyncThunk(
     try {
       const response = await API.Auth.authMe();
       return authMeResponseScheme.parse(response.data);
+    } catch (error) {
+      const appError = handleBaseError(error, false);
+      return rejectWithValue(appError);
+    }
+  },
+);
+
+const authChangePasswordRequest = createAsyncThunk(
+  'auth/authChangePassword',
+  async (
+    data: {
+      oldPassword: string;
+      newPassword: string;
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Auth.authChangePassword(data);
+      return response.data;
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
@@ -352,7 +387,9 @@ export {
   authLogoutRequest,
   authMeRequest,
   authMeRequestInitial,
+  authMePatchRequest,
   authPasswordForgotRequest,
+  authChangePasswordRequest,
   authPasswordResetRequest,
   authPasswordVerifyCodeRequest,
   authRefreshTokenRequest,

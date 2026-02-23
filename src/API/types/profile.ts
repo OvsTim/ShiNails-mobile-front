@@ -1,0 +1,43 @@
+import {createResponseSchema} from 'scheme/main.ts';
+import {addressScheme, paymentScheme, userFullScheme} from 'scheme/profile.ts';
+import {z} from 'zod';
+
+const fullUserResponseScheme = createResponseSchema({
+  user: userFullScheme,
+});
+
+const addAddressBodyScheme = z.object({
+  addressLine: z.string(),
+  coords: {
+    lat: z.number(),
+    lng: z.number(),
+  },
+  isDefault: z.boolean(),
+  title: z.string(),
+});
+
+const addPaymentScheme = z.object({
+  isDefault: z.boolean(),
+  lastFour: z.string(),
+  providerToken: z.string(),
+  type: z.string(),
+});
+
+type FullUserResponse = z.infer<typeof fullUserResponseScheme>;
+type Address = z.infer<typeof addressScheme>;
+type Payment = z.infer<typeof paymentScheme>;
+type AddAddressBody = z.infer<typeof addAddressBodyScheme>;
+type AddPaymentScheme = z.infer<typeof addPaymentScheme>;
+
+export type {
+  AddAddressBody,
+  AddAddressBody,
+  AddPaymentScheme,
+  Address,
+  FullUserResponse,
+  Payment,
+};
+
+export {
+  fullUserResponseScheme,
+}

@@ -1,9 +1,11 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {
+  Address,
   AuthRegisterVerifyCodeResponse,
   Category,
   CurrentOrder,
   MasterFull,
+  Payment,
   Post,
   QuizAnswerRequest,
   QuizQuestion,
@@ -19,6 +21,7 @@ import {
   authAppleLoginRequest,
   authGoogleLoginRequest,
   authLogoutRequest,
+  authMePatchRequest,
   authMeRequest,
   authMeRequestInitial,
   authRegisterCompleteRequest,
@@ -30,6 +33,7 @@ import {
   getServiceDetailRequest,
   getSpecialistsByServiceIdRequest,
   getSpecialistsDetailRequest,
+  getUserProfileRequest,
   postBookingConfirmRequest,
   quizAnswerRequest,
   quizQuestionsRequest,
@@ -68,6 +72,8 @@ interface dataState {
   textAddress?: string;
   specialistFullMap?: Record<number, MasterFull>;
   serviceFullMap?: Record<number, ServiceFull>;
+  addresses?: Address[];
+  payments?: Payment[];
 }
 
 const initialState = {
@@ -119,6 +125,17 @@ const dataSlice = createSlice({
     builder.addCase(authLogoutRequest.fulfilled, () => initialStateLogout);
     builder.addCase(authMeRequest.fulfilled, (state, action) => {
       state.user = action.payload.user;
+    });
+
+    builder.addCase(authMePatchRequest.fulfilled, (state, action) => {
+      if (!state.user)
+        return;
+      state.user.name = action.payload.user.name;
+      state.user.phoneNumber = action.payload.user.phoneNumber;
+      state.user.email = action.payload.user.email;
+      state.user.notifyOrders = action.payload.user.notifyOrders;
+      state.user.notifyReminders = action.payload.user.notifyReminders;
+      state.user.notifyPromos = action.payload.user.notifyPromos;
     });
     builder.addCase(authMeRequestInitial.fulfilled, (state, action) => {
       state.isInitialProfileFetched = true;
@@ -216,6 +233,11 @@ const dataSlice = createSlice({
       }
 
       state.serviceFullMap[action.meta.arg] = action.payload.data;
+    });
+    builder.addCase(getUserProfileRequest.fulfilled, (state, action) => {
+      state.user = action.payload.user;
+      state.addresses = action.payload.user.addresses || [];
+      state.payments = action.payload.user.paymentMethods || [];
     });
     builder.addCase(reset.fulfilled, () => initialStateLogout);
   },

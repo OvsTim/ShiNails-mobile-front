@@ -18,6 +18,7 @@ import {
   AuthPasswordVerifyCodeResponse,
   AuthRegisterVerifyCodeResponse,
   AuthMeResponse,
+  User,
 } from 'api/types';
 
 const authRegisterInit = async (data: AuthRegisterInitRequest) =>
@@ -82,6 +83,13 @@ const authLogout = async () =>
   axiosApiInstance.post('auth/logout', {}, {isLogout: true});
 
 const authMe = async () => axiosApiInstance.get<AuthMeResponse>('auth/me');
+const authMePatch = async (data: Partial<User>) =>
+  axiosApiInstance.patch<AuthMeResponse>('auth/me', data);
+
+const authChangePassword = async (data: {
+  oldPassword: string;
+  newPassword: string;
+}) => axiosApiInstance.post('auth/change-password', data);
 
 const signOut = async () =>
   new Promise<void>(resolve => setTimeout(resolve, 1000));
@@ -93,6 +101,7 @@ export {
   authLogin,
   authLogout,
   authMe,
+  authMePatch,
   authPasswordForgot,
   authPasswordReset,
   authPasswordVerifyCode,
@@ -103,4 +112,5 @@ export {
   authResendCode,
   authVerify,
   signOut,
+  authChangePassword,
 };
