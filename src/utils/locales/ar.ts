@@ -307,6 +307,16 @@ export default {
     groupVisitsSubmitRequest: 'لزيارات المجموعة، يرجى تقديم طلب',
     enterPhoneNumber: 'أدخل رقم الهاتف',
   },
+  paymentMethods: {
+    title: 'طريقة الدفع المحفوظة',
+    emptySubtitle: 'لم تضف طريقة دفع بعد',
+    addPaymentMethod: 'إضافة طريقة دفع',
+    bankCard: 'بطاقة بنكية',
+    deleteConfirmTitle: 'هل أنت متأكد أنك تريد حذف طريقة الدفع؟',
+    deleteConfirmSubtitle: 'ستتم إزالة البطاقة من البطاقات المحفوظة',
+    yes: 'نعم',
+    no: 'لا',
+  },
   allMasters: {
     title: 'جميع الماجستير',
     subtitle: 'أساتذة محترفون يهتمون بعملائهم',

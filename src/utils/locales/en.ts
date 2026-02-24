@@ -297,6 +297,16 @@ export default {
     groupVisitsSubmitRequest: 'For group visits, please submit a request',
     enterPhoneNumber: 'Enter phone number',
   },
+  paymentMethods: {
+    title: 'Saved payment method',
+    emptySubtitle: "You haven't added a payment method yet",
+    addPaymentMethod: 'Add Payment Method',
+    bankCard: 'Bank Card',
+    deleteConfirmTitle: 'Are you sure you want to delete the payment method?',
+    deleteConfirmSubtitle: 'The card will be removed from saved cards',
+    yes: 'Yes',
+    no: 'No',
+  },
   allMasters: {
     title: 'All masters',
     subtitle: 'Caring professional masters',
