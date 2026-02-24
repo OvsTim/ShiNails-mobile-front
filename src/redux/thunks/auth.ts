@@ -212,6 +212,9 @@ const authChangePasswordRequest = createAsyncThunk(
   ) => {
     try {
       const response = await API.Auth.authChangePassword(data);
+      storage.remove(AUTH_SETTINGS.ACCESS_TOKEN);
+      storage.remove(AUTH_SETTINGS.REFRESH_TOKEN);
+      await store.dispatch(reset());
       return response.data;
     } catch (error) {
       const appError = handleBaseError(error, false);

@@ -89,7 +89,7 @@ const authMePatch = async (data: Partial<User>) =>
 const authChangePassword = async (data: {
   oldPassword: string;
   newPassword: string;
-}) => axiosApiInstance.post('auth/change-password', data);
+}) => axiosApiInstance.post('auth/change-password', data, {isLogout: true});
 
 const signOut = async () =>
   new Promise<void>(resolve => setTimeout(resolve, 1000));
@@ -102,6 +102,7 @@ export {
   authLogout,
   authMe,
   authMePatch,
+  authChangePassword,
   authPasswordForgot,
   authPasswordReset,
   authPasswordVerifyCode,
@@ -112,5 +113,4 @@ export {
   authResendCode,
   authVerify,
   signOut,
-  authChangePassword,
 };
