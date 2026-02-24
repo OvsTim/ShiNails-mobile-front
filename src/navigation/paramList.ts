@@ -12,6 +12,15 @@ export type AddAddressParams = {
   title: string;
 };
 
+/** Pass when returning from Addresses with a chosen address (do not create new). */
+export type SelectLocationSelectedAddress = {
+  addressId: number;
+  addressLine: string;
+  lat: number;
+  lng: number;
+  title: string;
+};
+
 export type RootStackParamList = RootStackScreenParams & {
   AllMasters: {returnAfterMasterSelection?: boolean} | undefined;
   ApiDemo: undefined;
@@ -25,7 +34,7 @@ export type RootStackParamList = RootStackScreenParams & {
   Quiz: undefined;
   ResetPassword: undefined;
   AddAddress: AddAddressParams | undefined;
-  SelectLocation: undefined;
+  SelectLocation: {selectedAddress?: SelectLocationSelectedAddress} | undefined;
   SignUpPager: undefined;
   Start: undefined;
   StartAuth: undefined;
@@ -34,7 +43,7 @@ export type RootStackParamList = RootStackScreenParams & {
   SelectDateTime: undefined;
   EditVisit: undefined;
   YourAccount: undefined;
-  Addresses: undefined;
+  Addresses: {fromSelectLocation?: boolean} | undefined;
 };
 
 /**

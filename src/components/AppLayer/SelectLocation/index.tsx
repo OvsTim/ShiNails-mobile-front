@@ -1,4 +1,4 @@
-import {useCallback, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -6,60 +6,145 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
+import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {setLocation} from 'appRedux/UserDataSlice.ts';
+import {getUserProfileRequest, postUserAddressesRequest} from 'appRedux/thunks';
 import {AddressAutocomplete, Button, Text} from 'common/components';
 import {useIsAnonymous} from 'hooks';
+import type {SelectLocationSelectedAddress} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import MapView, {Marker} from 'react-native-maps';
 import {LatLng, Region} from 'react-native-maps';
 import {StyleSheet} from 'react-native-unistyles';
 import Location from '../../../assets/svg/Location.tsx';
 import Minus from '../../../assets/svg/Minus.tsx';
+import PencilLine from '../../../assets/svg/PencilLine.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
+
+const DEFAULT_REGION = {
+  latitude: 24.718219,
+  latitudeDelta: 0.25,
+  longitude: 46.671909,
+  longitudeDelta: 0.25,
+};
 
 const SelectLocation = () => {
   const {t} = useTranslation(['selectLocation']);
   const dispatch = useAppDispatch();
+  const navigation = useNavigation();
+  const route = useRoute();
+  const params = route.params as {selectedAddress?: SelectLocationSelectedAddress} | undefined;
   const location = useAppSelector(state => state.data.point);
   const address = useAppSelector(state => state.data.textAddress);
+  const addresses = useAppSelector(state => state.data.addresses);
   const mapRef = useRef<MapView>(null);
-  const placesRef = useRef<{getAddressText: () => string} | null>(null);
+  const placesRef = useRef<{getAddressText: () => string; setAddressText?: (t: string) => void} | null>(null);
   const [zoom, setZoom] = useState<number>(0);
-  const navigation = useNavigation();
   const isAnonymous = useIsAnonymous();
-  const [point, setPoint] = useState<LatLng | null>(location || null);
-  const [textAddress, setTextAddress] = useState(address || '');
+  const selectedAddress = params?.selectedAddress;
+  const [point, setPoint] = useState<LatLng | null>(() => {
+    if (selectedAddress) {
+      return {latitude: selectedAddress.lat, longitude: selectedAddress.lng};
+    }
+    return location || null;
+  });
+  const [textAddress, setTextAddress] = useState(() => {
+    if (selectedAddress) return selectedAddress.addressLine;
+    return address || '';
+  });
   const [scrollEnabled, setScrollEnabled] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const selectedAddressIdRef = useRef<number | null>(selectedAddress?.addressId ?? null);
+  const defaultAddressIdRef = useRef<number | null>(null);
+  const hasPrefilledFromDefaultRef = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
       if (isAnonymous) {
         navigation.navigate('TabStack', {screen: 'Profile'});
-      } else if (address) {
-        setTimeout(
-          () => (placesRef.current as {setAddressText?: (t: string) => void})?.setAddressText?.(address),
-          0,
-        );
+        return;
       }
-    }, [address, isAnonymous, navigation]),
+      dispatch(getUserProfileRequest());
+      selectedAddressIdRef.current = selectedAddress?.addressId ?? null;
+      if (selectedAddress) {
+        setTimeout(() => {
+          placesRef.current?.setAddressText?.(selectedAddress.addressLine);
+        }, 0);
+      } else if (address) {
+        setTimeout(() => {
+          placesRef.current?.setAddressText?.(address);
+        }, 0);
+      }
+    }, [address, dispatch, isAnonymous, navigation, selectedAddress]),
   );
+
+  useEffect(() => {
+    if (selectedAddress) {
+      setPoint({latitude: selectedAddress.lat, longitude: selectedAddress.lng});
+      setTextAddress(selectedAddress.addressLine);
+    }
+  }, [selectedAddress]);
+
+  useEffect(() => {
+    if (isAnonymous || selectedAddress || !addresses?.length) return;
+    const defaultAddr = addresses.find(a => a.isDefault);
+    if (!defaultAddr || hasPrefilledFromDefaultRef.current) return;
+    hasPrefilledFromDefaultRef.current = true;
+    defaultAddressIdRef.current = defaultAddr.id;
+    const coords = {latitude: defaultAddr.coords.lat, longitude: defaultAddr.coords.lng};
+    setPoint(coords);
+    setTextAddress(defaultAddr.addressLine);
+    setTimeout(() => {
+      placesRef.current?.setAddressText?.(defaultAddr.addressLine);
+    }, 0);
+  }, [addresses, isAnonymous, selectedAddress]);
 
   if (isAnonymous) {
     return null;
   }
 
-  const onContinue = () => {
+  const onContinue = useCallback(() => {
     const addressText =
       placesRef.current?.getAddressText?.() ?? textAddress;
-    if (!point || !addressText) {
+    if (!point || !addressText || loading) return;
+
+    const setLocationAndNavigate = () => {
+      dispatch(setLocation({point, address: addressText}));
+      navigation.navigate('ConfirmOrder');
+    };
+
+    if (selectedAddressIdRef.current != null) {
+      setLocationAndNavigate();
       return;
     }
 
-    dispatch(setLocation({point, address: addressText}));
-    navigation.navigate('ConfirmOrder');
-  };
+    const defaultAddr = addresses?.find(a => a.isDefault);
+    if (defaultAddr && defaultAddressIdRef.current === defaultAddr.id) {
+      const sameCoords =
+        Math.abs(point.latitude - defaultAddr.coords.lat) < 1e-6 &&
+        Math.abs(point.longitude - defaultAddr.coords.lng) < 1e-6;
+      if (sameCoords) {
+        setLocationAndNavigate();
+        return;
+      }
+    }
+
+    setLoading(true);
+    dispatch(
+      postUserAddressesRequest({
+        addressLine: addressText,
+        coords: {lat: point.latitude, lng: point.longitude},
+        isDefault: true,
+        title: addressText,
+      }),
+    )
+      .then(unwrapResult)
+      .then(() => setLocationAndNavigate())
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [addresses, dispatch, loading, navigation, point, textAddress]);
 
   const handleRegionChange = (
     _region: Region,
@@ -107,12 +192,16 @@ const SelectLocation = () => {
           </Text>
           <View style={styles.mapView}>
             <MapView
-              initialRegion={{
-                latitude: 24.718219,
-                latitudeDelta: 0.25,
-                longitude: 46.671909,
-                longitudeDelta: 0.25,
-              }}
+              initialRegion={
+                point
+                  ? {
+                      latitude: point.latitude,
+                      longitude: point.longitude,
+                      latitudeDelta: 0.25,
+                      longitudeDelta: 0.25,
+                    }
+                  : DEFAULT_REGION
+              }
               ref={mapRef}
               userInterfaceStyle={'light'}
               onPress={e => setPoint(e.nativeEvent.coordinate)}
@@ -162,14 +251,20 @@ const SelectLocation = () => {
                 : t('selectLocation:addressName')}
             </Text>
           </View>
-          {/*<TouchableOpacity style={styles.changeTouchable}>*/}
-          {/*  <Text font={'I14Semibold'} style={styles.changeText}>*/}
-          {/*    {t('selectLocation:changeAddress')}*/}
-          {/*  </Text>*/}
-          {/*  <PencilLine />*/}
-          {/*</TouchableOpacity>*/}
+          <TouchableOpacity
+            style={styles.changeTouchable}
+            onPress={() => navigation.navigate('Addresses', {fromSelectLocation: true})}>
+            <Text font={'I14Semibold'} style={styles.changeText}>
+              {t('selectLocation:changeAddress')}
+            </Text>
+            <PencilLine />
+          </TouchableOpacity>
           {point && textAddress ? (
-            <Button text={t('selectLocation:continue')} onPress={onContinue} />
+            <Button
+              loading={loading}
+              text={t('selectLocation:continue')}
+              onPress={onContinue}
+            />
           ) : null}
         </View>
       </ScrollView>

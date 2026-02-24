@@ -1,7 +1,7 @@
 import {FC, useCallback} from 'react';
 import {I18nManager, FlatList, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
 import type {Address} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getUserProfileRequest} from 'appRedux/thunks';
@@ -18,13 +18,16 @@ const Addresses: FC<Props> = () => {
   const {t} = useTranslation(['addresses']);
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
+  const route = useRoute();
+  const params = route.params as {fromSelectLocation?: boolean} | undefined;
+  const fromSelectLocation = params?.fromSelectLocation === true;
   const addresses = useAppSelector(state => state.data.addresses);
   const data = addresses ?? [];
 
   useFocusEffect(
     useCallback(() => {
       dispatch(getUserProfileRequest());
-    }, []),
+    }, [dispatch]),
   );
 
   const onAddAddress = useCallback(() => {
@@ -44,6 +47,32 @@ const Addresses: FC<Props> = () => {
     [navigation],
   );
 
+  const onSelectAddressForBooking = useCallback(
+    (address: Address) => {
+      navigation.navigate('SelectLocation', {
+        selectedAddress: {
+          addressId: address.id,
+          addressLine: address.addressLine,
+          lat: address.coords.lat,
+          lng: address.coords.lng,
+          title: address.title,
+        },
+      });
+    },
+    [navigation],
+  );
+
+  const onItemPress = useCallback(
+    (item: Address) => {
+      if (fromSelectLocation) {
+        onSelectAddressForBooking(item);
+      } else {
+        onChangeAddress(item);
+      }
+    },
+    [fromSelectLocation, onChangeAddress, onSelectAddressForBooking],
+  );
+
   const renderItem = useCallback(
     ({item}: {item: Address}) => (
       <View style={styles.card}>
@@ -56,7 +85,7 @@ const Addresses: FC<Props> = () => {
           </View>
           <TouchableOpacity
             style={styles.changeRow}
-            onPress={() => onChangeAddress(item)}
+            onPress={() => onItemPress(item)}
             activeOpacity={0.7}>
             <Text font={'I14Semibold'} color={'green'}>
               {t('addresses:changeAddress')}
@@ -68,7 +97,7 @@ const Addresses: FC<Props> = () => {
         </View>
       </View>
     ),
-    [onChangeAddress, t],
+    [onItemPress, t],
   );
 
   const listEmptyComponent = useCallback(
