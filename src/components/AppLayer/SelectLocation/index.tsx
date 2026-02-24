@@ -18,10 +18,12 @@ import {useTranslation} from 'react-i18next';
 import MapView, {Marker} from 'react-native-maps';
 import {LatLng, Region} from 'react-native-maps';
 import {StyleSheet} from 'react-native-unistyles';
+import i18n from 'utils/i18n';
 import Location from '../../../assets/svg/Location.tsx';
 import Minus from '../../../assets/svg/Minus.tsx';
 import PencilLine from '../../../assets/svg/PencilLine.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
+import {getReverseGeocodeAddress} from '../../../config/places.ts';
 
 const DEFAULT_REGION = {
   latitude: 24.718219,
@@ -164,6 +166,33 @@ const SelectLocation = () => {
     }
   };
 
+  const onMapPress = useCallback(
+    async (e: {nativeEvent: {coordinate: LatLng}}) => {
+
+      console.log('onMapPress', e);
+      const coord = e.nativeEvent.coordinate;
+      setPoint(coord);
+      const lang = i18n.language?.slice(0, 2) || 'en';
+      try {
+        const address = await getReverseGeocodeAddress(
+          coord.latitude,
+          coord.longitude,
+          lang,
+        );
+
+        console.log('ADDTESS', address);
+
+        if (address) {
+          setTextAddress(address);
+          placesRef.current?.setAddressText?.(address);
+        }
+      } catch (_) {
+        // leave address empty or keep previous
+      }
+    },
+    [],
+  );
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -185,6 +214,15 @@ const SelectLocation = () => {
             onPlaceSelect={({address, point: coords}) => {
               setTextAddress(address);
               setPoint(coords);
+              mapRef.current?.animateToRegion(
+                {
+                  latitude: coords.latitude,
+                  latitudeDelta: 0.25,
+                  longitude: coords.longitude,
+                  longitudeDelta: 0.25,
+                },
+                500,
+              );
             }}
           />
           <Text style={styles.text} font={'I14'}>
@@ -204,7 +242,7 @@ const SelectLocation = () => {
               }
               ref={mapRef}
               userInterfaceStyle={'light'}
-              onPress={e => setPoint(e.nativeEvent.coordinate)}
+              onPress={onMapPress}
               onRegionChange={handleRegionChange}
               onRegionChangeComplete={handleRegionChangeComplete}
               onMapLoaded={() => {
