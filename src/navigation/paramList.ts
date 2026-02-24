@@ -3,6 +3,15 @@ import {RepeatOrder} from 'api/types';
 export type ParamsForScreen<T extends keyof RootStackParamList> =
   RootStackParamList[T];
 
+/** Pass when editing an existing address (Change address from Addresses). */
+export type AddAddressParams = {
+  addressId: number;
+  addressLine: string;
+  lat: number;
+  lng: number;
+  title: string;
+};
+
 export type RootStackParamList = RootStackScreenParams & {
   AllMasters: {returnAfterMasterSelection?: boolean} | undefined;
   ApiDemo: undefined;
@@ -15,6 +24,7 @@ export type RootStackParamList = RootStackScreenParams & {
   Onboarding: undefined;
   Quiz: undefined;
   ResetPassword: undefined;
+  AddAddress: AddAddressParams | undefined;
   SelectLocation: undefined;
   SignUpPager: undefined;
   Start: undefined;
@@ -24,6 +34,7 @@ export type RootStackParamList = RootStackScreenParams & {
   SelectDateTime: undefined;
   EditVisit: undefined;
   YourAccount: undefined;
+  Addresses: undefined;
 };
 
 /**
@@ -32,6 +43,7 @@ export type RootStackParamList = RootStackScreenParams & {
  * Keep in sync with screens in Navigator.tsx.
  */
 export type RootStackScreenParams = {
+  AddAddress: AddAddressParams | undefined;
   AllServices: {categoryId?: number};
   ConfirmContact: {cred: 'phone' | 'email'; value: string; uid: string};
   ResetCode: {type: 'phone' | 'email'; value: string};

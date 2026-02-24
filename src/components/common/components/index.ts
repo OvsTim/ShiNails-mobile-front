@@ -1,3 +1,5 @@
+export * from './AddressAutocomplete';
+export {default as AddressAutocomplete} from './AddressAutocomplete';
 export * from './BlurView';
 export * from './Button';
 export * from './TextInput';

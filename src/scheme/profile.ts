@@ -2,10 +2,10 @@ import {z} from 'zod';
 
 const addressScheme = z.object({
   addressLine: z.string(),
-  coords: {
+  coords: z.object({
     lat: z.number(),
     lng: z.number(),
-  },
+  }),
   id: z.number(),
   isDefault: z.boolean(),
   title: z.string(),

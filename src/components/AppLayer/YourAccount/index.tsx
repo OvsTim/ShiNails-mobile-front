@@ -175,36 +175,37 @@ const YourAccount: FC<Props> = () => {
             style={styles.cardButton}
           />
         </View>
-
-        <View style={styles.card}>
-          <Text font={'I14Semibold'} style={styles.cardTitle}>
-            {t('yourAccount:changePassword')}
-          </Text>
-          <View style={styles.inputs}>
-            {passwordInputs.map(input => (
-              <TextInput
-                key={input.key}
-                type="passwordBrown"
-                value={input.value}
-                onChangeText={input.onChangeText}
-                placeholder={input.placeholder}
-                containerStyle={styles.input}
-              />
-            ))}
-          </View>
-          {errorPassword ? (
-            <Text font={'I14Semibold'} color={'red'} style={styles.errorTxt}>
-              {errorPassword}
+        {user?.authProvider === 'email' || user?.authProvider === 'phone' ? (
+          <View style={styles.card}>
+            <Text font={'I14Semibold'} style={styles.cardTitle}>
+              {t('yourAccount:changePassword')}
             </Text>
-          ) : null}
-          <Button
-            loading={loadingPassword}
-            variant="outline"
-            text={t('yourAccount:updatePassword')}
-            onPress={onUpdatePassword}
-            style={styles.cardButton}
-          />
-        </View>
+            <View style={styles.inputs}>
+              {passwordInputs.map(input => (
+                <TextInput
+                  key={input.key}
+                  type="passwordBrown"
+                  value={input.value}
+                  onChangeText={input.onChangeText}
+                  placeholder={input.placeholder}
+                  containerStyle={styles.input}
+                />
+              ))}
+            </View>
+            {errorPassword ? (
+              <Text font={'I14Semibold'} color={'red'} style={styles.errorTxt}>
+                {errorPassword}
+              </Text>
+            ) : null}
+            <Button
+              loading={loadingPassword}
+              variant="outline"
+              text={t('yourAccount:updatePassword')}
+              onPress={onUpdatePassword}
+              style={styles.cardButton}
+            />
+          </View>
+        ) : null}
       </KeyboardAwareScrollView>
     </View>
   );

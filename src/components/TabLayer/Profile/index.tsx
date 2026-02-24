@@ -173,7 +173,9 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
           {user && user.id ? renderUserCard() : null}
           {renderMenuItem(<Time />, t('profile:visitHistory'))}
           {renderMenuItem(<Card />, t('profile:paymentMethods'))}
-          {renderMenuItem(<Location />, t('profile:yourAddress'))}
+          {renderMenuItem(<Location />, t('profile:yourAddress'), () =>
+            navigation.navigate('Addresses'),
+          )}
           {renderMenuItem(
             <NotificationIcon />,
             t('profile:notifications'),

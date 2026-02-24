@@ -9,7 +9,7 @@ import {
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {setLocation} from 'appRedux/UserDataSlice.ts';
-import {Button, Text, TextInput} from 'common/components';
+import {AddressAutocomplete, Button, Text} from 'common/components';
 import {useIsAnonymous} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import MapView, {Marker} from 'react-native-maps';
@@ -25,6 +25,7 @@ const SelectLocation = () => {
   const location = useAppSelector(state => state.data.point);
   const address = useAppSelector(state => state.data.textAddress);
   const mapRef = useRef<MapView>(null);
+  const placesRef = useRef<{getAddressText: () => string} | null>(null);
   const [zoom, setZoom] = useState<number>(0);
   const navigation = useNavigation();
   const isAnonymous = useIsAnonymous();
@@ -36,8 +37,13 @@ const SelectLocation = () => {
     useCallback(() => {
       if (isAnonymous) {
         navigation.navigate('TabStack', {screen: 'Profile'});
+      } else if (address) {
+        setTimeout(
+          () => (placesRef.current as {setAddressText?: (t: string) => void})?.setAddressText?.(address),
+          0,
+        );
       }
-    }, [isAnonymous, navigation]),
+    }, [address, isAnonymous, navigation]),
   );
 
   if (isAnonymous) {
@@ -45,11 +51,13 @@ const SelectLocation = () => {
   }
 
   const onContinue = () => {
-    if (!point || !textAddress) {
+    const addressText =
+      placesRef.current?.getAddressText?.() ?? textAddress;
+    if (!point || !addressText) {
       return;
     }
 
-    dispatch(setLocation({point, address: textAddress}));
+    dispatch(setLocation({point, address: addressText}));
     navigation.navigate('ConfirmOrder');
   };
 
@@ -84,12 +92,15 @@ const SelectLocation = () => {
           <Text style={styles.title} font={'I14Semibold'}>
             {t('selectLocation:enterAddress')}
           </Text>
-          <TextInput
+          <AddressAutocomplete
+            ref={placesRef}
+            placeholder={t('selectLocation:enterAddressPh')}
             value={textAddress}
             onChangeText={setTextAddress}
-            style={styles.input}
-            type={'textBrown'}
-            placeholder={t('selectLocation:enterAddressPh')}
+            onPlaceSelect={({address, point: coords}) => {
+              setTextAddress(address);
+              setPoint(coords);
+            }}
           />
           <Text style={styles.text} font={'I14'}>
             {t('selectLocation:pleaseSelectAddress')}
@@ -187,7 +198,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   container: {
     margin: 16,
   },
-  input: {},
   keyboardView: {
     flex: 1,
   },

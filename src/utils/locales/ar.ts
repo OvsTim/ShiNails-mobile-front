@@ -294,6 +294,19 @@ export default {
     changeAddress: 'تغيير العنوان',
     continue: 'متابعة',
   },
+  addAddress: {
+    title: 'إضافة عنوان',
+  },
+  addresses: {
+    title: 'عنوانك',
+    noAddressesYet: 'لم تحفظ أي عناوين بعد',
+    addAddress: 'إضافة عنوان',
+    changeAddress: 'تغيير العنوان',
+    addressName: 'اسم العنوان',
+    groupServices: 'خدمات المجموعة',
+    groupVisitsSubmitRequest: 'لزيارات المجموعة، يرجى تقديم طلب',
+    enterPhoneNumber: 'أدخل رقم الهاتف',
+  },
   allMasters: {
     title: 'جميع الماجستير',
     subtitle: 'أساتذة محترفون يهتمون بعملائهم',

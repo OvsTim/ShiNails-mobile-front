@@ -284,6 +284,19 @@ export default {
     changeAddress: 'Change Address',
     continue: 'Continue',
   },
+  addAddress: {
+    title: 'Add address',
+  },
+  addresses: {
+    title: 'Your address',
+    noAddressesYet: "You haven't saved any addresses yet",
+    addAddress: 'Add address',
+    changeAddress: 'Change Address',
+    addressName: 'Address Name',
+    groupServices: 'Group Services',
+    groupVisitsSubmitRequest: 'For group visits, please submit a request',
+    enterPhoneNumber: 'Enter phone number',
+  },
   allMasters: {
     title: 'All masters',
     subtitle: 'Caring professional masters',

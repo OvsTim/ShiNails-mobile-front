@@ -12,6 +12,8 @@ import ApiDemo from 'AppLayer/ApiDemo';
 import ConfirmOrder from 'AppLayer/ConfirmOrder';
 import EditVisit from 'AppLayer/EditVisit';
 import LeaveFeedback from 'AppLayer/LeaveFeedback';
+import AddAddress from 'AppLayer/AddAddress';
+import Addresses from 'AppLayer/Addresses';
 import YourAccount from 'AppLayer/YourAccount';
 import MasterDetail from 'AppLayer/MasterDetail';
 import Notifications from 'AppLayer/Notifications';
@@ -196,6 +198,18 @@ const RootStack = createStackNavigator({
           screen: YourAccount,
           options: () => ({
             title: i18n.t('yourAccount:title'),
+          }),
+        },
+        AddAddress: {
+          screen: AddAddress,
+          options: () => ({
+            title: i18n.t('addAddress:title'),
+          }),
+        },
+        Addresses: {
+          screen: Addresses,
+          options: () => ({
+            title: i18n.t('addresses:title'),
           }),
         },
         Notifications: {

@@ -1,0 +1,323 @@
+import {useCallback, useRef, useState} from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
+import {unwrapResult} from '@reduxjs/toolkit';
+import {useAppDispatch, useAppSelector} from 'appRedux';
+import {
+  deleteUserAddressesRequest,
+  postUserAddressesRequest,
+} from 'appRedux/thunks';
+import {AddressAutocomplete, Button, Text} from 'common/components';
+import {getReverseGeocodeAddress} from 'config/places';
+import {useIsAnonymous} from 'hooks';
+import type {AddAddressParams} from 'navigation/paramList';
+import {useTranslation} from 'react-i18next';
+import MapView, {Marker} from 'react-native-maps';
+import {LatLng, Region} from 'react-native-maps';
+import {StyleSheet} from 'react-native-unistyles';
+import i18n from 'utils/i18n';
+import Location from '../../../assets/svg/Location.tsx';
+import Minus from '../../../assets/svg/Minus.tsx';
+import Plus from '../../../assets/svg/Plus.tsx';
+
+const DEFAULT_REGION = {
+  latitude: 24.718219,
+  latitudeDelta: 0.25,
+  longitude: 46.671909,
+  longitudeDelta: 0.25,
+};
+
+const AddAddress = () => {
+  const {t} = useTranslation(['selectLocation']);
+  const dispatch = useAppDispatch();
+  const route = useRoute();
+  const params = route.params as AddAddressParams | undefined;
+  const location = useAppSelector(state => state.data.point);
+  const address = useAppSelector(state => state.data.textAddress);
+  const mapRef = useRef<MapView>(null);
+  const placesRef = useRef<{getAddressText: () => string} | null>(null);
+  const [zoom, setZoom] = useState<number>(0);
+  const navigation = useNavigation();
+  const isAnonymous = useIsAnonymous();
+  const [point, setPoint] = useState<LatLng | null>(() =>
+    params
+      ? {latitude: params.lat, longitude: params.lng}
+      : location
+        ? location
+        : null,
+  );
+  const [textAddress, setTextAddress] = useState(() =>
+    params ? params.addressLine : address || '',
+  );
+  const [scrollEnabled, setScrollEnabled] = useState(true);
+  const [loading, setLoading] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (isAnonymous) {
+        navigation.navigate('TabStack', {screen: 'Profile'});
+        return;
+      }
+      const prefill = params?.addressLine ?? address;
+      if (prefill) {
+        setTimeout(
+          () =>
+            (
+              placesRef.current as {setAddressText?: (t: string) => void}
+            )?.setAddressText?.(prefill),
+          0,
+        );
+      }
+    }, [address, isAnonymous, navigation, params?.addressLine]),
+  );
+
+  if (isAnonymous) {
+    return null;
+  }
+
+  const onContinue = useCallback(() => {
+    const addressText = placesRef.current?.getAddressText?.() ?? textAddress;
+    if (!point || !addressText || loading) return;
+
+    setLoading(true);
+    const addPayload = {
+      addressLine: addressText,
+      coords: {lat: point.latitude, lng: point.longitude},
+      isDefault: true,
+      title: addressText,
+    };
+
+    if (params?.addressId) {
+      dispatch(deleteUserAddressesRequest(params.addressId))
+        .then(unwrapResult)
+        .then(() => dispatch(postUserAddressesRequest(addPayload)))
+        .then(unwrapResult)
+        .then(() => navigation.goBack())
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    } else {
+      dispatch(postUserAddressesRequest(addPayload))
+        .then(unwrapResult)
+        .then(() => navigation.goBack())
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    }
+  }, [dispatch, navigation, params?.addressId, point, textAddress, loading]);
+
+  const handleRegionChange = (
+    _region: Region,
+    details: {isGesture?: boolean},
+  ) => {
+    if (details?.isGesture) {
+      setScrollEnabled(false);
+    }
+  };
+
+  const handleRegionChangeComplete = (
+    _region: Region,
+    details: {isGesture?: boolean},
+  ) => {
+    if (details?.isGesture) {
+      setTimeout(() => setScrollEnabled(true), 100);
+    }
+  };
+
+  const onMapPress = useCallback(
+    async (e: {nativeEvent: {coordinate: LatLng}}) => {
+      const coord = e.nativeEvent.coordinate;
+      setPoint(coord);
+      const lang = i18n.language?.slice(0, 2) || 'en';
+      try {
+        const address = await getReverseGeocodeAddress(
+          coord.latitude,
+          coord.longitude,
+          lang,
+        );
+        if (address) {
+          setTextAddress(address);
+          (
+            placesRef.current as {setAddressText?: (t: string) => void}
+          )?.setAddressText?.(address);
+        }
+      } catch (_) {
+        // leave address empty or keep previous
+      }
+    },
+    [],
+  );
+
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={styles.keyboardView}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        scrollEnabled={scrollEnabled}
+        showsVerticalScrollIndicator={false}>
+        <View style={styles.container}>
+          <Text style={styles.title} font={'I14Semibold'}>
+            {t('selectLocation:enterAddress')}
+          </Text>
+          <AddressAutocomplete
+            ref={placesRef}
+            placeholder={t('selectLocation:enterAddressPh')}
+            value={textAddress}
+            onChangeText={setTextAddress}
+            onPlaceSelect={({address, point: coords}) => {
+              setTextAddress(address);
+              setPoint(coords);
+              mapRef.current?.animateToRegion(
+                {
+                  latitude: coords.latitude,
+                  latitudeDelta: 0.25,
+                  longitude: coords.longitude,
+                  longitudeDelta: 0.25,
+                },
+                500,
+              );
+            }}
+          />
+          <Text style={styles.text} font={'I14'}>
+            {t('selectLocation:pleaseSelectAddress')}
+          </Text>
+          <View style={styles.mapView}>
+            <MapView
+              initialRegion={
+                params
+                  ? {
+                      latitude: params.lat,
+                      longitude: params.lng,
+                      latitudeDelta: 0.25,
+                      longitudeDelta: 0.25,
+                    }
+                  : DEFAULT_REGION
+              }
+              ref={mapRef}
+              userInterfaceStyle={'light'}
+              onPress={onMapPress}
+              onRegionChange={handleRegionChange}
+              onRegionChangeComplete={handleRegionChangeComplete}
+              onMapLoaded={() => {
+                mapRef.current?.getCamera().then(camera => {
+                  setZoom(camera.zoom || 0);
+                });
+              }}
+              style={styles.map}>
+              {point ? <Marker coordinate={point} /> : null}
+            </MapView>
+            <View style={styles.zoomContainer}>
+              <TouchableOpacity
+                onPress={() => {
+                  if (zoom === 0) return;
+                  const newZoom = zoom - 1;
+                  mapRef.current?.animateCamera(
+                    {zoom: newZoom},
+                    {duration: 300},
+                  );
+                  setZoom(newZoom);
+                }}
+                style={styles.zoomTouchhable}>
+                <Minus />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  const newZoom = zoom + 1;
+                  mapRef.current?.animateCamera(
+                    {zoom: newZoom},
+                    {duration: 300},
+                  );
+                  setZoom(newZoom);
+                }}
+                style={styles.zoomTouchhable}>
+                <Plus />
+              </TouchableOpacity>
+            </View>
+          </View>
+          <View style={styles.addressNameRow}>
+            <Location />
+            <Text font={'I14'} style={styles.addressName}>
+              {point
+                ? point.latitude + ', ' + point.longitude
+                : t('selectLocation:addressName')}
+            </Text>
+          </View>
+          {point && textAddress ? (
+            <Button
+              loading={loading}
+              text={t('selectLocation:continue')}
+              onPress={onContinue}
+            />
+          ) : null}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+};
+
+export default AddAddress;
+
+const styles = StyleSheet.create((theme, rt) => ({
+  addressName: {color: theme.text.black},
+  addressNameRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 12,
+    marginTop: 28,
+  },
+  changeText: {color: theme.text.green},
+  changeTouchable: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 40,
+  },
+  container: {
+    margin: 16,
+  },
+  keyboardView: {
+    flex: 1,
+  },
+  map: {
+    aspectRatio: 1,
+    width: rt.screen.width - 32,
+  },
+  mapView: {
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 40,
+  },
+  text: {
+    marginBottom: 10,
+    marginTop: 28,
+  },
+  title: {
+    marginVertical: 12,
+  },
+  zoomContainer: {
+    alignItems: 'center',
+    bottom: 16,
+    flexDirection: 'row',
+    gap: 16,
+    position: 'absolute',
+    right: 16,
+  },
+  zoomTouchhable: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    height: 40,
+    justifyContent: 'center',
+    width: 40,
+  },
+}));

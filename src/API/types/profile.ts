@@ -8,10 +8,10 @@ const fullUserResponseScheme = createResponseSchema({
 
 const addAddressBodyScheme = z.object({
   addressLine: z.string(),
-  coords: {
+  coords: z.object({
     lat: z.number(),
     lng: z.number(),
-  },
+  }),
   isDefault: z.boolean(),
   title: z.string(),
 });
