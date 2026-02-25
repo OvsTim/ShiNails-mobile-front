@@ -8,6 +8,9 @@ import {
   specialistResponse,
 } from 'api/types';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
+import storage, {AUTH_SETTINGS} from 'appRedux/storage';
+import store from 'appRedux/index.ts';
+import {reset} from 'appRedux/thunks/index.ts';
 
 
 const getUserProfileRequest = createAsyncThunk(
@@ -88,7 +91,25 @@ const getUserHistoryRequest = createAsyncThunk(
   },
 );
 
+const deleteUserProfileRequest = createAsyncThunk(
+  'profile/deleteUserProfile',
+  async (_, {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.deleteUserProfile();
+      storage.remove(AUTH_SETTINGS.ACCESS_TOKEN);
+      storage.remove(AUTH_SETTINGS.REFRESH_TOKEN);
+      await store.dispatch(reset());
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+
 export {
+  deleteUserProfileRequest,
   getUserHistoryRequest,
   getUserProfileRequest,
   postUserAddressesRequest,

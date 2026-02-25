@@ -10,8 +10,12 @@ import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import storage, {APP_SETTINGS} from 'appRedux/storage';
-import {authLogoutRequest, getUserProfileRequest} from 'appRedux/thunks';
-import {Button, Text} from 'common/components';
+import {
+  authLogoutRequest,
+  deleteUserProfileRequest,
+  getUserProfileRequest,
+} from 'appRedux/thunks';
+import {Button, DialogView, Text} from 'common/components';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
 import {getReadableVersion} from 'react-native-device-info';
@@ -31,6 +35,8 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = useState(false);
+  const [deleteAccountModalVisible, setDeleteAccountModalVisible] =
+    useState(false);
   const user = useAppSelector(state => state.data.user);
 
   useFocusEffect(
@@ -59,6 +65,15 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
 
   const logout = () => {
     dispatch(authLogoutRequest());
+  };
+
+  const onConfirmDeleteAccount = () => {
+    setDeleteAccountModalVisible(false);
+    dispatch(deleteUserProfileRequest());
+  };
+
+  const onCloseDeleteAccountModal = () => {
+    setDeleteAccountModalVisible(false);
   };
 
   const onRefresh = () => {
@@ -183,13 +198,53 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
           )}
           {renderMenuItem(<Time />, t('profile:giftCards'))}
           <TouchableOpacity style={styles.logout} onPress={logout}>
-            <Text style={styles.logoutTxt} font={'I14Semibold'}>
+            <Text style={styles.logoutTxt} font={'I14Semibold'} color={'green'}>
               {t('profile:logOut')}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.logout}
+            onPress={() => setDeleteAccountModalVisible(true)}>
+            <Text style={styles.logoutTxt} font={'I14Semibold'} color={'red'}>
+              {t('profile:deleteAccount')}
             </Text>
           </TouchableOpacity>
           <Text font={'I12'}>
             {t('profile:version') + ': ' + getReadableVersion()}
           </Text>
+          <DialogView
+            isVisible={deleteAccountModalVisible}
+            modalStyle={{}}
+            onBackButtonPress={onCloseDeleteAccountModal}
+            onBackdropPress={onCloseDeleteAccountModal}
+            onSwipeComplete={onCloseDeleteAccountModal}
+            onModalHide={onCloseDeleteAccountModal}>
+            <View style={styles.modalContainer}>
+              <Text style={styles.modalTitle} font={'I20'} color={'green'}>
+                {t('profile:deleteAccountConfirmTitle')}
+              </Text>
+              <Text
+                style={styles.modalSubtitle}
+                font={'I14'}
+                color={'brownGrey'}>
+                {t('profile:deleteAccountConfirmSubtitle')}
+              </Text>
+              <View style={styles.modalButtons}>
+                <Button
+                  onPress={onConfirmDeleteAccount}
+                  style={styles.modalButton}
+                  variant="outline"
+                  text={t('profile:deleteAccountYes')}
+                />
+                <Button
+                  onPress={onCloseDeleteAccountModal}
+                  style={styles.modalButton}
+                  variant="outline"
+                  text={t('profile:deleteAccountNo')}
+                />
+              </View>
+            </View>
+          </DialogView>
         </ScrollView>
       )}
       <TabHint index={2} />
@@ -262,7 +317,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingTop: 28,
   },
   logoutTxt: {
-    color: theme.text.green,
   },
   menuInnerView: {
     alignItems: 'center',
@@ -313,6 +367,28 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   versionTxt: {
     color: theme.text.brownGrey,
+  },
+  modalButton: {
+    flex: 1,
+  },
+  modalButtons: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    gap: 10,
+  },
+  modalContainer: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    gap: 16,
+    padding: 16,
+    width: rt.screen.width - 32,
+  },
+  modalSubtitle: {
+    textAlign: 'center',
+  },
+  modalTitle: {
+    textAlign: 'center',
   },
   welcome: {
     color: theme.text.green,

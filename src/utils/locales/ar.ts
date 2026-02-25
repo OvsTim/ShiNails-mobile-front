@@ -204,6 +204,13 @@ export default {
     notifications: 'الإشعارات',
     giftCards: 'بطاقات الهدايا',
     logOut: 'تسجيل الخروج',
+    deleteAccount: 'حذف الحساب',
+    deleteAccountConfirmTitle:
+      'هل أنت متأكد أنك تريد حذف حسابك؟',
+    deleteAccountConfirmSubtitle:
+      'سيتم حذف جميع بياناتك نهائيًا',
+    deleteAccountYes: 'نعم',
+    deleteAccountNo: 'لا',
   },
   notifications: {
     title: 'الإشعارات',

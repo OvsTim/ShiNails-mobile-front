@@ -21,13 +21,17 @@ const postUserPayments = (data: AddPaymentScheme) =>
 const deleteUserPayments = (id: number) =>
   axiosApiInstance.delete(`user/payments/${id}`);
 
-
 const getUserHistory = () =>
   axiosApiInstance.get<HistoryResponse>('user/history');
+
+const deleteUserProfile = () =>
+  axiosApiInstance.delete('user/account', {isLogout: true});
+
 export {
-  getUserHistory,
+  deleteUserProfile,
   deleteUserAddresses,
   deleteUserPayments,
+  getUserHistory,
   getUserProfile,
   postUserAddresses,
   postUserPayments,

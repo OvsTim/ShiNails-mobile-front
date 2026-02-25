@@ -187,6 +187,13 @@ export default {
     notifications: 'Notifications',
     giftCards: 'Gift cards',
     logOut: 'Log Out',
+    deleteAccount: 'Delete account',
+    deleteAccountConfirmTitle:
+      'Are you sure you want to delete your account?',
+    deleteAccountConfirmSubtitle:
+      'All your data will be permanently deleted',
+    deleteAccountYes: 'Yes',
+    deleteAccountNo: 'No',
   },
   notifications: {
     title: 'Notifications',
