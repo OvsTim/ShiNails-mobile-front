@@ -46,7 +46,13 @@ export type RootStackParamList = RootStackScreenParams & {
   EditVisit: undefined;
   YourAccount: undefined;
   Addresses: {fromSelectLocation?: boolean} | undefined;
-  History:undefined;
+  History: undefined;
+  PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
+  PurchaseGiftCardFinish: {
+    variant: 'digital' | 'physical';
+    giftCardId?: number;
+    giftCardCode?: string;
+  };
 };
 
 /**
@@ -56,11 +62,17 @@ export type RootStackParamList = RootStackScreenParams & {
  */
 export type RootStackScreenParams = {
   AddAddress: AddAddressParams | undefined;
-  AllServices: {categoryId?: number};
+  AllServices: {categoryId?: number; selectForGiftCard?: boolean};
   ConfirmContact: {cred: 'phone' | 'email'; value: string; uid: string};
   ResetCode: {type: 'phone' | 'email'; value: string};
   ResetNewPassword: {resetToken: string};
   MasterDetail: {id: number};
   ServiceDetail: {id: number};
   LeaveFeedback: {order: RepeatOrder};
+  PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
+  PurchaseGiftCardFinish: {
+    variant: 'digital' | 'physical';
+    giftCardId?: number;
+    giftCardCode?: string;
+  };
 };

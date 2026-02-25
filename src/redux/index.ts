@@ -15,6 +15,7 @@ const dataPersistConfig = {
     'editAppointmentDate',
     'selectedServices',
     'selectedSpecialist',
+    'selectedServiceForGiftCard',
   ],
 
   key: 'data',

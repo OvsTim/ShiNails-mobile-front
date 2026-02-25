@@ -196,7 +196,9 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
             t('profile:notifications'),
             () => navigation.navigate('Notifications'),
           )}
-          {renderMenuItem(<Time />, t('profile:giftCards'))}
+          {renderMenuItem(<Time />, t('profile:giftCards'), () =>
+            navigation.navigate('PurchaseGiftCard'),
+          )}
           <TouchableOpacity style={styles.logout} onPress={logout}>
             <Text style={styles.logoutTxt} font={'I14Semibold'} color={'green'}>
               {t('profile:logOut')}

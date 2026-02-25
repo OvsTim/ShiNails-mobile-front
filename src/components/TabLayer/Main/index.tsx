@@ -184,24 +184,56 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         {/*  variant={'white'}*/}
         {/*  style={styles.bookBtn}*/}
         {/*/>*/}
-        <ImageBackground style={styles.cardImage} source={images.vipBackground}>
-          <BlurView blurType={'light'} blurAmount={30} style={styles.cardBlur}>
-            <Text style={styles.cardTitle} font={'I20'}>
-              {t('main:onlineCard')}
-            </Text>
-            <Button containerStyle={{height: 40}} text={t('main:select')} />
-          </BlurView>
-        </ImageBackground>
-        <ImageBackground
-          style={styles.cardImage}
-          source={images.giftBackground}>
-          <BlurView blurType={'light'} blurAmount={30} style={styles.cardBlur}>
-            <Text style={styles.cardTitle} font={'I20'}>
-              {t('main:vipCard')}
-            </Text>
-            <Button containerStyle={{height: 40}} text={t('main:select')} />
-          </BlurView>
-        </ImageBackground>
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate('PurchaseGiftCard', {
+              preselectedVariant: 'digital',
+            })
+          }
+          activeOpacity={0.9}>
+          <ImageBackground style={styles.cardImage} source={images.vipBackground}>
+            <BlurView blurType={'light'} blurAmount={30} style={styles.cardBlur}>
+              <Text style={styles.cardTitle} font={'I20'}>
+                {t('main:onlineCard')}
+              </Text>
+              <Button
+                containerStyle={{height: 40}}
+                text={t('main:select')}
+                onPress={() =>
+                  navigation.navigate('PurchaseGiftCard', {
+                    preselectedVariant: 'digital',
+                  })
+                }
+              />
+            </BlurView>
+          </ImageBackground>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate('PurchaseGiftCard', {
+              preselectedVariant: 'physical',
+            })
+          }
+          activeOpacity={0.9}>
+          <ImageBackground
+            style={styles.cardImage}
+            source={images.giftBackground}>
+            <BlurView blurType={'light'} blurAmount={30} style={styles.cardBlur}>
+              <Text style={styles.cardTitle} font={'I20'}>
+                {t('main:vipCard')}
+              </Text>
+              <Button
+                containerStyle={{height: 40}}
+                text={t('main:select')}
+                onPress={() =>
+                  navigation.navigate('PurchaseGiftCard', {
+                    preselectedVariant: 'physical',
+                  })
+                }
+              />
+            </BlurView>
+          </ImageBackground>
+        </TouchableOpacity>
       </ScrollView>
       <TabHint index={0} />
     </>

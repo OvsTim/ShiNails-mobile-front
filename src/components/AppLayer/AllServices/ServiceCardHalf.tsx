@@ -27,10 +27,12 @@ const CARD_WIDTH = (screenWidth: number) =>
 
 type Props = {
   service: Service;
+  /** When set, pressing the card calls this instead of navigating to ServiceDetail / toggling selection. Used for gift card service picker. */
+  onSelectService?: (service: Service) => void;
 };
 const EMPTY_STATE: Service[] = [];
 
-const ServiceCardHalf = ({service}: Props) => {
+const ServiceCardHalf = ({service, onSelectService}: Props) => {
   const [imageData] = useState([images.service_2, images.service]);
   const dispatch = useAppDispatch();
   const isEdit = useAppSelector(state => state.data.isEdit);
@@ -45,13 +47,43 @@ const ServiceCardHalf = ({service}: Props) => {
   const navigation = useNavigation();
 
   const cardWidth = CARD_WIDTH(width);
+
+  const handlePress = () => {
+    if (onSelectService) {
+      onSelectService(service);
+      return;
+    }
+    navigation.navigate('ServiceDetail', {id: service.id});
+  };
+
+  const handleBlurPress = () => {
+    if (onSelectService) {
+      onSelectService(service);
+      return;
+    }
+    if (isEdit) {
+      if (
+        selectedServices &&
+        selectedServices.filter(it => it.id === service.id).length > 0
+      ) {
+        dispatch(removeEditService(service.id));
+      } else {
+        dispatch(addEditService(service));
+      }
+    } else if (
+      selectedServices &&
+      selectedServices.filter(it => it.id === service.id).length > 0
+    ) {
+      dispatch(removeService(service.id));
+    } else {
+      dispatch(addService(service));
+    }
+  };
+
   return (
     <View style={styles.border}>
       <View style={[styles.container, {width: cardWidth}]}>
-        <TouchableOpacity
-          onPress={() =>
-            navigation.navigate('ServiceDetail', {id: service.id})
-          }>
+        <TouchableOpacity onPress={handlePress}>
           {/*<Image*/}
           {/*  style={{borderRadius: 20, height: 260, width: cardWidth}}*/}
           {/*  source={{uri: getImagePath(service.images[0])}}*/}
@@ -79,26 +111,7 @@ const ServiceCardHalf = ({service}: Props) => {
           blurType={'systemUltraThinMaterialDark'}
           blurAmount={10}
           style={styles.blurView}>
-          <TouchableOpacity
-            onPress={() => {
-              if (isEdit) {
-                if (
-                  selectedServices &&
-                  selectedServices.filter(it => it.id === service.id).length > 0
-                ) {
-                  dispatch(removeEditService(service.id));
-                } else {
-                  dispatch(addEditService(service));
-                }
-              } else if (
-                selectedServices &&
-                selectedServices.filter(it => it.id === service.id).length > 0
-              ) {
-                dispatch(removeService(service.id));
-              } else {
-                dispatch(addService(service));
-              }
-            }}>
+          <TouchableOpacity onPress={handleBlurPress}>
             <Text style={styles.title} font={'I14'}>
               {service.name}
             </Text>
@@ -125,7 +138,8 @@ const ServiceCardHalf = ({service}: Props) => {
             </View>
           </TouchableOpacity>
         </BlurView>
-        {selectedServices &&
+        {!onSelectService &&
+        selectedServices &&
         selectedServices.filter(it => it.id === service.id).length > 0 ? (
           <CheckWhiteOn style={styles.check} />
         ) : null}

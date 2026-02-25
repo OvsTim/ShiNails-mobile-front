@@ -77,6 +77,8 @@ interface dataState {
   addresses?: Address[];
   payments?: Payment[];
   orderHistory?: HistoryOrder[];
+  /** Set when user selects a service from AllServices in selectForGiftCard mode; consumed by PurchaseGiftCard then cleared. */
+  selectedServiceForGiftCard?: Service | null;
 }
 
 const initialState = {
@@ -332,6 +334,12 @@ const dataSlice = createSlice({
     setServices(state, action: PayloadAction<Service[]>) {
       state.selectedServices = action.payload;
     },
+    setSelectedServiceForGiftCard(
+      state,
+      action: PayloadAction<Service | null | undefined>,
+    ) {
+      state.selectedServiceForGiftCard = action.payload ?? null;
+    },
   },
 });
 
@@ -364,6 +372,7 @@ export const {
   addEditService,
   removeEditService,
   resetEditState,
+  setSelectedServiceForGiftCard,
 } = dataSlice.actions;
 dataSlice.actions;
 export default dataSlice.reducer;

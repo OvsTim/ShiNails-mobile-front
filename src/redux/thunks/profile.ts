@@ -5,13 +5,13 @@ import {
   AddPaymentScheme,
   fullUserResponseScheme,
   historyResponseScheme,
-  specialistResponse,
 } from 'api/types';
-import {AppError, handleBaseError} from 'utils/handler.tsx';
-import storage, {AUTH_SETTINGS} from 'appRedux/storage';
-import store from 'appRedux/index.ts';
-import {reset} from 'appRedux/thunks/index.ts';
 
+// Used only for getUserHistoryRequest
+import store from 'appRedux/index.ts';
+import storage, {AUTH_SETTINGS} from 'appRedux/storage';
+import {reset} from 'appRedux/thunks/index.ts';
+import {AppError, handleBaseError} from 'utils/handler.tsx';
 
 const getUserProfileRequest = createAsyncThunk(
   'profile/getUserProfile',
@@ -107,13 +107,39 @@ const deleteUserProfileRequest = createAsyncThunk(
   },
 );
 
+const purchaseGiftCardRequest = createAsyncThunk(
+  'profile/purchaseGiftCard',
+  async (
+    data: {
+      type: 'physical' | 'digital';
+      valueType: 'amount' | 'service';
+      recipientEmail: string;
+      amount?: number;
+      serviceId?: number;
+      contactName?: string;
+      contactPhone?: string;
+      deliveryAddress?: string;
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Profile.purchaseGiftCard(data);
+
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
 
 export {
+  deleteUserAddressesRequest,
+  deleteUserPaymentsRequest,
   deleteUserProfileRequest,
   getUserHistoryRequest,
   getUserProfileRequest,
   postUserAddressesRequest,
   postUserPaymentsRequest,
-  deleteUserAddressesRequest,
-  deleteUserPaymentsRequest,
-}
+  purchaseGiftCardRequest
+};

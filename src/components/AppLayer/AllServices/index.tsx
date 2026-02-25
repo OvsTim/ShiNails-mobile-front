@@ -1,6 +1,10 @@
-import {FC} from 'react';
+import {FC, useCallback} from 'react';
 import {FlatList, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
+import {useNavigation} from '@react-navigation/native';
+import type {Service} from 'api/types';
+import {useAppDispatch} from 'appRedux';
+import {setSelectedServiceForGiftCard} from 'appRedux/UserDataSlice';
 import useAllServicesController from 'AppLayer/AllServices/controller.tsx';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
 import {Button, Text} from 'common/components';
@@ -17,6 +21,17 @@ type Props = StaticScreenProps<RootStackParamList['AllServices']>;
 const AllServices: FC<Props> = ({route}: Props) => {
   const controller = useAllServicesController(route.params);
   const {t} = useTranslation(['allServices']);
+  const navigation = useNavigation();
+  const dispatch = useAppDispatch();
+  const selectForGiftCard = route.params?.selectForGiftCard === true;
+
+  const onSelectServiceForGiftCard = useCallback(
+    (service: Service) => {
+      dispatch(setSelectedServiceForGiftCard(service));
+      navigation.goBack();
+    },
+    [dispatch, navigation],
+  );
 
   const renderHeader = () => {
     return (
@@ -24,49 +39,40 @@ const AllServices: FC<Props> = ({route}: Props) => {
         <Text style={styles.caption} font={'I14'}>
           {t('allServices:caption')}
         </Text>
-        <TouchableOpacity
-          style={styles.selectTouchable}
-          onPress={controller.onDateRowPress}>
-          <View style={styles.calendarBackground}>
-            <Calendar />
-          </View>
-          <Text font={'I14Semibold'} style={styles.selectDateTxt}>
-            {controller.effectiveDate
-              ? dayjs(controller.effectiveDate).format('MMMM D, YYYY HH:mm')
-              : t('selectDateAndTime')}
-          </Text>
-          <ChewroneLeft style={styles.icon} />
-        </TouchableOpacity>
-        {controller.effectiveSpecialist ? (
-          <MasterCard
-            disableSelectedOpacity
-            specialist={controller.effectiveSpecialist}
-          />
-        ) : (
-          <TouchableOpacity
-            style={styles.selectTouchable}
-            onPress={controller.onMasterRowPress}>
-            <View style={styles.calendarBackground} />
+        {!selectForGiftCard && (
+          <>
+            <TouchableOpacity
+              style={styles.selectTouchable}
+              onPress={controller.onDateRowPress}>
+              <View style={styles.calendarBackground}>
+                <Calendar />
+              </View>
+              <Text font={'I14Semibold'} style={styles.selectDateTxt}>
+                {controller.effectiveDate
+                  ? dayjs(controller.effectiveDate).format('MMMM D, YYYY HH:mm')
+                  : t('selectDateAndTime')}
+              </Text>
+              <ChewroneLeft style={styles.icon} />
+            </TouchableOpacity>
+            {controller.effectiveSpecialist ? (
+              <MasterCard
+                disableSelectedOpacity
+                specialist={controller.effectiveSpecialist}
+              />
+            ) : (
+              <TouchableOpacity
+                style={styles.selectTouchable}
+                onPress={controller.onMasterRowPress}>
+                <View style={styles.calendarBackground} />
 
-            <Text font={'I14Semibold'} style={styles.selectDateTxt}>
-              {t('allServices:selectMaster')}
-            </Text>
-            <ChewroneLeft style={styles.icon} />
-          </TouchableOpacity>
+                <Text font={'I14Semibold'} style={styles.selectDateTxt}>
+                  {t('allServices:selectMaster')}
+                </Text>
+                <ChewroneLeft style={styles.icon} />
+              </TouchableOpacity>
+            )}
+          </>
         )}
-        {/*<TouchableOpacity*/}
-        {/*  style={styles.selectTouchable}*/}
-        {/*  onPress={() =>*/}
-        {/*    navigation.navigate('SelectDateTime', {categoryId: 0, serviceID: 0})*/}
-        {/*  }>*/}
-        {/*  <View style={styles.calendarBackground}>*/}
-        {/*    <Calendar />*/}
-        {/*  </View>*/}
-        {/*  <Text font={'I14Semibold'} style={styles.selectDateTxt}>*/}
-        {/*    {t('allServices:selectDateAndTime')}*/}
-        {/*  </Text>*/}
-        {/*  <ChewroneLeft style={styles.icon} />*/}
-        {/*</TouchableOpacity>*/}
         <View style={styles.categoryRow}>
           {controller.categories.map(it => (
             <TouchableOpacity
@@ -105,9 +111,16 @@ const AllServices: FC<Props> = ({route}: Props) => {
         data={controller.services}
         keyExtractor={item => String(item.id)}
         numColumns={2}
-        renderItem={({item}) => <ServiceCardHalf service={item} />}
+        renderItem={({item}) => (
+          <ServiceCardHalf
+            service={item}
+            onSelectService={
+              selectForGiftCard ? onSelectServiceForGiftCard : undefined
+            }
+          />
+        )}
       />
-      {controller.isContinueVisible ? (
+      {!selectForGiftCard && controller.isContinueVisible ? (
         <Button
           onPress={controller.onContinuePressed}
           text={t('allServices:continue')}

@@ -27,12 +27,28 @@ const getUserHistory = () =>
 const deleteUserProfile = () =>
   axiosApiInstance.delete('user/account', {isLogout: true});
 
+const purchaseGiftCard = (data: {
+  type: 'physical' | 'digital';
+  valueType: 'amount' | 'service';
+  recipientEmail: string;
+  amount?: number;
+  serviceId?: number;
+  contactName?: string;
+  contactPhone?: string;
+  deliveryAddress?: string;
+}) =>
+  axiosApiInstance.post<{data: {code: string; id: number}}>(
+    'gift-cards/purchase',
+    data,
+  );
+
 export {
-  deleteUserProfile,
   deleteUserAddresses,
   deleteUserPayments,
+  deleteUserProfile,
   getUserHistory,
   getUserProfile,
   postUserAddresses,
   postUserPayments,
+  purchaseGiftCard,
 };

@@ -49,6 +49,8 @@ import Reserve from 'TabLayer/Reserve';
 import Support from 'TabLayer/Support';
 import i18n from 'utils/i18n.ts';
 import History from 'AppLayer/History';
+import PurchaseGiftCard from 'AppLayer/PurchaseGiftCard';
+import PurchaseGiftCardFinish from 'AppLayer/PurchaseGiftCardFinish';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
@@ -230,6 +232,18 @@ const RootStack = createStackNavigator({
           screen: History,
           options: () => ({
             title: i18n.t('profile:visitHistory'),
+          }),
+        },
+        PurchaseGiftCard: {
+          screen: PurchaseGiftCard,
+          options: () => ({
+            title: i18n.t('purchaseGiftCard:title'),
+          }),
+        },
+        PurchaseGiftCardFinish: {
+          screen: PurchaseGiftCardFinish,
+          options: () => ({
+            title: i18n.t('purchaseGiftCard:title'),
           }),
         },
         ApiDemo,
