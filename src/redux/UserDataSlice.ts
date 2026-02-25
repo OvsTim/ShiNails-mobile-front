@@ -4,6 +4,7 @@ import {
   AuthRegisterVerifyCodeResponse,
   Category,
   CurrentOrder,
+  HistoryOrder,
   MasterFull,
   Payment,
   Post,
@@ -33,6 +34,7 @@ import {
   getServiceDetailRequest,
   getSpecialistsByServiceIdRequest,
   getSpecialistsDetailRequest,
+  getUserHistoryRequest,
   getUserProfileRequest,
   postBookingConfirmRequest,
   quizAnswerRequest,
@@ -74,6 +76,7 @@ interface dataState {
   serviceFullMap?: Record<number, ServiceFull>;
   addresses?: Address[];
   payments?: Payment[];
+  orderHistory?: HistoryOrder[];
 }
 
 const initialState = {
@@ -128,8 +131,7 @@ const dataSlice = createSlice({
     });
 
     builder.addCase(authMePatchRequest.fulfilled, (state, action) => {
-      if (!state.user)
-        return;
+      if (!state.user) return;
       state.user.name = action.payload.user.name;
       state.user.phoneNumber = action.payload.user.phoneNumber;
       state.user.email = action.payload.user.email;
@@ -238,6 +240,10 @@ const dataSlice = createSlice({
       state.user = action.payload.user;
       state.addresses = action.payload.user.addresses || [];
       state.payments = action.payload.user.paymentMethods || [];
+    });
+    builder.addCase(getUserHistoryRequest.fulfilled, (state, action) => {
+      if (!state.orderHistory) state.orderHistory = [];
+      state.orderHistory = action.payload.history;
     });
     builder.addCase(reset.fulfilled, () => initialStateLogout);
   },

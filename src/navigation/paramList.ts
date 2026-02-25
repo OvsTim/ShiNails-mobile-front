@@ -1,4 +1,5 @@
 import {RepeatOrder} from 'api/types';
+import History from 'AppLayer/History';
 
 export type ParamsForScreen<T extends keyof RootStackParamList> =
   RootStackParamList[T];
@@ -45,6 +46,7 @@ export type RootStackParamList = RootStackScreenParams & {
   EditVisit: undefined;
   YourAccount: undefined;
   Addresses: {fromSelectLocation?: boolean} | undefined;
+  History:undefined;
 };
 
 /**

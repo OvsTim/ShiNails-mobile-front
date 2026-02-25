@@ -181,6 +181,7 @@ export default {
     createAccount: 'Create Account',
     version: 'Version',
     visitHistory: 'Visit History',
+    historyEmpty: 'No visits yet',
     paymentMethods: 'Payment Methods',
     yourAddress: 'Your address',
     notifications: 'Notifications',
@@ -226,6 +227,7 @@ export default {
     repeatHeader: 'Repeat Your Favorite Care Experience',
     repeatCaption:
       'If you loved your previous visit, you can easily repeat it again. Your selected services are already saved — simply choose a convenient time',
+    repeat: 'Repeat',
     repeatAppointment: 'Repeat Appointment',
     leaveAReview: 'Leave a Review',
     bookVisit: 'Book a visit',

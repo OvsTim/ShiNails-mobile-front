@@ -47,6 +47,7 @@ const processQueue = (
 const addAuthorizationHeader = (config: InternalAxiosRequestConfig) => {
   if (!config.isUnauthorized && !config.isRefresh) {
     const token = storage.getString(AUTH_SETTINGS.ACCESS_TOKEN);
+    console.log('token', token);
     config.headers.Authorization = `Bearer ${token}`;
   }
 };

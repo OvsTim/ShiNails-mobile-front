@@ -34,4 +34,19 @@ const userFullScheme = z.object({
   quizFinished: z.boolean(),
 });
 
-export {addressScheme, paymentScheme,userFullScheme};
+const orderHistoryScheme = z.object({
+  date: z.string(),
+  id: z.number(),
+  services: z.array(z.string()),
+  specialistName: z.string(),
+  status: z.enum([
+    'scheduled',
+    'completed',
+    'cancelled',
+    'in_progress',
+    'no_show',
+  ]),
+  totalPrice: z.string(),
+});
+
+export {addressScheme, orderHistoryScheme, paymentScheme, userFullScheme};

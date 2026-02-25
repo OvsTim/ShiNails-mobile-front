@@ -48,6 +48,7 @@ import Profile from 'TabLayer/Profile';
 import Reserve from 'TabLayer/Reserve';
 import Support from 'TabLayer/Support';
 import i18n from 'utils/i18n.ts';
+import History from 'AppLayer/History';
 
 const sharedHederOptions: StackNavigationOptions = {
   headerBackButtonDisplayMode: 'minimal',
@@ -223,6 +224,12 @@ const RootStack = createStackNavigator({
           screen: PaymentMethods,
           options: () => ({
             title: i18n.t('paymentMethods:title'),
+          }),
+        },
+        History: {
+          screen: History,
+          options: () => ({
+            title: i18n.t('profile:visitHistory'),
           }),
         },
         ApiDemo,

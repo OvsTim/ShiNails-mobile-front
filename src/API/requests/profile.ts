@@ -1,5 +1,10 @@
 import {axiosApiInstance} from 'api/index.ts';
-import {AddAddressBody, AddPaymentScheme, FullUserResponse} from 'api/types';
+import {
+  AddAddressBody,
+  AddPaymentScheme,
+  FullUserResponse,
+  HistoryResponse,
+} from 'api/types';
 
 const getUserProfile = () =>
   axiosApiInstance.get<FullUserResponse>('user/profile');
@@ -16,7 +21,11 @@ const postUserPayments = (data: AddPaymentScheme) =>
 const deleteUserPayments = (id: number) =>
   axiosApiInstance.delete(`user/payments/${id}`);
 
+
+const getUserHistory = () =>
+  axiosApiInstance.get<HistoryResponse>('user/history');
 export {
+  getUserHistory,
   deleteUserAddresses,
   deleteUserPayments,
   getUserProfile,

@@ -1,10 +1,20 @@
 import {createResponseSchema} from 'scheme/main.ts';
-import {addressScheme, paymentScheme, userFullScheme} from 'scheme/profile.ts';
+import {
+  addressScheme,
+  orderHistoryScheme,
+  paymentScheme,
+  userFullScheme,
+} from 'scheme/profile.ts';
 import {z} from 'zod';
 
 const fullUserResponseScheme = createResponseSchema({
   user: userFullScheme,
 });
+
+const historyResponseScheme = createResponseSchema({
+  history: z.array(orderHistoryScheme),
+});
+
 
 const addAddressBodyScheme = z.object({
   addressLine: z.string(),
@@ -24,6 +34,8 @@ const addPaymentScheme = z.object({
 });
 
 type FullUserResponse = z.infer<typeof fullUserResponseScheme>;
+type HistoryResponse = z.infer<typeof historyResponseScheme>;
+type HistoryOrder = z.infer<typeof orderHistoryScheme>;
 type Address = z.infer<typeof addressScheme>;
 type Payment = z.infer<typeof paymentScheme>;
 type AddAddressBody = z.infer<typeof addAddressBodyScheme>;
@@ -36,8 +48,12 @@ export type {
   Address,
   FullUserResponse,
   Payment,
+  HistoryResponse,
+  HistoryOrder,
 };
 
 export {
+  historyResponseScheme,
+
   fullUserResponseScheme,
 }

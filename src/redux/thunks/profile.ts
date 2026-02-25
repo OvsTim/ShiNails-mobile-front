@@ -4,6 +4,7 @@ import {
   AddAddressBody,
   AddPaymentScheme,
   fullUserResponseScheme,
+  historyResponseScheme,
   specialistResponse,
 } from 'api/types';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
@@ -74,7 +75,21 @@ const deleteUserPaymentsRequest = createAsyncThunk(
   },
 );
 
+const getUserHistoryRequest = createAsyncThunk(
+  'profile/getUserHistory',
+  async (_, {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.getUserHistory();
+      return historyResponseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
+  getUserHistoryRequest,
   getUserProfileRequest,
   postUserAddressesRequest,
   postUserPaymentsRequest,

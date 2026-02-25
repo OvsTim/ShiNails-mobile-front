@@ -10,11 +10,7 @@ import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import storage, {APP_SETTINGS} from 'appRedux/storage';
-import {
-  authLogoutRequest,
-  authMeRequest,
-  getUserProfileRequest,
-} from 'appRedux/thunks';
+import {authLogoutRequest, getUserProfileRequest} from 'appRedux/thunks';
 import {Button, Text} from 'common/components';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
@@ -171,7 +167,9 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
           contentContainerStyle={styles.container}>
           {renderHeader()}
           {user && user.id ? renderUserCard() : null}
-          {renderMenuItem(<Time />, t('profile:visitHistory'))}
+          {renderMenuItem(<Time />, t('profile:visitHistory'), () =>
+            navigation.navigate('History'),
+          )}
           {renderMenuItem(<Card />, t('profile:paymentMethods'), () =>
             navigation.navigate('PaymentMethods'),
           )}
