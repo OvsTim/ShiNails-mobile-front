@@ -411,7 +411,9 @@ export default {
     readyTitle: 'Your gift card is ready',
     readySubtitle: "We've sent it to the specified email address",
     downloadPdf: 'Download PDF',
+    pdfSentToRecipient: 'PDF successfully sent to recipient email',
     share: 'Share',
+    shareMessage: 'Your personal gift card code from Shi Nail Spa : {{code}}',
     giftCard: 'Gift Card',
     giftCardId: 'Card ID',
     giftCardCode: 'Code',
@@ -420,6 +422,12 @@ export default {
     validityValue: '3 month',
     termsOfUse: 'Terms of Use',
     returnPolicy: 'Return Policy',
+    termsOfUseBody:
+      'Gift certificates are valid for 3 months from the date of purchase and can be used for any service or monetary value specified on the certificate.\n\nCertificates can be applied when booking or paying for services through the app or the call center.\n\nLost, stolen, or expired certificates cannot be replaced.',
+    returnPolicyModalTitle: 'Return & Refund Policy',
+    returnPolicyBody:
+      'Gift certificate sales are final and cannot be refunded or returned.\n\nIf a service is canceled by the provider, the certificate may be reissued or rescheduled.',
+    modalOk: 'OK',
     // Finish physical
     successTitle: 'Data sent successfully',
     successSubtitle: 'Our concierge will contact you to arrange delivery',

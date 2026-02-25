@@ -1,6 +1,5 @@
 import {FC, useEffect} from 'react';
 import {Text} from 'common/components';
-import {SystemBars} from 'react-native-edge-to-edge';
 import {GestureDetector, Gesture} from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
@@ -34,12 +33,12 @@ export const Toast: FC<ToastProps> = ({
   useEffect(() => {
     if (visible && type !== 'none') {
       translateY.value = withSpring(0);
-      SystemBars.setStyle('light');
+      // SystemBars.setStyle('light');
 
       if (type !== 'loading') {
         const timer = setTimeout(() => {
           translateY.value = withTiming(INITIAL_POSITION, {duration: 300});
-          SystemBars.setStyle('dark');
+          // SystemBars.setStyle('dark');
 
           onHide?.();
         }, 3000);
@@ -47,7 +46,7 @@ export const Toast: FC<ToastProps> = ({
       }
     } else {
       translateY.value = withTiming(INITIAL_POSITION, {duration: 300});
-      SystemBars.setStyle('dark');
+      // SystemBars.setStyle('dark');
     }
   }, [visible, type, translateY, onHide]);
 
@@ -89,7 +88,7 @@ export const Toast: FC<ToastProps> = ({
   return (
     <GestureDetector gesture={composedGesture}>
       <Animated.View style={[styles.container, styles[type], animatedStyle]}>
-        <Text font={'I16'} color={'contrast'}>
+        <Text font={'I12'} color={'contrast'}>
           {message}
         </Text>
       </Animated.View>
@@ -100,12 +99,13 @@ export const Toast: FC<ToastProps> = ({
 const styles = StyleSheet.create((theme, rt) => ({
   container: {
     alignItems: 'center',
+    borderRadius: 16,
     justifyContent: 'center',
-    left: 0,
-    padding: 16,
-    paddingTop: rt.insets.top + 16,
+    left: 16,
+    marginTop: rt.insets.top + 16,
+    padding: 12,
     position: 'absolute',
-    right: 0,
+    right: 16,
     zIndex: 9999,
   },
   error: {
@@ -115,6 +115,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     backgroundColor: theme.accent.default,
   },
   success: {
-    backgroundColor: theme.accent.green,
+    backgroundColor: theme.text.green,
   },
 }));

@@ -133,7 +133,25 @@ const purchaseGiftCardRequest = createAsyncThunk(
   },
 );
 
+const downloadGiftCardRequest = createAsyncThunk(
+  'profile/downloadGiftCard',
+  async (
+    id: number,
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Profile.downloadGiftCard(id);
+
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
+  downloadGiftCardRequest,
   deleteUserAddressesRequest,
   deleteUserPaymentsRequest,
   deleteUserProfileRequest,

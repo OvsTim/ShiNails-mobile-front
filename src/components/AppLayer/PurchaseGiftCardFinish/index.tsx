@@ -1,10 +1,22 @@
-import {FC} from 'react';
-import {View} from 'react-native';
+import {FC, useState} from 'react';
+import {
+  I18nManager,
+  Share,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
-import {Button, Text} from 'common/components';
+import {Button, DialogView, Text} from 'common/components';
+import {useToast} from 'context';
+import type {RootStackParamList} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import type {RootStackParamList} from 'navigation/paramList';
+import {useAppDispatch} from 'appRedux';
+import {downloadGiftCardRequest} from 'appRedux/thunks';
+import {unwrapResult} from '@reduxjs/toolkit';
+
+type InfoModal = 'terms' | 'policy' | null;
 
 type Route = RouteProp<RootStackParamList, 'PurchaseGiftCardFinish'>;
 
@@ -12,9 +24,12 @@ const PurchaseGiftCardFinish: FC = () => {
   const {t} = useTranslation(['purchaseGiftCard']);
   const navigation = useNavigation();
   const route = useRoute<Route>();
+  const dispatch = useAppDispatch();
   const variant = route.params?.variant ?? 'digital';
   const giftCardId = route.params?.giftCardId;
   const giftCardCode = route.params?.giftCardCode;
+  const [infoModal, setInfoModal] = useState<InfoModal>(null);
+  const {showToast} = useToast();
 
   const isDigital = variant === 'digital';
 
@@ -23,11 +38,27 @@ const PurchaseGiftCardFinish: FC = () => {
   };
 
   const onDownloadPdf = () => {
-    // TODO: trigger PDF download when implemented
+    dispatch(downloadGiftCardRequest(giftCardId))
+      .then(unwrapResult)
+      .then(_=>{
+        showToast(t('purchaseGiftCard:pdfSentToRecipient'), 'success');
+        navigation.navigate('TabStack', {screen: 'Main'});
+      })
   };
 
-  const onShare = () => {
-    // TODO: share when implemented
+  const onShare = async () => {
+    const message = t('purchaseGiftCard:shareMessage', {
+      code: giftCardCode ?? '',
+    });
+    try {
+      await Share.share({
+        message,
+        title: t('purchaseGiftCard:giftCard'),
+      });
+    } catch (e) {
+      console.log('error', e);
+      // User cancelled or share failed
+    }
   };
 
   if (isDigital) {
@@ -74,13 +105,57 @@ const PurchaseGiftCardFinish: FC = () => {
               {t('purchaseGiftCard:validityValue')}
             </Text>
           </View>
-          <Text font={'I14'} color={'green'} style={styles.link}>
-            {t('purchaseGiftCard:termsOfUse')}
-          </Text>
-          <Text font={'I14'} color={'green'} style={styles.link}>
-            {t('purchaseGiftCard:returnPolicy')}
-          </Text>
+          <TouchableOpacity
+            onPress={() => setInfoModal('terms')}
+            activeOpacity={0.7}>
+            <Text font={'I14'} color={'green'} style={styles.link}>
+              {t('purchaseGiftCard:termsOfUse')}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setInfoModal('policy')}
+            activeOpacity={0.7}>
+            <Text font={'I14'} color={'green'} style={styles.link}>
+              {t('purchaseGiftCard:returnPolicy')}
+            </Text>
+          </TouchableOpacity>
         </View>
+        <DialogView
+          isVisible={infoModal !== null}
+          modalStyle={styles.modalWrapper}
+          onBackButtonPress={() => setInfoModal(null)}
+          onBackdropPress={() => setInfoModal(null)}
+          onSwipeComplete={() => setInfoModal(null)}
+          onModalHide={() => setInfoModal(null)}>
+          <View style={styles.modalCard}>
+            <Text font={'I20'} color={'green'} style={styles.modalTitle}>
+              {infoModal === 'terms'
+                ? t('purchaseGiftCard:termsOfUse')
+                : t('purchaseGiftCard:returnPolicyModalTitle')}
+            </Text>
+            <ScrollView
+              style={styles.modalScroll}
+              contentContainerStyle={styles.modalScrollContent}
+              showsVerticalScrollIndicator={false}>
+              <Text
+                font={'I12'}
+                color={'black'}
+                style={[
+                  styles.modalBody,
+                  {textAlign: I18nManager.isRTL ? 'right' : 'left'},
+                ]}>
+                {infoModal === 'terms'
+                  ? t('purchaseGiftCard:termsOfUseBody')
+                  : t('purchaseGiftCard:returnPolicyBody')}
+              </Text>
+            </ScrollView>
+            <Button
+              text={t('purchaseGiftCard:modalOk')}
+              onPress={() => setInfoModal(null)}
+              style={styles.modalButton}
+            />
+          </View>
+        </DialogView>
       </View>
     );
   }
@@ -135,6 +210,34 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   link: {
     marginTop: 4,
+  },
+  modalBody: {
+    lineHeight: 16.8,
+  },
+  modalButton: {
+    alignSelf: 'stretch',
+  },
+  modalCard: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    gap: 16,
+    maxWidth: 328,
+    padding: 16,
+    width: rt.screen.width - 32,
+  },
+  modalScroll: {
+    maxHeight: 240,
+    width: '100%',
+  },
+  modalScrollContent: {
+    paddingBottom: 8,
+  },
+  modalTitle: {
+    textAlign: 'center',
+  },
+  modalWrapper: {
+    paddingHorizontal: 16,
   },
   primaryButton: {
     alignSelf: 'stretch',
