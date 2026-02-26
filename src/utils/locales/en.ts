@@ -343,6 +343,13 @@ export default {
     totalTime: 'Total time',
     giftCertificate: 'Gift Certificate',
     enterGiftCodePh: 'Enter gift certificate code',
+    applyGiftCode: 'Apply',
+    removeGiftCard: 'Remove card',
+    useAnotherCard: 'Use another card',
+    giftCardApplied: 'Gift card applied',
+    giftCardDiscount: 'Gift card',
+    total: 'Total',
+    invalidGiftCardCode: 'Invalid gift card code',
     visitNotes: 'Visit Notes',
     visitNotesPh:
       'Leave a note if you have any preferences or special requests',

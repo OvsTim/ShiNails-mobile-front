@@ -43,21 +43,29 @@ const ConfirmOrder = () => {
     return (
       <View style={styles.card}>
         <Text font={'I14Semibold'}>{t('confirmOrder:selectedServices')}</Text>
-        {controller.selectedServices?.map(service => (
-          <View key={service.id} style={styles.serviceRow}>
-            <Text
-              font={'I14'}
-              numberOfLines={1}
-              ellipsizeMode={'tail'}
-              style={styles.serviceText}
-              color={'primary'}>
-              {service.name}
-            </Text>
-            <Text font={'I14'}>
-              {t('confirmOrder:sar') + ' ' + service.price}
-            </Text>
-          </View>
-        ))}
+        {controller.selectedServices?.map(service => {
+          const effectivePrice = controller.getEffectivePriceForService(
+            service.id,
+            service.price,
+          );
+          return (
+            <View key={service.id} style={styles.serviceRow}>
+              <Text
+                font={'I14'}
+                numberOfLines={1}
+                ellipsizeMode={'tail'}
+                style={styles.serviceText}
+                color={'primary'}>
+                {service.name}
+              </Text>
+              <Text font={'I14'}>
+                {effectivePrice === 0
+                  ? '0'
+                  : t('confirmOrder:sar') + ' ' + effectivePrice}
+              </Text>
+            </View>
+          );
+        })}
         {!controller.isEdit ? (
           <>
             <TouchableOpacity
@@ -111,6 +119,7 @@ const ConfirmOrder = () => {
   };
 
   const renderTotalAmount = () => {
+    const hasDiscount = controller.giftDiscount > 0;
     return (
       <View style={styles.card}>
         <Text font={'I14Semibold'}>{t('confirmOrder:totalAmount')}</Text>
@@ -122,16 +131,26 @@ const ConfirmOrder = () => {
           </Text>
           <Text font={'I14'}>
             {controller.selectedServices
-              ? t('confirmOrder:sar') +
-                ' ' +
-                controller.selectedServices
-                  .map(it => parseInt(it.price, 10))
-                  .reduce((accumulator, currentValue) => {
-                    return accumulator + currentValue;
-                  }, 0)
+              ? t('confirmOrder:sar') + ' ' + controller.subtotal
               : ''}
           </Text>
         </View>
+        {hasDiscount ? (
+          <>
+            <View style={styles.serviceRow}>
+              <Text font={'I14'}>{t('confirmOrder:giftCardDiscount')}</Text>
+              <Text font={'I14'}>
+                {'-' + t('confirmOrder:sar') + ' ' + controller.giftDiscount}
+              </Text>
+            </View>
+            <View style={styles.serviceRow}>
+              <Text font={'I14Semibold'}>{t('confirmOrder:total')}</Text>
+              <Text font={'I14Semibold'}>
+                {t('confirmOrder:sar') + ' ' + controller.effectiveTotal}
+              </Text>
+            </View>
+          </>
+        ) : null}
         <View style={styles.serviceRow}>
           <Text font={'I14'}>{t('confirmOrder:totalTime')}</Text>
           <Text font={'I14'}>
@@ -158,17 +177,53 @@ const ConfirmOrder = () => {
   };
 
   const renderGiftCertificate = () => {
+    if (controller.isEdit) return null;
+    const card = controller.appliedGiftCard;
     return (
       <View style={styles.cardGreen}>
         <Text font={'I14'} color={'white'}>
           {t('confirmOrder:giftCertificate')}
         </Text>
-        <TextInput
-          value={controller.giftCode}
-          onChangeText={controller.setGiftCode}
-          type={'textBrown'}
-          placeholder={t('confirmOrder:enterGiftCodePh')}
-        />
+        {card ? (
+          <>
+            <Text font={'I14'} color={'white'}>
+              {t('confirmOrder:giftCardApplied')}
+              {card.code.length >= 4
+                ? ' •••' + card.code.slice(-4)
+                : ''}
+            </Text>
+            <Button
+              text={t('confirmOrder:removeGiftCard')}
+              onPress={controller.onRemoveGiftCard}
+              variant={'white'}
+              style={styles.giftCardButton}
+            />
+          </>
+        ) : (
+          <>
+            <TextInput
+              value={controller.giftCode}
+              onChangeText={controller.setGiftCode}
+              type={'textBrown'}
+              placeholder={t('confirmOrder:enterGiftCodePh')}
+            />
+            {controller.giftCardError ? (
+              <Text font={'I12'} style={styles.giftCardError} color={'primary'}>
+                {controller.giftCardError === 'INVALID_GIFT_CARD_CODE'
+                  ? t('confirmOrder:invalidGiftCardCode')
+                  : controller.giftCardError}
+              </Text>
+            ) : null}
+            <Button
+              disabled={!controller.giftCode.trim()}
+              loading={controller.verifyLoading}
+              text={t('confirmOrder:applyGiftCode')}
+              onPress={controller.onVerifyGiftCode}
+              variant={'white'}
+              style={styles.giftCardButton}
+            />
+          </>
+        )}
       </View>
     );
   };
@@ -282,6 +337,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderRadius: 8,
     height: 4,
     width: 4,
+  },
+  giftCardButton: {
+    marginTop: 8,
+  },
+  giftCardError: {
+    marginTop: 4,
   },
   notesContainer: {
     backgroundColor: theme.background.bg,

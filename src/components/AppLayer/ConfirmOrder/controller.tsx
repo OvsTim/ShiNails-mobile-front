@@ -1,11 +1,13 @@
-import {useState} from 'react';
+import {useMemo, useState} from 'react';
 import {CommonActions, StackActions, useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {unwrapResult} from '@reduxjs/toolkit';
+import type {GiftCard} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
   postBookingConfirmRequest,
   postBookingEditRequest,
+  postVerifyGiftCardRequest,
 } from 'appRedux/thunks';
 import dayjs from 'dayjs';
 import {AppError} from 'utils/handler.tsx';
@@ -37,6 +39,9 @@ const useConfirmOrderController = () => {
   const [giftCode, setGiftCode] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [appliedGiftCard, setAppliedGiftCard] = useState<GiftCard | null>(null);
+  const [verifyLoading, setVerifyLoading] = useState(false);
+  const [giftCardError, setGiftCardError] = useState<string | null>(null);
 
   const getCategoryIdFromServices = (): number => {
     if (!selectedServices?.length) return categories[0]?.id ?? 1;
@@ -90,6 +95,67 @@ const useConfirmOrderController = () => {
       navigation.navigate('AllServices', {categoryId});
       navigation.navigate('AllMasters');
     }
+  };
+
+  const subtotal = useMemo(() => {
+    if (!selectedServices?.length) return 0;
+    return selectedServices.reduce(
+      (sum, it) => sum + parseInt(it.price, 10),
+      0,
+    );
+  }, [selectedServices]);
+
+  const giftDiscount = useMemo(() => {
+    if (!appliedGiftCard || !selectedServices?.length) return 0;
+    if (appliedGiftCard.valueType === 'amount') {
+      const balance = appliedGiftCard.balance
+        ? parseFloat(appliedGiftCard.balance)
+        : 0;
+      if (Number.isNaN(balance) || balance <= 0) return 0;
+      return Math.min(balance, subtotal);
+    }
+    if (appliedGiftCard.valueType === 'service' && appliedGiftCard.serviceId != null) {
+      const match = selectedServices.find(
+        s => s.id === appliedGiftCard.serviceId,
+      );
+      return match ? parseInt(match.price, 10) : 0;
+    }
+    return 0;
+  }, [appliedGiftCard, selectedServices, subtotal]);
+
+  const effectiveTotal = subtotal - giftDiscount;
+
+  const getEffectivePriceForService = (serviceId: number, originalPrice: string): number => {
+    if (!appliedGiftCard?.valueType || appliedGiftCard.valueType !== 'service') {
+      return parseInt(originalPrice, 10);
+    }
+    if (appliedGiftCard.serviceId === serviceId) return 0;
+    return parseInt(originalPrice, 10);
+  };
+
+  const onVerifyGiftCode = () => {
+    const code = giftCode.trim();
+    if (!code) return;
+    setGiftCardError(null);
+    setVerifyLoading(true);
+    dispatch(postVerifyGiftCardRequest(code))
+      .then(result => {
+        if (postVerifyGiftCardRequest.fulfilled.match(result)) {
+          const payload = result.payload as { card: GiftCard };
+          setAppliedGiftCard(payload.card);
+          setGiftCardError(null);
+        } else if (postVerifyGiftCardRequest.rejected.match(result)) {
+          const err = result.payload as AppError;
+          setGiftCardError(err?.message ?? 'INVALID_GIFT_CARD_CODE');
+          setAppliedGiftCard(null);
+        }
+      })
+      .finally(() => setVerifyLoading(false));
+  };
+
+  const onRemoveGiftCard = () => {
+    setAppliedGiftCard(null);
+    setGiftCardError(null);
   };
 
   const onContinuePressed = () => {
@@ -208,20 +274,29 @@ const useConfirmOrderController = () => {
 
   return {
     activeIndex,
+    appliedGiftCard,
     appointmentDate,
     commentary,
+    effectiveTotal,
+    giftCardError,
     giftCode,
+    getEffectivePriceForService,
+    giftDiscount,
     isEdit,
     loading,
     onContinuePressed,
+    onRemoveGiftCard,
     onSelectAnotherMaster,
     onSelectServices,
+    onVerifyGiftCode,
     selectedServices,
     selectedSpecialist,
     setActiveIndex,
     setCommentary,
     setGiftCode,
     setLoading,
+    subtotal,
+    verifyLoading,
   };
 };
 
