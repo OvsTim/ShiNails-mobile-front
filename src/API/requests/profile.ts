@@ -42,20 +42,24 @@ const purchaseGiftCard = (data: {
     data,
   );
 
-const downloadGiftCard = (
-  id: number) =>
-  axiosApiInstance.get(
-    `gift-cards/download/${id}`,
-  );
+const downloadGiftCard = (id: number) =>
+  axiosApiInstance.get(`gift-cards/download/${id}`);
+
+const getGiftCards = () => axiosApiInstance.get(`gift-cards/my`);
+
+const postVerifyGiftCard = (code: string) =>
+  axiosApiInstance.post(`gift-cards/verify`,{code});
 
 export {
   deleteUserAddresses,
   deleteUserPayments,
   deleteUserProfile,
+  downloadGiftCard,
+  getGiftCards,
   getUserHistory,
   getUserProfile,
   postUserAddresses,
   postUserPayments,
+  postVerifyGiftCard,
   purchaseGiftCard,
-  downloadGiftCard,
 };

@@ -49,4 +49,17 @@ const orderHistoryScheme = z.object({
   totalPrice: z.string(),
 });
 
-export {addressScheme, orderHistoryScheme, paymentScheme, userFullScheme};
+const giftCardScheme = z.object({
+  balance: z.string().optional(),
+  code: z.string(),
+  expiresAt: z.string(),
+  serviceId: z.number().optional().nullable(),
+  serviceName: z.string().optional().nullable(),
+  valueType: z.enum([
+    'service',
+    'amount',
+  ]),
+
+});
+
+export {addressScheme, orderHistoryScheme, paymentScheme, userFullScheme,giftCardScheme};

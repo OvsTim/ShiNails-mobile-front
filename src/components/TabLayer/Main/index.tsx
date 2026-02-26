@@ -2,7 +2,6 @@ import {FC, useRef} from 'react';
 import {
   FlatList,
   I18nManager,
-  Image,
   ImageBackground,
   RefreshControl,
   ScrollView,
@@ -17,6 +16,7 @@ import {Text, Button} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
+import {SvgUri} from 'react-native-svg';
 import {StyleSheet} from 'react-native-unistyles';
 import useMainController from 'TabLayer/Main/controller.ts';
 import MasterCard from 'TabLayer/Main/MasterCard.tsx';
@@ -103,10 +103,10 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
             <ImageBackground
               style={styles.categoryImage}
               source={images.category_card}>
-              <Image
-                style={styles.categoryIcon}
-                source={{uri: getImagePath(it.imageUrl)}}
-              />
+              {/*<Image*/}
+              {/*  style={styles.categoryIcon}*/}
+              {/*  source={{uri: getImagePath(it.imageUrl)}}*/}
+              {/*/>*/}
               <View style={styles.categoryRow}>
                 <Text style={styles.categoryTitle} font={'I20'}>
                   {it.name}
@@ -115,6 +115,12 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
                   {t('main:viewServices')}
                 </Text>
               </View>
+              <SvgUri
+                style={styles.categoryIcon}
+                width={56}
+                height={56}
+                uri={getImagePath(it.imageUrl)}
+              />
             </ImageBackground>
           </TouchableOpacity>
         ))}
@@ -191,8 +197,13 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
             })
           }
           activeOpacity={0.9}>
-          <ImageBackground style={styles.cardImage} source={images.vipBackground}>
-            <BlurView blurType={'light'} blurAmount={30} style={styles.cardBlur}>
+          <ImageBackground
+            style={styles.cardImage}
+            source={images.vipBackground}>
+            <BlurView
+              blurType={'light'}
+              blurAmount={30}
+              style={styles.cardBlur}>
               <Text style={styles.cardTitle} font={'I20'}>
                 {t('main:onlineCard')}
               </Text>
@@ -218,7 +229,10 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
           <ImageBackground
             style={styles.cardImage}
             source={images.giftBackground}>
-            <BlurView blurType={'light'} blurAmount={30} style={styles.cardBlur}>
+            <BlurView
+              blurType={'light'}
+              blurAmount={30}
+              style={styles.cardBlur}>
               <Text style={styles.cardTitle} font={'I20'}>
                 {t('main:vipCard')}
               </Text>
@@ -266,8 +280,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   cardTitle: {color: theme.text.green},
   categoryIcon: {
-    height: 56,
-    width: 56,
+    left: 10,
+    position: 'absolute',
+    top: 18,
   },
   categoryImage: {
     alignSelf: 'center',

@@ -53,6 +53,7 @@ export type RootStackParamList = RootStackScreenParams & {
     giftCardId?: number;
     giftCardCode?: string;
   };
+  UserGiftCards: undefined;
 };
 
 /**
@@ -75,4 +76,5 @@ export type RootStackScreenParams = {
     giftCardId?: number;
     giftCardCode?: string;
   };
+  UserGiftCards: undefined;
 };

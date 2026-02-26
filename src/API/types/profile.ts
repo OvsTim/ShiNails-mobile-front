@@ -1,6 +1,7 @@
 import {createResponseSchema} from 'scheme/main.ts';
 import {
   addressScheme,
+  giftCardScheme,
   orderHistoryScheme,
   paymentScheme,
   userFullScheme,
@@ -14,6 +15,13 @@ const fullUserResponseScheme = createResponseSchema({
 const historyResponseScheme = createResponseSchema({
   history: z.array(orderHistoryScheme),
 });
+const giftCardsResponseScheme = createResponseSchema({
+  cards: z.array(giftCardScheme),
+});
+const giftCardResponseScheme = createResponseSchema({
+  card: giftCardScheme,
+});
+
 
 
 const addAddressBodyScheme = z.object({
@@ -38,6 +46,7 @@ type HistoryResponse = z.infer<typeof historyResponseScheme>;
 type HistoryOrder = z.infer<typeof orderHistoryScheme>;
 type Address = z.infer<typeof addressScheme>;
 type Payment = z.infer<typeof paymentScheme>;
+type GiftCard = z.infer<typeof giftCardScheme>;
 type AddAddressBody = z.infer<typeof addAddressBodyScheme>;
 type AddPaymentScheme = z.infer<typeof addPaymentScheme>;
 
@@ -50,10 +59,12 @@ export type {
   Payment,
   HistoryResponse,
   HistoryOrder,
+  GiftCard,
 };
 
 export {
+  giftCardResponseScheme,
   historyResponseScheme,
-
+  giftCardsResponseScheme,
   fullUserResponseScheme,
 }

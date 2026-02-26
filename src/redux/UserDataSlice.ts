@@ -4,6 +4,7 @@ import {
   AuthRegisterVerifyCodeResponse,
   Category,
   CurrentOrder,
+  GiftCard,
   HistoryOrder,
   MasterFull,
   Payment,
@@ -29,6 +30,7 @@ import {
   authVerifyRequest,
   fetchPostsList,
   getCategoriesRequest,
+  getGiftCardsRequest,
   getMainDashboardRequest,
   getServiceByCategoryIdRequest,
   getServiceDetailRequest,
@@ -79,6 +81,7 @@ interface dataState {
   orderHistory?: HistoryOrder[];
   /** Set when user selects a service from AllServices in selectForGiftCard mode; consumed by PurchaseGiftCard then cleared. */
   selectedServiceForGiftCard?: Service | null;
+  giftCards?: GiftCard[];
 }
 
 const initialState = {
@@ -246,6 +249,10 @@ const dataSlice = createSlice({
     builder.addCase(getUserHistoryRequest.fulfilled, (state, action) => {
       if (!state.orderHistory) state.orderHistory = [];
       state.orderHistory = action.payload.history;
+    });
+    builder.addCase(getGiftCardsRequest.fulfilled, (state, action) => {
+      if (!state.giftCards) state.giftCards = [];
+      state.giftCards = action.payload.cards;
     });
     builder.addCase(reset.fulfilled, () => initialStateLogout);
   },

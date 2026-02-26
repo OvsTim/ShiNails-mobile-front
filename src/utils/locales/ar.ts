@@ -212,6 +212,14 @@ export default {
     deleteAccountYes: 'نعم',
     deleteAccountNo: 'لا',
   },
+  userGiftCards: {
+    title: 'بطاقات هدايا',
+    myCards: 'بطاقاتي',
+    purchaseGiftCard: 'شراء بطاقة هدية',
+    untilDate: 'حتى {{date}}',
+    codeCopied: 'تم نسخ الرمز',
+    empty: 'ليس لديك بطاقات هدايا',
+  },
   notifications: {
     title: 'الإشعارات',
     orderUpdates: 'تحديثات الطلب',

@@ -4,6 +4,8 @@ import {
   AddAddressBody,
   AddPaymentScheme,
   fullUserResponseScheme,
+  giftCardResponseScheme,
+  giftCardsResponseScheme,
   historyResponseScheme,
 } from 'api/types';
 
@@ -135,10 +137,7 @@ const purchaseGiftCardRequest = createAsyncThunk(
 
 const downloadGiftCardRequest = createAsyncThunk(
   'profile/downloadGiftCard',
-  async (
-    id: number,
-    {rejectWithValue},
-  ) => {
+  async (id: number, {rejectWithValue}) => {
     try {
       const response = await API.Profile.downloadGiftCard(id);
 
@@ -150,14 +149,44 @@ const downloadGiftCardRequest = createAsyncThunk(
   },
 );
 
+const getGiftCardsRequest = createAsyncThunk(
+  'profile/getGiftCards',
+  async (_, {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.getGiftCards();
+
+      return giftCardsResponseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const postVerifyGiftCardRequest = createAsyncThunk(
+  'profile/postVerifyGiftCard',
+  async (code: string, {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.postVerifyGiftCard(code);
+
+      return giftCardResponseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
-  downloadGiftCardRequest,
   deleteUserAddressesRequest,
   deleteUserPaymentsRequest,
   deleteUserProfileRequest,
+  downloadGiftCardRequest,
+  getGiftCardsRequest,
   getUserHistoryRequest,
   getUserProfileRequest,
   postUserAddressesRequest,
   postUserPaymentsRequest,
-  purchaseGiftCardRequest
+  postVerifyGiftCardRequest,
+  purchaseGiftCardRequest,
 };

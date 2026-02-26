@@ -195,6 +195,14 @@ export default {
     deleteAccountYes: 'Yes',
     deleteAccountNo: 'No',
   },
+  userGiftCards: {
+    title: 'Gift cards',
+    myCards: 'My Cards',
+    purchaseGiftCard: 'Purchase a Gift Card',
+    untilDate: 'until {{date}}',
+    codeCopied: 'Code copied',
+    empty: 'You have no gift cards',
+  },
   notifications: {
     title: 'Notifications',
     orderUpdates: 'Order updates',
