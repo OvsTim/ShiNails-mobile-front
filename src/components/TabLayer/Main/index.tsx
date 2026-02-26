@@ -153,15 +153,15 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         }
         ref={scrollRef}
         contentContainerStyle={styles.container}>
-        <TouchableOpacity>
-          <Notifications
-            style={
-              I18nManager.isRTL
-                ? styles.notificationTouchableRotate
-                : styles.notificationTouchable
-            }
-          />
-        </TouchableOpacity>
+        {/*<TouchableOpacity>*/}
+        {/*  <Notifications*/}
+        {/*    style={*/}
+        {/*      I18nManager.isRTL*/}
+        {/*        ? styles.notificationTouchableRotate*/}
+        {/*        : styles.notificationTouchable*/}
+        {/*    }*/}
+        {/*  />*/}
+        {/*</TouchableOpacity>*/}
         <View style={styles.header}>
           <Text style={styles.welcome} font={'I14'}>
             {t('main:welcome') + ', ' + (controller.user?.name || '') + '!'}

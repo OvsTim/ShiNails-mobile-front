@@ -1,11 +1,13 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {CommonActions, useFocusEffect, useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {Service, Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {setEditSelectedSpecialist} from 'appRedux/UserDataSlice.ts';
 import {
+  getMainDashboardRequest,
   getServiceByCategoryIdRequest,
+  postBookingCancelRequest,
   postBookingSpecialistsRequest,
 } from 'appRedux/thunks';
 
@@ -20,9 +22,11 @@ const useEditServiceController = () => {
     state => state.data.editSelectedSpecialist,
   );
   const fullServices = useAppSelector(state => state.data.fullServices);
+  const currentOrder = useAppSelector(state => state.data.currentOrder);
   const [initialSortedServices, setInitialSortedServices] = useState<Service[]>(
     [],
   );
+  const [priceWarningModalVisible, setPriceWarningModalVisible] = useState(false);
   const [specialistsForCurrentServices, setSpecialistsForCurrentServices] =
     useState<Specialist[] | null>(null);
   const hasInitialSortApplied = useRef(false);
@@ -71,9 +75,49 @@ const useEditServiceController = () => {
     [editService],
   );
 
+  const initialOrderTotal = useMemo(() => {
+    if (!currentOrder?.services?.length) return 0;
+    return currentOrder.services.reduce(
+      (sum, s) => sum + parseInt(s.price, 10),
+      0,
+    );
+  }, [currentOrder]);
+
+  const editSubtotal = useMemo(() => {
+    if (!editService?.length) return 0;
+    return editService.reduce(
+      (sum, it) => sum + parseInt(it.price, 10),
+      0,
+    );
+  }, [editService]);
+
   const onContinuePressed = useCallback(() => {
+    if (currentOrder && initialOrderTotal > editSubtotal) {
+      setPriceWarningModalVisible(true);
+      return;
+    }
     navigation.navigate('SelectLocation');
-  }, [navigation]);
+  }, [currentOrder, initialOrderTotal, editSubtotal, navigation]);
+
+  const onDismissPriceWarning = useCallback(() => {
+    setPriceWarningModalVisible(false);
+  }, []);
+
+  const onCancelOrderFromWarning = useCallback(() => {
+    if (!currentOrder) return;
+    setPriceWarningModalVisible(false);
+    dispatch(postBookingCancelRequest(currentOrder.id))
+      .then(unwrapResult)
+      .then(() => dispatch(getMainDashboardRequest()))
+      .then(() => {
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [{name: 'TabStack'}],
+          }),
+        );
+      });
+  }, [currentOrder, dispatch, navigation]);
 
   const isContinueVisible = useMemo(
     () =>
@@ -116,7 +160,10 @@ const useEditServiceController = () => {
     editSelectedSpecialist,
     editService,
     isContinueVisible,
+    onCancelOrderFromWarning,
     onContinuePressed,
+    onDismissPriceWarning,
+    priceWarningModalVisible,
     fullServices: hasInitialSortApplied.current
       ? initialSortedServices
       : fullServices || [],

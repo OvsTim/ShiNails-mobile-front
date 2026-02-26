@@ -181,12 +181,12 @@ const VisitCard = ({order}: Props) => {
             onPress={() => setSupportVisible(false)}
             text={t('main:iGotIt')}
           />
-          <Button
-            onPress={onSupportPressed}
-            style={styles.btns}
-            variant={'outline'}
-            text={t('main:writeSupport')}
-          />
+          {/*<Button*/}
+          {/*  onPress={onSupportPressed}*/}
+          {/*  style={styles.btns}*/}
+          {/*  variant={'outline'}*/}
+          {/*  text={t('main:writeSupport')}*/}
+          {/*/>*/}
         </View>
       </DialogView>
     </View>

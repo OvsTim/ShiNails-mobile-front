@@ -51,14 +51,14 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
       storage.set(APP_SETTINGS.lang, 'ar');
       if (!I18nManager.isRTL) {
         I18nManager.forceRTL(true);
-        setTimeout(restartApp, 200);
+        setTimeout(restartApp, 0);
       }
     } else {
       i18n.changeLanguage('en');
       storage.set(APP_SETTINGS.lang, 'en');
       if (I18nManager.isRTL) {
         I18nManager.forceRTL(false);
-        setTimeout(restartApp, 200);
+        setTimeout(restartApp, 0);
       }
     }
   };
@@ -185,17 +185,17 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
           {renderMenuItem(<Time />, t('profile:visitHistory'), () =>
             navigation.navigate('History'),
           )}
-          {renderMenuItem(<Card />, t('profile:paymentMethods'), () =>
-            navigation.navigate('PaymentMethods'),
-          )}
+          {/*{renderMenuItem(<Card />, t('profile:paymentMethods'), () =>*/}
+          {/*  navigation.navigate('PaymentMethods'),*/}
+          {/*)}*/}
           {renderMenuItem(<Location />, t('profile:yourAddress'), () =>
             navigation.navigate('Addresses'),
           )}
-          {renderMenuItem(
-            <NotificationIcon />,
-            t('profile:notifications'),
-            () => navigation.navigate('Notifications'),
-          )}
+          {/*{renderMenuItem(*/}
+          {/*  <NotificationIcon />,*/}
+          {/*  t('profile:notifications'),*/}
+          {/*  () => navigation.navigate('Notifications'),*/}
+          {/*)}*/}
           {renderMenuItem(<Time />, t('profile:giftCards'), () =>
             navigation.navigate('UserGiftCards'),
           )}

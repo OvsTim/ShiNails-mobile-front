@@ -172,6 +172,7 @@ export default {
     supportTitle: 'Have a question or a special request?',
     supportSubtitle:
       'Feel free to message us - every request is met with care and attention',
+    comingSoon: 'Coming soon',
   },
   profile: {
     welcome: 'Welcome',
@@ -361,6 +362,11 @@ export default {
     payNow: 'Pay Now',
     hours: 'hours',
     minutes: 'minutes',
+    priceWarningTitle: 'Warning',
+    priceWarningCaption:
+      'Your current services price is smaller than was in original order. Please change selected service or cancel your order',
+    priceWarningGotIt: 'I got it',
+    priceWarningCancelOrder: 'Cancel order',
   },
   masterDetail: {
     age: 'Age',

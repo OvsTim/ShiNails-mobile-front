@@ -189,6 +189,7 @@ export default {
       'بياناتك الشخصية، زياراتك، طرق الدفع، والإعدادات — كلها في مكان واحد',
     supportTitle: 'هل لديك سؤال أو طلب خاص؟',
     supportSubtitle: 'لا تترددي في مراسلتنا — كل طلب يُقابل بعناية واهتمام',
+    comingSoon: 'قريباً',
   },
   profile: {
     welcome: 'مرحبًا',
@@ -377,6 +378,11 @@ export default {
     payNow: 'ادفع الآن',
     hours: 'ساعات',
     minutes: 'دقائق',
+    priceWarningTitle: 'تحذير',
+    priceWarningCaption:
+      'سعر خدماتك الحالية أقل من الطلب الأصلي. يرجى تغيير الخدمة المختارة أو إلغاء طلبك',
+    priceWarningGotIt: 'فهمت',
+    priceWarningCancelOrder: 'إلغاء الطلب',
   },
   masterDetail: {
     age: 'العمر',
