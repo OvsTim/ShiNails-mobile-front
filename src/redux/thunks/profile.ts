@@ -7,6 +7,8 @@ import {
   giftCardResponseScheme,
   giftCardsResponseScheme,
   historyResponseScheme,
+  ticketResponseScheme,
+  ticketResponseSchemem,
 } from 'api/types';
 
 // Used only for getUserHistoryRequest
@@ -177,6 +179,48 @@ const postVerifyGiftCardRequest = createAsyncThunk(
   },
 );
 
+const getTicketsRequest = createAsyncThunk(
+  'profile/getTickets',
+  async (_, {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.getTickets();
+
+      return ticketResponseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const createTicketRequest = createAsyncThunk(
+  'profile/createTicket',
+  async (data:{message:string,images:string[]}, {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.createTicket(data.message,data.images);
+
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const deleteTicketRequest = createAsyncThunk(
+  'profile/deleteTicket',
+  async (id:number, {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.deleteTicket(id);
+
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
   deleteUserAddressesRequest,
   deleteUserPaymentsRequest,
@@ -189,4 +233,7 @@ export {
   postUserPaymentsRequest,
   postVerifyGiftCardRequest,
   purchaseGiftCardRequest,
+  createTicketRequest,
+  deleteTicketRequest,
+  getTicketsRequest,
 };

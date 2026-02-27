@@ -10,6 +10,7 @@ import AllMasters from 'AppLayer/AllMasters';
 import AllServices from 'AppLayer/AllServices';
 import ApiDemo from 'AppLayer/ApiDemo';
 import ConfirmOrder from 'AppLayer/ConfirmOrder';
+import CreateTicket from 'AppLayer/CreateTicket';
 import EditVisit from 'AppLayer/EditVisit';
 import LeaveFeedback from 'AppLayer/LeaveFeedback';
 import AddAddress from 'AppLayer/AddAddress';
@@ -197,6 +198,12 @@ const RootStack = createStackNavigator({
           screen: EditVisit,
           options: ({route}) => ({
             title: i18n.t('main:editVisit'),
+          }),
+        },
+        CreateTicket: {
+          screen: CreateTicket,
+          options: () => ({
+            title: i18n.t('support:needAssistance'),
           }),
         },
         YourAccount: {

@@ -159,6 +159,28 @@ export default {
     subtitle: 'We’re selecting the perfect care experience  just for you',
     continue: 'View recommendations',
   },
+  support: {
+    needAssistance: 'Need Assistance?',
+    supportSubtitle:
+      "Have a question or special request? Write to us — we'll take care of it.",
+    newRequest: 'New request',
+    returnToMyAccount: 'Return to My Account',
+    yourRequest: 'Your request',
+    sendingRequest: 'Sending your request…',
+    requestReceived:
+      'Your request has been received. A member of our team will contact you shortly',
+    requestResolvedCanDelete:
+      'Your request has been successfully resolved. You can delete it',
+    contacts: 'Contacts',
+    describeQuestion: 'Describe your question or situation',
+    describeSubtitle: 'Our team will assist you as quickly as possible',
+    attachPhoto: 'Attach Photo',
+    attachPhotoSubtitle:
+      'You may attach images if they help us better understand your request',
+    send: 'Send',
+    deleteConfirmTitle: 'Delete this request?',
+    deleteConfirmSubtitle: 'This request will be permanently deleted',
+  },
   tabHints: {
     mainTitle: 'This is where your personal self-care ritual begins',
     mainSubtitle:

@@ -48,7 +48,14 @@ const downloadGiftCard = (id: number) =>
 const getGiftCards = () => axiosApiInstance.get(`gift-cards/my`);
 
 const postVerifyGiftCard = (code: string) =>
-  axiosApiInstance.post(`gift-cards/verify`,{code});
+  axiosApiInstance.post(`gift-cards/verify`, {code});
+
+const createTicket = (message: string, images: string[]) =>
+  axiosApiInstance.post(`support/create`, {images, message});
+
+const deleteTicket = (id: number) => axiosApiInstance.delete(`support/${id}`);
+
+const getTickets = () => axiosApiInstance.get('support/my');
 
 export {
   deleteUserAddresses,
@@ -62,4 +69,7 @@ export {
   postUserPayments,
   postVerifyGiftCard,
   purchaseGiftCard,
+  createTicket,
+  deleteTicket,
+  getTickets,
 };

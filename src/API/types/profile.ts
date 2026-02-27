@@ -4,6 +4,7 @@ import {
   giftCardScheme,
   orderHistoryScheme,
   paymentScheme,
+  ticketScheme,
   userFullScheme,
 } from 'scheme/profile.ts';
 import {z} from 'zod';
@@ -41,12 +42,17 @@ const addPaymentScheme = z.object({
   type: z.string(),
 });
 
+const ticketResponseScheme = createResponseSchema({
+  tickets: z.array(ticketScheme),
+})
+
 type FullUserResponse = z.infer<typeof fullUserResponseScheme>;
 type HistoryResponse = z.infer<typeof historyResponseScheme>;
 type HistoryOrder = z.infer<typeof orderHistoryScheme>;
 type Address = z.infer<typeof addressScheme>;
 type Payment = z.infer<typeof paymentScheme>;
 type GiftCard = z.infer<typeof giftCardScheme>;
+type Ticket = z.infer<typeof ticketScheme>;
 type AddAddressBody = z.infer<typeof addAddressBodyScheme>;
 type AddPaymentScheme = z.infer<typeof addPaymentScheme>;
 
@@ -59,10 +65,12 @@ export type {
   Payment,
   HistoryResponse,
   HistoryOrder,
+  Ticket,
   GiftCard,
 };
 
 export {
+  ticketResponseScheme,
   giftCardResponseScheme,
   historyResponseScheme,
   giftCardsResponseScheme,

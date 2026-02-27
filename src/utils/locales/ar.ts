@@ -177,6 +177,28 @@ export default {
     subtitle: 'نحن نختار لك تجربة العناية المثالية خصيصًا لك',
     continue: 'عرض التوصيات',
   },
+  support: {
+    needAssistance: 'هل تحتاجين مساعدة؟',
+    supportSubtitle:
+      'هل لديك سؤال أو طلب خاص؟ اكتبي لنا — سنعتني به.',
+    newRequest: 'طلب جديد',
+    returnToMyAccount: 'العودة إلى حسابي',
+    yourRequest: 'طلبك',
+    sendingRequest: 'جاري إرسال طلبك…',
+    requestReceived:
+      'تم استلام طلبك. سيتواصل معك أحد أعضاء الفريق قريباً',
+    requestResolvedCanDelete:
+      'تم حل طلبك بنجاح. يمكنك حذفه',
+    contacts: 'جهات الاتصال',
+    describeQuestion: 'صفِ سؤالك أو موقفك',
+    describeSubtitle: 'سيساعدك فريقنا في أسرع وقت ممكن',
+    attachPhoto: 'إرفاق صورة',
+    attachPhotoSubtitle:
+      'يمكنك إرفاق صور إن كانت تساعدنا على فهم طلبك بشكل أفضل',
+    send: 'إرسال',
+    deleteConfirmTitle: 'حذف هذا الطلب؟',
+    deleteConfirmSubtitle: 'سيتم حذف هذا الطلب نهائياً',
+  },
   tabHints: {
     mainTitle: 'هنا تبدأ طقوس العناية الشخصية الخاصة بك',
     mainSubtitle:

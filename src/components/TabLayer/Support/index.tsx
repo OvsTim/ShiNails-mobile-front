@@ -1,18 +1,181 @@
-import {FC} from 'react';
-import {View} from 'react-native';
+import {useCallback} from 'react';
+import {
+  Alert,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {Text} from 'common/components';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {useAppDispatch, useAppSelector} from 'appRedux';
+import {deleteTicketRequest, getTicketsRequest} from 'appRedux/thunks';
+import {Ticket} from 'api/types';
+import {Button, Text} from 'common/components';
+import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
+import {StyleSheet, UnistylesRuntime} from 'react-native-unistyles';
 import TabHint from 'navigation/TabHint.tsx';
-import {StyleSheet} from 'react-native-unistyles';
+import Delete from '../../../assets/svg/Delete.tsx';
 
-const Support: FC<BottomTabScreenProps<{}>> = () => {
-  const {t} = useTranslation(['tabHints']);
+const Support: React.FC<BottomTabScreenProps<{}>> = () => {
+  const {t} = useTranslation(['support']);
+  const dispatch = useAppDispatch();
+  const navigation = useNavigation();
+  const tickets = useAppSelector(state => state.data.tickets ?? []);
+  const sortedTickets = [...tickets].sort(
+    (a, b) =>
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(getTicketsRequest());
+    }, [dispatch]),
+  );
+
+  const onNewRequest = () => {
+    navigation.navigate('CreateTicket');
+  };
+
+  const onReturnToAccount = () => {
+    navigation.navigate('TabStack', {screen: 'Profile'});
+  };
+
+  const onDeleteTicket = (ticket: Ticket) => {
+    Alert.alert(
+      t('deleteConfirmTitle'),
+      t('deleteConfirmSubtitle'),
+      [
+        {text: t('paymentMethods:no', {ns: 'paymentMethods'}), style: 'cancel'},
+        {
+          text: t('paymentMethods:yes', {ns: 'paymentMethods'}),
+          style: 'destructive',
+          onPress: () => dispatch(deleteTicketRequest(ticket.id)),
+        },
+      ],
+    );
+  };
+
+  const formatDate = (dateStr: string) => {
+    return dayjs(dateStr).format('h:mm A, MMMM D');
+  };
+
+  const getStatusText = (status: Ticket['status']) => {
+    switch (status) {
+      case 'new':
+        return t('sendingRequest');
+      case 'in_progress':
+        return t('requestReceived');
+      case 'completed':
+        return t('requestResolvedCanDelete');
+      default:
+        return '';
+    }
+  };
+
+  const getCardStyle = (status: Ticket['status']) => {
+    switch (status) {
+      case 'new':
+        return styles.cardWhite;
+      case 'in_progress':
+        return styles.cardGreen;
+      case 'completed':
+        return styles.cardBeige;
+      default:
+        return styles.cardWhite;
+    }
+  };
+
+  const getCardTextColor = (status: Ticket['status']) => {
+    if (status === 'in_progress') return 'white';
+    return 'black';
+  };
+
+  const getCardMutedColor = (status: Ticket['status']) => {
+    if (status === 'in_progress') return 'white';
+    return 'brownGrey';
+  };
+
+  const renderTicketCard = (ticket: Ticket) => {
+    const isInProgress = ticket.status === 'in_progress';
+    const isCompleted = ticket.status === 'completed';
+    const textColor = getCardTextColor(ticket.status);
+    const mutedColor = getCardMutedColor(ticket.status);
+
+    return (
+      <View
+        key={ticket.id}
+        style={[styles.ticketCard, getCardStyle(ticket.status)]}>
+        <View style={styles.cardContent}>
+          <Text font={'I14'} color={mutedColor}>
+            {t('yourRequest')}
+          </Text>
+          <View style={styles.messageRow}>
+            <Text font={'I14Semibold'} color={textColor}>
+              "{ticket.message}"
+            </Text>
+            <Text font={'I14'} color={mutedColor}>
+              {formatDate(ticket.createdAt)}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.divider} />
+        <Text font={'I14'} color={textColor}>
+          {getStatusText(ticket.status)}
+        </Text>
+        {isCompleted && (
+          <TouchableOpacity
+            style={styles.deleteButton}
+            onPress={() => onDeleteTicket(ticket)}
+            hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}>
+            <Delete
+              stroke={
+                isInProgress
+                  ? '#fff'
+                  : UnistylesRuntime.getTheme()?.text.brownGrey ?? '#B1A079'
+              }
+              strokeOpacity={1}
+              style={styles.deleteIcon}
+            />
+          </TouchableOpacity>
+        )}
+      </View>
+    );
+  };
+
   return (
     <>
-      <View style={styles.container}>
-        <Text font={'I20'}>{t('comingSoon')}</Text>
-      </View>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled">
+        <Text style={styles.title} font={'I20'}>
+          {t('needAssistance')}
+        </Text>
+        <Text style={styles.subtitle} font={'I14'} color={'brownGrey'}>
+          {t('supportSubtitle')}
+        </Text>
+
+        {sortedTickets.length > 0 && (
+          <View style={styles.cardsContainer}>
+            {sortedTickets.map(renderTicketCard)}
+          </View>
+        )}
+
+        <View style={styles.buttonsRow}>
+          <Button
+            variant="filled"
+            text={t('returnToMyAccount')}
+            onPress={onReturnToAccount}
+            containerStyle={styles.primaryButton}
+          />
+          <Button
+            variant="outline"
+            text={t('newRequest')}
+            onPress={onNewRequest}
+            containerStyle={styles.secondaryButton}
+          />
+        </View>
+      </ScrollView>
       <TabHint index={3} />
     </>
   );
@@ -21,9 +184,67 @@ const Support: FC<BottomTabScreenProps<{}>> = () => {
 export default Support;
 
 const styles = StyleSheet.create((theme, rt) => ({
+  buttonsRow: {
+    gap: 12,
+    marginTop: 24,
+    paddingHorizontal: 16,
+  },
+  cardBeige: {
+    backgroundColor: '#F1F0E3',
+  },
+  cardContent: {
+    gap: 8,
+  },
+  cardGreen: {
+    backgroundColor: theme.background.green,
+  },
+  cardWhite: {
+    backgroundColor: theme.background.white,
+  },
+  cardsContainer: {
+    gap: 16,
+    marginTop: 16,
+    paddingHorizontal: 16,
+  },
   container: {
-    alignItems: 'center',
-    flex: 1,
-    justifyContent: 'center',
+    flexGrow: 1,
+    paddingBottom: 100,
+    paddingTop: 60,
+  },
+  deleteButton: {
+    position: 'absolute',
+    right: 16,
+    top: 16,
+  },
+  deleteIcon: {
+    height: 24,
+    width: 24,
+  },
+  divider: {
+    borderTopColor: theme.background.dividerLight,
+    borderTopWidth: 1,
+    marginVertical: 16,
+  },
+  messageRow: {
+    gap: 8,
+  },
+  primaryButton: {
+    width: '100%',
+  },
+  secondaryButton: {
+    width: '100%',
+  },
+  subtitle: {
+    marginTop: 12,
+    paddingHorizontal: 16,
+  },
+  ticketCard: {
+    borderRadius: 20,
+    gap: 16,
+    padding: 16,
+  },
+  title: {
+    color: theme.text.green,
+    paddingHorizontal: 16,
   },
 }));

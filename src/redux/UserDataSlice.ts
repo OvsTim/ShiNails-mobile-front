@@ -15,6 +15,7 @@ import {
   Service,
   ServiceFull,
   Specialist,
+  Ticket,
   User,
 } from 'api/types';
 import {LatLng} from 'react-native-maps';
@@ -36,6 +37,7 @@ import {
   getServiceDetailRequest,
   getSpecialistsByServiceIdRequest,
   getSpecialistsDetailRequest,
+  getTicketsRequest,
   getUserHistoryRequest,
   getUserProfileRequest,
   postBookingConfirmRequest,
@@ -82,6 +84,7 @@ interface dataState {
   /** Set when user selects a service from AllServices in selectForGiftCard mode; consumed by PurchaseGiftCard then cleared. */
   selectedServiceForGiftCard?: Service | null;
   giftCards?: GiftCard[];
+  tickets?: Ticket[];
 }
 
 const initialState = {
@@ -253,6 +256,10 @@ const dataSlice = createSlice({
     builder.addCase(getGiftCardsRequest.fulfilled, (state, action) => {
       if (!state.giftCards) state.giftCards = [];
       state.giftCards = action.payload.cards;
+    });
+    builder.addCase(getTicketsRequest.fulfilled, (state, action) => {
+      if (!state.tickets) state.tickets = [];
+      state.tickets = action.payload.tickets;
     });
     builder.addCase(reset.fulfilled, () => initialStateLogout);
   },

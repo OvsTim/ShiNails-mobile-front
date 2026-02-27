@@ -124,54 +124,54 @@ const MasterDetail = ({route}: Props) => {
               </View>
             ))}
           </View>
-          <Text font={'I20'} color={'green'}>
-            {t('masterDetail:galleryOfWorks')}
-          </Text>
-          <View>
-            <Carousel
-              ref={ref}
-              onConfigurePanGesture={gestureChain =>
-                gestureChain.activeOffsetX([-10, 10])
-              }
-              height={cardWidth}
-              width={cardWidth}
-              style={{height: cardWidth, width: cardWidth}}
-              data={imageData}
-              onProgressChange={(offsetProgress, absoluteProgress) => {
-                progress.value = absoluteProgress;
-              }}
-              // onProgressChange={progress}
-              renderItem={({index}) => (
-                <Image style={styles.image} source={imageData[index]} />
-              )}
-            />
-            <Pagination.Basic<{color: string}>
-              progress={progress}
-              data={imageData}
-              size={20}
-              dotStyle={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: 8,
-                height: 8,
-                opacity: 0.4,
-                width: 8,
-              }}
-              activeDotStyle={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: 8,
-                opacity: 1,
-              }}
-              containerStyle={[
-                {
-                  bottom: 16,
-                  gap: 4,
-                  position: 'absolute',
-                },
-              ]}
-              horizontal
-              onPress={onPressPagination}
-            />
-          </View>
+          {/*<Text font={'I20'} color={'green'}>*/}
+          {/*  {t('masterDetail:galleryOfWorks')}*/}
+          {/*</Text>*/}
+          {/*<View>*/}
+          {/*  <Carousel*/}
+          {/*    ref={ref}*/}
+          {/*    onConfigurePanGesture={gestureChain =>*/}
+          {/*      gestureChain.activeOffsetX([-10, 10])*/}
+          {/*    }*/}
+          {/*    height={cardWidth}*/}
+          {/*    width={cardWidth}*/}
+          {/*    style={{height: cardWidth, width: cardWidth}}*/}
+          {/*    data={imageData}*/}
+          {/*    onProgressChange={(offsetProgress, absoluteProgress) => {*/}
+          {/*      progress.value = absoluteProgress;*/}
+          {/*    }}*/}
+          {/*    // onProgressChange={progress}*/}
+          {/*    renderItem={({index}) => (*/}
+          {/*      <Image style={styles.image} source={imageData[index]} />*/}
+          {/*    )}*/}
+          {/*  />*/}
+          {/*  <Pagination.Basic<{color: string}>*/}
+          {/*    progress={progress}*/}
+          {/*    data={imageData}*/}
+          {/*    size={20}*/}
+          {/*    dotStyle={{*/}
+          {/*      backgroundColor: '#FFFFFF',*/}
+          {/*      borderRadius: 8,*/}
+          {/*      height: 8,*/}
+          {/*      opacity: 0.4,*/}
+          {/*      width: 8,*/}
+          {/*    }}*/}
+          {/*    activeDotStyle={{*/}
+          {/*      backgroundColor: '#FFFFFF',*/}
+          {/*      borderRadius: 8,*/}
+          {/*      opacity: 1,*/}
+          {/*    }}*/}
+          {/*    containerStyle={[*/}
+          {/*      {*/}
+          {/*        bottom: 16,*/}
+          {/*        gap: 4,*/}
+          {/*        position: 'absolute',*/}
+          {/*      },*/}
+          {/*    ]}*/}
+          {/*    horizontal*/}
+          {/*    onPress={onPressPagination}*/}
+          {/*  />*/}
+          {/*</View>*/}
           {!controller.isHidden ? (
             <Button
               onPress={controller.onBookPressed}

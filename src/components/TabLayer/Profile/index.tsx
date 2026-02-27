@@ -21,6 +21,7 @@ import {useTranslation} from 'react-i18next';
 import {getReadableVersion} from 'react-native-device-info';
 import {StyleSheet} from 'react-native-unistyles';
 import {restartApp} from 'utils/restart';
+import dayjs from 'dayjs';
 import Ar from '../../../assets/svg/Ar.tsx';
 import Card from '../../../assets/svg/Card.tsx';
 import ChewroneLeft from '../../../assets/svg/ChewroneLeft.tsx';
@@ -45,23 +46,15 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
     }, []),
   );
 
-  const changeLang = () => {
-    if (i18n.language === 'en') {
-      i18n.changeLanguage('ar');
-      storage.set(APP_SETTINGS.lang, 'ar');
-      if (!I18nManager.isRTL) {
-        I18nManager.forceRTL(true);
-        setTimeout(restartApp, 0);
-      }
-    } else {
-      i18n.changeLanguage('en');
-      storage.set(APP_SETTINGS.lang, 'en');
-      if (I18nManager.isRTL) {
-        I18nManager.forceRTL(false);
-        setTimeout(restartApp, 0);
-      }
-    }
-  };
+  const changeLang = useCallback(() => {
+    const nextLang = i18n.language === 'en' ? 'ar' : 'en';
+    i18n.changeLanguage(nextLang);
+    storage.set(APP_SETTINGS.lang, nextLang);
+    dayjs.locale(nextLang);
+    I18nManager.forceRTL(nextLang === 'ar');
+    // Delay restart so MMKV has time to persist before process exit (avoids first reload showing previous lang)
+    setTimeout(restartApp, 300);
+  }, [i18n]);
 
   const logout = () => {
     dispatch(authLogoutRequest());

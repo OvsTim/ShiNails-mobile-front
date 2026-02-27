@@ -9,16 +9,20 @@ import 'dayjs/locale/en';
 import 'dayjs/locale/ar';
 import dayjs from 'dayjs';
 
+const SUPPORTED_LANGS = ['en', 'ar'] as const;
 let lang = 'en';
 const locales = RNLocalize.getLocales();
 if (Array.isArray(locales)) {
-  let storedLang = storage.getString(APP_SETTINGS.lang);
-  if (storedLang) {
+  const storedLang = storage.getString(APP_SETTINGS.lang);
+  if (storedLang && SUPPORTED_LANGS.includes(storedLang as (typeof SUPPORTED_LANGS)[number])) {
     lang = storedLang;
     dayjs.locale(storedLang);
   } else {
-    lang = locales[0].languageCode;
-    dayjs.locale(locales[0].languageCode);
+    const deviceLang = locales[0]?.languageCode;
+    lang = deviceLang && SUPPORTED_LANGS.includes(deviceLang as (typeof SUPPORTED_LANGS)[number])
+      ? deviceLang
+      : 'en';
+    dayjs.locale(lang);
   }
 }
 
@@ -35,6 +39,10 @@ i18n.use(initReactI18next).init({
   lng: lang,
   ns: Object.keys(en),
   resources: resources,
+});
+
+i18n.on('languageChanged', (lng: string) => {
+  dayjs.locale(lng);
 });
 
 export default i18n;

@@ -55,11 +55,29 @@ const giftCardScheme = z.object({
   expiresAt: z.string(),
   serviceId: z.number().optional().nullable(),
   serviceName: z.string().optional().nullable(),
-  valueType: z.enum([
-    'service',
-    'amount',
-  ]),
-
+  valueType: z.enum(['service', 'amount']),
 });
 
-export {addressScheme, orderHistoryScheme, paymentScheme, userFullScheme,giftCardScheme};
+const ticketScheme = z.object({
+  address: z.string().nullable(),
+  created_at: z.string(),
+  email: z.email().nullable(),
+  fullName: z.string(),
+  giftCardId: z.number().nullable(),
+  id: z.number(),
+  images: z.array(z.string()),
+  message: z.string(),
+  phone: z.string().nullable(),
+  status: z.enum(['new', 'in_progress', 'completed']),
+  type: z.string(),
+  userId: z.number(),
+});
+
+export {
+  addressScheme,
+  giftCardScheme,
+  orderHistoryScheme,
+  paymentScheme,
+  ticketScheme,
+  userFullScheme,
+};

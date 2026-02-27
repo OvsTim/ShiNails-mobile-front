@@ -205,7 +205,7 @@ const LeaveFeedback = ({route}: Props) => {
       {renderOrder(route.params.order)}
       {renderRating()}
       {renderReviewCommentary()}
-      {renderPhotoSelecy()}
+      {/*{renderPhotoSelecy()}*/}
       {renderRecommended()}
       <Button
         loading={controller.loading}
