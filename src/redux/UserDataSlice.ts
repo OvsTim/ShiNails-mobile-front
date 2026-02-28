@@ -354,6 +354,9 @@ const dataSlice = createSlice({
     ) {
       state.selectedServiceForGiftCard = action.payload ?? null;
     },
+    setFcmToken(state, action: PayloadAction<string>) {
+      state.fcmToken = action.payload;
+    },
   },
 });
 
@@ -387,6 +390,7 @@ export const {
   removeEditService,
   resetEditState,
   setSelectedServiceForGiftCard,
+  setFcmToken,
 } = dataSlice.actions;
 dataSlice.actions;
 export default dataSlice.reducer;

@@ -6,7 +6,6 @@ import {
 import {
   getMessaging,
   FirebaseMessagingTypes,
-  getToken,
   onTokenRefresh,
   onMessage,
   onNotificationOpenedApp,
@@ -15,9 +14,9 @@ import {
 import {NavigationContainerRefWithCurrent} from '@react-navigation/native';
 // import * as Sentry from '@sentry/react-native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-// import {setFcmToken} from 'appRedux/UserDataSlice';
+import {setFcmToken} from 'appRedux/UserDataSlice';
+import {postUserFcmTokenRequest} from 'appRedux/thunks';
 import {env} from 'utils/enviroment.ts';
-import {usePushPermissions} from './usePushPermissions';
 
 const analytics = getAnalytics();
 const messaging = getMessaging();
@@ -25,23 +24,12 @@ export const useFirebase = (
   navigationRef: NavigationContainerRefWithCurrent<ReactNavigation.RootParamList>,
 ) => {
   const dispatch = useAppDispatch();
-  const {requestUserPermission} = usePushPermissions();
   const channelId = useRef<string>('');
+  const isAuthenticated = useAppSelector(
+    state => state.data.isAuthenticated ?? false,
+  );
   const fcmToken = useAppSelector(state => state.data.fcmToken);
-  // const authorized = useAppSelector(state => state.data.token);
-
-  // useEffect(() => {
-  //   if (authorized && fcmToken) {
-  //     console.log('sending fcm token');
-  //     dispatch(
-  //       registerDevice({
-  //         fcmToken,
-  //         deviceType:
-  //           Platform.select({android: 'ANDROID', ios: 'IOS'}) ?? 'NONE',
-  //       }),
-  //     );
-  //   }
-  // }, [authorized, dispatch, fcmToken]);
+  const lastSentTokenRef = useRef<string | null>(null);
 
   const checkNavigation = useCallback(
     (
@@ -63,35 +51,18 @@ export const useFirebase = (
   );
 
   useEffect(() => {
-    const fetchFirebaseToken = async (attempt: number = 0) => {
-      if (attempt > 5) {
-        // Sentry.captureMessage(
-        //   'Failed to fetch firebase token after 5 attempts',
-        // );
-        return;
-      }
-
-      try {
-        const token = await getToken(messaging);
-        console.log('------------------------------------------------------');
-        console.log('firebase token', token);
-        console.log('------------------------------------------------------');
-        // dispatch(setFcmToken(token));
-      } catch (er) {
-        console.log('firebaseToken', er);
-        setTimeout(() => fetchFirebaseToken(attempt + 1), 2000);
-      }
-    };
-
-    requestUserPermission().then(enabled => {
-      console.log('firebase permission granted', enabled);
-      if (enabled) {
-        setTimeout(() => fetchFirebaseToken(0), 2000);
-      }
-    });
-
     setAnalyticsCollectionEnabled(analytics, env === 'prod');
-  }, [dispatch, requestUserPermission]);
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      lastSentTokenRef.current = null;
+      return;
+    }
+    if (!fcmToken || lastSentTokenRef.current === fcmToken) return;
+    lastSentTokenRef.current = fcmToken;
+    dispatch(postUserFcmTokenRequest(fcmToken));
+  }, [dispatch, isAuthenticated, fcmToken]);
 
   // useEffect(() => {
   //   const setChannelID = async () => {
@@ -176,8 +147,7 @@ export const useFirebase = (
 
   useEffect(() => {
     return onTokenRefresh(messaging, token => {
-      console.log('firebase token refreshed', token);
-      // dispatch(setFcmToken(token));
+      if (token) dispatch(setFcmToken(token));
     });
   }, [dispatch]);
 

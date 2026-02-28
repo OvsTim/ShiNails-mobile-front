@@ -221,7 +221,22 @@ const deleteTicketRequest = createAsyncThunk(
   },
 );
 
+const postUserFcmTokenRequest = createAsyncThunk(
+  'profile/postUserFcmToken',
+  async (token:string, {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.postUserFcmToken(token);
+
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
+  postUserFcmTokenRequest,
   deleteUserAddressesRequest,
   deleteUserPaymentsRequest,
   deleteUserProfileRequest,

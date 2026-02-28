@@ -27,6 +27,9 @@ const getUserHistory = () =>
 const deleteUserProfile = () =>
   axiosApiInstance.delete('user/account', {isLogout: true});
 
+const postUserFcmToken = (token: string) =>
+  axiosApiInstance.post('user/fcm-token', {token});
+
 const purchaseGiftCard = (data: {
   type: 'physical' | 'digital';
   valueType: 'amount' | 'service';
@@ -59,17 +62,18 @@ const getTickets = () => axiosApiInstance.get('support/my');
 
 export {
   deleteUserAddresses,
+  createTicket,
   deleteUserPayments,
+  deleteTicket,
   deleteUserProfile,
   downloadGiftCard,
   getGiftCards,
+  getTickets,
   getUserHistory,
   getUserProfile,
   postUserAddresses,
   postUserPayments,
   postVerifyGiftCard,
   purchaseGiftCard,
-  createTicket,
-  deleteTicket,
-  getTickets,
+  postUserFcmToken,
 };

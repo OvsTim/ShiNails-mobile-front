@@ -14,6 +14,7 @@ import {BlurView} from '@sbaiahmed1/react-native-blur';
 import {images} from 'assets';
 import {Text, Button} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
+import {useRequestNotificationPermissionOnAuthScreen} from 'navigation/AppWithNavigationState/hooks/useRequestNotificationPermissionOnAuthScreen';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
 import {SvgUri} from 'react-native-svg';
@@ -34,6 +35,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
   const navigation = useNavigation();
   const scrollRef = useRef(null);
   useScrollToTop(scrollRef);
+  useRequestNotificationPermissionOnAuthScreen();
 
   const renderVisits = () => {
     if (controller.currentOrder)
