@@ -128,32 +128,32 @@ const SignUpPager: FC<Props> = () => {
                 <Text style={styles.subtitle} font={'I14'}>
                   {t('signUp:chooseWhichInformation')}
                 </Text>
-                <View style={[styles.rowContactSelector, styles.mt16]}>
-                  <TouchableOpacity
-                    onPress={() => controller.setCreditalType('phone')}>
-                    <Text
-                      style={
-                        controller.creditalType === 'phone'
-                          ? styles.phoneEmailActive
-                          : styles.phoneEmailInactive
-                      }
-                      font={'I14'}>
-                      {t('signUp:phone')}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => controller.setCreditalType('email')}>
-                    <Text
-                      style={
-                        controller.creditalType === 'email'
-                          ? styles.phoneEmailActive
-                          : styles.phoneEmailInactive
-                      }
-                      font={'I14'}>
-                      {t('signUp:email')}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
+                {/*<View style={[styles.rowContactSelector, styles.mt16]}>*/}
+                {/*  <TouchableOpacity*/}
+                {/*    onPress={() => controller.setCreditalType('phone')}>*/}
+                {/*    <Text*/}
+                {/*      style={*/}
+                {/*        controller.creditalType === 'phone'*/}
+                {/*          ? styles.phoneEmailActive*/}
+                {/*          : styles.phoneEmailInactive*/}
+                {/*      }*/}
+                {/*      font={'I14'}>*/}
+                {/*      {t('signUp:phone')}*/}
+                {/*    </Text>*/}
+                {/*  </TouchableOpacity>*/}
+                {/*  <TouchableOpacity*/}
+                {/*    onPress={() => controller.setCreditalType('email')}>*/}
+                {/*    <Text*/}
+                {/*      style={*/}
+                {/*        controller.creditalType === 'email'*/}
+                {/*          ? styles.phoneEmailActive*/}
+                {/*          : styles.phoneEmailInactive*/}
+                {/*      }*/}
+                {/*      font={'I14'}>*/}
+                {/*      {t('signUp:email')}*/}
+                {/*    </Text>*/}
+                {/*  </TouchableOpacity>*/}
+                {/*</View>*/}
                 <TextInput
                   textContentType={
                     controller.creditalType === 'phone'

@@ -10,7 +10,7 @@ import {AppError} from 'utils/handler.tsx';
 type CreditalType = 'phone' | 'email';
 const useResetPasswordController = () => {
   const dispatch = useAppDispatch();
-  const [creditalType, setCreditalType] = useState<CreditalType>('phone');
+  const [creditalType, setCreditalType] = useState<CreditalType>('email');
   const [resetPhone, setResetPhone] = useState<string>('');
   const [resetEmail, setResetEmail] = useState<string>('');
   const [error, setError] = useState<string>('');

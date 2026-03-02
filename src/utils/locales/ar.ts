@@ -110,7 +110,7 @@ export default {
   login: {
     loginTitle: 'دخول',
     loginSubtitle: 'مرحبًا بعودتك، نحن سعداء لرؤيتك مرة أخرى',
-    phoneOrEmail: 'الهاتف أو البريد الإلكتروني',
+    phoneOrEmail: 'الهاتف',
     password: 'كلمة المرور',
     forgotPassword: 'نسيتِ كلمة المرور؟',
     login: 'دخول',

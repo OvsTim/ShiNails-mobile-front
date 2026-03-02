@@ -91,7 +91,7 @@ export default {
   login: {
     loginTitle: 'Log In',
     loginSubtitle: 'Welcome back, we’re glad to see you again',
-    phoneOrEmail: 'Phone or email',
+    phoneOrEmail: 'Phone',
     password: 'Password',
     forgotPassword: 'Forgot your password?',
     login: 'Log In',

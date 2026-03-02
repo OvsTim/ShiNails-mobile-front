@@ -40,7 +40,7 @@ const useSignUpPagerController = () => {
   const [password, setPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
   const [loadingType, setLoadingType] = useState<LoadingType>('');
-  const [creditalType, setCreditalType] = useState<CreditalType>('phone');
+  const [creditalType, setCreditalType] = useState<CreditalType>('email');
   const [consentApply, setConsentApply] = useState<boolean>(true);
   const [errorCredentials, setErrorCredentials] = useState<string>('');
   const [errorCode, setErrorCode] = useState<string>('');
