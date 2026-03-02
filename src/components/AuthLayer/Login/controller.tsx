@@ -7,6 +7,7 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {AuthLoginRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {
+  authAnonymousLoginRequest,
   authAppleLoginRequest,
   authGoogleLoginRequest,
   authLoginRequest,
@@ -20,6 +21,7 @@ import {
   googleLogin,
 } from 'utils/socials.ts';
 import {validateEmail} from 'utils/textUtils.ts';
+import {setPassedQuiz} from 'appRedux/UserDataSlice.ts';
 
 const useLoginController = () => {
   const dispatch = useAppDispatch();
@@ -136,6 +138,15 @@ const useLoginController = () => {
     }
   };
 
+
+  const signInAnon = () => {
+    dispatch(authAnonymousLoginRequest())
+      .then(unwrapResult)
+      .then(res => {
+        dispatch(setPassedQuiz(true));
+      });
+  };
+
   return {
     appleSupported,
     error,
@@ -148,6 +159,7 @@ const useLoginController = () => {
     password,
     setLogin,
     setPassword,
+    signInAnon,
   };
 };
 

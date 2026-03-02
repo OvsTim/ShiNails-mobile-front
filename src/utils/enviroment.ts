@@ -23,7 +23,7 @@ const getUrl = () => {
     case 'stg':
       return 'stg';
     case 'prod':
-      return 'prod';
+      return 'http://45.135.234.73:3001/';
   }
 };
 

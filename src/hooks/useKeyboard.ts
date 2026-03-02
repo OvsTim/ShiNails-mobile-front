@@ -1,18 +1,23 @@
-import {useEffect, useState} from 'react';
+import {useLayoutEffect, useState} from 'react';
 import {Keyboard, Platform} from 'react-native';
 
 export const useKeyboard = () => {
   const [height, setHeight] = useState<number>(0);
 
-  useEffect(() => {
-    const subscription = Keyboard.addListener('keyboardWillShow', event => {
+  useLayoutEffect(() => {
+    const willShow = Keyboard.addListener('keyboardWillShow', event => {
       setHeight(Platform.OS === 'ios' ? event.endCoordinates.height : 0);
     });
-
-    return () => subscription.remove();
+    const didShow = Keyboard.addListener('keyboardDidShow', event => {
+      setHeight(event.endCoordinates.height);
+    });
+    return () => {
+      willShow.remove();
+      didShow.remove();
+    };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const subscription = Keyboard.addListener('keyboardWillHide', () => {
       setHeight(0);
     });

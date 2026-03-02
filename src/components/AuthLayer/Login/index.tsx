@@ -98,6 +98,13 @@ const Login: FC<Props> = () => {
           </View>
         </BlurView>
       </ImageBackground>
+      <TouchableOpacity
+        style={styles.skipTouchable}
+        onPress={controller.signInAnon}>
+        <Text font={'I12'} style={styles.skipText}>
+          {t('signUp:skip')}
+        </Text>
+      </TouchableOpacity>
     </Wrapper>
   );
 };
@@ -111,6 +118,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginBottom:
       Platform.OS === 'ios' ? rt.insets.bottom + 32 : rt.insets.bottom + 16,
   },
+  skipTouchable:{position:'absolute',top:rt.insets.top+26,right:16,backgroundColor:theme.background.white,paddingVertical:4.5,paddingHorizontal:7,borderRadius:10},
+  skipText: {color: theme.text.green},
+
   alreadyText: {color: theme.background.white, opacity: 0.54},
 
   blurInnerView: {
