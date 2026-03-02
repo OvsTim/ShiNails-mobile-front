@@ -29,7 +29,7 @@ const HistoryCancelledCard = ({order}: Props) => {
       </Text>
       <View style={styles.divider} />
       <Text style={styles.procedureName} font={'I14Semibold'}>
-        {order.services.join(', ')}
+        {order.services.map(s => s.name).join(', ')}
       </Text>
       <View style={styles.timeDurationRow}>
         <Text font={'I14'} style={styles.timeDurationText}>

@@ -58,7 +58,6 @@ type AddPaymentScheme = z.infer<typeof addPaymentScheme>;
 
 export type {
   AddAddressBody,
-  AddAddressBody,
   AddPaymentScheme,
   Address,
   FullUserResponse,

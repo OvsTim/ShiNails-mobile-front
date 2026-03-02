@@ -37,8 +37,19 @@ const userFullScheme = z.object({
 const orderHistoryScheme = z.object({
   date: z.string(),
   id: z.number(),
-  services: z.array(z.string()),
-  specialistName: z.string(),
+  services: z.array(
+    z.object({
+      duration: z.number(),
+      id: z.number(),
+      name: z.string(),
+      price: z.string(),
+    }),
+  ),
+  specialist: z.object({
+    id: z.number(),
+    name: z.string(),
+    photoUrl: z.string(),
+  }),
   status: z.enum([
     'scheduled',
     'completed',
