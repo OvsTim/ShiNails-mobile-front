@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {
+  InteractionManager,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -61,6 +62,7 @@ const SelectLocation = () => {
   const selectedAddressIdRef = useRef<number | null>(selectedAddress?.addressId ?? null);
   const defaultAddressIdRef = useRef<number | null>(null);
   const hasPrefilledFromDefaultRef = useRef(false);
+  const animateToPointRef = useRef<LatLng | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -71,15 +73,36 @@ const SelectLocation = () => {
       dispatch(getUserProfileRequest());
       selectedAddressIdRef.current = selectedAddress?.addressId ?? null;
       if (selectedAddress) {
+        const coords = {
+          latitude: selectedAddress.lat,
+          longitude: selectedAddress.lng,
+        };
+        setPoint(coords);
+        setTextAddress(selectedAddress.addressLine);
         setTimeout(() => {
           placesRef.current?.setAddressText?.(selectedAddress.addressLine);
+          mapRef.current?.animateToRegion(
+            {
+              ...coords,
+              latitudeDelta: 0.25,
+              longitudeDelta: 0.25,
+            },
+            500,
+          );
         }, 0);
-      } else if (address) {
-        setTimeout(() => {
-          placesRef.current?.setAddressText?.(address);
-        }, 0);
+      } else {
+        if (location) {
+          setPoint(location);
+          animateToPointRef.current = location;
+        }
+        if (address) {
+          setTextAddress(address);
+          setTimeout(() => {
+            placesRef.current?.setAddressText?.(address);
+          }, 0);
+        }
       }
-    }, [address, dispatch, isAnonymous, navigation, selectedAddress]),
+    }, [address, dispatch, isAnonymous, location, navigation, selectedAddress]),
   );
 
   useEffect(() => {
@@ -88,6 +111,30 @@ const SelectLocation = () => {
       setTextAddress(selectedAddress.addressLine);
     }
   }, [selectedAddress]);
+
+  useEffect(() => {
+    const toAnimate = animateToPointRef.current;
+    if (!point || !toAnimate) return;
+    if (
+      Math.abs(point.latitude - toAnimate.latitude) < 1e-9 &&
+      Math.abs(point.longitude - toAnimate.longitude) < 1e-9
+    ) {
+      animateToPointRef.current = null;
+      InteractionManager.runAfterInteractions(() => {
+        setTimeout(() => {
+          mapRef.current?.animateToRegion(
+            {
+              latitude: point.latitude,
+              longitude: point.longitude,
+              latitudeDelta: 0.25,
+              longitudeDelta: 0.25,
+            },
+            500,
+          );
+        }, 100);
+      });
+    }
+  }, [point]);
 
   useEffect(() => {
     if (isAnonymous || selectedAddress || !addresses?.length) return;

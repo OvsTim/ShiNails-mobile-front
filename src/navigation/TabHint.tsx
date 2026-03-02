@@ -95,7 +95,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     },
     shadowOpacity: 0.18,
     shadowRadius: 1.0,
-    top: rt.screen.height - 200,
+    top: rt.screen.height - 220,
     width: rt.screen.width - 32,
   },
   subtitle: {color: theme.text.brownGrey, textAlign: 'center'},

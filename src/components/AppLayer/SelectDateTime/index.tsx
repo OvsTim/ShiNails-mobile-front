@@ -139,17 +139,16 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderRadius: 10,
 
     justifyContent: 'center',
-    width: (rt.screen.width - 32 - 16) / 5,
+    width: (rt.screen.width - 32 - 24) / 5,
   },
   timeContainerSelected: {
     alignItems: 'center',
     backgroundColor: theme.text.green,
     borderRadius: 10,
     justifyContent: 'center',
-    width: (rt.screen.width - 32) / 5,
+    width: (rt.screen.width - 32 - 24) / 5,
   },
   timeRow: {
-    width: rt.screen.width - 32,
     alignItems: 'center',
     alignSelf: 'center',
     flexDirection: 'row',
@@ -157,6 +156,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: 4,
     justifyContent: 'flex-start',
     marginLeft: 16,
+    width: rt.screen.width - 32,
   },
   timeRowContainer: {
     alignItems: 'center',

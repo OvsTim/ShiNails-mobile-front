@@ -184,11 +184,11 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
           {renderMenuItem(<Location />, t('profile:yourAddress'), () =>
             navigation.navigate('Addresses'),
           )}
-          {/*{renderMenuItem(*/}
-          {/*  <NotificationIcon />,*/}
-          {/*  t('profile:notifications'),*/}
-          {/*  () => navigation.navigate('Notifications'),*/}
-          {/*)}*/}
+          {renderMenuItem(
+            <NotificationIcon />,
+            t('profile:notifications'),
+            () => navigation.navigate('Notifications'),
+          )}
           {renderMenuItem(<Time />, t('profile:giftCards'), () =>
             navigation.navigate('UserGiftCards'),
           )}

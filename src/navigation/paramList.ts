@@ -23,7 +23,10 @@ export type SelectLocationSelectedAddress = {
 };
 
 export type RootStackParamList = RootStackScreenParams & {
-  AllMasters: {returnAfterMasterSelection?: boolean} | undefined;
+  AllMasters: {
+    returnAfterMasterSelection?: boolean;
+    fromAllServices?: boolean;
+  } | undefined;
   ApiDemo: undefined;
   Auth: undefined;
   Notifications: undefined;

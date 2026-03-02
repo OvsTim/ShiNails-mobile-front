@@ -56,10 +56,12 @@ const AllServices: FC<Props> = ({route}: Props) => {
               <ChewroneLeft style={styles.icon} />
             </TouchableOpacity>
             {controller.effectiveSpecialist ? (
+              <View style={styles.selectedMaster}>
               <MasterCard
                 disableSelectedOpacity
                 specialist={controller.effectiveSpecialist}
               />
+              </View>
             ) : (
               <TouchableOpacity
                 style={styles.selectTouchable}
@@ -201,6 +203,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   selectDateTxt: {
     color: theme.text.green,
+  },
+  selectedMaster:{
+
+    marginBottom: 16,
   },
   selectTouchable: {
     alignItems: 'center',

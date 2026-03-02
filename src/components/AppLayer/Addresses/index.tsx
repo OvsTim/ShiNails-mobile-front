@@ -4,6 +4,7 @@ import {StaticScreenProps} from '@react-navigation/core';
 import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
 import type {Address} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
+import {setLocation} from 'appRedux/UserDataSlice';
 import {getUserProfileRequest} from 'appRedux/thunks';
 import {Button, Text, TextInput} from 'common/components';
 import {RootStackParamList} from 'navigation/Navigator';
@@ -49,17 +50,18 @@ const Addresses: FC<Props> = () => {
 
   const onSelectAddressForBooking = useCallback(
     (address: Address) => {
-      navigation.navigate('SelectLocation', {
-        selectedAddress: {
-          addressId: address.id,
-          addressLine: address.addressLine,
-          lat: address.coords.lat,
-          lng: address.coords.lng,
-          title: address.title,
-        },
-      });
+      dispatch(
+        setLocation({
+          point: {
+            latitude: address.coords.lat,
+            longitude: address.coords.lng,
+          },
+          address: address.addressLine,
+        }),
+      );
+      navigation.goBack();
     },
-    [navigation],
+    [dispatch, navigation],
   );
 
   const onItemPress = useCallback(

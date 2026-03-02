@@ -59,7 +59,7 @@ const MasterDetail = ({route}: Props) => {
   if (!controller.specialist) {
     return (
       <View style={styles.loaderView}>
-        <ProgressDark />
+        <ProgressDark />Ï
       </View>
     );
   }

@@ -67,7 +67,7 @@ const useAllServicesController = (
   }, [navigation]);
 
   const onMasterRowPress = useCallback(() => {
-    navigation.navigate('AllMasters');
+    navigation.navigate('AllMasters', {fromAllServices: true});
   }, [navigation]);
 
   const onContinuePressed = useCallback(() => {
@@ -78,7 +78,7 @@ const useAllServicesController = (
     } else if (effectiveSpecialist) {
       navigation.navigate('SelectDateTime');
     } else {
-      navigation.navigate('AllMasters');
+      navigation.navigate('AllMasters', {fromAllServices: true});
     }
   }, [effectiveDate, effectiveServices, effectiveSpecialist, navigation]);
 

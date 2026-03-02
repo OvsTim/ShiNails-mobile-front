@@ -32,11 +32,11 @@ const useMasterDetailController = (
   const onBookPressed = () => {
     if (isEdit) {
       dispatch(setEditSelectedSpecialist(specialist));
+      navigation.goBack();
     } else {
       dispatch(setSelectedSpecialist(specialist));
+      navigation.navigate('AllServices', {categoryId: undefined});
     }
-
-    navigation.goBack();
   };
 
   return {

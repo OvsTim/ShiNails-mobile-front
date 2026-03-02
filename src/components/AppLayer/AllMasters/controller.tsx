@@ -23,6 +23,7 @@ const useAllMastersController = () => {
   const isEdit = useAppSelector(state => state.data.isEdit);
   const route = useRoute<{params?: RootStackParamList['AllMasters']}>();
   const returnAfterMasterSelection = route.params?.returnAfterMasterSelection;
+  const fromAllServices = route.params?.fromAllServices;
   const editAppointmentDate = useAppSelector(
     state => state.data.editAppointmentDate,
   );
@@ -101,15 +102,13 @@ const useAllMastersController = () => {
     navigation.goBack();
   };
 
-  // const onMasterSelectAndReturn = useMemo(
-  //   () =>
-  //     returnAfterMasterSelection && !isEdit
-  //       ? () => navigation.goBack()
-  //       : undefined,
-  //   [returnAfterMasterSelection, isEdit, navigation],
-  // );
-
-  const onMasterSelectAndReturn = () => {};
+  const onMasterSelectAndReturn = useCallback(() => {
+    if (fromAllServices) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('AllServices',{categoryId:undefined});
+    }
+  }, [fromAllServices, navigation]);
 
   return {
     editSlotsLoading,

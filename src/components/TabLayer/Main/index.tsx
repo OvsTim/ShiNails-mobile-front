@@ -1,7 +1,6 @@
 import {FC, useRef} from 'react';
 import {
   FlatList,
-  I18nManager,
   ImageBackground,
   RefreshControl,
   ScrollView,
@@ -25,7 +24,6 @@ import RepeatVisitCard from 'TabLayer/Main/RepeatVisitCard.tsx';
 import ServiceCard from 'TabLayer/Main/ServiceCard.tsx';
 import VisitCard from 'TabLayer/Main/VisitCard.tsx';
 import {getImagePath} from 'utils/images.ts';
-import Notifications from '../../../assets/svg/Notifications.tsx';
 import Sun from '../../../assets/svg/Sun.tsx';
 
 const Main: FC<BottomTabScreenProps<{}>> = () => {
@@ -137,8 +135,18 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
           {t('main:allMasters')}
         </Text>
         {controller.masters.map(it => (
-          <MasterCard key={it.id} specialist={it} />
+          <MasterCard
+            key={it.id}
+            onMasterSelectAndReturn={() => navigation.navigate('AllServices',{categoryId:undefined})}
+            specialist={it}
+          />
         ))}
+        <Button
+          onPress={() => navigation.navigate('AllMasters')}
+          style={styles.bookBtn}
+          text={t('main:allMasters')}
+          variant={'white'}
+        />
       </>
     );
   };
