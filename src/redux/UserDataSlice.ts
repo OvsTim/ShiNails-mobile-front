@@ -291,6 +291,7 @@ const dataSlice = createSlice({
       state.editServices = undefined;
       state.editAppointmentDate = undefined;
       state.appointmentDate = undefined;
+      state.currentOrder = undefined;
     },
     setAppointmentDate(state, action: PayloadAction<string | undefined>) {
       state.appointmentDate = action.payload;
@@ -306,6 +307,9 @@ const dataSlice = createSlice({
     },
     setEditServices(state, action: PayloadAction<Service[] | undefined>) {
       state.editServices = action.payload;
+    },
+    setCurrentOrder(state, action: PayloadAction<CurrentOrder | null | undefined>) {
+      state.currentOrder = action.payload ?? undefined;
     },
     setHiddenHints(state, action: PayloadAction<number>) {
       if (!state.hiddenHints) {
@@ -385,6 +389,7 @@ export const {
   setIsEdit,
   setEditSelectedSpecialist,
   setEditServices,
+  setCurrentOrder,
   setEditAppointmentDate,
   addEditService,
   removeEditService,

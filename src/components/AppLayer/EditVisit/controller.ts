@@ -83,6 +83,20 @@ const useEditServiceController = () => {
     );
   }, [currentOrder]);
 
+  const originalOrderServiceIds = useMemo(
+    () =>
+      [...(currentOrder?.services ?? [])]
+        .map(s => s.id)
+        .sort((a, b) => a - b),
+    [currentOrder],
+  );
+
+  const servicesChanged = useMemo(() => {
+    const current = [...(editService ?? []).map(s => s.id)].sort((a, b) => a - b);
+    if (originalOrderServiceIds.length !== current.length) return true;
+    return originalOrderServiceIds.some((id, i) => id !== current[i]);
+  }, [editService, originalOrderServiceIds]);
+
   const editSubtotal = useMemo(() => {
     if (!editService?.length) return 0;
     return editService.reduce(
@@ -92,12 +106,22 @@ const useEditServiceController = () => {
   }, [editService]);
 
   const onContinuePressed = useCallback(() => {
-    if (currentOrder && initialOrderTotal > editSubtotal) {
+    const shouldWarn =
+      currentOrder &&
+      servicesChanged &&
+      initialOrderTotal > editSubtotal;
+    if (shouldWarn) {
       setPriceWarningModalVisible(true);
       return;
     }
     navigation.navigate('SelectLocation');
-  }, [currentOrder, initialOrderTotal, editSubtotal, navigation]);
+  }, [
+    currentOrder,
+    servicesChanged,
+    initialOrderTotal,
+    editSubtotal,
+    navigation,
+  ]);
 
   const onDismissPriceWarning = useCallback(() => {
     setPriceWarningModalVisible(false);

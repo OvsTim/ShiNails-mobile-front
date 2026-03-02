@@ -4,6 +4,7 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {useFocusEffect} from '@react-navigation/native';
+import {resetEditState} from 'appRedux/UserDataSlice.ts';
 import {getUserHistoryRequest} from 'appRedux/thunks';
 import type {HistoryOrder} from 'api/types';
 import {Text} from 'common/components';
@@ -27,6 +28,7 @@ const History = () => {
 
   useFocusEffect(
     useCallback(() => {
+      dispatch(resetEditState());
       dispatch(getUserHistoryRequest());
     }, [dispatch]),
   );

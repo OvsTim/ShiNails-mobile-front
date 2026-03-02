@@ -9,6 +9,7 @@ import {
   postBookingCancelRequest,
 } from 'appRedux/thunks';
 import {
+  setCurrentOrder,
   setEditAppointmentDate,
   setEditSelectedSpecialist,
   setEditServices,
@@ -46,6 +47,7 @@ const VisitCard = ({order}: Props) => {
     if (!order.canCancel) {
       setSupportVisible(true);
     } else {
+      dispatch(setCurrentOrder(order));
       dispatch(setIsEdit(true));
       dispatch(setEditSelectedSpecialist(order.specialist));
       const services: Service[] = order.services.map(s => ({
