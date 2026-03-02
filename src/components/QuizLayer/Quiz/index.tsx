@@ -1,7 +1,6 @@
 import {useRef, useState} from 'react';
 import {TouchableOpacity, View} from 'react-native';
 import {useNavigation, usePreventRemove} from '@react-navigation/native';
-import {QuizOption} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {quizAnswerRequest} from 'appRedux/thunks';
 import {
@@ -35,6 +34,8 @@ const Quiz = () => {
   const [loading, setLoading] = useState(false);
 
   const answers = useAppSelector(state => state.data.quizAnswers || {});
+  const currentAnswer = answers[questions[page]?.id];
+  const hasSelection = (currentAnswer?.length ?? 0) > 0;
   const onSkipPressed = () => {
     // setLoading(true);
     // dispatch(quizFinishRequest())
@@ -79,7 +80,7 @@ const Quiz = () => {
                   }
                 : {
                     questionId: it.id,
-                    selectedOptions: it.options.map(op => op.id),
+                    selectedOptions: [],
                   }
             }
             onAnswerChange={a => {
@@ -99,6 +100,7 @@ const Quiz = () => {
         <Button
           style={styles.button}
           text={t('continue')}
+          disabled={!hasSelection}
           onPress={() => {
             let currentQuestion = questions[page];
             let answer = answers[currentQuestion.id]
@@ -113,9 +115,7 @@ const Quiz = () => {
                 }
               : {
                   questionId: currentQuestion.id,
-                  selectedOptions: currentQuestion.options.map(
-                    (op: QuizOption) => op.id,
-                  ),
+                  selectedOptions: [],
                 };
             dispatch(quizAnswerRequest(answer));
 
