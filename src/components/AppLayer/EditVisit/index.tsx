@@ -9,6 +9,7 @@ import {StyleSheet} from 'react-native-unistyles';
 import MasterCard from 'TabLayer/Main/MasterCard.tsx';
 import Calendar from '../../../assets/svg/Calendar.tsx';
 import ChewroneLeft from '../../../assets/svg/ChewroneLeft.tsx';
+import Person from '../../../assets/svg/Person.tsx';
 
 const EditVisit = () => {
   const navigation = useNavigation();
@@ -42,8 +43,9 @@ const EditVisit = () => {
           <TouchableOpacity
             style={styles.selectTouchable}
             onPress={() => navigation.navigate('SelectDateTime')}>
-            <View style={styles.calendarBackground} />
-
+            <View style={styles.calendarBackground}>
+              <Person />
+            </View>
             <Text font={'I14Semibold'} style={styles.selectDateTxt}>
               {t('allServices:selectMaster')}
             </Text>
@@ -83,10 +85,7 @@ const EditVisit = () => {
           <Text style={styles.modalTitle} font={'I20'} color={'green'}>
             {t('confirmOrder:priceWarningTitle' as never)}
           </Text>
-          <Text
-            style={styles.modalSubtitle}
-            font={'I14'}
-            color={'brownGrey'}>
+          <Text style={styles.modalSubtitle} font={'I14'} color={'brownGrey'}>
             {t('confirmOrder:priceWarningCaption' as never)}
           </Text>
           <View style={styles.modalButtons}>
@@ -113,28 +112,6 @@ export default EditVisit;
 const GAP = 10;
 const HORIZONTAL_PADDING = 16;
 const styles = StyleSheet.create((theme, rt) => ({
-  modalButton: {
-    flex: 1,
-  },
-  modalButtons: {
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    gap: 10,
-  },
-  modalContainer: {
-    alignItems: 'center',
-    backgroundColor: theme.background.white,
-    borderRadius: 20,
-    gap: 16,
-    padding: 16,
-    width: rt.screen.width - 32,
-  },
-  modalSubtitle: {
-    textAlign: 'center',
-  },
-  modalTitle: {
-    textAlign: 'center',
-  },
   calendarBackground: {
     alignItems: 'center',
     backgroundColor: theme.background.white,
@@ -163,6 +140,28 @@ const styles = StyleSheet.create((theme, rt) => ({
     right: 0,
     top: 12,
     transform: [{rotate: '180deg'}],
+  },
+  modalButton: {
+    flex: 1,
+  },
+  modalButtons: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    gap: 10,
+  },
+  modalContainer: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    gap: 16,
+    padding: 16,
+    width: rt.screen.width - 32,
+  },
+  modalSubtitle: {
+    textAlign: 'center',
+  },
+  modalTitle: {
+    textAlign: 'center',
   },
   selectDateTxt: {
     color: theme.text.green,

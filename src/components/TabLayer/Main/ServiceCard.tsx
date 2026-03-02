@@ -30,14 +30,16 @@ const ServiceCard = ({service}: Props) => {
   return (
     <View style={styles.border}>
       <View style={styles.container}>
-        <TouchableOpacity
-          onPress={() =>
-            navigation.navigate('ServiceDetail', {id: service.id})
-          }>
-          <Image
-            style={{borderRadius: 20, height: 260, width: 232}}
-            source={{uri: getImagePath(service.imageUrl)}}
-          />
+        <View>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('ServiceDetail', {id: service.id})
+            }>
+            <Image
+              style={{borderRadius: 20, height: 260, width: 232}}
+              source={{uri: getImagePath(service.imageUrl)}}
+            />
+          </TouchableOpacity>
           {/*<Carousel*/}
           {/*  ref={ref}*/}
           {/*  onConfigurePanGesture={gestureChain =>*/}
@@ -52,26 +54,21 @@ const ServiceCard = ({service}: Props) => {
           {/*    <Image style={styles.image} source={imageData[index]} />*/}
           {/*  )}*/}
           {/*/>*/}
-        </TouchableOpacity>
+        </View>
 
         <BlurView
           blurType={'systemUltraThinMaterialDark'}
           blurAmount={10}
           style={styles.blurView}>
-          <TouchableOpacity
-            onPress={() => {
-              if (
-                selectedServices &&
-                selectedServices.filter(it => it.id === service.id).length > 0
-              ) {
-                dispatch(removeService(service.id));
-              } else {
-                dispatch(addService(service));
-              }
-            }}>
-            <Text style={styles.title} font={'I14'}>
-              {service.name}
-            </Text>
+          <View>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate('ServiceDetail', {id: service.id})
+              }>
+              <Text style={styles.title} font={'I14'}>
+                {service.name}
+              </Text>
+            </TouchableOpacity>
             <View style={styles.timeDurationRow}>
               <Text font={'I12'} style={styles.timeDurationText}>
                 {service.duration + ' ' + t('main:min')}
@@ -86,12 +83,23 @@ const ServiceCard = ({service}: Props) => {
               </Text>
               <StarWhite />
             </View>
-            <View style={styles.selectBtn}>
+            <TouchableOpacity
+              onPress={() => {
+                if (
+                  selectedServices &&
+                  selectedServices.filter(it => it.id === service.id).length > 0
+                ) {
+                  dispatch(removeService(service.id));
+                } else {
+                  dispatch(addService(service));
+                }
+              }}
+              style={styles.selectBtn}>
               <Text font={'I14Semibold'} style={styles.selectTxt}>
                 {t('main:select')}
               </Text>
-            </View>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          </View>
         </BlurView>
         {selectedServices &&
         selectedServices.filter(it => it.id === service.id).length > 0 ? (

@@ -16,6 +16,7 @@ import {StyleSheet} from 'react-native-unistyles';
 import Calendar from '../../../assets/svg/Calendar.tsx';
 import ChewroneLeft from '../../../assets/svg/ChewroneLeft.tsx';
 import MasterCard from 'TabLayer/Main/MasterCard.tsx';
+import Person from '../../../assets/svg/Person.tsx';
 
 type Props = StaticScreenProps<RootStackParamList['AllServices']>;
 const AllServices: FC<Props> = ({route}: Props) => {
@@ -63,7 +64,9 @@ const AllServices: FC<Props> = ({route}: Props) => {
               <TouchableOpacity
                 style={styles.selectTouchable}
                 onPress={controller.onMasterRowPress}>
-                <View style={styles.calendarBackground} />
+                <View style={styles.calendarBackground} >
+                  <Person/>
+                </View>
 
                 <Text font={'I14Semibold'} style={styles.selectDateTxt}>
                   {t('allServices:selectMaster')}

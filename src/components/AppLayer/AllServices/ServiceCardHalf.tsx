@@ -97,6 +97,7 @@ const ServiceCardHalf = ({service, onSelectService}: Props) => {
             width={cardWidth}
             style={{height: 260, width: cardWidth}}
             data={service.images}
+            enabled={service.images.length>1}
             // onProgressChange={progress}
             renderItem={({index}) => (
               <Image
@@ -111,10 +112,12 @@ const ServiceCardHalf = ({service, onSelectService}: Props) => {
           blurType={'systemUltraThinMaterialDark'}
           blurAmount={10}
           style={styles.blurView}>
-          <TouchableOpacity onPress={handleBlurPress}>
+          <View>
+            <TouchableOpacity onPress={handleBlurPress}>
             <Text style={styles.title} font={'I14'}>
               {service.name}
             </Text>
+            </TouchableOpacity>
             <View style={styles.timeDurationRow}>
               <Text font={'I12'} style={styles.timeDurationText}>
                 {service.duration + ' ' + t('main:min')}
@@ -131,12 +134,12 @@ const ServiceCardHalf = ({service, onSelectService}: Props) => {
               </Text>
               <StarWhite />
             </View>
-            <View style={styles.selectBtn}>
+            <TouchableOpacity onPress={handleBlurPress} style={styles.selectBtn}>
               <Text font={'I14Semibold'} style={styles.selectTxt}>
                 {t('main:select')}
               </Text>
-            </View>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          </View>
         </BlurView>
         {!onSelectService &&
         selectedServices &&

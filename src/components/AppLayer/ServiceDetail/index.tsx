@@ -89,6 +89,7 @@ const ServiceDetail = ({route}: Props) => {
             onProgressChange={(offsetProgress, absoluteProgress) => {
               progress.value = absoluteProgress;
             }}
+            enabled={controller.service.images.length>1}
             renderItem={({index}) => {
               return (
                 <Image
