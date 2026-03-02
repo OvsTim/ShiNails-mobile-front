@@ -18,7 +18,7 @@ import {
 import {Button, DialogView, Text} from 'common/components';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
-import {getReadableVersion} from 'react-native-device-info';
+import {getReadableVersion, getVersion} from 'react-native-device-info';
 import {StyleSheet} from 'react-native-unistyles';
 import {restartApp} from 'utils/restart';
 import dayjs from 'dayjs';
@@ -205,7 +205,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
             </Text>
           </TouchableOpacity>
           <Text font={'I12'}>
-            {t('profile:version') + ': ' + getReadableVersion()}
+            {t('profile:version') + ': ' + getVersion()}
           </Text>
           <DialogView
             isVisible={deleteAccountModalVisible}

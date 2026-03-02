@@ -14,7 +14,6 @@ import {
   postUserAddressesRequest,
 } from 'appRedux/thunks';
 import {AddressAutocomplete, Button, Text} from 'common/components';
-import {getReverseGeocodeAddress} from 'config/places';
 import {useIsAnonymous} from 'hooks';
 import type {AddAddressParams} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
@@ -25,6 +24,7 @@ import i18n from 'utils/i18n';
 import Location from '../../../assets/svg/Location.tsx';
 import Minus from '../../../assets/svg/Minus.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
+import {getReverseGeocodeAddress} from '../../../config/places.ts';
 
 const DEFAULT_REGION = {
   latitude: 24.718219,
