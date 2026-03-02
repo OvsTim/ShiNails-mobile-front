@@ -59,12 +59,12 @@ const useAllServicesController = (
   );
 
   const onDateRowPress = useCallback(() => {
-    if (effectiveSpecialist) {
-      navigation.navigate('SelectDateTime');
-    } else {
-      navigation.navigate('AllMasters', {returnAfterMasterSelection: true});
-    }
-  }, [effectiveSpecialist, navigation]);
+    // if (effectiveSpecialist) {
+    navigation.navigate('SelectDateTime');
+    // } else {
+    //   navigation.navigate('AllMasters', {returnAfterMasterSelection: true});
+    // }
+  }, [navigation]);
 
   const onMasterRowPress = useCallback(() => {
     navigation.navigate('AllMasters');
@@ -97,8 +97,8 @@ const useAllServicesController = (
   }, [selectedCategory, fullServices, serviceCategoryMap]);
 
   return {
-    categories,
     appointmentDate,
+    categories,
     effectiveDate,
     effectiveSpecialist,
     isContinueVisible,

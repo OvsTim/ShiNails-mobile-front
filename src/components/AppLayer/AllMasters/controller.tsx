@@ -1,5 +1,9 @@
-import {useCallback, useMemo, useState} from 'react';
-import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
+import {useCallback, useState} from 'react';
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
@@ -35,11 +39,11 @@ const useAllMastersController = () => {
 
   useFocusEffect(
     useCallback(() => {
-      if (!selectedService) {
-        return;
-      }
-
-      dispatch(postBookingSpecialistsRequest(selectedService.map(it => it.id)))
+      dispatch(
+        postBookingSpecialistsRequest(
+          selectedService ? selectedService.map(it => it.id) : [],
+        ),
+      )
         .then(unwrapResult)
         .then(response => {
           setList(response.specialists);
@@ -55,12 +59,14 @@ const useAllMastersController = () => {
         navigation.goBack();
         return;
       }
+
       if (!editAppointmentDate) {
         dispatch(setEditSelectedSpecialist(specialist));
         dispatch(setEditAppointmentDate(undefined));
         navigation.goBack();
         return;
       }
+
       const totalDuration = editServices.reduce(
         (acc, s) => acc + (s.duration ?? 0),
         0,
@@ -68,9 +74,9 @@ const useAllMastersController = () => {
       setEditSlotsLoading(true);
       dispatch(
         getBookingSlotsRequest({
+          totalDuration,
           date: dayjs(editAppointmentDate).format('YYYY-MM-DD'),
           specialistId: specialist.id,
-          totalDuration,
         }),
       )
         .then(unwrapResult)
@@ -83,29 +89,27 @@ const useAllMastersController = () => {
           if (!slotExists) {
             dispatch(setEditAppointmentDate(undefined));
           }
+
           navigation.goBack();
         })
         .finally(() => setEditSlotsLoading(false));
     },
-    [
-      dispatch,
-      editAppointmentDate,
-      editServices,
-      navigation,
-    ],
+    [dispatch, editAppointmentDate, editServices, navigation],
   );
 
   const onContinuePressed = () => {
-    navigation.navigate('SelectDateTime');
+    navigation.goBack();
   };
 
-  const onMasterSelectAndReturn = useMemo(
-    () =>
-      returnAfterMasterSelection && !isEdit
-        ? () => navigation.goBack()
-        : undefined,
-    [returnAfterMasterSelection, isEdit, navigation],
-  );
+  // const onMasterSelectAndReturn = useMemo(
+  //   () =>
+  //     returnAfterMasterSelection && !isEdit
+  //       ? () => navigation.goBack()
+  //       : undefined,
+  //   [returnAfterMasterSelection, isEdit, navigation],
+  // );
+
+  const onMasterSelectAndReturn = () => {};
 
   return {
     editSlotsLoading,

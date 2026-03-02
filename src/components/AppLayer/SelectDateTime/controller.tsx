@@ -48,21 +48,19 @@ const useSelectDateTimeController = () => {
 
   useFocusEffect(
     useCallback(() => {
-      if (!selectedSpecialist || !selectedService) {
-        return;
-      }
-
       setLoading(true);
       dispatch(
         getBookingSlotsRequest({
           date: dayjs(selected).format('YYYY-MM-DD'),
-          specialistId: selectedSpecialist.id,
+          specialistId: selectedSpecialist?.id,
           totalDuration: selectedService
-            .map(it => it.duration)
-            .reduce(
-              (accumulator, currentValue) => accumulator + currentValue,
-              0,
-            ),
+            ? selectedService
+                .map(it => it.duration)
+                .reduce(
+                  (accumulator, currentValue) => accumulator + currentValue,
+                  0,
+                )
+            : 60,
         }),
       )
         .then(unwrapResult)
@@ -86,7 +84,7 @@ const useSelectDateTimeController = () => {
       navigation.goBack();
     } else {
       dispatch(setAppointmentDate(dateStr));
-      navigation.navigate('SelectLocation');
+      navigation.goBack();
     }
   };
 

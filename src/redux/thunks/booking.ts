@@ -1,6 +1,7 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
+import {screenLog} from 'utils/logging';
 
 const postBookingSpecialistsRequest = createAsyncThunk(
   'booking/postBookingSpecialists',
@@ -21,20 +22,22 @@ const getBookingSlotsRequest = createAsyncThunk(
   'booking/getBookingSlots',
   async (
     data: {
-      specialistId: number;
       date: string;
       totalDuration: number;
+      specialistId?: number;
+
     },
     {rejectWithValue},
   ) => {
     try {
       const response = await API.Booking.getBookingSlots(
-        data.specialistId,
         data.date,
         data.totalDuration,
+        data.specialistId,
+
       );
 
-      console.log('response', JSON.stringify(response.data));
+      screenLog.info('response', JSON.stringify(response.data));
       // return mainScreenResponseScheme.parse(response.data);
       return response.data;
     } catch (er) {

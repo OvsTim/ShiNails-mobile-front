@@ -7,16 +7,18 @@ const postBookingSpecialists = (serviceIds: number[]) =>
   });
 
 const getBookingSlots = (
-  specialistId: number,
   date: string,
   totalDuration: number,
+  specialistId?: number,
 ) =>
   axiosApiInstance.get('booking/slots', {
-    params: {
-      date,
-      specialistId,
-      totalDuration,
-    },
+    params: specialistId
+      ? {
+          date,
+          specialistId,
+          totalDuration,
+        }
+      : {date, totalDuration},
   });
 
 const postBookingConfirm = (

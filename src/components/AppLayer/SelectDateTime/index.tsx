@@ -149,6 +149,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     width: (rt.screen.width - 32) / 5,
   },
   timeRow: {
+    width: rt.screen.width - 32,
     alignItems: 'center',
     alignSelf: 'center',
     flexDirection: 'row',
