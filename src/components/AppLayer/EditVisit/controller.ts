@@ -1,15 +1,20 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {CommonActions, useFocusEffect, useNavigation} from '@react-navigation/native';
+import {
+  CommonActions,
+  useFocusEffect,
+  useNavigation,
+} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {Service, Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {setEditSelectedSpecialist} from 'appRedux/UserDataSlice.ts';
 import {
   getMainDashboardRequest,
   getServiceByCategoryIdRequest,
   postBookingCancelRequest,
   postBookingSpecialistsRequest,
+  postBookingValidateRequest,
 } from 'appRedux/thunks';
+import {setEditSelectedSpecialist} from 'appRedux/UserDataSlice.ts';
 
 const useEditServiceController = () => {
   const dispatch = useAppDispatch();
@@ -26,12 +31,14 @@ const useEditServiceController = () => {
   const [initialSortedServices, setInitialSortedServices] = useState<Service[]>(
     [],
   );
-  const [priceWarningModalVisible, setPriceWarningModalVisible] = useState(false);
+  const [priceWarningModalVisible, setPriceWarningModalVisible] =
+    useState(false);
   const [specialistsForCurrentServices, setSpecialistsForCurrentServices] =
     useState<Specialist[] | null>(null);
   const hasInitialSortApplied = useRef(false);
   const editSelectedSpecialistRef = useRef(editSelectedSpecialist);
   editSelectedSpecialistRef.current = editSelectedSpecialist;
+  const [loadingContinue, setLoadingContinue] = useState<boolean>(false);
 
   const normalizeServiceIds = useCallback((services?: Service[]) => {
     return Array.from(
@@ -55,16 +62,14 @@ const useEditServiceController = () => {
       setSpecialistsForCurrentServices([]);
       return;
     }
+
     dispatch(postBookingSpecialistsRequest(editServiceIds))
       .then(unwrapResult)
       .then(response => {
         const specialists = response.specialists ?? [];
         setSpecialistsForCurrentServices(specialists);
         const current = editSelectedSpecialistRef.current;
-        if (
-          current &&
-          !specialists.some(s => s.id === current.id)
-        ) {
+        if (current && !specialists.some(s => s.id === current.id)) {
           dispatch(setEditSelectedSpecialist(undefined));
         }
       });
@@ -85,43 +90,53 @@ const useEditServiceController = () => {
 
   const originalOrderServiceIds = useMemo(
     () =>
-      [...(currentOrder?.services ?? [])]
-        .map(s => s.id)
-        .sort((a, b) => a - b),
+      [...(currentOrder?.services ?? [])].map(s => s.id).sort((a, b) => a - b),
     [currentOrder],
   );
 
   const servicesChanged = useMemo(() => {
-    const current = [...(editService ?? []).map(s => s.id)].sort((a, b) => a - b);
+    const current = [...(editService ?? []).map(s => s.id)].sort(
+      (a, b) => a - b,
+    );
     if (originalOrderServiceIds.length !== current.length) return true;
     return originalOrderServiceIds.some((id, i) => id !== current[i]);
   }, [editService, originalOrderServiceIds]);
 
   const editSubtotal = useMemo(() => {
     if (!editService?.length) return 0;
-    return editService.reduce(
-      (sum, it) => sum + parseInt(it.price, 10),
-      0,
-    );
+    return editService.reduce((sum, it) => sum + parseInt(it.price, 10), 0);
   }, [editService]);
 
   const onContinuePressed = useCallback(() => {
     const shouldWarn =
-      currentOrder &&
-      servicesChanged &&
-      initialOrderTotal > editSubtotal;
+      currentOrder && servicesChanged && initialOrderTotal > editSubtotal;
     if (shouldWarn) {
       setPriceWarningModalVisible(true);
       return;
     }
-    navigation.navigate('SelectLocation');
-  }, [
-    currentOrder,
-    servicesChanged,
-    initialOrderTotal,
-    editSubtotal,
-    navigation,
-  ]);
+
+    if (loadingContinue || !editSelectedSpecialist || !editAppointmentDate)
+      return;
+
+    setLoadingContinue(true);
+    dispatch(
+      postBookingValidateRequest({
+        appointmentDate: editAppointmentDate,
+        appointmentId: currentOrder?.id || 0,
+        serviceIds: editServiceIds,
+        specialistId: editSelectedSpecialist?.id,
+      }),
+    )
+      .then(unwrapResult)
+      .then(res => {
+        if (res.success) {
+          navigation.navigate('SelectLocation');
+        }
+      })
+      .catch(e => {})
+      .finally(() => setLoadingContinue(false));
+
+  }, [currentOrder, servicesChanged, initialOrderTotal, editSubtotal, loadingContinue, editSelectedSpecialist, editAppointmentDate, dispatch, editServiceIds, navigation]);
 
   const onDismissPriceWarning = useCallback(() => {
     setPriceWarningModalVisible(false);
@@ -188,6 +203,7 @@ const useEditServiceController = () => {
     onContinuePressed,
     onDismissPriceWarning,
     priceWarningModalVisible,
+    loadingContinue,
     fullServices: hasInitialSortApplied.current
       ? initialSortedServices
       : fullServices || [],

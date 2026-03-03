@@ -2,6 +2,7 @@ import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
 import {screenLog} from 'utils/logging';
+import {bookingValidateRespomseScheme} from 'api/types';
 
 const postBookingSpecialistsRequest = createAsyncThunk(
   'booking/postBookingSpecialists',
@@ -25,7 +26,6 @@ const getBookingSlotsRequest = createAsyncThunk(
       date: string;
       totalDuration: number;
       specialistId?: number;
-
     },
     {rejectWithValue},
   ) => {
@@ -34,7 +34,6 @@ const getBookingSlotsRequest = createAsyncThunk(
         data.date,
         data.totalDuration,
         data.specialistId,
-
       );
 
       screenLog.info('response', JSON.stringify(response.data));
@@ -145,11 +144,42 @@ const postReviewCreateRequest = createAsyncThunk(
     }
   },
 );
+
+const postBookingValidateRequest = createAsyncThunk(
+  'booking/postBookingValidate',
+  async (
+    data: {
+      specialistId: number;
+      serviceIds: number[];
+      appointmentDate: string;
+      giftCardCode?: string;
+      appointmentId?: number;
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Booking.postBookingValidate(
+        data.specialistId,
+        data.serviceIds,
+        data.appointmentDate,
+        data.giftCardCode,
+        data.appointmentId,
+      );
+
+      return bookingValidateRespomseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
   getBookingSlotsRequest,
   postBookingCancelRequest,
   postBookingConfirmRequest,
   postBookingEditRequest,
   postBookingSpecialistsRequest,
+  postBookingValidateRequest,
   postReviewCreateRequest,
 };

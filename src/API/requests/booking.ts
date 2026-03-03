@@ -63,6 +63,25 @@ const postReviewCreate = (data: {
   isRecommended?: boolean;
 }) => axiosApiInstance.post(`reviews/create/`, data);
 
+const postBookingValidate = (
+  specialistId: number,
+  serviceIds: number[],
+  appointmentDate: string,
+  giftCardCode?: string,
+  appointmentId?: number,
+) => {
+  let data: any = {appointmentDate, serviceIds, specialistId};
+  if (giftCardCode) {
+    data.giftCardCode = giftCardCode;
+  }
+
+  if (appointmentId) {
+    data.appointmentId = appointmentId;
+  }
+
+  return axiosApiInstance.post<SpecialistResponse>('booking/validate', data);
+};
+
 export {
   getBookingSlots,
   postBookingCancel,
@@ -70,4 +89,5 @@ export {
   postBookingEdit,
   postBookingSpecialists,
   postReviewCreate,
+  postBookingValidate,
 };

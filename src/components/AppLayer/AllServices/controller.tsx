@@ -1,8 +1,12 @@
 import {useCallback, useMemo, useState} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {unwrapResult} from '@reduxjs/toolkit';
 import {Category, Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {getServiceByCategoryIdRequest} from 'appRedux/thunks';
+import {
+  getServiceByCategoryIdRequest,
+  postBookingValidateRequest,
+} from 'appRedux/thunks';
 import {RootStackParamList} from 'navigation/Navigator.tsx';
 
 const EMPTY_STATE: Array<Category> = [];
@@ -38,6 +42,7 @@ const useAllServicesController = (
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
     params.categoryId,
   );
+  const [loadingContinue, setLoadingContinue] = useState<boolean>(false);
 
   const serviceCategoryMap = useAppSelector(state =>
     state.data.serviceByCategoryMap
@@ -71,16 +76,37 @@ const useAllServicesController = (
   }, [navigation]);
 
   const onContinuePressed = useCallback(() => {
-    if (!effectiveServices) return;
+    if (!effectiveServices || !effectiveDate || !effectiveSpecialist) return;
 
-    if (effectiveSpecialist && effectiveDate) {
-      navigation.navigate('SelectLocation');
-    } else if (effectiveSpecialist) {
-      navigation.navigate('SelectDateTime');
-    } else {
-      navigation.navigate('AllMasters', {fromAllServices: true});
+    if (loadingContinue) {
+      return;
     }
-  }, [effectiveDate, effectiveServices, effectiveSpecialist, navigation]);
+    // if (effectiveSpecialist && effectiveDate) {
+    //   navigation.navigate('SelectLocation');
+    // } else if (effectiveSpecialist) {
+    //   navigation.navigate('SelectDateTime');
+    // } else {
+    //   navigation.navigate('AllMasters', {fromAllServices: true});
+    // }
+    setLoadingContinue(true);
+    dispatch(
+      postBookingValidateRequest({
+        appointmentDate: effectiveDate,
+        serviceIds: effectiveServices.map(it => it.id),
+        specialistId: effectiveSpecialist.id,
+      }),
+    )
+      .then(unwrapResult)
+      .then(res => {
+        if (res.success) {
+          navigation.navigate('SelectLocation');
+        }
+      })
+      .catch(e => {
+
+      })
+      .finally(()=>setLoadingContinue(false));
+  }, [dispatch, effectiveDate, effectiveServices, effectiveSpecialist, loadingContinue, navigation]);
 
   const returnedServices: Service[] = useMemo(() => {
     if (
@@ -110,6 +136,7 @@ const useAllServicesController = (
     selectedSpecialist,
     setSelectedCategory,
     services: returnedServices,
+    loadingContinue,
   };
 };
 

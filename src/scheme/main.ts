@@ -97,6 +97,14 @@ const serviceFullScheme = z.object({
   tags: z.array(z.string()),
 });
 
+const vaildateScheme = z.object({
+  discountApplied: z.string().optional(),
+  message: z.string().optional(),
+  remainingToPay: z.string().optional(),
+  totalDuration: z.number().optional(),
+  totalPrice: z.string().optional(),
+});
+
 export {
   categoryScheme,
   createResponseSchema,
@@ -107,4 +115,5 @@ export {
   serviceFullScheme,
   serviceScheme,
   specialistScheme,
+  vaildateScheme,
 };

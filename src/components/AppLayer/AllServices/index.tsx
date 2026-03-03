@@ -127,6 +127,7 @@ const AllServices: FC<Props> = ({route}: Props) => {
       />
       {!selectForGiftCard && controller.isContinueVisible ? (
         <Button
+          loading={controller.loadingContinue}
           onPress={controller.onContinuePressed}
           text={t('allServices:continue')}
           style={styles.continueBtn}

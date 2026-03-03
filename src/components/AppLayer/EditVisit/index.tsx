@@ -69,6 +69,7 @@ const EditVisit = () => {
       />
       {controller.isContinueVisible ? (
         <Button
+          loading={controller.loadingContinue}
           onPress={controller.onContinuePressed}
           text={t('allServices:continue')}
           style={styles.continueBtn}
