@@ -12,6 +12,8 @@ import ApiDemo from 'AppLayer/ApiDemo';
 import ConfirmOrder from 'AppLayer/ConfirmOrder';
 import CreateTicket from 'AppLayer/CreateTicket';
 import EditVisit from 'AppLayer/EditVisit';
+import GroupBookingAdditionalServices from 'AppLayer/GroupBookingAdditionalServices';
+import GroupBookingChooseSpecialist from 'AppLayer/GroupBookingChooseSpecialist';
 import LeaveFeedback from 'AppLayer/LeaveFeedback';
 import AddAddress from 'AppLayer/AddAddress';
 import Addresses from 'AppLayer/Addresses';
@@ -258,6 +260,18 @@ const RootStack = createStackNavigator({
           screen: UserGiftCards,
           options: () => ({
             title: i18n.t('userGiftCards:title'),
+          }),
+        },
+        GroupBookingAdditionalServices: {
+          screen: GroupBookingAdditionalServices,
+          options: () => ({
+            title: i18n.t('groupBooking:additionalServicesTitle'),
+          }),
+        },
+        GroupBookingChooseSpecialist: {
+          screen: GroupBookingChooseSpecialist,
+          options: () => ({
+            title: i18n.t('groupBooking:chooseSpecialistTitle'),
           }),
         },
         ApiDemo,

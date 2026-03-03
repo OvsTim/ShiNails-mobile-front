@@ -5,8 +5,10 @@ import {Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
   addEditService,
+  addGroupBookingService,
   addService,
   removeEditService,
+  removeGroupBookingService,
   removeService,
 } from 'appRedux/UserDataSlice.ts';
 import {images} from 'assets';
@@ -29,17 +31,25 @@ type Props = {
   service: Service;
   /** When set, pressing the card calls this instead of navigating to ServiceDetail / toggling selection. Used for gift card service picker. */
   onSelectService?: (service: Service) => void;
+  /** When true, use group booking state and navigate to ServiceDetail with forGroupBooking. Used in group booking flow. */
+  forGroupBooking?: boolean;
 };
 const EMPTY_STATE: Service[] = [];
 
-const ServiceCardHalf = ({service, onSelectService}: Props) => {
+const ServiceCardHalf = ({
+  service,
+  onSelectService,
+  forGroupBooking = false,
+}: Props) => {
   const [imageData] = useState([images.service_2, images.service]);
   const dispatch = useAppDispatch();
   const isEdit = useAppSelector(state => state.data.isEdit);
   const selectedServices = useAppSelector(state =>
-    isEdit
-      ? state.data.editServices
-      : state.data.selectedServices || EMPTY_STATE,
+    forGroupBooking
+      ? state.data.groupBookingSelectedServices || EMPTY_STATE
+      : isEdit
+        ? state.data.editServices
+        : state.data.selectedServices || EMPTY_STATE,
   );
   const {t} = useTranslation(['main']);
   const ref = useRef<ICarouselInstance>(null);
@@ -53,12 +63,26 @@ const ServiceCardHalf = ({service, onSelectService}: Props) => {
       onSelectService(service);
       return;
     }
+    if (forGroupBooking) {
+      navigation.navigate('ServiceDetail', {id: service.id, forGroupBooking: true});
+      return;
+    }
     navigation.navigate('ServiceDetail', {id: service.id});
   };
 
   const handleBlurPress = () => {
     if (onSelectService) {
       onSelectService(service);
+      return;
+    }
+    if (forGroupBooking) {
+      const isAdded =
+        selectedServices?.some(it => it.id === service.id) ?? false;
+      if (isAdded) {
+        dispatch(removeGroupBookingService(service.id));
+      } else {
+        dispatch(addGroupBookingService(service));
+      }
       return;
     }
     if (isEdit) {
@@ -141,7 +165,7 @@ const ServiceCardHalf = ({service, onSelectService}: Props) => {
             </TouchableOpacity>
           </View>
         </BlurView>
-        {!onSelectService &&
+        {(!onSelectService || forGroupBooking) &&
         selectedServices &&
         selectedServices.filter(it => it.id === service.id).length > 0 ? (
           <CheckWhiteOn style={styles.check} />

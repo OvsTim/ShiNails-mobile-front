@@ -16,6 +16,9 @@ const dataPersistConfig = {
     'selectedServices',
     'selectedSpecialist',
     'selectedServiceForGiftCard',
+    'groupBookingSelectedServices',
+    'groupBookingSelectedSpecialists',
+    'groupBookingSpecialistSlots',
   ],
 
   key: 'data',

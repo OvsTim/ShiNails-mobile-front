@@ -1,0 +1,74 @@
+import {FC} from 'react';
+import {FlatList, View} from 'react-native';
+import useGroupBookingChooseSpecialistController from 'AppLayer/GroupBookingChooseSpecialist/controller.tsx';
+import GroupBookingSpecialistCard from 'AppLayer/GroupBookingChooseSpecialist/GroupBookingSpecialistCard.tsx';
+import {Button, Text} from 'common/components';
+import {ProgressDark} from 'common/components/Progress.tsx';
+import {useTranslation} from 'react-i18next';
+import {StyleSheet} from 'react-native-unistyles';
+
+const GroupBookingChooseSpecialist: FC = () => {
+  const controller = useGroupBookingChooseSpecialistController();
+  const {t} = useTranslation(['groupBooking']);
+
+
+
+  const renderEmpty = () => (
+    <View style={styles.loader}>
+      <ProgressDark />
+    </View>
+  );
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        ListEmptyComponent={renderEmpty}
+        contentContainerStyle={styles.listContent}
+        data={controller.list}
+        keyExtractor={item => String(item.id)}
+        renderItem={({item}) => <GroupBookingSpecialistCard specialist={item} />}
+      />
+      {controller.isContinueVisible ? (
+        <Button
+          onPress={controller.onContinuePressed}
+          text={t('groupBooking:continue')}
+          style={styles.continueBtn}
+        />
+      ) : null}
+    </View>
+  );
+};
+
+export default GroupBookingChooseSpecialist;
+
+const styles = StyleSheet.create((theme, rt) => ({
+  container: {
+    flex: 1,
+  },
+  continueBtn: {
+    alignSelf: 'center',
+    bottom: rt.insets.bottom + 16,
+    position: 'absolute',
+    width: rt.screen.width - 32,
+  },
+  header: {
+    gap: 12,
+    marginTop: 12,
+    paddingHorizontal: 16,
+  },
+  headerSubtitle: {
+    color: theme.text.brownGrey,
+  },
+  headerTitle: {
+    color: theme.text.green,
+  },
+  listContent: {
+    paddingBottom: rt.insets.bottom + 100,
+  },
+  loader: {
+    alignItems: 'center',
+    height: 200,
+    justifyContent: 'center',
+    width: '100%',
+  },
+}));

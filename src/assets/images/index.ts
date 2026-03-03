@@ -9,6 +9,7 @@ export default {
   category_card: require('./category_card.png'),
   end_quiz: require('./quiz/end_quiz.png'),
   giftBackground: require('./gift_background.png'),
+  group: require('./group.png'),
   icon_back: require('./icons/back.png'),
   icon_clear: require('./icons/clear.png'),
   icon_search: require('./icons/search.png'),

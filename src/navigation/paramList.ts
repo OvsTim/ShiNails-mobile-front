@@ -58,6 +58,8 @@ export type RootStackParamList = RootStackScreenParams & {
     giftCardCode?: string;
   };
   UserGiftCards: undefined;
+  GroupBookingAdditionalServices: undefined;
+  GroupBookingChooseSpecialist: undefined;
 };
 
 /**
@@ -71,8 +73,8 @@ export type RootStackScreenParams = {
   ConfirmContact: {cred: 'phone' | 'email'; value: string; uid: string};
   ResetCode: {type: 'phone' | 'email'; value: string};
   ResetNewPassword: {resetToken: string};
-  MasterDetail: {id: number};
-  ServiceDetail: {id: number};
+  MasterDetail: {id: number; forGroupBooking?: boolean};
+  ServiceDetail: {id: number; forGroupBooking?: boolean};
   LeaveFeedback: {order: RepeatOrder};
   PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
   PurchaseGiftCardFinish: {

@@ -85,6 +85,12 @@ interface dataState {
   selectedServiceForGiftCard?: Service | null;
   giftCards?: GiftCard[];
   tickets?: Ticket[];
+  /** Group booking flow: selected services (separate from main visit selectedServices). */
+  groupBookingSelectedServices?: Service[];
+  /** Group booking flow: selected specialists (multiple). */
+  groupBookingSelectedSpecialists?: Specialist[];
+  /** Group booking flow: selected time slot per specialist (specialistId -> "HH:mm"). */
+  groupBookingSpecialistSlots?: Record<number, string>;
 }
 
 const initialState = {
@@ -361,6 +367,51 @@ const dataSlice = createSlice({
     setFcmToken(state, action: PayloadAction<string>) {
       state.fcmToken = action.payload;
     },
+    setGroupBookingServices(state, action: PayloadAction<Service[]>) {
+      state.groupBookingSelectedServices = action.payload;
+    },
+    addGroupBookingService(state, action: PayloadAction<Service>) {
+      if (!state.groupBookingSelectedServices)
+        state.groupBookingSelectedServices = [];
+      state.groupBookingSelectedServices.push(action.payload);
+    },
+    removeGroupBookingService(state, action: PayloadAction<number>) {
+      if (!state.groupBookingSelectedServices) return;
+      state.groupBookingSelectedServices =
+        state.groupBookingSelectedServices.filter(it => it.id !== action.payload);
+    },
+    addGroupBookingSpecialist(state, action: PayloadAction<Specialist>) {
+      if (!state.groupBookingSelectedSpecialists)
+        state.groupBookingSelectedSpecialists = [];
+      if (state.groupBookingSelectedSpecialists.some(s => s.id === action.payload.id))
+        return;
+      state.groupBookingSelectedSpecialists.push(action.payload);
+    },
+    removeGroupBookingSpecialist(state, action: PayloadAction<number>) {
+      if (!state.groupBookingSelectedSpecialists) return;
+      state.groupBookingSelectedSpecialists =
+        state.groupBookingSelectedSpecialists.filter(it => it.id !== action.payload);
+      if (state.groupBookingSpecialistSlots) {
+        const next = {...state.groupBookingSpecialistSlots};
+        delete next[action.payload];
+        state.groupBookingSpecialistSlots = next;
+      }
+    },
+    setGroupBookingSpecialistSlot(
+      state,
+      action: PayloadAction<{specialistId: number; slot: string}>,
+    ) {
+      if (!state.groupBookingSpecialistSlots)
+        state.groupBookingSpecialistSlots = {};
+      state.groupBookingSpecialistSlots[action.payload.specialistId] =
+        action.payload.slot;
+    },
+    setGroupBookingSpecialists(
+      state,
+      action: PayloadAction<Specialist[] | undefined>,
+    ) {
+      state.groupBookingSelectedSpecialists = action.payload ?? [];
+    },
   },
 });
 
@@ -396,6 +447,13 @@ export const {
   resetEditState,
   setSelectedServiceForGiftCard,
   setFcmToken,
+  setGroupBookingServices,
+  addGroupBookingService,
+  removeGroupBookingService,
+  addGroupBookingSpecialist,
+  removeGroupBookingSpecialist,
+  setGroupBookingSpecialists,
+  setGroupBookingSpecialistSlot,
 } = dataSlice.actions;
 dataSlice.actions;
 export default dataSlice.reducer;

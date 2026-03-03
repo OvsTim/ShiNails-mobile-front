@@ -2,12 +2,17 @@ import {useCallback} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getServiceDetailRequest} from 'appRedux/thunks';
-import {addEditService, addService} from 'appRedux/UserDataSlice.ts';
+import {
+  addEditService,
+  addGroupBookingService,
+  addService,
+} from 'appRedux/UserDataSlice.ts';
 import {RootStackParamList} from 'navigation/paramList.ts';
 
 const useServiceDetailController = (
   params: RootStackParamList['ServiceDetail'],
 ) => {
+  const forGroupBooking = params?.forGroupBooking === true;
   const dispatch = useAppDispatch();
   const service = useAppSelector(state =>
     state.data.serviceFullMap && state.data.serviceFullMap[params.id]
@@ -16,7 +21,11 @@ const useServiceDetailController = (
   );
   const isEdit = useAppSelector(state => state.data.isEdit);
   const selectedServices = useAppSelector(state =>
-    isEdit ? state.data.editServices : state.data.selectedServices,
+    forGroupBooking
+      ? state.data.groupBookingSelectedServices
+      : isEdit
+        ? state.data.editServices
+        : state.data.selectedServices,
   );
   const navigation = useNavigation();
 
@@ -24,6 +33,10 @@ const useServiceDetailController = (
     useCallback(() => {
       dispatch(getServiceDetailRequest(params.id));
     }, [dispatch, params.id]),
+  );
+
+  const isAlreadyAdded = (selectedServices || []).some(
+    selectedService => selectedService.id === params.id,
   );
 
   const onBookPressed = () => {
@@ -35,6 +48,12 @@ const useServiceDetailController = (
       return;
     }
 
+    if (forGroupBooking) {
+      dispatch(addGroupBookingService(service));
+      navigation.goBack();
+      return;
+    }
+
     if (isEdit) {
       dispatch(addEditService(service));
     } else {
@@ -43,10 +62,6 @@ const useServiceDetailController = (
 
     navigation.goBack();
   };
-
-  const isAlreadyAdded = (selectedServices || []).some(
-    selectedService => selectedService.id === params.id,
-  );
 
   return {
     isAlreadyAdded,

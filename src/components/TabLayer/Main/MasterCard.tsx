@@ -3,6 +3,8 @@ import {useNavigation} from '@react-navigation/native';
 import {Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
+  addGroupBookingSpecialist,
+  removeGroupBookingSpecialist,
   setEditSelectedSpecialist,
   setSelectedSpecialist,
 } from 'appRedux/UserDataSlice.ts';
@@ -20,6 +22,8 @@ type Props = {
   isEditVisit?: boolean;
   /** When true, selected state is not shown (no opacity). Use on AllServices preview. */
   disableSelectedOpacity?: boolean;
+  /** When true, use group booking state and MasterDetail with forGroupBooking. Used in group booking flow. */
+  forGroupBooking?: boolean;
   onEditMasterSelect?: (specialist: Specialist) => void;
   onMasterSelectAndReturn?: () => void;
 };
@@ -29,20 +33,30 @@ const MasterCard = ({
   isAllMasters = false,
   isEditVisit = false,
   disableSelectedOpacity = false,
+  forGroupBooking = false,
   onEditMasterSelect,
   onMasterSelectAndReturn,
 }: Props) => {
   const {t} = useTranslation(['main']);
   const dispatch = useAppDispatch();
   const isEdit = useAppSelector(state => state.data.isEdit || false);
+  const groupBookingSelectedSpecialists = useAppSelector(
+    state => state.data.groupBookingSelectedSpecialists ?? [],
+  );
   const selectedSpecialist = useAppSelector(state =>
-    isEdit ? state.data.editSelectedSpecialist : state.data.selectedSpecialist,
+    forGroupBooking
+      ? undefined
+      : isEdit
+        ? state.data.editSelectedSpecialist
+        : state.data.selectedSpecialist,
   );
   const navigation = useNavigation();
   const isSelected =
     !disableSelectedOpacity &&
-    selectedSpecialist !== undefined &&
-    selectedSpecialist.id === specialist.id;
+    (forGroupBooking
+      ? groupBookingSelectedSpecialists.some(s => s.id === specialist.id)
+      : selectedSpecialist !== undefined &&
+        selectedSpecialist.id === specialist.id);
   return (
     <View
       key={specialist.id}
@@ -58,10 +72,13 @@ const MasterCard = ({
           <Text font={'I14Semibold'} style={styles.title}>
             {specialist.name}
           </Text>
-          {!isEdit ? (
+          {!isEdit || forGroupBooking ? (
             <TouchableOpacity
               onPress={() =>
-                navigation.navigate('MasterDetail', {id: specialist.id})
+                navigation.navigate('MasterDetail', {
+                  id: specialist.id,
+                  ...(forGroupBooking ? {forGroupBooking: true} : {}),
+                })
               }
               hitSlop={hitSlop}>
               <Info />
@@ -80,6 +97,17 @@ const MasterCard = ({
 
         <TouchableOpacity
           onPress={() => {
+            if (forGroupBooking) {
+              const inList = groupBookingSelectedSpecialists.some(
+                s => s.id === specialist.id,
+              );
+              if (inList) {
+                dispatch(removeGroupBookingSpecialist(specialist.id));
+              } else {
+                dispatch(addGroupBookingSpecialist(specialist));
+              }
+              return;
+            }
             if (isEdit && isAllMasters && onEditMasterSelect) {
               onEditMasterSelect(specialist);
             } else if (isEdit && isAllMasters) {

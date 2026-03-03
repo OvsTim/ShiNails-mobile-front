@@ -390,6 +390,23 @@ export default {
     priceWarningGotIt: 'I got it',
     priceWarningCancelOrder: 'Cancel order',
   },
+  groupBooking: {
+    title: 'Group Booking',
+    subtitle: 'For more than 5 guests',
+    topTitle: 'You may select one or multiple services',
+    topSubtitle:
+      "We'll thoughtfully calculate the total duration and final price for you",
+    requestGroupBooking: 'Request Group Booking',
+    selectAdditionalServices: 'Select additional services',
+    additionalServicesTitle: 'Additional services',
+    selectService: 'Select a service',
+    chooseSpecialistTitle: 'Choose specialist',
+    chooseSpecialistSubtitle: 'Specialists who can provide your selected services',
+    nearestTime: 'The nearest time: December 25',
+    otherTime: 'Other time',
+    caption: 'Premium care that comes to your home',
+    continue: 'Continue',
+  },
   masterDetail: {
     age: 'Age',
     galleryOfWorks: 'Gallery of works',

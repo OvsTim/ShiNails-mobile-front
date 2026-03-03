@@ -406,6 +406,23 @@ export default {
     priceWarningGotIt: 'فهمت',
     priceWarningCancelOrder: 'إلغاء الطلب',
   },
+  groupBooking: {
+    title: 'حجز المجموعة',
+    subtitle: 'لأكثر من 5 ضيوف',
+    topTitle: 'يمكنك اختيار خدمة واحدة أو أكثر',
+    topSubtitle:
+      'سنقوم بحساب المدة الإجمالية والسعر النهائي بعناية فائقة.',
+    requestGroupBooking: 'طلب حجز مجموعة',
+    selectAdditionalServices: 'اختر خدمات إضافية',
+    additionalServicesTitle: 'خدمات إضافية',
+    selectService: 'اختر خدمة',
+    chooseSpecialistTitle: 'اختر الأخصائي',
+    chooseSpecialistSubtitle: 'أخصائيون يمكنهم تقديم الخدمات المختارة',
+    nearestTime: 'أقرب موعد: 25 ديسمبر',
+    otherTime: 'وقت آخر',
+    caption: 'عناية فاخرة تُقدَّم في منزلك',
+    continue: 'متابعة',
+  },
   masterDetail: {
     age: 'العمر',
     galleryOfWorks: 'معرض الأعمال',
