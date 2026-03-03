@@ -5,6 +5,7 @@ import {
   FullUserResponse,
   HistoryResponse,
 } from 'api/types';
+import {Asset} from 'react-native-image-picker';
 
 const getUserProfile = () =>
   axiosApiInstance.get<FullUserResponse>('user/profile');
@@ -60,20 +61,44 @@ const deleteTicket = (id: number) => axiosApiInstance.delete(`support/${id}`);
 
 const getTickets = () => axiosApiInstance.get('support/my');
 
+const uploadImage = (asset: Asset) => {
+  const formData = new FormData();
+  formData.append('image', {
+    name: asset.fileName,
+    type: asset.type,
+    uri: asset.uri,
+  });
+  return axiosApiInstance.post<{success: boolean; imageUrl: string}>(
+    `upload/image`,
+    formData,
+    {
+      headers: {'Content-Type': 'multipart/form-data'},
+      onUploadProgress: function (progressEvent) {
+        let percentCompleted = Math.round(
+          (progressEvent.loaded * 100) / progressEvent?.total,
+        );
+        console.log('percentCompleted', percentCompleted);
+      },
+    },
+  );
+};
+
 export {
-  deleteUserAddresses,
   createTicket,
-  deleteUserPayments,
   deleteTicket,
+  deleteUserAddresses,
+  deleteUserPayments,
   deleteUserProfile,
   downloadGiftCard,
   getGiftCards,
   getTickets,
   getUserHistory,
   getUserProfile,
+  uploadImage,
   postUserAddresses,
+  postUserFcmToken,
   postUserPayments,
   postVerifyGiftCard,
   purchaseGiftCard,
-  postUserFcmToken,
+  uploadImage,
 };

@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch} from 'appRedux';
-import {createTicketRequest} from 'appRedux/thunks';
+import {createTicketWithAttachmentsRequest} from 'appRedux/thunks/profile';
 import {Asset, launchImageLibrary} from 'react-native-image-picker';
 
 const useCreateTicketController = () => {
@@ -17,9 +17,12 @@ const useCreateTicketController = () => {
       return;
     }
     setLoading(true);
-    // Backend expects image URLs; no upload API in codebase yet – send empty array
-    const imageUrls: string[] = [];
-    dispatch(createTicketRequest({message: message.trim(), images: imageUrls}))
+    dispatch(
+      createTicketWithAttachmentsRequest({
+        message: message.trim(),
+        assets: photos,
+      }),
+    )
       .then(unwrapResult)
       .then(() => {
         navigation.goBack();

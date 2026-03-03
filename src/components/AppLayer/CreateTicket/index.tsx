@@ -69,29 +69,29 @@ const CreateTicket = () => {
         />
       </View>
 
-      {/*<View style={styles.photosContainer}>*/}
-      {/*  <Text font={'I14Semibold'} color={'green'}>*/}
-      {/*    {t('attachPhoto')}*/}
-      {/*  </Text>*/}
-      {/*  <Text font={'I12'} color={'brownGrey'} style={styles.photoSubtitle}>*/}
-      {/*    {t('attachPhotoSubtitle')}*/}
-      {/*  </Text>*/}
-      {/*  <View style={styles.photosRow}>*/}
-      {/*    {controller.photos.map((it, index) => (*/}
-      {/*      <TouchableOpacity*/}
-      {/*        onPress={() => controller.onPhotoDelete(index)}*/}
-      {/*        key={it.uri ?? index}>*/}
-      {/*        <Image style={styles.asset} source={{uri: it.uri}} />*/}
-      {/*        <Close style={styles.close} />*/}
-      {/*      </TouchableOpacity>*/}
-      {/*    ))}*/}
-      {/*    <TouchableOpacity*/}
-      {/*      style={styles.addBtnContainer}*/}
-      {/*      onPress={() => controller.onPhotoAdd()}>*/}
-      {/*      <AddPhoto />*/}
-      {/*    </TouchableOpacity>*/}
-      {/*  </View>*/}
-      {/*</View>*/}
+      <View style={styles.photosContainer}>
+        <Text font={'I14Semibold'} color={'green'}>
+          {t('attachPhoto')}
+        </Text>
+        <Text font={'I12'} color={'brownGrey'} style={styles.photoSubtitle}>
+          {t('attachPhotoSubtitle')}
+        </Text>
+        <View style={styles.photosRow}>
+          {controller.photos.map((it, index) => (
+            <TouchableOpacity
+              onPress={() => controller.onPhotoDelete(index)}
+              key={it.uri ?? index}>
+              <Image style={styles.asset} source={{uri: it.uri}} />
+              <Close style={styles.close} />
+            </TouchableOpacity>
+          ))}
+          <TouchableOpacity
+            style={styles.addBtnContainer}
+            onPress={() => controller.onPhotoAdd()}>
+            <AddPhoto />
+          </TouchableOpacity>
+        </View>
+      </View>
 
       <Button
         loading={controller.loading}

@@ -16,6 +16,7 @@ import store from 'appRedux/index.ts';
 import storage, {AUTH_SETTINGS} from 'appRedux/storage';
 import {reset} from 'appRedux/thunks/index.ts';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
+import {Asset} from 'react-native-image-picker';
 
 const getUserProfileRequest = createAsyncThunk(
   'profile/getUserProfile',
@@ -207,6 +208,33 @@ const createTicketRequest = createAsyncThunk(
   },
 );
 
+const createTicketWithAttachmentsRequest = createAsyncThunk(
+  'profile/createTicketWithAttachments',
+  async (
+    data: {message: string; assets: Asset[]},
+    {rejectWithValue},
+  ) => {
+    try {
+      if (data.assets.length === 0) {
+        const response = await API.Profile.createTicket(data.message, []);
+        return response.data;
+      }
+      const imageUrls: string[] = [];
+      for (const asset of data.assets) {
+        const response = await API.Profile.uploadImage(asset);
+        if (response.data?.imageUrl) {
+          imageUrls.push(response.data.imageUrl);
+        }
+      }
+      const response = await API.Profile.createTicket(data.message, imageUrls);
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 const deleteTicketRequest = createAsyncThunk(
   'profile/deleteTicket',
   async (id:number, {rejectWithValue}) => {
@@ -235,6 +263,20 @@ const postUserFcmTokenRequest = createAsyncThunk(
   },
 );
 
+const uploadImageRequest = createAsyncThunk(
+  'profile/uploadImage',
+  async (asset:Asset, {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.uploadImage(asset);
+
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
   postUserFcmTokenRequest,
   deleteUserAddressesRequest,
@@ -249,6 +291,7 @@ export {
   postVerifyGiftCardRequest,
   purchaseGiftCardRequest,
   createTicketRequest,
+  createTicketWithAttachmentsRequest,
   deleteTicketRequest,
   getTicketsRequest,
 };
