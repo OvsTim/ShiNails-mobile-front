@@ -118,8 +118,48 @@ const ConfirmOrder = () => {
     );
   };
 
+  const formatDurationMinutes = (totalMinutes: number) => {
+    const d = dayjs.duration(totalMinutes, 'minutes');
+    const hours = d.hours();
+    const minutes = d.minutes();
+    if (hours > 0 && minutes > 0)
+      return `${hours} ${t('confirmOrder:hours')} ${minutes} ${t(
+        'confirmOrder:minutes',
+      )}`;
+    if (hours > 0) return `${hours} ${t('confirmOrder:hours')}`;
+    return `${minutes} ${t('confirmOrder:minutes')}`;
+  };
+
   const renderTotalAmount = () => {
-    const hasDiscount = controller.giftDiscount > 0;
+    const vr = controller.validateResult;
+    const useServerTotals = vr && (vr.totalPrice != null || vr.remainingToPay != null);
+    const hasDiscount = useServerTotals
+      ? Boolean(
+          vr?.discountApplied != null &&
+            vr.discountApplied !== '' &&
+            Number.parseFloat(String(vr.discountApplied).replace(/^-/, '')) !== 0,
+        )
+      : controller.giftDiscount > 0;
+    const subtotalDisplay = useServerTotals && vr?.totalPrice != null
+      ? vr.totalPrice
+      : controller.selectedServices
+        ? String(controller.subtotal)
+        : '';
+    const discountDisplayRaw = useServerTotals && vr?.discountApplied != null
+      ? vr.discountApplied
+      : String(controller.giftDiscount);
+    const discountDisplay = discountDisplayRaw.startsWith('-')
+      ? discountDisplayRaw.slice(1)
+      : discountDisplayRaw;
+    const totalDisplay = useServerTotals
+      ? (vr?.remainingToPay ?? vr?.totalPrice ?? (controller.selectedServices ? String(controller.effectiveTotal) : ''))
+      : controller.selectedServices
+        ? String(controller.effectiveTotal)
+        : '';
+    const durationDisplay = useServerTotals && vr?.totalDuration != null
+      ? formatDurationMinutes(vr.totalDuration)
+      : formatDurationMinutes(controller.totalDurationMinutes);
+
     return (
       <View style={styles.card}>
         <Text font={'I14Semibold'}>{t('confirmOrder:totalAmount')}</Text>
@@ -127,50 +167,33 @@ const ConfirmOrder = () => {
           <Text font={'I14'}>
             {t('confirmOrder:services') +
               ': ' +
-              controller.selectedServices?.length}
+              (controller.selectedServices?.length ?? 0)}
           </Text>
           <Text font={'I14'}>
-            {controller.selectedServices
-              ? t('confirmOrder:sar') + ' ' + controller.subtotal
-              : ''}
+            {subtotalDisplay ? t('confirmOrder:sar') + ' ' + subtotalDisplay : ''}
           </Text>
         </View>
         {hasDiscount ? (
           <>
             <View style={styles.serviceRow}>
-              <Text font={'I14'}>{t('confirmOrder:giftCardDiscount')}</Text>
-              <Text font={'I14'}>
-                {'-' + t('confirmOrder:sar') + ' ' + controller.giftDiscount}
+              <Text font={'I14'} color={'green'}>
+                {t('confirmOrder:giftCardDiscount')}
+              </Text>
+              <Text font={'I14'} color={'green'}>
+                {'- ' + t('confirmOrder:sar') + ' ' + discountDisplay}
               </Text>
             </View>
             <View style={styles.serviceRow}>
               <Text font={'I14Semibold'}>{t('confirmOrder:total')}</Text>
               <Text font={'I14Semibold'}>
-                {t('confirmOrder:sar') + ' ' + controller.effectiveTotal}
+                {totalDisplay ? t('confirmOrder:sar') + ' ' + totalDisplay : ''}
               </Text>
             </View>
           </>
         ) : null}
         <View style={styles.serviceRow}>
           <Text font={'I14'}>{t('confirmOrder:totalTime')}</Text>
-          <Text font={'I14'}>
-            {controller.selectedServices
-              ? (() => {
-                  const totalMinutes = controller.selectedServices
-                    .map(it => it.duration)
-                    .reduce((a, c) => a + c, 0);
-                  const d = dayjs.duration(totalMinutes, 'minutes');
-                  const hours = d.hours();
-                  const minutes = d.minutes();
-                  if (hours > 0 && minutes > 0)
-                    return `${hours} ${t('confirmOrder:hours')} ${minutes} ${t(
-                      'confirmOrder:minutes',
-                    )}`;
-                  if (hours > 0) return `${hours} ${t('confirmOrder:hours')}`;
-                  return `${minutes} ${t('confirmOrder:minutes')}`;
-                })()
-              : ''}
-          </Text>
+          <Text font={'I14'}>{durationDisplay}</Text>
         </View>
       </View>
     );
