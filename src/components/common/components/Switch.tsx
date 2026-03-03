@@ -1,5 +1,5 @@
 import {FC, useEffect, useRef} from 'react';
-import {Pressable, ViewStyle} from 'react-native';
+import {I18nManager, Pressable, ViewStyle} from 'react-native';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
@@ -44,8 +44,9 @@ const NotUniSwitch: FC<SwitchProps> = ({
     interpolateColor(progress.value, [0, 1], [color?.disabled, color?.enabled]),
   );
 
+  const rtlMultiplier = I18nManager.isRTL ? -1 : 1;
   const itemStyle = useAnimatedStyle(() => ({
-    transform: [{translateX: progress.value * 20}],
+    transform: [{translateX: rtlMultiplier * progress.value * 20}],
   }));
 
   const onPressIn = () => {

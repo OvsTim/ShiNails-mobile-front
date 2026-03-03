@@ -1,0 +1,27 @@
+diff --git a/node_modules/react-native-switchery/lib/hooks.tsx b/node_modules/react-native-switchery/lib/hooks.tsx
+--- a/node_modules/react-native-switchery/lib/hooks.tsx
++++ b/node_modules/react-native-switchery/lib/hooks.tsx
+@@ -1,5 +1,5 @@
+ import { useCallback, useEffect, useMemo, useRef } from 'react';
+-import { Animated } from 'react-native';
++import { Animated, I18nManager } from 'react-native';
+ import { UseSwitchAnimationParams, UseSwitchStylesParams } from './types';
+ import { resolveBorderStyle, resolveSwitchColors } from './utils';
+ 
+@@ -51,13 +51,14 @@ export const useSwitchAnimation = ({
+     animateToggle(value);
+   }, [animateToggle, value]);
+ 
++  const thumbTravel = pillWidth - thumbSize - thumbMargin;
+   const thumbTranslateX = useMemo(
+     () =>
+       thumbPosition.interpolate({
+         inputRange: [0, 1],
+-        outputRange: [0, pillWidth - thumbSize - thumbMargin],
++        outputRange: [0, I18nManager.isRTL ? -thumbTravel : thumbTravel],
+       }),
+-    [pillWidth, thumbMargin, thumbPosition, thumbSize],
++    [pillWidth, thumbMargin, thumbPosition, thumbSize, thumbTravel],
+   );
+ 
+   return {

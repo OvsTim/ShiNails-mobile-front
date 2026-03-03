@@ -5,11 +5,16 @@ import {useAppDispatch} from 'appRedux';
 import {postReviewCreateWithAttachmentsRequest} from 'appRedux/thunks';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {Asset, launchImageLibrary} from 'react-native-image-picker';
+import {useToast} from 'context';
+import {useTranslation} from 'react-i18next';
+import {MAX_PHOTO_SIZE_BYTES} from 'utils/images';
 
 const useLeaveFeedbackController = (
   params: RootStackParamList['LeaveFeedback'],
 ) => {
   const dispatch = useAppDispatch();
+  const {showToast} = useToast();
+  const {t} = useTranslation(['leaveFeedback']);
   const [rating, setRating] = useState<number>(0);
   const [comment, setComment] = useState<string>('');
   const [photos, setPhotos] = useState<Asset[]>([]);
@@ -45,7 +50,18 @@ const useLeaveFeedbackController = (
     launchImageLibrary({mediaType: 'photo', selectionLimit: 10}).then(
       result => {
         if (result.assets) {
-          setPhotos(prevState => [...prevState, ...result.assets]);
+          const valid = result.assets.filter(
+            asset =>
+              asset.fileSize == null ||
+              asset.fileSize <= MAX_PHOTO_SIZE_BYTES,
+          );
+          const skipped = result.assets.length - valid.length;
+          if (skipped > 0) {
+            showToast(t('photoTooLarge'), 'error');
+          }
+          if (valid.length > 0) {
+            setPhotos(prevState => [...prevState, ...valid]);
+          }
         }
       },
     );

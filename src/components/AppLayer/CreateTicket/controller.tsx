@@ -4,9 +4,14 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch} from 'appRedux';
 import {createTicketWithAttachmentsRequest} from 'appRedux/thunks/profile';
 import {Asset, launchImageLibrary} from 'react-native-image-picker';
+import {useToast} from 'context';
+import {useTranslation} from 'react-i18next';
+import {MAX_PHOTO_SIZE_BYTES} from 'utils/images';
 
 const useCreateTicketController = () => {
   const dispatch = useAppDispatch();
+  const {showToast} = useToast();
+  const {t} = useTranslation(['support']);
   const [message, setMessage] = useState<string>('');
   const [photos, setPhotos] = useState<Asset[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -36,7 +41,18 @@ const useCreateTicketController = () => {
     launchImageLibrary({mediaType: 'photo', selectionLimit: 10}).then(
       result => {
         if (result.assets) {
-          setPhotos(prev => [...prev, ...result.assets!]);
+          const valid = result.assets.filter(
+            asset =>
+              asset.fileSize == null ||
+              asset.fileSize <= MAX_PHOTO_SIZE_BYTES,
+          );
+          const skipped = result.assets.length - valid.length;
+          if (skipped > 0) {
+            showToast(t('photoTooLarge'), 'error');
+          }
+          if (valid.length > 0) {
+            setPhotos(prev => [...prev, ...valid]);
+          }
         }
       },
     );

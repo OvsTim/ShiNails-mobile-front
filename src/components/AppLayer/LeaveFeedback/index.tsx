@@ -157,6 +157,9 @@ const LeaveFeedback = ({route}: Props) => {
         <Text font={'I14Semibold'} color={'green'}>
           {t('leaveFeedback:attachPhoto')}
         </Text>
+        <Text font={'I12'} color={'brownGrey'} style={styles.photoSubtitle}>
+          {t('leaveFeedback:attachPhotoSizeLimit')}
+        </Text>
         <View style={styles.photosRow}>
           {controller.photos.map((it, index) => (
             <TouchableOpacity
@@ -258,6 +261,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderRadius: 20,
     gap: 8,
     padding: 16,
+  },
+  photoSubtitle: {
+    marginTop: 4,
   },
   photosContainer: {
     alignItems: 'center',

@@ -74,6 +74,9 @@ const CreateTicket = () => {
           {t('attachPhoto')}
         </Text>
         <Text font={'I12'} color={'brownGrey'} style={styles.photoSubtitle}>
+          {t('attachPhotoSizeLimit')}
+        </Text>
+        <Text font={'I12'} color={'brownGrey'} style={styles.photoSubtitle}>
           {t('attachPhotoSubtitle')}
         </Text>
         <View style={styles.photosRow}>
