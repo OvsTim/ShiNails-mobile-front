@@ -1,5 +1,9 @@
 import {useEffect, useMemo, useState} from 'react';
-import {CommonActions, StackActions, useNavigation} from '@react-navigation/native';
+import {
+  CommonActions,
+  StackActions,
+  useNavigation,
+} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {unwrapResult} from '@reduxjs/toolkit';
 import type {GiftCard} from 'api/types';
@@ -121,12 +125,17 @@ const useConfirmOrderController = () => {
       if (Number.isNaN(balance) || balance <= 0) return 0;
       return Math.min(balance, subtotal);
     }
-    if (appliedGiftCard.valueType === 'service' && appliedGiftCard.serviceId != null) {
+
+    if (
+      appliedGiftCard.valueType === 'service' &&
+      appliedGiftCard.serviceId != null
+    ) {
       const match = selectedServices.find(
         s => s.id === appliedGiftCard.serviceId,
       );
       return match ? parseInt(match.price, 10) : 0;
     }
+
     return 0;
   }, [isEdit, appliedGiftCard, selectedServices, subtotal]);
 
@@ -147,40 +156,47 @@ const useConfirmOrderController = () => {
     ) {
       return;
     }
+
     dispatch(
       postBookingValidateRequest({
-        specialistId: selectedSpecialist.id,
-        serviceIds: selectedServices.map(s => s.id),
         appointmentDate,
         appointmentId: currentOrder.id,
+        serviceIds: selectedServices.map(s => s.id),
+        specialistId: selectedSpecialist.id,
       }),
-    )
-      .then(result => {
-        if (postBookingValidateRequest.fulfilled.match(result)) {
-          const res = result.payload as {
-            data?: {
-              totalPrice?: string;
-              totalDuration?: number;
-              discountApplied?: string;
-              remainingToPay?: string;
-            };
+    ).then(result => {
+      if (postBookingValidateRequest.fulfilled.match(result)) {
+        const res = result.payload as {
+          data?: {
+            totalPrice?: string;
+            totalDuration?: number;
+            discountApplied?: string;
+            remainingToPay?: string;
           };
-          setValidateResult(res.data ?? null);
-        }
-      });
+        };
+        setValidateResult(res.data ?? null);
+      }
+    });
   }, [
     isEdit,
-    currentOrder?.id,
     selectedSpecialist?.id,
-    selectedServices?.length ? selectedServices.map(s => s.id).join(',') : '',
     appointmentDate,
     dispatch,
+    currentOrder,
+    selectedServices,
   ]);
 
-  const getEffectivePriceForService = (serviceId: number, originalPrice: string): number => {
-    if (!appliedGiftCard?.valueType || appliedGiftCard.valueType !== 'service') {
+  const getEffectivePriceForService = (
+    serviceId: number,
+    originalPrice: string,
+  ): number => {
+    if (
+      !appliedGiftCard?.valueType ||
+      appliedGiftCard.valueType !== 'service'
+    ) {
       return parseInt(originalPrice, 10);
     }
+
     if (appliedGiftCard.serviceId === serviceId) return 0;
     return parseInt(originalPrice, 10);
   };
@@ -193,7 +209,7 @@ const useConfirmOrderController = () => {
     dispatch(postVerifyGiftCardRequest(code))
       .then(result => {
         if (postVerifyGiftCardRequest.fulfilled.match(result)) {
-          const payload = result.payload as { card: GiftCard };
+          const payload = result.payload as {card: GiftCard};
           setAppliedGiftCard(payload.card);
           setGiftCardError(null);
           const specialistId = selectedSpecialist?.id;
@@ -202,8 +218,8 @@ const useConfirmOrderController = () => {
           if (specialistId != null && serviceIds.length > 0 && date) {
             return dispatch(
               postBookingValidateRequest({
-                specialistId,
                 serviceIds,
+                specialistId,
                 appointmentDate: date,
                 giftCardCode: payload.card.code,
               }),
@@ -241,7 +257,12 @@ const useConfirmOrderController = () => {
   const onContinuePressed = () => {
     if (loading) return;
     if (isEdit === true) {
-      if (!currentOrder || !selectedSpecialist || !selectedServices?.length || !appointmentDate) {
+      if (
+        !currentOrder ||
+        !selectedSpecialist ||
+        !selectedServices?.length ||
+        !appointmentDate
+      ) {
         return;
       }
 
@@ -252,8 +273,8 @@ const useConfirmOrderController = () => {
 
       dispatch(
         postBookingValidateRequest({
-          specialistId,
           serviceIds,
+          specialistId,
           appointmentDate: date,
           appointmentId: currentOrder.id,
         }),
@@ -262,14 +283,15 @@ const useConfirmOrderController = () => {
         .then(validateRes => {
           setValidateResult(validateRes.data ?? null);
           const data: any = {
-            address: textAddress,
-            appointmentDate: date,
             serviceIds,
             specialistId,
+            address: textAddress,
+            appointmentDate: date,
           };
           if (commentary) {
             data.comment = commentary;
           }
+
           return dispatch(postBookingEditRequest({data, id: currentOrder.id}));
         })
         .then(unwrapResult)
@@ -323,8 +345,8 @@ const useConfirmOrderController = () => {
       const date = appointmentDate ?? '';
       dispatch(
         postBookingValidateRequest({
-          specialistId,
           serviceIds,
+          specialistId,
           appointmentDate: date,
           giftCardCode: appliedGiftCard?.code,
         }),
@@ -334,14 +356,14 @@ const useConfirmOrderController = () => {
           setValidateResult(validateRes.data ?? null);
           return dispatch(
             postBookingConfirmRequest({
+              serviceIds,
+              specialistId,
               address: textAddress || '',
               appointmentDate: date,
               comment: commentary,
               locationCoords: location
                 ? {lat: location.latitude, lng: location.longitude}
                 : {lat: 0, lng: 0},
-              serviceIds,
-              specialistId,
             }),
           );
         })
@@ -388,9 +410,9 @@ const useConfirmOrderController = () => {
     appointmentDate,
     commentary,
     effectiveTotal,
+    getEffectivePriceForService,
     giftCardError,
     giftCode,
-    getEffectivePriceForService,
     giftDiscount,
     isEdit,
     loading,

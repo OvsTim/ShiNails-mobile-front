@@ -1,4 +1,5 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
+import {Asset} from 'react-native-image-picker';
 import * as API from 'api/requests';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
 import {screenLog} from 'utils/logging';
@@ -145,6 +146,51 @@ const postReviewCreateRequest = createAsyncThunk(
   },
 );
 
+const postReviewCreateWithAttachmentsRequest = createAsyncThunk(
+  'booking/postReviewCreateWithAttachments',
+  async (
+    data: {
+      appointmentId: number;
+      rating: number;
+      comment: string;
+      isRecommended?: boolean;
+      assets: Asset[];
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      if (data.assets.length === 0) {
+        const response = await API.Booking.postReviewCreate({
+          appointmentId: data.appointmentId,
+          rating: data.rating,
+          comment: data.comment,
+          images: [],
+          isRecommended: data.isRecommended,
+        });
+        return response.data;
+      }
+      const imageUrls: string[] = [];
+      for (const asset of data.assets) {
+        const response = await API.Profile.uploadImage(asset);
+        if (response.data?.imageUrl) {
+          imageUrls.push(response.data.imageUrl);
+        }
+      }
+      const response = await API.Booking.postReviewCreate({
+        appointmentId: data.appointmentId,
+        rating: data.rating,
+        comment: data.comment,
+        images: imageUrls,
+        isRecommended: data.isRecommended,
+      });
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 const postBookingValidateRequest = createAsyncThunk(
   'booking/postBookingValidate',
   async (
@@ -182,4 +228,5 @@ export {
   postBookingSpecialistsRequest,
   postBookingValidateRequest,
   postReviewCreateRequest,
+  postReviewCreateWithAttachmentsRequest,
 };

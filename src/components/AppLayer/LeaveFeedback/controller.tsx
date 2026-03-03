@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch} from 'appRedux';
-import {postReviewCreateRequest} from 'appRedux/thunks';
+import {postReviewCreateWithAttachmentsRequest} from 'appRedux/thunks';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {Asset, launchImageLibrary} from 'react-native-image-picker';
 
@@ -23,17 +23,15 @@ const useLeaveFeedbackController = (
     }
 
     setLoading(true);
-    let data: any = {
+    const data = {
       comment,
       rating,
       appointmentId: params.order.id,
-      images: [],
+      assets: photos,
+      ...(recommend !== null && {isRecommended: recommend}),
     };
-    if (recommend !== null) {
-      data.isRecommended = recommend;
-    }
 
-    dispatch(postReviewCreateRequest(data))
+    dispatch(postReviewCreateWithAttachmentsRequest(data))
       .then(unwrapResult)
       .then(_ => {
         navigation.goBack();
