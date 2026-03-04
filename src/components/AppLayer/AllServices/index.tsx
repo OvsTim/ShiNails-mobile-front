@@ -49,17 +49,17 @@ const AllServices: FC<Props> = ({route}: Props) => {
                 <Calendar />
               </View>
               <Text font={'I14Semibold'} style={styles.selectDateTxt}>
-                {controller.effectiveDate
-                  ? dayjs(controller.effectiveDate).format('MMMM D, YYYY HH:mm')
+                {controller.appointmentDate
+                  ? dayjs(controller.appointmentDate).format('MMMM D, YYYY HH:mm')
                   : t('selectDateAndTime')}
               </Text>
               <ChewroneLeft style={styles.icon} />
             </TouchableOpacity>
-            {controller.effectiveSpecialist ? (
+            {controller.selectedSpecialist ? (
               <View style={styles.selectedMaster}>
               <MasterCard
                 disableSelectedOpacity
-                specialist={controller.effectiveSpecialist}
+                specialist={controller.selectedSpecialist}
               />
               </View>
             ) : (

@@ -15,7 +15,6 @@ const useAllServicesController = (
   params: RootStackParamList['AllServices'],
 ) => {
   const dispatch = useAppDispatch();
-  const isEdit = useAppSelector(state => state.data.isEdit);
   const categories = useAppSelector(
     state => state.data.categories || EMPTY_STATE,
   );
@@ -25,19 +24,6 @@ const useAllServicesController = (
     state => state.data.selectedSpecialist,
   );
   const appointmentDate = useAppSelector(state => state.data.appointmentDate);
-  const editServices = useAppSelector(state => state.data.editServices);
-  const editSelectedSpecialist = useAppSelector(
-    state => state.data.editSelectedSpecialist,
-  );
-  const editAppointmentDate = useAppSelector(
-    state => state.data.editAppointmentDate,
-  );
-
-  const effectiveServices = isEdit ? editServices : selectedServices;
-  const effectiveSpecialist = isEdit
-    ? editSelectedSpecialist
-    : selectedSpecialist;
-  const effectiveDate = isEdit ? editAppointmentDate : appointmentDate;
 
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
     params.categoryId,
@@ -60,15 +46,11 @@ const useAllServicesController = (
   );
 
   const isContinueVisible = Boolean(
-    effectiveServices?.length && effectiveSpecialist && effectiveDate,
+    selectedServices?.length && selectedSpecialist && appointmentDate,
   );
 
   const onDateRowPress = useCallback(() => {
-    // if (effectiveSpecialist) {
     navigation.navigate('SelectDateTime');
-    // } else {
-    //   navigation.navigate('AllMasters', {returnAfterMasterSelection: true});
-    // }
   }, [navigation]);
 
   const onMasterRowPress = useCallback(() => {
@@ -76,24 +58,18 @@ const useAllServicesController = (
   }, [navigation]);
 
   const onContinuePressed = useCallback(() => {
-    if (!effectiveServices || !effectiveDate || !effectiveSpecialist) return;
+    if (!selectedServices?.length || !appointmentDate || !selectedSpecialist)
+      return;
 
     if (loadingContinue) {
       return;
     }
-    // if (effectiveSpecialist && effectiveDate) {
-    //   navigation.navigate('SelectLocation');
-    // } else if (effectiveSpecialist) {
-    //   navigation.navigate('SelectDateTime');
-    // } else {
-    //   navigation.navigate('AllMasters', {fromAllServices: true});
-    // }
     setLoadingContinue(true);
     dispatch(
       postBookingValidateRequest({
-        appointmentDate: effectiveDate,
-        serviceIds: effectiveServices.map(it => it.id),
-        specialistId: effectiveSpecialist.id,
+        appointmentDate,
+        serviceIds: selectedServices.map(it => it.id),
+        specialistId: selectedSpecialist.id,
       }),
     )
       .then(unwrapResult)
@@ -102,11 +78,16 @@ const useAllServicesController = (
           navigation.navigate('SelectLocation');
         }
       })
-      .catch(e => {
-
-      })
-      .finally(()=>setLoadingContinue(false));
-  }, [dispatch, effectiveDate, effectiveServices, effectiveSpecialist, loadingContinue, navigation]);
+      .catch(e => {})
+      .finally(() => setLoadingContinue(false));
+  }, [
+    dispatch,
+    appointmentDate,
+    selectedServices,
+    selectedSpecialist,
+    loadingContinue,
+    navigation,
+  ]);
 
   const returnedServices: Service[] = useMemo(() => {
     if (
@@ -125,8 +106,6 @@ const useAllServicesController = (
   return {
     appointmentDate,
     categories,
-    effectiveDate,
-    effectiveSpecialist,
     isContinueVisible,
     onContinuePressed,
     onDateRowPress,
