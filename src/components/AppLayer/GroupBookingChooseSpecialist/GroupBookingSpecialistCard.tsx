@@ -6,9 +6,8 @@ import {Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getBookingSlotsRequest} from 'appRedux/thunks';
 import {
-  addGroupBookingSpecialist,
-  removeGroupBookingSpecialist,
-  setGroupBookingSpecialistSlot,
+  setAppointmentDate,
+  setSelectedSpecialist,
 } from 'appRedux/UserDataSlice.ts';
 import {Text} from 'common/components';
 import {hitSlop} from 'common/constants.ts';
@@ -43,20 +42,20 @@ const GroupBookingSpecialistCard: FC<Props> = ({specialist}) => {
   const {t} = useTranslation(['groupBooking', 'selectDateAndTime']);
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
-  const selectedSpecialists = useAppSelector(
-    state => state.data.groupBookingSelectedSpecialists ?? [],
+  const selectedSpecialist = useAppSelector(
+    state => state.data.selectedSpecialist,
   );
-  const groupBookingSelectedServices = useAppSelector(
-    state => state.data.groupBookingSelectedServices ?? [],
+  const selectedServices = useAppSelector(
+    state => state.data.selectedServices ?? [],
   );
-  const specialistSlots = useAppSelector(
-    state => state.data.groupBookingSpecialistSlots ?? {},
+  const appointmentDate = useAppSelector(
+    state => state.data.appointmentDate,
   );
   const [availableSlots, setAvailableSlots] = useState<string[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
 
-  const totalDuration = groupBookingSelectedServices.length
-    ? groupBookingSelectedServices.reduce((sum, s) => sum + (s.duration ?? 0), 0)
+  const totalDuration = selectedServices.length
+    ? selectedServices.reduce((sum, s) => sum + (s.duration ?? 0), 0)
     : 60;
   const slotsDate = dayjs().format('YYYY-MM-DD');
 
@@ -75,23 +74,24 @@ const GroupBookingSpecialistCard: FC<Props> = ({specialist}) => {
       .finally(() => setSlotsLoading(false));
   }, [dispatch, slotsDate, specialist.id, totalDuration]);
 
-  const isSelected = selectedSpecialists.some(s => s.id === specialist.id);
-  const selectedSlot = specialistSlots[specialist.id];
+  const isSelected = selectedSpecialist?.id === specialist.id;
+  const selectedSlot = isSelected ? appointmentDate : undefined;
 
   const onToggleSelect = useCallback(() => {
     if (isSelected) {
-      dispatch(removeGroupBookingSpecialist(specialist.id));
+      dispatch(setSelectedSpecialist(undefined));
+      dispatch(setAppointmentDate(undefined));
     } else {
-      dispatch(addGroupBookingSpecialist(specialist));
+      dispatch(setSelectedSpecialist(specialist));
     }
-  }, [dispatch, isSelected, specialist.id]);
+  }, [dispatch, isSelected, specialist]);
 
   const onSlotPress = useCallback(
     (time: string) => {
       if (!availableSlots.includes(time)) return;
-      dispatch(setGroupBookingSpecialistSlot({specialistId: specialist.id, slot: time}));
+      dispatch(setAppointmentDate(time));
     },
-    [availableSlots, dispatch, specialist.id],
+    [availableSlots, dispatch],
   );
 
   return (

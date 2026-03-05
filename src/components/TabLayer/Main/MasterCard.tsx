@@ -3,8 +3,6 @@ import {useNavigation} from '@react-navigation/native';
 import {Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
-  addGroupBookingSpecialist,
-  removeGroupBookingSpecialist,
   setEditSelectedSpecialist,
   setSelectedSpecialist,
 } from 'appRedux/UserDataSlice.ts';
@@ -40,12 +38,9 @@ const MasterCard = ({
   const {t} = useTranslation(['main']);
   const dispatch = useAppDispatch();
   const isEdit = useAppSelector(state => state.data.isEdit || false);
-  const groupBookingSelectedSpecialists = useAppSelector(
-    state => state.data.groupBookingSelectedSpecialists ?? [],
-  );
   const selectedSpecialist = useAppSelector(state =>
     forGroupBooking
-      ? undefined
+      ? state.data.selectedSpecialist
       : isEdit
         ? state.data.editSelectedSpecialist
         : state.data.selectedSpecialist,
@@ -54,7 +49,7 @@ const MasterCard = ({
   const isSelected =
     !disableSelectedOpacity &&
     (forGroupBooking
-      ? groupBookingSelectedSpecialists.some(s => s.id === specialist.id)
+      ? selectedSpecialist?.id === specialist.id
       : selectedSpecialist !== undefined &&
         selectedSpecialist.id === specialist.id);
   return (
@@ -98,13 +93,10 @@ const MasterCard = ({
         <TouchableOpacity
           onPress={() => {
             if (forGroupBooking) {
-              const inList = groupBookingSelectedSpecialists.some(
-                s => s.id === specialist.id,
-              );
-              if (inList) {
-                dispatch(removeGroupBookingSpecialist(specialist.id));
+              if (selectedSpecialist?.id === specialist.id) {
+                dispatch(setSelectedSpecialist(undefined));
               } else {
-                dispatch(addGroupBookingSpecialist(specialist));
+                dispatch(setSelectedSpecialist(specialist));
               }
               return;
             }

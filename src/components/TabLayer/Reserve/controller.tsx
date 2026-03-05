@@ -23,8 +23,8 @@ const useReserveController = () => {
     state.data.serviceByCategoryMap ? state.data.serviceByCategoryMap : emptyMap,
   );
   const fullServices = useAppSelector(state => state.data.fullServices);
-  const groupBookingSelectedServices = useAppSelector(
-    state => state.data.groupBookingSelectedServices,
+  const selectedServices = useAppSelector(
+    state => state.data.selectedServices,
   );
 
   useFocusEffect(
@@ -53,7 +53,7 @@ const useReserveController = () => {
   }, [selectedCategory, fullServices, serviceCategoryMap]);
 
   const isContinueVisible = Boolean(
-    groupBookingSelectedServices && groupBookingSelectedServices.length > 0,
+    selectedServices && selectedServices.length > 0,
   );
 
   const onContinuePressed = useCallback(() => {

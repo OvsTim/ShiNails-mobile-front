@@ -3,7 +3,6 @@ import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getSpecialistsDetailRequest} from 'appRedux/thunks';
 import {
-  addGroupBookingSpecialist,
   setEditSelectedSpecialist,
   setSelectedSpecialist,
 } from 'appRedux/UserDataSlice.ts';
@@ -21,12 +20,9 @@ const useMasterDetailController = (
       : undefined,
   );
   const isEdit = useAppSelector(state => state.data.isEdit);
-  const groupBookingSelectedSpecialists = useAppSelector(
-    state => state.data.groupBookingSelectedSpecialists ?? [],
-  );
   const selectedSpecialist = useAppSelector(state =>
     forGroupBooking
-      ? undefined
+      ? state.data.selectedSpecialist
       : isEdit
         ? state.data.editSelectedSpecialist
         : state.data.selectedSpecialist,
@@ -42,7 +38,7 @@ const useMasterDetailController = (
     if (!specialist) return;
     if (forGroupBooking) {
       dispatch(
-        addGroupBookingSpecialist({
+        setSelectedSpecialist({
           id: specialist.id,
           name: specialist.name,
           photoUrl: specialist.photoUrl,
@@ -65,8 +61,7 @@ const useMasterDetailController = (
   };
 
   const isHiddenInGroupBooking =
-    forGroupBooking &&
-    groupBookingSelectedSpecialists.some(s => s.id === params.id);
+    forGroupBooking && selectedSpecialist?.id === params.id;
 
   return {
     onBookPressed,

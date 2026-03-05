@@ -4,7 +4,6 @@ import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getServiceDetailRequest} from 'appRedux/thunks';
 import {
   addEditService,
-  addGroupBookingService,
   addService,
 } from 'appRedux/UserDataSlice.ts';
 import {RootStackParamList} from 'navigation/paramList.ts';
@@ -22,7 +21,7 @@ const useServiceDetailController = (
   const isEdit = useAppSelector(state => state.data.isEdit);
   const selectedServices = useAppSelector(state =>
     forGroupBooking
-      ? state.data.groupBookingSelectedServices
+      ? state.data.selectedServices
       : isEdit
         ? state.data.editServices
         : state.data.selectedServices,
@@ -49,7 +48,7 @@ const useServiceDetailController = (
     }
 
     if (forGroupBooking) {
-      dispatch(addGroupBookingService(service));
+      dispatch(addService(service));
       navigation.goBack();
       return;
     }

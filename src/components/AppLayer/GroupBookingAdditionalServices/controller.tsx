@@ -7,8 +7,8 @@ import {getServiceByCategoryIdRequest} from 'appRedux/thunks';
 const useGroupBookingAdditionalServicesController = () => {
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
-  const groupBookingSelectedServices = useAppSelector(
-    state => state.data.groupBookingSelectedServices,
+  const selectedServices = useAppSelector(
+    state => state.data.selectedServices,
   );
   const fullServices = useAppSelector(state => state.data.fullServices);
 
@@ -21,7 +21,7 @@ const useGroupBookingAdditionalServicesController = () => {
   const services: Service[] = fullServices ?? [];
 
   const isContinueVisible = Boolean(
-    groupBookingSelectedServices && groupBookingSelectedServices.length > 0,
+    selectedServices && selectedServices.length > 0,
   );
 
   const onContinuePressed = useCallback(() => {

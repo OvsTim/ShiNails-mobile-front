@@ -7,10 +7,7 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import {Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {
-  addGroupBookingService,
-  removeGroupBookingService,
-} from 'appRedux/UserDataSlice.ts';
+import {addService, removeService} from 'appRedux/UserDataSlice.ts';
 import useGroupBookingAdditionalServicesController from 'AppLayer/GroupBookingAdditionalServices/controller.tsx';
 import {Button, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
@@ -29,10 +26,10 @@ const ServiceRow: FC<{
   const {t} = useTranslation(['groupBooking', 'main']);
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
-  const groupBookingSelectedServices = useAppSelector(
-    state => state.data.groupBookingSelectedServices || EMPTY_STATE,
+  const selectedServices = useAppSelector(
+    state => state.data.selectedServices || EMPTY_STATE,
   );
-  const isSelected = groupBookingSelectedServices.some(it => it.id === service.id);
+  const isSelected = selectedServices.some(it => it.id === service.id);
 
   const onInfoPress = () => {
     navigation.navigate('ServiceDetail', {id: service.id, forGroupBooking: true});
@@ -40,9 +37,9 @@ const ServiceRow: FC<{
 
   const onSelectPress = () => {
     if (isSelected) {
-      dispatch(removeGroupBookingService(service.id));
+      dispatch(removeService(service.id));
     } else {
-      dispatch(addGroupBookingService(service));
+      dispatch(addService(service));
     }
   };
 

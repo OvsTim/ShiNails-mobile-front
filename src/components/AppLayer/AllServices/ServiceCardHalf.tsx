@@ -5,10 +5,8 @@ import {Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
   addEditService,
-  addGroupBookingService,
   addService,
   removeEditService,
-  removeGroupBookingService,
   removeService,
 } from 'appRedux/UserDataSlice.ts';
 import {images} from 'assets';
@@ -46,7 +44,7 @@ const ServiceCardHalf = ({
   const isEdit = useAppSelector(state => state.data.isEdit);
   const selectedServices = useAppSelector(state =>
     forGroupBooking
-      ? state.data.groupBookingSelectedServices || EMPTY_STATE
+      ? state.data.selectedServices || EMPTY_STATE
       : isEdit
         ? state.data.editServices
         : state.data.selectedServices || EMPTY_STATE,
@@ -79,9 +77,9 @@ const ServiceCardHalf = ({
       const isAdded =
         selectedServices?.some(it => it.id === service.id) ?? false;
       if (isAdded) {
-        dispatch(removeGroupBookingService(service.id));
+        dispatch(removeService(service.id));
       } else {
-        dispatch(addGroupBookingService(service));
+        dispatch(addService(service));
       }
       return;
     }
