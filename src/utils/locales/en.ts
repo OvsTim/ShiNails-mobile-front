@@ -410,6 +410,9 @@ export default {
     changeTime: 'Change time',
     caption: 'Premium care that comes to your home',
     continue: 'Continue',
+    alreadySelectedAllMasters:
+      'You already select all required masters for this service category',
+    gotIt: 'I got it',
   },
   masterDetail: {
     age: 'Age',

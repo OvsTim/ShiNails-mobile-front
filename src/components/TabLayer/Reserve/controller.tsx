@@ -3,6 +3,11 @@ import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {Category, Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
+  setAppointmentDate,
+  setSelectedSpecialist,
+  setSelectedVisitSlots,
+} from 'appRedux/UserDataSlice.ts';
+import {
   getCategoriesRequest,
   getServiceByCategoryIdRequest,
 } from 'appRedux/thunks';
@@ -29,6 +34,9 @@ const useReserveController = () => {
 
   useFocusEffect(
     useCallback(() => {
+      dispatch(setSelectedVisitSlots(undefined));
+      dispatch(setSelectedSpecialist(undefined));
+      dispatch(setAppointmentDate(undefined));
       dispatch(getCategoriesRequest());
       if (selectedCategory != null) {
         dispatch(getServiceByCategoryIdRequest({id: selectedCategory}));

@@ -426,6 +426,9 @@ export default {
     changeTime: 'تغيير الوقت',
     caption: 'عناية فاخرة تُقدَّم في منزلك',
     continue: 'متابعة',
+    alreadySelectedAllMasters:
+      'لقد اخترت بالفعل جميع المعلمين المطلوبين لهذه فئة الخدمة',
+    gotIt: 'فهمت',
   },
   masterDetail: {
     age: 'العمر',

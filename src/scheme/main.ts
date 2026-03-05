@@ -14,6 +14,7 @@ const categoryScheme = z.object({
 });
 
 const serviceScheme = z.object({
+  categoryId: z.number().optional(),
   description: z.string(),
   duration: z.number(),
   id: z.number(),
@@ -39,6 +40,7 @@ const specialistScheme = z.object({
   photoUrl: z.string(),
   rating: z.string(),
   title: z.string(),
+  categoryId: z.array(z.number()).optional(),
 });
 
 const currentOrderScheme = z.object({

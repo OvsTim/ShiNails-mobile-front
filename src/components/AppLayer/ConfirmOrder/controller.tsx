@@ -226,19 +226,23 @@ const useConfirmOrderController = () => {
           const payload = result.payload as {card: GiftCard};
           setAppliedGiftCard(payload.card);
           setGiftCardError(null);
-          const specialistIds =
-            (selectedVisitSlots?.length ?? 0) > 0
-              ? selectedVisitSlots!.map(s => s.specialistId)
-              : selectedSpecialist?.id != null
+          let specialistIds: number[] | undefined;
+          let dates: string[];
+          const visitSlotsForGift = selectedVisitSlots ?? [];
+          if (visitSlotsForGift.length > 0) {
+            const slotsBySpecialistId = [...visitSlotsForGift].sort(
+              (a, b) => a.specialistId - b.specialistId,
+            );
+            specialistIds = slotsBySpecialistId.map(s => s.specialistId);
+            dates = slotsBySpecialistId.map(s => s.appointmentDate);
+          } else {
+            specialistIds =
+              selectedSpecialist?.id != null
                 ? [selectedSpecialist.id]
                 : undefined;
+            dates = appointmentDate ? [appointmentDate] : [];
+          }
           const serviceIds = selectedServices?.map(s => s.id) ?? [];
-          const dates =
-            (selectedVisitSlots?.length ?? 0) > 0
-              ? selectedVisitSlots!.map(s => s.appointmentDate)
-              : appointmentDate
-                ? [appointmentDate]
-                : [];
           if (
             specialistIds &&
             specialistIds.length > 0 &&
@@ -370,18 +374,20 @@ const useConfirmOrderController = () => {
     } else {
       const serviceIds = selectedServices?.map(it => it.id) ?? [];
       const date = appointmentDate ?? '';
-      const specialistIds =
-        selectedVisitSlots?.length > 0
-          ? selectedVisitSlots.map(s => s.specialistId)
-          : selectedSpecialist?.id != null
-            ? [selectedSpecialist.id]
-            : [];
-      const appointmentDates =
-        selectedVisitSlots?.length > 0
-          ? selectedVisitSlots.map(s => s.appointmentDate)
-          : date
-            ? [date]
-            : [];
+      let specialistIds: number[];
+      let appointmentDates: string[];
+      const visitSlots = selectedVisitSlots ?? [];
+      if (visitSlots.length > 0) {
+        const slotsBySpecialistId = [...visitSlots].sort(
+          (a, b) => a.specialistId - b.specialistId,
+        );
+        specialistIds = slotsBySpecialistId.map(s => s.specialistId);
+        appointmentDates = slotsBySpecialistId.map(s => s.appointmentDate);
+      } else {
+        specialistIds =
+          selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
+        appointmentDates = date ? [date] : [];
+      }
       if (specialistIds.length === 0 || appointmentDates.length === 0) return;
       setLoading(true);
       dispatch(

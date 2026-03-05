@@ -43,7 +43,14 @@ const getServiceByCategoryIdRequest = createAsyncThunk(
   async (data: {id?: number}, {rejectWithValue}) => {
     try {
       const response = await API.Main.getServiceByCategoryId(data.id);
-      return serviceResponse.parse(response.data);
+      const parsed = serviceResponse.parse(response.data);
+      if (data.id != null && parsed.services) {
+        parsed.services = parsed.services.map(s => ({
+          ...s,
+          categoryId: s.categoryId ?? data.id,
+        }));
+      }
+      return parsed;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);

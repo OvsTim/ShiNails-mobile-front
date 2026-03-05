@@ -2,7 +2,7 @@ import {FC} from 'react';
 import {FlatList, View} from 'react-native';
 import useGroupBookingChooseSpecialistController from 'AppLayer/GroupBookingChooseSpecialist/controller.tsx';
 import GroupBookingSpecialistCard from 'AppLayer/GroupBookingChooseSpecialist/GroupBookingSpecialistCard.tsx';
-import {Button, Text} from 'common/components';
+import {Button, DialogView, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -42,6 +42,24 @@ const GroupBookingChooseSpecialist: FC = () => {
           style={styles.continueBtn}
         />
       ) : null}
+      <DialogView
+        isVisible={controller.modalVisible}
+        modalStyle={{}}
+        onBackButtonPress={controller.onDismissModal}
+        onBackdropPress={controller.onDismissModal}
+        onSwipeComplete={controller.onDismissModal}
+        onModalHide={controller.onDismissModal}>
+        <View style={styles.modalContainer}>
+          <Text style={styles.modalTitle} font="I20" color="green">
+            {t('groupBooking:alreadySelectedAllMasters')}
+          </Text>
+          <Button
+            onPress={controller.onDismissModal}
+            style={styles.modalButton}
+            text={t('groupBooking:gotIt')}
+          />
+        </View>
+      </DialogView>
     </View>
   );
 };
@@ -77,5 +95,18 @@ const styles = StyleSheet.create((theme, rt) => ({
     height: 200,
     justifyContent: 'center',
     width: '100%',
+  },
+  modalButton: {
+    marginTop: 16,
+    width: '100%',
+  },
+  modalContainer: {
+    backgroundColor: theme.background.bg,
+    borderRadius: 16,
+    padding: 24,
+    width: rt.screen.width - 48,
+  },
+  modalTitle: {
+    textAlign: 'center',
   },
 }));
