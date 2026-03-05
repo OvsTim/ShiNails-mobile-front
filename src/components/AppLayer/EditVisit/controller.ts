@@ -63,8 +63,9 @@ const useEditServiceController = () => {
       return;
     }
 
-    dispatch(postBookingSpecialistsRequest(editServiceIds))
-      .then(unwrapResult)
+    dispatch(
+      postBookingSpecialistsRequest({serviceIds: editServiceIds}),
+    ).then(unwrapResult)
       .then(response => {
         const specialists = response.specialists ?? [];
         setSpecialistsForCurrentServices(specialists);
@@ -122,9 +123,11 @@ const useEditServiceController = () => {
     dispatch(
       postBookingValidateRequest({
         appointmentDate: editAppointmentDate,
-        appointmentId: currentOrder?.id || 0,
         serviceIds: editServiceIds,
-        specialistId: editSelectedSpecialist?.id,
+        specialistIds: editSelectedSpecialist
+          ? [editSelectedSpecialist.id]
+          : undefined,
+        appointmentId: currentOrder?.id,
       }),
     )
       .then(unwrapResult)

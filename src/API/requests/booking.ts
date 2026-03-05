@@ -1,44 +1,46 @@
 import {axiosApiInstance} from 'api/index.ts';
 import {SpecialistResponse} from 'api/types';
 
-const postBookingSpecialists = (serviceIds: number[]) =>
-  axiosApiInstance.post<SpecialistResponse>('booking/specialists', {
-    serviceIds,
-  });
+const postBookingSpecialists = (params?: {
+  serviceIds?: number[];
+  appointmentDate?: string;
+}) =>
+  axiosApiInstance.post<SpecialistResponse>('booking/specialists', params ?? {});
 
-const getBookingSlots = (
-  date: string,
-  totalDuration: number,
-  specialistId?: number,
-) =>
-  axiosApiInstance.get('booking/slots', {
-    params: specialistId
-      ? {
-          date,
-          specialistId,
-          totalDuration,
-        }
-      : {date, totalDuration},
-  });
+const getBookingSlots = (params: {
+  date: string;
+  totalDuration?: number;
+  specialistId?: number;
+  serviceIds?: number[];
+}) => {
+  const {date, totalDuration, specialistId, serviceIds} = params;
+  const query: Record<string, string | number | number[] | undefined> = {
+    date,
+  };
+  if (totalDuration != null) query.totalDuration = totalDuration;
+  if (specialistId != null) query.specialistId = specialistId;
+  if (serviceIds != null) query.serviceIds = serviceIds;
+  return axiosApiInstance.get('booking/slots', {params: query});
+};
 
-const postBookingConfirm = (
-  specialistId: number,
-  appointmentDate: string,
-  serviceIds: number[],
-  address: string,
-  comment: string,
+const postBookingConfirm = (data: {
+  specialistIds: number[];
+  appointmentDates: string[];
+  serviceIds: number[];
+  address: string;
+  comment: string;
   locationCoords: {
     lat: number;
     lng: number;
-  },
-) =>
+  };
+}) =>
   axiosApiInstance.post('booking/confirm', {
-    address,
-    appointmentDate,
-    comment,
-    locationCoords,
-    serviceIds,
-    specialistId,
+    address: data.address,
+    appointmentDates: data.appointmentDates,
+    comment: data.comment,
+    locationCoords: data.locationCoords,
+    serviceIds: data.serviceIds,
+    specialistIds: data.specialistIds,
   });
 
 const postBookingCancel = (id: number) =>
@@ -63,23 +65,26 @@ const postReviewCreate = (data: {
   isRecommended?: boolean;
 }) => axiosApiInstance.post(`reviews/create/`, data);
 
-const postBookingValidate = (
-  specialistId: number,
-  serviceIds: number[],
-  appointmentDate: string,
-  giftCardCode?: string,
-  appointmentId?: number,
-) => {
-  let data: any = {appointmentDate, serviceIds, specialistId};
-  if (giftCardCode) {
-    data.giftCardCode = giftCardCode;
+const postBookingValidate = (data: {
+  appointmentDate?: string;
+  appointmentDates?: string[];
+  serviceIds: number[];
+  specialistIds?: number[];
+  giftCardCode?: string;
+  appointmentId?: number;
+}) => {
+  const body: Record<string, unknown> = {
+    serviceIds: data.serviceIds,
+  };
+  if (data.appointmentDates != null && data.appointmentDates.length > 0) {
+    body.appointmentDate = data.appointmentDates;
+  } else if (data.appointmentDate != null) {
+    body.appointmentDate = data.appointmentDate;
   }
-
-  if (appointmentId) {
-    data.appointmentId = appointmentId;
-  }
-
-  return axiosApiInstance.post<SpecialistResponse>('booking/validate', data);
+  if (data.specialistIds != null) body.specialistIds = data.specialistIds;
+  if (data.giftCardCode != null) body.giftCardCode = data.giftCardCode;
+  if (data.appointmentId != null) body.appointmentId = data.appointmentId;
+  return axiosApiInstance.post<SpecialistResponse>('booking/validate', body);
 };
 
 export {

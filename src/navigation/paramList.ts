@@ -46,7 +46,7 @@ export type RootStackParamList = RootStackScreenParams & {
   StartAuth: undefined;
   StartQuiz: undefined;
   TabStack: undefined;
-  SelectDateTime: undefined;
+  SelectDateTime: {forGroupBookingSpecialistId?: number} | undefined;
   EditVisit: undefined;
   YourAccount: undefined;
   Addresses: {fromSelectLocation?: boolean} | undefined;

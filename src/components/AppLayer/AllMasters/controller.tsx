@@ -10,6 +10,7 @@ import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
   getBookingSlotsRequest,
   postBookingSpecialistsRequest,
+  postBookingValidateRequest,
 } from 'appRedux/thunks';
 import {
   setEditAppointmentDate,
@@ -36,18 +37,21 @@ const useAllMastersController = () => {
   const selectedSpecialist = useAppSelector(state =>
     isEdit ? state.data.editSelectedSpecialist : state.data.selectedSpecialist,
   );
+  const appointmentDate = useAppSelector(state => state.data.appointmentDate);
   const navigation = useNavigation();
+  const [loadingContinue, setLoadingContinue] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
+      const serviceIds = selectedService?.map(it => it.id);
       dispatch(
         postBookingSpecialistsRequest(
-          selectedService ? selectedService.map(it => it.id) : [],
+          serviceIds?.length ? {serviceIds} : undefined,
         ),
       )
         .then(unwrapResult)
         .then(response => {
-          setList(response.specialists);
+          setList(response.specialists ?? []);
         });
     }, [dispatch, selectedService]),
   );
@@ -75,8 +79,8 @@ const useAllMastersController = () => {
       setEditSlotsLoading(true);
       dispatch(
         getBookingSlotsRequest({
-          totalDuration,
           date: dayjs(editAppointmentDate).format('YYYY-MM-DD'),
+          totalDuration,
           specialistId: specialist.id,
         }),
       )
@@ -98,9 +102,43 @@ const useAllMastersController = () => {
     [dispatch, editAppointmentDate, editServices, navigation],
   );
 
-  const onContinuePressed = () => {
-    navigation.goBack();
-  };
+  const onContinuePressed = useCallback(() => {
+    if (isEdit) {
+      navigation.goBack();
+      return;
+    }
+    if (!selectedSpecialist || !selectedService?.length) return;
+    if (loadingContinue) return;
+
+    if (appointmentDate) {
+      setLoadingContinue(true);
+      dispatch(
+        postBookingValidateRequest({
+          appointmentDate,
+          serviceIds: selectedService.map(it => it.id),
+          specialistIds: [selectedSpecialist.id],
+        }),
+      )
+        .then(unwrapResult)
+        .then(res => {
+          if (res.success) {
+            navigation.navigate('SelectLocation');
+          }
+        })
+        .catch(() => {})
+        .finally(() => setLoadingContinue(false));
+    } else {
+      navigation.navigate('SelectDateTime');
+    }
+  }, [
+    isEdit,
+    selectedSpecialist,
+    selectedService,
+    appointmentDate,
+    loadingContinue,
+    dispatch,
+    navigation,
+  ]);
 
   const onMasterSelectAndReturn = useCallback(() => {
     if (fromAllServices) {
@@ -114,6 +152,7 @@ const useAllMastersController = () => {
     editSlotsLoading,
     isEdit,
     list,
+    loadingContinue,
     onContinuePressed,
     onEditMasterSelect,
     onMasterSelectAndReturn,

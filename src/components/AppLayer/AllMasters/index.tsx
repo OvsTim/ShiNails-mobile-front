@@ -41,7 +41,6 @@ const AllMasters = () => {
           <MasterCard
             isAllMasters
             onEditMasterSelect={controller.onEditMasterSelect}
-            onMasterSelectAndReturn={controller.onMasterSelectAndReturn}
             specialist={item}
           />
         )}
@@ -53,6 +52,7 @@ const AllMasters = () => {
       ) : null}
       {!controller.isEdit && controller.selectedSpecialist ? (
         <Button
+          loading={controller.loadingContinue}
           onPress={controller.onContinuePressed}
           style={styles.continueBtn}
           text={t('allMasters:continue')}

@@ -26,10 +26,17 @@ const GroupBookingChooseSpecialist: FC = () => {
         contentContainerStyle={styles.listContent}
         data={controller.list}
         keyExtractor={item => String(item.id)}
-        renderItem={({item}) => <GroupBookingSpecialistCard specialist={item} />}
+        renderItem={({item}) => (
+          <GroupBookingSpecialistCard
+            getSlotForSpecialist={controller.getSlotForSpecialist}
+            specialist={item}
+            toggleSpecialist={controller.toggleSpecialist}
+          />
+        )}
       />
       {controller.isContinueVisible ? (
         <Button
+          loading={controller.loadingContinue}
           onPress={controller.onContinuePressed}
           text={t('groupBooking:continue')}
           style={styles.continueBtn}

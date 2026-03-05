@@ -46,6 +46,13 @@ import {
   reset,
 } from './thunks';
 
+/** One specialist–datetime slot for create flow (single or group). specialistName is for display on ConfirmOrder. */
+export type VisitSlot = {
+  specialistId: number;
+  appointmentDate: string;
+  specialistName?: string;
+};
+
 interface dataState {
   isEdit?: boolean;
   editSelectedSpecialist?: Specialist;
@@ -74,6 +81,8 @@ interface dataState {
   selectedSpecialist?: Specialist;
   selectedServices?: Service[];
   appointmentDate?: string;
+  /** Create flow: specialist–date pairs for confirm. Edit flow does not use this. */
+  selectedVisitSlots?: VisitSlot[];
   point?: LatLng;
   textAddress?: string;
   specialistFullMap?: Record<number, MasterFull>;
@@ -217,17 +226,11 @@ const dataSlice = createSlice({
       //   action.meta.arg.selectedOptions;
     });
 
-    builder.addCase(postBookingConfirmRequest.fulfilled, (state, action) => {
+    builder.addCase(postBookingConfirmRequest.fulfilled, state => {
       state.appointmentDate = undefined;
-      // state.point = undefined;
       state.selectedServices = [];
       state.selectedSpecialist = undefined;
-      // state.textAddress = undefined;
-
-      // if (!state.quizAnswers) state.quizAnswers = {};
-      //
-      // state.quizAnswers[action.meta.arg.questionId] =
-      //   action.meta.arg.selectedOptions;
+      state.selectedVisitSlots = undefined;
     });
     builder.addCase(getMainDashboardRequest.fulfilled, (state, action) => {
       state.categories = action.payload.data.categories;
@@ -361,6 +364,12 @@ const dataSlice = createSlice({
     setFcmToken(state, action: PayloadAction<string>) {
       state.fcmToken = action.payload;
     },
+    setSelectedVisitSlots(
+      state,
+      action: PayloadAction<VisitSlot[] | undefined>,
+    ) {
+      state.selectedVisitSlots = action.payload;
+    },
   },
 });
 
@@ -396,5 +405,6 @@ export const {
   resetEditState,
   setSelectedServiceForGiftCard,
   setFcmToken,
+  setSelectedVisitSlots,
 } = dataSlice.actions;
 export default dataSlice.reducer;

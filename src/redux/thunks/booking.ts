@@ -7,11 +7,13 @@ import {bookingValidateRespomseScheme} from 'api/types';
 
 const postBookingSpecialistsRequest = createAsyncThunk(
   'booking/postBookingSpecialists',
-  async (serviceIds: number[], {rejectWithValue}) => {
+  async (
+    params: {serviceIds?: number[]; appointmentDate?: string} | undefined,
+    {rejectWithValue},
+  ) => {
     try {
-      const response = await API.Booking.postBookingSpecialists(serviceIds);
+      const response = await API.Booking.postBookingSpecialists(params);
 
-      // return specialistResponse.parse(response.data);
       return response.data;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
@@ -25,20 +27,16 @@ const getBookingSlotsRequest = createAsyncThunk(
   async (
     data: {
       date: string;
-      totalDuration: number;
+      totalDuration?: number;
       specialistId?: number;
+      serviceIds?: number[];
     },
     {rejectWithValue},
   ) => {
     try {
-      const response = await API.Booking.getBookingSlots(
-        data.date,
-        data.totalDuration,
-        data.specialistId,
-      );
+      const response = await API.Booking.getBookingSlots(data);
 
       screenLog.info('response', JSON.stringify(response.data));
-      // return mainScreenResponseScheme.parse(response.data);
       return response.data;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
@@ -51,8 +49,8 @@ const postBookingConfirmRequest = createAsyncThunk(
   'booking/postBookingConfirm',
   async (
     data: {
-      specialistId: number;
-      appointmentDate: string;
+      specialistIds: number[];
+      appointmentDates: string[];
       serviceIds: number[];
       address: string;
       comment: string;
@@ -64,17 +62,9 @@ const postBookingConfirmRequest = createAsyncThunk(
     {rejectWithValue},
   ) => {
     try {
-      const response = await API.Booking.postBookingConfirm(
-        data.specialistId,
-        data.appointmentDate,
-        data.serviceIds,
-        data.address,
-        data.comment,
-        data.locationCoords,
-      );
+      const response = await API.Booking.postBookingConfirm(data);
 
       console.log('response', JSON.stringify(response.data));
-      // return mainScreenResponseScheme.parse(response.data);
       return response.data;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
@@ -195,22 +185,17 @@ const postBookingValidateRequest = createAsyncThunk(
   'booking/postBookingValidate',
   async (
     data: {
-      specialistId: number;
+      appointmentDate?: string;
+      appointmentDates?: string[];
       serviceIds: number[];
-      appointmentDate: string;
+      specialistIds?: number[];
       giftCardCode?: string;
       appointmentId?: number;
     },
     {rejectWithValue},
   ) => {
     try {
-      const response = await API.Booking.postBookingValidate(
-        data.specialistId,
-        data.serviceIds,
-        data.appointmentDate,
-        data.giftCardCode,
-        data.appointmentId,
-      );
+      const response = await API.Booking.postBookingValidate(data);
 
       return bookingValidateRespomseScheme.parse(response.data);
     } catch (er) {

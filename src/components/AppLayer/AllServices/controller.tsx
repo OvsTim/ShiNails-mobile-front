@@ -45,6 +45,10 @@ const useAllServicesController = (
     }, [dispatch, selectedCategory]),
   );
 
+  const isNextVisible = Boolean(
+    selectedServices?.length && appointmentDate,
+  );
+
   const isContinueVisible = Boolean(
     selectedServices?.length && selectedSpecialist && appointmentDate,
   );
@@ -56,6 +60,41 @@ const useAllServicesController = (
   const onMasterRowPress = useCallback(() => {
     navigation.navigate('AllMasters', {fromAllServices: true});
   }, [navigation]);
+
+  const onNextPressed = useCallback(() => {
+    if (!selectedServices?.length || !appointmentDate) return;
+    if (loadingContinue) return;
+
+    setLoadingContinue(true);
+    dispatch(
+      postBookingValidateRequest({
+        appointmentDate,
+        serviceIds: selectedServices.map(it => it.id),
+        ...(selectedSpecialist
+          ? {specialistIds: [selectedSpecialist.id]}
+          : {}),
+      }),
+    )
+      .then(unwrapResult)
+      .then(res => {
+        if (res.success) {
+          if (selectedSpecialist) {
+            navigation.navigate('SelectDateTime');
+          } else {
+            navigation.navigate('AllMasters', {fromAllServices: true});
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoadingContinue(false));
+  }, [
+    dispatch,
+    appointmentDate,
+    selectedServices,
+    selectedSpecialist,
+    loadingContinue,
+    navigation,
+  ]);
 
   const onContinuePressed = useCallback(() => {
     if (!selectedServices?.length || !appointmentDate || !selectedSpecialist)
@@ -69,7 +108,7 @@ const useAllServicesController = (
       postBookingValidateRequest({
         appointmentDate,
         serviceIds: selectedServices.map(it => it.id),
-        specialistId: selectedSpecialist.id,
+        specialistIds: [selectedSpecialist.id],
       }),
     )
       .then(unwrapResult)
@@ -107,9 +146,11 @@ const useAllServicesController = (
     appointmentDate,
     categories,
     isContinueVisible,
+    isNextVisible,
     onContinuePressed,
     onDateRowPress,
     onMasterRowPress,
+    onNextPressed,
     selectedCategory,
     selectedServices,
     selectedSpecialist,

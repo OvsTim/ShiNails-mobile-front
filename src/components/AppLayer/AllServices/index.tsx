@@ -15,8 +15,6 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import Calendar from '../../../assets/svg/Calendar.tsx';
 import ChewroneLeft from '../../../assets/svg/ChewroneLeft.tsx';
-import MasterCard from 'TabLayer/Main/MasterCard.tsx';
-import Person from '../../../assets/svg/Person.tsx';
 
 type Props = StaticScreenProps<RootStackParamList['AllServices']>;
 const AllServices: FC<Props> = ({route}: Props) => {
@@ -55,6 +53,7 @@ const AllServices: FC<Props> = ({route}: Props) => {
               </Text>
               <ChewroneLeft style={styles.icon} />
             </TouchableOpacity>
+            {/* Select Master field and master card commented – allow next without master
             {controller.selectedSpecialist ? (
               <View style={styles.selectedMaster}>
               <MasterCard
@@ -76,6 +75,7 @@ const AllServices: FC<Props> = ({route}: Props) => {
                 <ChewroneLeft style={styles.icon} />
               </TouchableOpacity>
             )}
+            */}
           </>
         )}
         <View style={styles.categoryRow}>
@@ -130,6 +130,13 @@ const AllServices: FC<Props> = ({route}: Props) => {
           loading={controller.loadingContinue}
           onPress={controller.onContinuePressed}
           text={t('allServices:continue')}
+          style={styles.continueBtn}
+        />
+      ) : !selectForGiftCard && controller.isNextVisible ? (
+        <Button
+          loading={controller.loadingContinue}
+          onPress={controller.onNextPressed}
+          text={t('allServices:next')}
           style={styles.continueBtn}
         />
       ) : null}

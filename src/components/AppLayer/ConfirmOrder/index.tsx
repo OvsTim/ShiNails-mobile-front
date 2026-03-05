@@ -91,29 +91,67 @@ const ConfirmOrder = () => {
   };
 
   const renderSelectedSpecialists = () => {
+    const slots = controller.displaySlots;
     return (
       <View style={styles.card}>
-        <Text font={'I14Semibold'}>{t('confirmOrder:selectedSpecialist')}</Text>
-        <Text font={'I14'}>{controller.selectedSpecialist?.name}</Text>
-        <View style={styles.dateRow}>
-          <Text font={'I14'} style={styles.dateText}>
-            {dayjs(controller.appointmentDate).format('MMMM DD')}
-          </Text>
-          <View style={styles.dot} />
-          <Text font={'I14'} style={styles.dateText}>
-            {dayjs(controller.appointmentDate).format('HH:mm')}
-          </Text>
-        </View>
-        {!controller.isEdit ? (
-          <TouchableOpacity
-            onPress={controller.onSelectAnotherMaster}
-            style={styles.serviceRow}>
-            <Text font={'I14Semibold'} color={'green'}>
-              {t('confirmOrder:selectAnotherSpecialist')}
-            </Text>
-            <PencilLine />
-          </TouchableOpacity>
-        ) : null}
+        <Text font={'I14Semibold'}>
+          {slots && slots.length > 1
+            ? t('confirmOrder:selectedSpecialists')
+            : t('confirmOrder:selectedSpecialist')}
+        </Text>
+        {slots && slots.length > 0 ? (
+          <>
+            {slots.map((slot, index) => (
+              <View key={slot.specialistId ?? index} style={styles.slotRow}>
+                <Text font={'I14'} style={styles.slotName}>
+                  {slot.specialistName ?? `Specialist #${slot.specialistId}`}
+                </Text>
+                <View style={styles.dateRow}>
+                  <Text font={'I14'} style={styles.dateText}>
+                    {dayjs(slot.appointmentDate).format('MMMM DD')}
+                  </Text>
+                  <View style={styles.dot} />
+                  <Text font={'I14'} style={styles.dateText}>
+                    {dayjs(slot.appointmentDate).format('HH:mm')}
+                  </Text>
+                </View>
+              </View>
+            ))}
+            {!controller.isEdit ? (
+              <TouchableOpacity
+                onPress={controller.onSelectAnotherMaster}
+                style={styles.serviceRow}>
+                <Text font={'I14Semibold'} color={'green'}>
+                  {t('confirmOrder:selectAnotherSpecialist')}
+                </Text>
+                <PencilLine />
+              </TouchableOpacity>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <Text font={'I14'}>{controller.selectedSpecialist?.name}</Text>
+            <View style={styles.dateRow}>
+              <Text font={'I14'} style={styles.dateText}>
+                {dayjs(controller.appointmentDate).format('MMMM DD')}
+              </Text>
+              <View style={styles.dot} />
+              <Text font={'I14'} style={styles.dateText}>
+                {dayjs(controller.appointmentDate).format('HH:mm')}
+              </Text>
+            </View>
+            {!controller.isEdit ? (
+              <TouchableOpacity
+                onPress={controller.onSelectAnotherMaster}
+                style={styles.serviceRow}>
+                <Text font={'I14Semibold'} color={'green'}>
+                  {t('confirmOrder:selectAnotherSpecialist')}
+                </Text>
+                <PencilLine />
+              </TouchableOpacity>
+            ) : null}
+          </>
+        )}
       </View>
     );
   };
@@ -378,6 +416,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     flexDirection: 'row',
     gap: 12,
+  },
+  slotName: {
+    color: theme.text.green,
+  },
+  slotRow: {
+    gap: 4,
+    marginBottom: 8,
   },
   serviceRow: {
     alignItems: 'center',

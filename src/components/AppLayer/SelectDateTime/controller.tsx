@@ -1,19 +1,33 @@
 import {useCallback, useEffect, useState} from 'react';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getBookingSlotsRequest} from 'appRedux/thunks';
+import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
 import {
   setAppointmentDate,
   setEditAppointmentDate,
+  setSelectedVisitSlots,
 } from 'appRedux/UserDataSlice.ts';
 import dayjs from 'dayjs';
+import {RootStackParamList} from 'navigation/paramList';
 
 const useSelectDateTimeController = () => {
   const dispatch = useAppDispatch();
+  const route = useRoute<{params?: RootStackParamList['SelectDateTime']}>();
+  const forGroupBookingSpecialistId = route.params?.forGroupBookingSpecialistId;
+  const isGroupBookingSlotMode = forGroupBookingSpecialistId != null;
+
   const isEdit = useAppSelector(state => state.data.isEdit);
   const editAppointmentDate = useAppSelector(
     state => state.data.editAppointmentDate,
+  );
+  const selectedVisitSlots = useAppSelector(
+    state => state.data.selectedVisitSlots,
   );
 
   const selectedSpecialist = useAppSelector(state =>
@@ -29,6 +43,10 @@ const useSelectDateTimeController = () => {
     undefined,
   );
   const [loading, setLoading] = useState<boolean>(false);
+
+  const specialistIdForSlots = isGroupBookingSlotMode
+    ? forGroupBookingSpecialistId
+    : selectedSpecialist?.id;
 
   useEffect(() => {
     setSelectedSlot(undefined);
@@ -48,19 +66,37 @@ const useSelectDateTimeController = () => {
 
   useFocusEffect(
     useCallback(() => {
+      if (isGroupBookingSlotMode) {
+        const existing = selectedVisitSlots?.find(
+          s => s.specialistId === forGroupBookingSpecialistId,
+        );
+        if (existing?.appointmentDate) {
+          const d = dayjs(existing.appointmentDate);
+          if (d.isValid()) {
+            setSelected(d.toDate());
+            setSelectedSlot(d.format('HH:mm'));
+          }
+        }
+      }
+    }, [forGroupBookingSpecialistId, isGroupBookingSlotMode, selectedVisitSlots]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
       setLoading(true);
+      const totalDuration = selectedService?.length
+        ? selectedService.reduce(
+            (acc, it) => acc + (it.duration ?? 0),
+            0,
+          )
+        : 60;
+      const serviceIds = selectedService?.map(it => it.id);
       dispatch(
         getBookingSlotsRequest({
           date: dayjs(selected).format('YYYY-MM-DD'),
-          specialistId: selectedSpecialist?.id,
-          totalDuration: selectedService
-            ? selectedService
-                .map(it => it.duration)
-                .reduce(
-                  (accumulator, currentValue) => accumulator + currentValue,
-                  0,
-                )
-            : 60,
+          totalDuration,
+          specialistId: specialistIdForSlots ?? undefined,
+          ...(serviceIds?.length ? {serviceIds} : {}),
         }),
       )
         .then(unwrapResult)
@@ -68,7 +104,12 @@ const useSelectDateTimeController = () => {
           setSlots(res.slots);
         })
         .finally(() => setLoading(false));
-    }, [dispatch, selected, selectedService, selectedSpecialist]),
+    }, [
+      dispatch,
+      selected,
+      selectedService,
+      specialistIdForSlots,
+    ]),
   );
 
   const onContinuePressed = () => {
@@ -82,8 +123,41 @@ const useSelectDateTimeController = () => {
     if (isEdit) {
       dispatch(setEditAppointmentDate(dateStr));
       navigation.goBack();
+    } else if (isGroupBookingSlotMode && forGroupBookingSpecialistId != null) {
+      const existing = selectedVisitSlots ?? [];
+      const existingSlot = existing.find(
+        s => s.specialistId === forGroupBookingSpecialistId,
+      );
+      const updated: VisitSlot[] = existingSlot
+        ? existing.map(s =>
+            s.specialistId === forGroupBookingSpecialistId
+              ? {...s, appointmentDate: dateStr}
+              : s,
+          )
+        : [
+            ...existing,
+            {
+              specialistId: forGroupBookingSpecialistId,
+              appointmentDate: dateStr,
+            },
+          ];
+      dispatch(setSelectedVisitSlots(updated));
+      navigation.goBack();
     } else {
       dispatch(setAppointmentDate(dateStr));
+      if (selectedSpecialist?.id != null) {
+        dispatch(
+          setSelectedVisitSlots([
+            {
+              specialistId: selectedSpecialist.id,
+              appointmentDate: dateStr,
+              ...(selectedSpecialist.name
+                ? {specialistName: selectedSpecialist.name}
+                : {}),
+            },
+          ]),
+        );
+      }
       navigation.goBack();
     }
   };
