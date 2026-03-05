@@ -36,7 +36,7 @@ const postBookingConfirm = (data: {
 }) =>
   axiosApiInstance.post('booking/confirm', {
     address: data.address,
-    appointmentDates: data.appointmentDates,
+    appointmentDate: data.appointmentDates,
     comment: data.comment,
     locationCoords: data.locationCoords,
     serviceIds: data.serviceIds,

@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {
   useFocusEffect,
   useNavigation,
@@ -29,6 +29,7 @@ const useSelectDateTimeController = () => {
   const selectedVisitSlots = useAppSelector(
     state => state.data.selectedVisitSlots,
   );
+  const appointmentDate = useAppSelector(state => state.data.appointmentDate);
 
   const selectedSpecialist = useAppSelector(state =>
     isEdit ? state.data.editSelectedSpecialist : state.data.selectedSpecialist,
@@ -43,12 +44,17 @@ const useSelectDateTimeController = () => {
     undefined,
   );
   const [loading, setLoading] = useState<boolean>(false);
+  const skipClearSlotRef = useRef(false);
 
   const specialistIdForSlots = isGroupBookingSlotMode
     ? forGroupBookingSpecialistId
     : selectedSpecialist?.id;
 
   useEffect(() => {
+    if (skipClearSlotRef.current) {
+      skipClearSlotRef.current = false;
+      return;
+    }
     setSelectedSlot(undefined);
   }, [selected]);
 
@@ -57,6 +63,7 @@ const useSelectDateTimeController = () => {
       if (isEdit && editAppointmentDate) {
         const editDate = dayjs(editAppointmentDate);
         if (editDate.isValid()) {
+          skipClearSlotRef.current = true;
           setSelected(editDate.toDate());
           setSelectedSlot(editDate.format('HH:mm'));
         }
@@ -73,12 +80,30 @@ const useSelectDateTimeController = () => {
         if (existing?.appointmentDate) {
           const d = dayjs(existing.appointmentDate);
           if (d.isValid()) {
+            skipClearSlotRef.current = true;
             setSelected(d.toDate());
             setSelectedSlot(d.format('HH:mm'));
           }
         }
       }
     }, [forGroupBookingSpecialistId, isGroupBookingSlotMode, selectedVisitSlots]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      if (
+        !isEdit &&
+        !isGroupBookingSlotMode &&
+        appointmentDate
+      ) {
+        const d = dayjs(appointmentDate);
+        if (d.isValid()) {
+          skipClearSlotRef.current = true;
+          setSelected(d.toDate());
+          setSelectedSlot(d.format('HH:mm'));
+        }
+      }
+    }, [isEdit, isGroupBookingSlotMode, appointmentDate]),
   );
 
   useFocusEffect(
