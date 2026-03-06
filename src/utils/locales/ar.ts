@@ -343,6 +343,8 @@ export default {
     addressName: 'اسم العنوان',
     changeAddress: 'تغيير العنوان',
     continue: 'متابعة',
+    outsideServiceArea:
+      'هذا العنوان خارج منطقة خدمتنا. يرجى اختيار موقع ضمن المنطقة المميزة.',
   },
   addAddress: {
     title: 'إضافة عنوان',

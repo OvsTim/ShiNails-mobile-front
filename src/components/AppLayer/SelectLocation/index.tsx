@@ -11,12 +11,12 @@ import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native'
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {setLocation} from 'appRedux/UserDataSlice.ts';
-import {getUserProfileRequest, postUserAddressesRequest} from 'appRedux/thunks';
+import {getBookingAreaRequest, getUserProfileRequest, postUserAddressesRequest} from 'appRedux/thunks';
 import {AddressAutocomplete, Button, Text} from 'common/components';
 import {useIsAnonymous} from 'hooks';
 import type {SelectLocationSelectedAddress} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
-import MapView, {Marker} from 'react-native-maps';
+import MapView, {Marker, Polygon} from 'react-native-maps';
 import {LatLng, Region} from 'react-native-maps';
 import {StyleSheet} from 'react-native-unistyles';
 import i18n from 'utils/i18n';
@@ -25,6 +25,7 @@ import Minus from '../../../assets/svg/Minus.tsx';
 import PencilLine from '../../../assets/svg/PencilLine.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
 import {getReverseGeocodeAddress} from '../../../config/places.ts';
+import {isPointInAnyPolygon} from '../../../utils/geo.ts';
 
 const DEFAULT_REGION = {
   latitude: 24.718219,
@@ -42,6 +43,7 @@ const SelectLocation = () => {
   const location = useAppSelector(state => state.data.point);
   const address = useAppSelector(state => state.data.textAddress);
   const addresses = useAppSelector(state => state.data.addresses);
+  const areas = useAppSelector(state => state.data.areas);
   const mapRef = useRef<MapView>(null);
   const placesRef = useRef<{getAddressText: () => string; setAddressText?: (t: string) => void} | null>(null);
   const [zoom, setZoom] = useState<number>(0);
@@ -59,6 +61,7 @@ const SelectLocation = () => {
   });
   const [scrollEnabled, setScrollEnabled] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [isOutsideArea, setIsOutsideArea] = useState(false);
   const selectedAddressIdRef = useRef<number | null>(selectedAddress?.addressId ?? null);
   const defaultAddressIdRef = useRef<number | null>(null);
   const hasPrefilledFromDefaultRef = useRef(false);
@@ -71,6 +74,7 @@ const SelectLocation = () => {
         return;
       }
       dispatch(getUserProfileRequest());
+      dispatch(getBookingAreaRequest());
       selectedAddressIdRef.current = selectedAddress?.addressId ?? null;
       if (selectedAddress) {
         const coords = {
@@ -215,10 +219,9 @@ const SelectLocation = () => {
 
   const onMapPress = useCallback(
     async (e: {nativeEvent: {coordinate: LatLng}}) => {
-
-      console.log('onMapPress', e);
       const coord = e.nativeEvent.coordinate;
       setPoint(coord);
+      setIsOutsideArea(!isPointInAnyPolygon(coord, areas));
       const lang = i18n.language?.slice(0, 2) || 'en';
       try {
         const address = await getReverseGeocodeAddress(
@@ -226,9 +229,6 @@ const SelectLocation = () => {
           coord.longitude,
           lang,
         );
-
-        console.log('ADDTESS', address);
-
         if (address) {
           setTextAddress(address);
           placesRef.current?.setAddressText?.(address);
@@ -237,7 +237,7 @@ const SelectLocation = () => {
         // leave address empty or keep previous
       }
     },
-    [],
+    [areas],
   );
 
   return (
@@ -261,6 +261,7 @@ const SelectLocation = () => {
             onPlaceSelect={({address, point: coords}) => {
               setTextAddress(address);
               setPoint(coords);
+              setIsOutsideArea(!isPointInAnyPolygon(coords, areas));
               mapRef.current?.animateToRegion(
                 {
                   latitude: coords.latitude,
@@ -298,6 +299,18 @@ const SelectLocation = () => {
                 });
               }}
               style={styles.map}>
+              {areas?.map(area => (
+                <Polygon
+                  key={area.id}
+                  coordinates={area.points.map(p => ({
+                    latitude: parseFloat(p.lat),
+                    longitude: parseFloat(p.lng),
+                  }))}
+                  fillColor="rgba(0,180,0,0.15)"
+                  strokeColor="rgba(0,180,0,0.7)"
+                  strokeWidth={2}
+                />
+              ))}
               {point ? <Marker coordinate={point} /> : null}
             </MapView>
             <View style={styles.zoomContainer}>
@@ -344,7 +357,12 @@ const SelectLocation = () => {
             </Text>
             <PencilLine />
           </TouchableOpacity>
-          {point && textAddress ? (
+          {isOutsideArea && !!areas?.length ? (
+            <Text style={styles.outsideError} font={'I14'}>
+              {t('selectLocation:outsideServiceArea')}
+            </Text>
+          ) : null}
+          {point && textAddress && !isOutsideArea ? (
             <Button
               loading={loading}
               text={t('selectLocation:continue')}
@@ -361,6 +379,10 @@ export default SelectLocation;
 
 const styles = StyleSheet.create((theme, rt) => ({
   addressName: {color: theme.text.black},
+  outsideError: {
+    color: theme.text.red,
+    marginBottom: 16,
+  },
   addressNameRow: {
     alignItems: 'center',
     flexDirection: 'row',

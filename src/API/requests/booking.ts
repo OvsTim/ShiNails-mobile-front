@@ -87,6 +87,8 @@ const postBookingValidate = (data: {
   return axiosApiInstance.post<SpecialistResponse>('booking/validate', body);
 };
 
+const getBookingArea = () => axiosApiInstance.get('booking/areas');
+
 export {
   getBookingSlots,
   postBookingCancel,
@@ -95,4 +97,5 @@ export {
   postBookingSpecialists,
   postReviewCreate,
   postBookingValidate,
+  getBookingArea,
 };

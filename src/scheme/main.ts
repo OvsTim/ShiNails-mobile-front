@@ -107,6 +107,19 @@ const vaildateScheme = z.object({
   totalPrice: z.string().optional(),
 });
 
+
+const areaScheme = z.object({
+  id: z.number(),
+  name: z.string(),
+  points: z.array(
+    z.object({
+      lat: z.string(),
+      lng: z.string(),
+      orderIndex: z.number(),
+    }),
+  ),
+});
+
 export {
   categoryScheme,
   createResponseSchema,
@@ -118,4 +131,5 @@ export {
   serviceScheme,
   specialistScheme,
   vaildateScheme,
+  areaScheme,
 };

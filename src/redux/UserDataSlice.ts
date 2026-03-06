@@ -1,6 +1,7 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {
   Address,
+  Area,
   AuthRegisterVerifyCodeResponse,
   Category,
   CurrentOrder,
@@ -30,6 +31,7 @@ import {
   authRegisterCompleteRequest,
   authVerifyRequest,
   fetchPostsList,
+  getBookingAreaRequest,
   getCategoriesRequest,
   getGiftCardsRequest,
   getMainDashboardRequest,
@@ -94,6 +96,7 @@ interface dataState {
   selectedServiceForGiftCard?: Service | null;
   giftCards?: GiftCard[];
   tickets?: Ticket[];
+  areas?: Area[];
 }
 
 const initialState = {
@@ -263,6 +266,10 @@ const dataSlice = createSlice({
     builder.addCase(getTicketsRequest.fulfilled, (state, action) => {
       if (!state.tickets) state.tickets = [];
       state.tickets = action.payload.tickets;
+    });
+    builder.addCase(getBookingAreaRequest.fulfilled, (state, action) => {
+      if (!state.areas) state.areas = [];
+      state.areas = action.payload.areas;
     });
     builder.addCase(reset.fulfilled, () => initialStateLogout);
   },

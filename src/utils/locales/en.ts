@@ -326,6 +326,8 @@ export default {
     addressName: 'Addres Name',
     changeAddress: 'Change Address',
     continue: 'Continue',
+    outsideServiceArea:
+      'This address is outside our service area. Please choose a location within the highlighted area.',
   },
   addAddress: {
     title: 'Add address',

@@ -9,6 +9,7 @@ import {
   masterFullScheme,
   serviceFullScheme,
   vaildateScheme,
+  areaScheme,
 } from 'scheme/main.ts';
 import {z} from 'zod';
 
@@ -38,6 +39,10 @@ const serviceFullResponseScheme = createResponseSchema({
 const bookingValidateRespomseScheme = createResponseSchema({
   data: vaildateScheme,
 });
+const bookingAreasResponseScheme = createResponseSchema({
+  areas: z.array(areaScheme),
+});
+
 
 
 type Category = z.infer<typeof categoryScheme>;
@@ -53,6 +58,7 @@ type MainScreenResponse = z.infer<typeof mainScreenResponseScheme>;
 type MasterResponse = z.infer<typeof masterResponseScheme>;
 type ServiceFullResponse = z.infer<typeof serviceFullResponseScheme>;
 type ServiceFull = z.infer<typeof serviceFullScheme>;
+type Area = z.infer<typeof areaScheme>;
 
 export type {
   Category,
@@ -68,6 +74,7 @@ export type {
   ServiceResponse,
   Specialist,
   SpecialistResponse,
+  Area
 };
 
 export {
@@ -78,4 +85,5 @@ export {
   serviceResponse,
   specialistResponse,
   bookingValidateRespomseScheme,
+  bookingAreasResponseScheme,
 };

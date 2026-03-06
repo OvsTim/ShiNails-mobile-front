@@ -3,7 +3,10 @@ import {Asset} from 'react-native-image-picker';
 import * as API from 'api/requests';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
 import {screenLog} from 'utils/logging';
-import {bookingValidateRespomseScheme} from 'api/types';
+import {
+  bookingAreasResponseScheme,
+  bookingValidateRespomseScheme,
+} from 'api/types';
 
 const postBookingSpecialistsRequest = createAsyncThunk(
   'booking/postBookingSpecialists',
@@ -205,6 +208,21 @@ const postBookingValidateRequest = createAsyncThunk(
   },
 );
 
+
+const getBookingAreaRequest = createAsyncThunk(
+  'booking/getBookingArea',
+  async (_, {rejectWithValue}) => {
+    try {
+      const response = await API.Booking.getBookingArea();
+
+      return bookingAreasResponseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
   getBookingSlotsRequest,
   postBookingCancelRequest,
@@ -214,4 +232,5 @@ export {
   postBookingValidateRequest,
   postReviewCreateRequest,
   postReviewCreateWithAttachmentsRequest,
+  getBookingAreaRequest,
 };
