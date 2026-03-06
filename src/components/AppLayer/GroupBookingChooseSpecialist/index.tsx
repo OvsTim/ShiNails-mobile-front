@@ -1,11 +1,11 @@
 import {FC, useEffect, useRef} from 'react';
 import {FlatList, View} from 'react-native';
+import {Specialist} from 'api/types';
 import useGroupBookingChooseSpecialistController from 'AppLayer/GroupBookingChooseSpecialist/controller.tsx';
 import GroupBookingSpecialistCard from 'AppLayer/GroupBookingChooseSpecialist/GroupBookingSpecialistCard.tsx';
 import {Button, DialogView, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import {useTranslation} from 'react-i18next';
-import {Specialist} from 'api/types';
 import {StyleSheet} from 'react-native-unistyles';
 
 const GroupBookingChooseSpecialist: FC = () => {
@@ -14,10 +14,13 @@ const GroupBookingChooseSpecialist: FC = () => {
   const flatListRef = useRef<FlatList<Specialist>>(null);
 
   useEffect(() => {
-    if (controller.warningModalVisible && controller.firstMissingDateIndex >= 0) {
+    if (
+      controller.warningModalVisible &&
+      controller.firstMissingDateIndex >= 0
+    ) {
       flatListRef.current?.scrollToIndex({
-        index: controller.firstMissingDateIndex,
         animated: true,
+        index: controller.firstMissingDateIndex,
         viewPosition: 0,
       });
     }

@@ -3,10 +3,10 @@ import {FlatList, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import type {Service} from 'api/types';
-import {useAppDispatch} from 'appRedux';
-import {setSelectedServiceForGiftCard} from 'appRedux/UserDataSlice';
 import useAllServicesController from 'AppLayer/AllServices/controller.tsx';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
+import {useAppDispatch} from 'appRedux';
+import {setSelectedServiceForGiftCard} from 'appRedux/UserDataSlice';
 import {Button, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import dayjs from 'dayjs';
@@ -48,7 +48,9 @@ const AllServices: FC<Props> = ({route}: Props) => {
               </View>
               <Text font={'I14Semibold'} style={styles.selectDateTxt}>
                 {controller.appointmentDate
-                  ? dayjs(controller.appointmentDate).format('MMMM D, YYYY HH:mm')
+                  ? dayjs(controller.appointmentDate).format(
+                      'MMMM D, YYYY HH:mm',
+                    )
                   : t('selectDateAndTime')}
               </Text>
               <ChewroneLeft style={styles.icon} />
@@ -212,10 +214,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   selectDateTxt: {
     color: theme.text.green,
   },
-  selectedMaster:{
-
-    marginBottom: 16,
-  },
   selectTouchable: {
     alignItems: 'center',
     borderBottomColor: '#F1EBDE',
@@ -224,6 +222,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: 12,
     marginBottom: 16,
     paddingBottom: 16,
+  },
+  selectedMaster: {
+    marginBottom: 16,
   },
   topContainer: {
     alignItems: 'center',

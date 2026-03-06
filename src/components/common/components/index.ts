@@ -1,9 +1,9 @@
 export * from './AddressAutocomplete';
-export {default as AddressAutocomplete} from './AddressAutocomplete';
 export * from './BlurView';
 export * from './Button';
 export * from './TextInput';
 export * from './Toast';
+export {default as AddressAutocomplete} from './AddressAutocomplete';
 export {BackButton} from './BackButton';
 export {DialogView} from './DialogView';
 export {Switch} from './Switch';

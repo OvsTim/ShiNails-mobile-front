@@ -1,18 +1,18 @@
 import {useCallback, useMemo} from 'react';
 import {FlatList, ListRenderItem, View} from 'react-native';
-import {useTranslation} from 'react-i18next';
-import {StyleSheet} from 'react-native-unistyles';
-import {useAppDispatch, useAppSelector} from 'appRedux';
 import {useFocusEffect} from '@react-navigation/native';
-import {resetEditState} from 'appRedux/UserDataSlice.ts';
-import {getUserHistoryRequest} from 'appRedux/thunks';
 import type {HistoryOrder} from 'api/types';
-import {Text} from 'common/components';
-import VisitCard from 'TabLayer/Main/VisitCard.tsx';
 import {historyToCurrentOrder} from 'AppLayer/History/adapters';
 import HistoryCancelledCard from 'AppLayer/History/HistoryCancelledCard.tsx';
 import HistoryCompletedCard from 'AppLayer/History/HistoryCompletedCard.tsx';
 import HistoryInProgressCard from 'AppLayer/History/HistoryInProgressCard.tsx';
+import {useAppDispatch, useAppSelector} from 'appRedux';
+import {getUserHistoryRequest} from 'appRedux/thunks';
+import {resetEditState} from 'appRedux/UserDataSlice.ts';
+import {Text} from 'common/components';
+import {useTranslation} from 'react-i18next';
+import {StyleSheet} from 'react-native-unistyles';
+import VisitCard from 'TabLayer/Main/VisitCard.tsx';
 
 const History = () => {
   const dispatch = useAppDispatch();
@@ -78,13 +78,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   container: {
     flex: 1,
   },
-  listContent: {
-    paddingBottom: rt.insets.bottom + 24,
-  },
   emptyContainer: {
+    alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
     paddingHorizontal: 24,
   },
   emptyList: {
@@ -92,5 +89,8 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   emptyText: {
     textAlign: 'center',
+  },
+  listContent: {
+    paddingBottom: rt.insets.bottom + 24,
   },
 }));

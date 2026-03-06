@@ -33,6 +33,7 @@ const serviceSchemeShort = z.object({
 });
 
 const specialistScheme = z.object({
+  categoryId: z.array(z.number()).optional(),
   description: z.string(),
   gallery: z.array(z.string()).optional(),
   id: z.number(),
@@ -40,7 +41,6 @@ const specialistScheme = z.object({
   photoUrl: z.string(),
   rating: z.string(),
   title: z.string(),
-  categoryId: z.array(z.number()).optional(),
 });
 
 const currentOrderScheme = z.object({
@@ -107,7 +107,6 @@ const vaildateScheme = z.object({
   totalPrice: z.string().optional(),
 });
 
-
 const areaScheme = z.object({
   id: z.number(),
   name: z.string(),
@@ -121,6 +120,7 @@ const areaScheme = z.object({
 });
 
 export {
+  areaScheme,
   categoryScheme,
   createResponseSchema,
   currentOrderScheme,
@@ -131,5 +131,4 @@ export {
   serviceScheme,
   specialistScheme,
   vaildateScheme,
-  areaScheme,
 };

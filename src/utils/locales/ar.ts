@@ -179,16 +179,13 @@ export default {
   },
   support: {
     needAssistance: 'هل تحتاجين مساعدة؟',
-    supportSubtitle:
-      'هل لديك سؤال أو طلب خاص؟ اكتبي لنا — سنعتني به.',
+    supportSubtitle: 'هل لديك سؤال أو طلب خاص؟ اكتبي لنا — سنعتني به.',
     newRequest: 'طلب جديد',
     returnToMyAccount: 'العودة إلى حسابي',
     yourRequest: 'طلبك',
     sendingRequest: 'جاري إرسال طلبك…',
-    requestReceived:
-      'تم استلام طلبك. سيتواصل معك أحد أعضاء الفريق قريباً',
-    requestResolvedCanDelete:
-      'تم حل طلبك بنجاح. يمكنك حذفه',
+    requestReceived: 'تم استلام طلبك. سيتواصل معك أحد أعضاء الفريق قريباً',
+    requestResolvedCanDelete: 'تم حل طلبك بنجاح. يمكنك حذفه',
     contacts: 'جهات الاتصال',
     describeQuestion: 'صفِ سؤالك أو موقفك',
     describeSubtitle: 'سيساعدك فريقنا في أسرع وقت ممكن',
@@ -230,10 +227,8 @@ export default {
     giftCards: 'بطاقات الهدايا',
     logOut: 'تسجيل الخروج',
     deleteAccount: 'حذف الحساب',
-    deleteAccountConfirmTitle:
-      'هل أنت متأكد أنك تريد حذف حسابك؟',
-    deleteAccountConfirmSubtitle:
-      'سيتم حذف جميع بياناتك نهائيًا',
+    deleteAccountConfirmTitle: 'هل أنت متأكد أنك تريد حذف حسابك؟',
+    deleteAccountConfirmSubtitle: 'سيتم حذف جميع بياناتك نهائيًا',
     deleteAccountYes: 'نعم',
     deleteAccountNo: 'لا',
   },
@@ -263,7 +258,7 @@ export default {
     currentPasswordPlaceholder: 'أدخل كلمة المرور الحالية',
     newPasswordPlaceholder: 'إنشاء كلمة مرور جديدة',
     reEnterPasswordPlaceholder: 'أعد إدخال كلمة المرور الجديدة',
-    passwordDontMatch:'كلمة المرور الحالية غير صحيحة',
+    passwordDontMatch: 'كلمة المرور الحالية غير صحيحة',
     passwordLength: 'يجب ألا يقل طول كلمة المرور عن 6 أحرف.',
   },
   main: {
@@ -325,7 +320,6 @@ export default {
     noServicesCaption: 'يسعدنا مساعدتك في اختيار وقت آخر يناسبك لتجربة مثالية',
     changeDateTime: 'تغيير التاريخ/الوقت',
     selectMaster: 'حدد الماجستير',
-
   },
   selectDateAndTime: {
     title:
@@ -431,8 +425,7 @@ export default {
     title: 'حجز المجموعة',
     subtitle: 'لأكثر من 5 ضيوف',
     topTitle: 'يمكنك اختيار خدمة واحدة أو أكثر',
-    topSubtitle:
-      'سنقوم بحساب المدة الإجمالية والسعر النهائي بعناية فائقة.',
+    topSubtitle: 'سنقوم بحساب المدة الإجمالية والسعر النهائي بعناية فائقة.',
     requestGroupBooking: 'طلب حجز مجموعة',
     selectAdditionalServices: 'اختر خدمات إضافية',
     additionalServicesTitle: 'خدمات إضافية',

@@ -97,12 +97,12 @@ const signOut = async () =>
 export {
   authAnonymousLogin,
   authAppleLogin,
+  authChangePassword,
   authGoogleLogin,
   authLogin,
   authLogout,
   authMe,
   authMePatch,
-  authChangePassword,
   authPasswordForgot,
   authPasswordReset,
   authPasswordVerifyCode,

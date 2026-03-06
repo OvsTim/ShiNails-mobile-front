@@ -118,14 +118,11 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginBottom:
       Platform.OS === 'ios' ? rt.insets.bottom + 32 : rt.insets.bottom + 16,
   },
-  skipTouchable:{position:'absolute',top:rt.insets.top+26,right:16,backgroundColor:theme.background.white,paddingVertical:4.5,paddingHorizontal:7,borderRadius:10},
-  skipText: {color: theme.text.green},
-
   alreadyText: {color: theme.background.white, opacity: 0.54},
-
   blurInnerView: {
     alignItems: 'center',
   },
+
   blurView: {
     alignItems: 'center',
     borderTopEndRadius: 20,
@@ -136,6 +133,7 @@ const styles = StyleSheet.create((theme, rt) => ({
 
     width: '100%',
   },
+
   container: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -159,10 +157,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     color: theme.background.white,
     paddingVertical: 16,
   },
-
+  skipText: {color: theme.text.green},
   input: {
     marginHorizontal: 16,
   },
+
+  skipTouchable:{position:'absolute',top:rt.insets.top+26,right:16,backgroundColor:theme.background.white,paddingVertical:4.5,paddingHorizontal:7,borderRadius:10},
   loginText: {color: theme.background.white},
 
   mt10: {marginTop: 10},

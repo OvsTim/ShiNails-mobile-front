@@ -1,21 +1,16 @@
 import {FC} from 'react';
-import {
-  FlatList,
-  ImageBackground,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {FlatList, ImageBackground, TouchableOpacity, View} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
 import {useNavigation} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
-import {images} from 'assets';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
-import useReserveController from 'TabLayer/Reserve/controller.tsx';
+import {images} from 'assets';
 import {Button, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
-import {useTranslation} from 'react-i18next';
 import TabHint from 'navigation/TabHint.tsx';
+import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import useReserveController from 'TabLayer/Reserve/controller.tsx';
 
 const GAP = 10;
 const HORIZONTAL_PADDING = 16;
@@ -201,10 +196,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   listContent: {
     paddingBottom:
-      rt.insets.bottom +
-      TAB_BAR_BOTTOM_OFFSET +
-      TAB_BAR_HEIGHT +
-      120,
+      rt.insets.bottom + TAB_BAR_BOTTOM_OFFSET + TAB_BAR_HEIGHT + 120,
     paddingHorizontal: HORIZONTAL_PADDING,
   },
   loader: {

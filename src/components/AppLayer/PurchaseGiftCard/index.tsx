@@ -168,7 +168,7 @@ const PurchaseGiftCard: FC = () => {
         }
       }
 
-           navigation.navigate('PurchaseGiftCardFinish', finishParams);
+      navigation.navigate('PurchaseGiftCardFinish', finishParams);
     } catch (err: AppError | unknown) {
       if (err instanceof AppError) {
         setSubmitError(err.message);

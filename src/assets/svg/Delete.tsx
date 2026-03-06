@@ -6,7 +6,11 @@ type Props = {
   style?: unknown;
 };
 
-const SVGComponent = ({stroke = 'white', strokeOpacity = 0.4, ...props}: Props) => (
+const SVGComponent = ({
+  stroke = 'white',
+  strokeOpacity = 0.4,
+  ...props
+}: Props) => (
   <Svg
     width={24}
     height={24}

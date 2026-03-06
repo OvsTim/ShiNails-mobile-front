@@ -1,20 +1,15 @@
 import {useCallback} from 'react';
-import {
-  Alert,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {Alert, ScrollView, TouchableOpacity, View} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {Ticket} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {deleteTicketRequest, getTicketsRequest} from 'appRedux/thunks';
-import {Ticket} from 'api/types';
 import {Button, Text} from 'common/components';
 import dayjs from 'dayjs';
+import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, UnistylesRuntime} from 'react-native-unistyles';
-import TabHint from 'navigation/TabHint.tsx';
 import Delete from '../../../assets/svg/Delete.tsx';
 
 const Support: React.FC<BottomTabScreenProps<{}>> = () => {
@@ -23,8 +18,7 @@ const Support: React.FC<BottomTabScreenProps<{}>> = () => {
   const navigation = useNavigation();
   const tickets = useAppSelector(state => state.data.tickets ?? []);
   const sortedTickets = [...tickets].sort(
-    (a, b) =>
-      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
 
   useFocusEffect(
@@ -42,18 +36,14 @@ const Support: React.FC<BottomTabScreenProps<{}>> = () => {
   };
 
   const onDeleteTicket = (ticket: Ticket) => {
-    Alert.alert(
-      t('deleteConfirmTitle'),
-      t('deleteConfirmSubtitle'),
-      [
-        {text: t('paymentMethods:no', {ns: 'paymentMethods'}), style: 'cancel'},
-        {
-          text: t('paymentMethods:yes', {ns: 'paymentMethods'}),
-          style: 'destructive',
-          onPress: () => dispatch(deleteTicketRequest(ticket.id)),
-        },
-      ],
-    );
+    Alert.alert(t('deleteConfirmTitle'), t('deleteConfirmSubtitle'), [
+      {style: 'cancel', text: t('paymentMethods:no', {ns: 'paymentMethods'})},
+      {
+        onPress: () => dispatch(deleteTicketRequest(ticket.id)),
+        style: 'destructive',
+        text: t('paymentMethods:yes', {ns: 'paymentMethods'}),
+      },
+    ]);
   };
 
   const formatDate = (dateStr: string) => {
@@ -127,7 +117,7 @@ const Support: React.FC<BottomTabScreenProps<{}>> = () => {
           <TouchableOpacity
             style={styles.deleteButton}
             onPress={() => onDeleteTicket(ticket)}
-            hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}>
+            hitSlop={{bottom: 12, left: 12, right: 12, top: 12}}>
             <Delete
               stroke={
                 isInProgress

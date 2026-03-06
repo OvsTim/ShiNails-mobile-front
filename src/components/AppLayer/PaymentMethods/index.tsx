@@ -63,11 +63,13 @@ const PaymentMethods: FC<Props> = () => {
               {item.type || t('paymentMethods:bankCard')}
             </Text>
             <TouchableOpacity
-              hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
+              hitSlop={{bottom: 12, left: 12, right: 12, top: 12}}
               onPress={() => onDeletePress(item)}
               activeOpacity={0.7}>
               <Delete
-                stroke={UnistylesRuntime.getTheme()?.text.brownGrey ?? '#B1A079'}
+                stroke={
+                  UnistylesRuntime.getTheme()?.text.brownGrey ?? '#B1A079'
+                }
                 strokeOpacity={1}
                 style={[
                   styles.deleteIcon,

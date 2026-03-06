@@ -213,10 +213,8 @@ export default {
     giftCards: 'Gift cards',
     logOut: 'Log Out',
     deleteAccount: 'Delete account',
-    deleteAccountConfirmTitle:
-      'Are you sure you want to delete your account?',
-    deleteAccountConfirmSubtitle:
-      'All your data will be permanently deleted',
+    deleteAccountConfirmTitle: 'Are you sure you want to delete your account?',
+    deleteAccountConfirmSubtitle: 'All your data will be permanently deleted',
     deleteAccountYes: 'Yes',
     deleteAccountNo: 'No',
   },
@@ -246,7 +244,7 @@ export default {
     currentPasswordPlaceholder: 'Enter your current password',
     newPasswordPlaceholder: 'Create a new password',
     reEnterPasswordPlaceholder: 'Re-enter the new password',
-    passwordDontMatch:'Passwords don’t match',
+    passwordDontMatch: 'Passwords don’t match',
     passwordLength: 'The password length must be at least 6 characters.',
   },
   main: {
@@ -422,7 +420,8 @@ export default {
     additionalServicesTitle: 'Additional services',
     selectService: 'Select a service',
     chooseSpecialistTitle: 'Choose specialist',
-    chooseSpecialistSubtitle: 'Specialists who can provide your selected services',
+    chooseSpecialistSubtitle:
+      'Specialists who can provide your selected services',
     selectTime: 'Select time',
     changeTime: 'Change time',
     caption: 'Premium care that comes to your home',

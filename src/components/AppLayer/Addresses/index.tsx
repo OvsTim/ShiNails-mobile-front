@@ -1,12 +1,16 @@
 import {FC, useCallback} from 'react';
 import {I18nManager, FlatList, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
-import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import type {Address} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {setLocation} from 'appRedux/UserDataSlice';
 import {getUserProfileRequest} from 'appRedux/thunks';
-import {Button, Text, TextInput} from 'common/components';
+import {setLocation} from 'appRedux/UserDataSlice';
+import {Button, Text} from 'common/components';
 import {RootStackParamList} from 'navigation/Navigator';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -52,11 +56,11 @@ const Addresses: FC<Props> = () => {
     (address: Address) => {
       dispatch(
         setLocation({
+          address: address.addressLine,
           point: {
             latitude: address.coords.lat,
             longitude: address.coords.lng,
           },
-          address: address.addressLine,
         }),
       );
       navigation.goBack();

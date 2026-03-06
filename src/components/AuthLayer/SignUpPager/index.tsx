@@ -406,9 +406,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     flex: 1,
   },
 
-  skipText: {color: theme.text.green},
   phoneEmailActive: {color: theme.background.white},
-  skipTouchable:{position:'absolute',top:rt.insets.top+26,right:16,backgroundColor:theme.background.white,paddingVertical:4.5,paddingHorizontal:7,borderRadius:10},
   phoneEmailInactive: {color: theme.background.white, opacity: 0.54},
   rowConsent: {
     flexDirection: 'row',
@@ -416,6 +414,16 @@ const styles = StyleSheet.create((theme, rt) => ({
   rowContactSelector: {
     flexDirection: 'row',
     gap: 12,
+  },
+  skipText: {color: theme.text.green},
+  skipTouchable: {
+    backgroundColor: theme.background.white,
+    paddingHorizontal: 7,
+    borderRadius: 10,
+    position: 'absolute',
+    paddingVertical: 4.5,
+    right: 16,
+    top: rt.insets.top + 26,
   },
   socialsRow: {
     alignItems: 'center',

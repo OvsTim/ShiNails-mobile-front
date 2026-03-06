@@ -42,8 +42,8 @@ const MasterCard = ({
     forGroupBooking
       ? state.data.selectedSpecialist
       : isEdit
-        ? state.data.editSelectedSpecialist
-        : state.data.selectedSpecialist,
+      ? state.data.editSelectedSpecialist
+      : state.data.selectedSpecialist,
   );
   const navigation = useNavigation();
   const isSelected =
@@ -56,7 +56,9 @@ const MasterCard = ({
     <View
       key={specialist.id}
       style={
-        isEditVisit || !isSelected ? styles.container : [styles.container, styles.selected]
+        isEditVisit || !isSelected
+          ? styles.container
+          : [styles.container, styles.selected]
       }>
       <Image
         style={styles.avatar}
@@ -98,8 +100,10 @@ const MasterCard = ({
               } else {
                 dispatch(setSelectedSpecialist(specialist));
               }
+
               return;
             }
+
             if (isEdit && isAllMasters && onEditMasterSelect) {
               onEditMasterSelect(specialist);
             } else if (isEdit && isAllMasters) {

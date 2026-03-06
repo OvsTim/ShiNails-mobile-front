@@ -46,8 +46,8 @@ const ServiceCardHalf = ({
     forGroupBooking
       ? state.data.selectedServices || EMPTY_STATE
       : isEdit
-        ? state.data.editServices
-        : state.data.selectedServices || EMPTY_STATE,
+      ? state.data.editServices
+      : state.data.selectedServices || EMPTY_STATE,
   );
   const {t} = useTranslation(['main']);
   const ref = useRef<ICarouselInstance>(null);
@@ -61,10 +61,15 @@ const ServiceCardHalf = ({
       onSelectService(service);
       return;
     }
+
     if (forGroupBooking) {
-      navigation.navigate('ServiceDetail', {id: service.id, forGroupBooking: true});
+      navigation.navigate('ServiceDetail', {
+        forGroupBooking: true,
+        id: service.id,
+      });
       return;
     }
+
     navigation.navigate('ServiceDetail', {id: service.id});
   };
 
@@ -73,6 +78,7 @@ const ServiceCardHalf = ({
       onSelectService(service);
       return;
     }
+
     if (forGroupBooking) {
       const isAdded =
         selectedServices?.some(it => it.id === service.id) ?? false;
@@ -81,8 +87,10 @@ const ServiceCardHalf = ({
       } else {
         dispatch(addService(service));
       }
+
       return;
     }
+
     if (isEdit) {
       if (
         selectedServices &&
@@ -119,7 +127,7 @@ const ServiceCardHalf = ({
             width={cardWidth}
             style={{height: 260, width: cardWidth}}
             data={service.images}
-            enabled={service.images.length>1}
+            enabled={service.images.length > 1}
             // onProgressChange={progress}
             renderItem={({index}) => (
               <Image
@@ -136,9 +144,9 @@ const ServiceCardHalf = ({
           style={styles.blurView}>
           <View>
             <TouchableOpacity onPress={handleBlurPress}>
-            <Text style={styles.title} font={'I14'}>
-              {service.name}
-            </Text>
+              <Text style={styles.title} font={'I14'}>
+                {service.name}
+              </Text>
             </TouchableOpacity>
             <View style={styles.timeDurationRow}>
               <Text font={'I12'} style={styles.timeDurationText}>
@@ -156,7 +164,9 @@ const ServiceCardHalf = ({
               </Text>
               <StarWhite />
             </View>
-            <TouchableOpacity onPress={handleBlurPress} style={styles.selectBtn}>
+            <TouchableOpacity
+              onPress={handleBlurPress}
+              style={styles.selectBtn}>
               <Text font={'I14Semibold'} style={styles.selectTxt}>
                 {t('main:select')}
               </Text>

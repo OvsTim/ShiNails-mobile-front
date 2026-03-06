@@ -3,10 +3,10 @@ import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch} from 'appRedux';
 import {postReviewCreateWithAttachmentsRequest} from 'appRedux/thunks';
-import {RootStackParamList} from 'navigation/paramList.ts';
-import {Asset, launchImageLibrary} from 'react-native-image-picker';
 import {useToast} from 'context';
+import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
+import {Asset, launchImageLibrary} from 'react-native-image-picker';
 import {MAX_PHOTO_SIZE_BYTES} from 'utils/images';
 
 const useLeaveFeedbackController = (
@@ -52,13 +52,13 @@ const useLeaveFeedbackController = (
         if (result.assets) {
           const valid = result.assets.filter(
             asset =>
-              asset.fileSize == null ||
-              asset.fileSize <= MAX_PHOTO_SIZE_BYTES,
+              asset.fileSize == null || asset.fileSize <= MAX_PHOTO_SIZE_BYTES,
           );
           const skipped = result.assets.length - valid.length;
           if (skipped > 0) {
             showToast(t('photoTooLarge'), 'error');
           }
+
           if (valid.length > 0) {
             setPhotos(prevState => [...prevState, ...valid]);
           }

@@ -8,15 +8,14 @@ import {
   giftCardsResponseScheme,
   historyResponseScheme,
   ticketResponseScheme,
-  ticketResponseSchemem,
 } from 'api/types';
 
 // Used only for getUserHistoryRequest
 import store from 'appRedux/index.ts';
 import storage, {AUTH_SETTINGS} from 'appRedux/storage';
 import {reset} from 'appRedux/thunks/index.ts';
-import {AppError, handleBaseError} from 'utils/handler.tsx';
 import {Asset} from 'react-native-image-picker';
+import {AppError, handleBaseError} from 'utils/handler.tsx';
 
 const getUserProfileRequest = createAsyncThunk(
   'profile/getUserProfile',
@@ -196,9 +195,12 @@ const getTicketsRequest = createAsyncThunk(
 
 const createTicketRequest = createAsyncThunk(
   'profile/createTicket',
-  async (data:{message:string,images:string[]}, {rejectWithValue}) => {
+  async (data: {message: string; images: string[]}, {rejectWithValue}) => {
     try {
-      const response = await API.Profile.createTicket(data.message,data.images);
+      const response = await API.Profile.createTicket(
+        data.message,
+        data.images,
+      );
 
       return response.data;
     } catch (er) {
@@ -210,15 +212,13 @@ const createTicketRequest = createAsyncThunk(
 
 const createTicketWithAttachmentsRequest = createAsyncThunk(
   'profile/createTicketWithAttachments',
-  async (
-    data: {message: string; assets: Asset[]},
-    {rejectWithValue},
-  ) => {
+  async (data: {message: string; assets: Asset[]}, {rejectWithValue}) => {
     try {
       if (data.assets.length === 0) {
         const response = await API.Profile.createTicket(data.message, []);
         return response.data;
       }
+
       const imageUrls: string[] = [];
       for (const asset of data.assets) {
         const response = await API.Profile.uploadImage(asset);
@@ -226,6 +226,7 @@ const createTicketWithAttachmentsRequest = createAsyncThunk(
           imageUrls.push(response.data.imageUrl);
         }
       }
+
       const response = await API.Profile.createTicket(data.message, imageUrls);
       return response.data;
     } catch (er) {
@@ -237,7 +238,7 @@ const createTicketWithAttachmentsRequest = createAsyncThunk(
 
 const deleteTicketRequest = createAsyncThunk(
   'profile/deleteTicket',
-  async (id:number, {rejectWithValue}) => {
+  async (id: number, {rejectWithValue}) => {
     try {
       const response = await API.Profile.deleteTicket(id);
 
@@ -251,7 +252,7 @@ const deleteTicketRequest = createAsyncThunk(
 
 const postUserFcmTokenRequest = createAsyncThunk(
   'profile/postUserFcmToken',
-  async (token:string, {rejectWithValue}) => {
+  async (token: string, {rejectWithValue}) => {
     try {
       const response = await API.Profile.postUserFcmToken(token);
 
@@ -265,7 +266,7 @@ const postUserFcmTokenRequest = createAsyncThunk(
 
 const uploadImageRequest = createAsyncThunk(
   'profile/uploadImage',
-  async (asset:Asset, {rejectWithValue}) => {
+  async (asset: Asset, {rejectWithValue}) => {
     try {
       const response = await API.Profile.uploadImage(asset);
 
@@ -278,20 +279,20 @@ const uploadImageRequest = createAsyncThunk(
 );
 
 export {
-  postUserFcmTokenRequest,
   deleteUserAddressesRequest,
   deleteUserPaymentsRequest,
   deleteUserProfileRequest,
+  createTicketRequest,
   downloadGiftCardRequest,
+  createTicketWithAttachmentsRequest,
   getGiftCardsRequest,
+  deleteTicketRequest,
   getUserHistoryRequest,
+  getTicketsRequest,
+  postUserFcmTokenRequest,
   getUserProfileRequest,
   postUserAddressesRequest,
   postUserPaymentsRequest,
   postVerifyGiftCardRequest,
   purchaseGiftCardRequest,
-  createTicketRequest,
-  createTicketWithAttachmentsRequest,
-  deleteTicketRequest,
-  getTicketsRequest,
 };

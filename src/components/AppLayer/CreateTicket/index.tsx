@@ -8,8 +8,8 @@ import {
   View,
 } from 'react-native';
 import useCreateTicketController from 'AppLayer/CreateTicket/controller.tsx';
-import {Button, Text, TextInput} from 'common/components';
 import {useAppSelector} from 'appRedux';
+import {Button, Text, TextInput} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import AddPhoto from '../../../assets/svg/AddPhoto.tsx';
@@ -36,8 +36,7 @@ const CreateTicket = () => {
     );
   };
 
-  const contactValue =
-    user?.email || user?.phoneNumber || user?.name || '—';
+  const contactValue = user?.email || user?.phoneNumber || user?.name || '—';
 
   return (
     <ScrollView contentContainerStyle={styles.container}>

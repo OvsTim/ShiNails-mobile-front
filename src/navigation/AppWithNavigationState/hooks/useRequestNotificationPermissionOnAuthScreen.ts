@@ -1,5 +1,5 @@
-import {getMessaging, getToken} from '@react-native-firebase/messaging';
 import {useEffect, useRef} from 'react';
+import {getMessaging, getToken} from '@react-native-firebase/messaging';
 import {useAppDispatch} from 'appRedux';
 import {setFcmToken} from 'appRedux/UserDataSlice';
 import {usePushPermissions} from './usePushPermissions';
@@ -34,12 +34,14 @@ export const useRequestNotificationPermissionOnAuthScreen = () => {
         const token = await getToken(messaging);
         if (mountedRef.current && token) dispatch(setFcmToken(token));
       } catch {
-        if (mountedRef.current) setTimeout(() => fetchFirebaseToken(attempt + 1), 2000);
+        if (mountedRef.current)
+          setTimeout(() => fetchFirebaseToken(attempt + 1), 2000);
       }
     };
 
     requestUserPermission().then(enabled => {
-      if (enabled && mountedRef.current) setTimeout(() => fetchFirebaseToken(0), 2000);
+      if (enabled && mountedRef.current)
+        setTimeout(() => fetchFirebaseToken(0), 2000);
     });
   }, [dispatch, requestUserPermission]);
 };

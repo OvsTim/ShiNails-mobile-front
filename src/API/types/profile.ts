@@ -23,8 +23,6 @@ const giftCardResponseScheme = createResponseSchema({
   card: giftCardScheme,
 });
 
-
-
 const addAddressBodyScheme = z.object({
   addressLine: z.string(),
   coords: z.object({
@@ -44,7 +42,7 @@ const addPaymentScheme = z.object({
 
 const ticketResponseScheme = createResponseSchema({
   tickets: z.array(ticketScheme),
-})
+});
 
 type FullUserResponse = z.infer<typeof fullUserResponseScheme>;
 type HistoryResponse = z.infer<typeof historyResponseScheme>;
@@ -61,17 +59,17 @@ export type {
   AddPaymentScheme,
   Address,
   FullUserResponse,
-  Payment,
-  HistoryResponse,
-  HistoryOrder,
-  Ticket,
   GiftCard,
+  HistoryOrder,
+  HistoryResponse,
+  Payment,
+  Ticket,
 };
 
 export {
-  ticketResponseScheme,
-  giftCardResponseScheme,
-  historyResponseScheme,
-  giftCardsResponseScheme,
   fullUserResponseScheme,
-}
+  giftCardResponseScheme,
+  giftCardsResponseScheme,
+  historyResponseScheme,
+  ticketResponseScheme,
+};

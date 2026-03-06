@@ -14,8 +14,8 @@ import {
 import {NavigationContainerRefWithCurrent} from '@react-navigation/native';
 // import * as Sentry from '@sentry/react-native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {setFcmToken} from 'appRedux/UserDataSlice';
 import {postUserFcmTokenRequest} from 'appRedux/thunks';
+import {setFcmToken} from 'appRedux/UserDataSlice';
 import {env} from 'utils/enviroment.ts';
 
 const analytics = getAnalytics();
@@ -59,6 +59,7 @@ export const useFirebase = (
       lastSentTokenRef.current = null;
       return;
     }
+
     if (!fcmToken || lastSentTokenRef.current === fcmToken) return;
     lastSentTokenRef.current = fcmToken;
     dispatch(postUserFcmTokenRequest(fcmToken));

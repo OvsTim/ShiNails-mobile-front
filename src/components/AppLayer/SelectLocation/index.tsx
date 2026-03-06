@@ -7,11 +7,19 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch, useAppSelector} from 'appRedux';
+import {
+  getBookingAreaRequest,
+  getUserProfileRequest,
+  postUserAddressesRequest,
+} from 'appRedux/thunks';
 import {setLocation} from 'appRedux/UserDataSlice.ts';
-import {getBookingAreaRequest, getUserProfileRequest, postUserAddressesRequest} from 'appRedux/thunks';
 import {AddressAutocomplete, Button, Text} from 'common/components';
 import {useIsAnonymous} from 'hooks';
 import type {SelectLocationSelectedAddress} from 'navigation/paramList';
@@ -39,13 +47,18 @@ const SelectLocation = () => {
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
   const route = useRoute();
-  const params = route.params as {selectedAddress?: SelectLocationSelectedAddress} | undefined;
+  const params = route.params as
+    | {selectedAddress?: SelectLocationSelectedAddress}
+    | undefined;
   const location = useAppSelector(state => state.data.point);
   const address = useAppSelector(state => state.data.textAddress);
   const addresses = useAppSelector(state => state.data.addresses);
   const areas = useAppSelector(state => state.data.areas);
   const mapRef = useRef<MapView>(null);
-  const placesRef = useRef<{getAddressText: () => string; setAddressText?: (t: string) => void} | null>(null);
+  const placesRef = useRef<{
+    getAddressText: () => string;
+    setAddressText?: (t: string) => void;
+  } | null>(null);
   const [zoom, setZoom] = useState<number>(0);
   const isAnonymous = useIsAnonymous();
   const selectedAddress = params?.selectedAddress;
@@ -53,6 +66,7 @@ const SelectLocation = () => {
     if (selectedAddress) {
       return {latitude: selectedAddress.lat, longitude: selectedAddress.lng};
     }
+
     return location || null;
   });
   const [textAddress, setTextAddress] = useState(() => {
@@ -62,7 +76,9 @@ const SelectLocation = () => {
   const [scrollEnabled, setScrollEnabled] = useState(true);
   const [loading, setLoading] = useState(false);
   const [isOutsideArea, setIsOutsideArea] = useState(false);
-  const selectedAddressIdRef = useRef<number | null>(selectedAddress?.addressId ?? null);
+  const selectedAddressIdRef = useRef<number | null>(
+    selectedAddress?.addressId ?? null,
+  );
   const defaultAddressIdRef = useRef<number | null>(null);
   const hasPrefilledFromDefaultRef = useRef(false);
   const animateToPointRef = useRef<LatLng | null>(null);
@@ -73,6 +89,7 @@ const SelectLocation = () => {
         navigation.navigate('TabStack', {screen: 'Profile'});
         return;
       }
+
       dispatch(getUserProfileRequest());
       dispatch(getBookingAreaRequest());
       selectedAddressIdRef.current = selectedAddress?.addressId ?? null;
@@ -99,6 +116,7 @@ const SelectLocation = () => {
           setPoint(location);
           animateToPointRef.current = location;
         }
+
         if (address) {
           setTextAddress(address);
           setTimeout(() => {
@@ -129,8 +147,8 @@ const SelectLocation = () => {
           mapRef.current?.animateToRegion(
             {
               latitude: point.latitude,
-              longitude: point.longitude,
               latitudeDelta: 0.25,
+              longitude: point.longitude,
               longitudeDelta: 0.25,
             },
             500,
@@ -146,7 +164,10 @@ const SelectLocation = () => {
     if (!defaultAddr || hasPrefilledFromDefaultRef.current) return;
     hasPrefilledFromDefaultRef.current = true;
     defaultAddressIdRef.current = defaultAddr.id;
-    const coords = {latitude: defaultAddr.coords.lat, longitude: defaultAddr.coords.lng};
+    const coords = {
+      latitude: defaultAddr.coords.lat,
+      longitude: defaultAddr.coords.lng,
+    };
     setPoint(coords);
     setTextAddress(defaultAddr.addressLine);
     setTimeout(() => {
@@ -159,8 +180,7 @@ const SelectLocation = () => {
   }
 
   const onContinue = useCallback(() => {
-    const addressText =
-      placesRef.current?.getAddressText?.() ?? textAddress;
+    const addressText = placesRef.current?.getAddressText?.() ?? textAddress;
     if (!point || !addressText || loading) return;
 
     const setLocationAndNavigate = () => {
@@ -282,8 +302,8 @@ const SelectLocation = () => {
                 point
                   ? {
                       latitude: point.latitude,
-                      longitude: point.longitude,
                       latitudeDelta: 0.25,
+                      longitude: point.longitude,
                       longitudeDelta: 0.25,
                     }
                   : DEFAULT_REGION
@@ -351,7 +371,9 @@ const SelectLocation = () => {
           </View>
           <TouchableOpacity
             style={styles.changeTouchable}
-            onPress={() => navigation.navigate('Addresses', {fromSelectLocation: true})}>
+            onPress={() =>
+              navigation.navigate('Addresses', {fromSelectLocation: true})
+            }>
             <Text font={'I14Semibold'} style={styles.changeText}>
               {t('selectLocation:changeAddress')}
             </Text>
@@ -379,10 +401,6 @@ export default SelectLocation;
 
 const styles = StyleSheet.create((theme, rt) => ({
   addressName: {color: theme.text.black},
-  outsideError: {
-    color: theme.text.red,
-    marginBottom: 16,
-  },
   addressNameRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -410,6 +428,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   mapView: {
     borderRadius: 20,
     overflow: 'hidden',
+  },
+  outsideError: {
+    color: theme.text.red,
+    marginBottom: 16,
   },
   scrollContent: {
     flexGrow: 1,

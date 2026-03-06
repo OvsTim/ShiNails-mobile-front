@@ -137,7 +137,9 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         {controller.masters.map(it => (
           <MasterCard
             key={it.id}
-            onMasterSelectAndReturn={() => navigation.navigate('AllServices',{categoryId:undefined})}
+            onMasterSelectAndReturn={() =>
+              navigation.navigate('AllServices', {categoryId: undefined})
+            }
             specialist={it}
           />
         ))}
@@ -277,12 +279,6 @@ export default Main;
 
 const styles = StyleSheet.create((theme, rt) => ({
   bookBtn: {marginBottom: 40, marginTop: 16, paddingHorizontal: 16},
-  continueBtn: {
-    bottom: rt.insets.bottom + 84,
-    left: 16,
-    position: 'absolute',
-    width: rt.screen.width - 32,
-  },
   calendarSection: {
     alignItems: 'center',
     marginTop: 24,
@@ -337,6 +333,12 @@ const styles = StyleSheet.create((theme, rt) => ({
   container: {
     paddingBottom: rt.insets.bottom + 64,
     paddingTop: rt.insets.top + 16,
+  },
+  continueBtn: {
+    bottom: rt.insets.bottom + 84,
+    left: 16,
+    position: 'absolute',
+    width: rt.screen.width - 32,
   },
   defaultCaption: {
     color: theme.text.brownGrey,

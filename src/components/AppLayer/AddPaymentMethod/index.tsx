@@ -8,14 +8,11 @@ import {
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useAppDispatch} from 'appRedux';
-import {
-  getUserProfileRequest,
-  postUserPaymentsRequest,
-} from 'appRedux/thunks';
+import {getUserProfileRequest, postUserPaymentsRequest} from 'appRedux/thunks';
 import {Button, Text} from 'common/components';
-import {checkoutConfig} from '../../../config/checkout';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, useUnistyles} from 'react-native-unistyles';
+import {checkoutConfig} from '../../../config/checkout';
 
 const TOKENIZE_URL = 'https://api.sandbox.checkout.com/tokens';
 
@@ -37,6 +34,7 @@ const formatExpiry = (raw: string) => {
   if (digits.length > 2) {
     return `${digits.slice(0, 2)}/${digits.slice(2)}`;
   }
+
   return digits;
 };
 
@@ -75,6 +73,7 @@ const AddPaymentMethod = () => {
       setError(t('addPaymentMethod:invalidCard'));
       return;
     }
+
     const expiryParts = expiry.split('/');
     if (
       expiryParts.length !== 2 ||
@@ -84,6 +83,7 @@ const AddPaymentMethod = () => {
       setError(t('addPaymentMethod:invalidExpiry'));
       return;
     }
+
     if (cvv.length < 3) {
       setError(t('addPaymentMethod:invalidCvv'));
       return;
@@ -95,11 +95,6 @@ const AddPaymentMethod = () => {
     setLoading(true);
     try {
       const tokenRes = await fetch(TOKENIZE_URL, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${config.publicKey}`,
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           cvv,
           expiry_month: expiryMonth,
@@ -107,13 +102,19 @@ const AddPaymentMethod = () => {
           number: rawNumber,
           type: 'card',
         }),
+        headers: {
+          Authorization: `Bearer ${config.publicKey}`,
+          'Content-Type': 'application/json',
+        },
+        method: 'POST',
       });
 
       const tokenData: TokenizeResponse = await tokenRes.json();
 
       if (!tokenRes.ok) {
         throw new Error(
-          tokenData.error_codes?.join(', ') ?? t('addPaymentMethod:tokenizeError'),
+          tokenData.error_codes?.join(', ') ??
+            t('addPaymentMethod:tokenizeError'),
         );
       }
 
@@ -194,9 +195,7 @@ const AddPaymentMethod = () => {
 
         <Button
           text={
-            loading
-              ? t('addPaymentMethod:saving')
-              : t('addPaymentMethod:save')
+            loading ? t('addPaymentMethod:saving') : t('addPaymentMethod:save')
           }
           onPress={handleSave}
           style={styles.button}

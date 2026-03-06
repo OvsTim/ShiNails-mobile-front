@@ -7,9 +7,7 @@ import {getServiceByCategoryIdRequest} from 'appRedux/thunks';
 const useGroupBookingAdditionalServicesController = () => {
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
-  const selectedServices = useAppSelector(
-    state => state.data.selectedServices,
-  );
+  const selectedServices = useAppSelector(state => state.data.selectedServices);
   const fullServices = useAppSelector(state => state.data.fullServices);
 
   useFocusEffect(

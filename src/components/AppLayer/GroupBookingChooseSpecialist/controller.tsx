@@ -3,16 +3,16 @@ import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
+import {
+  postBookingSpecialistsRequest,
+  postBookingValidateRequest,
+} from 'appRedux/thunks';
 import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
 import {
   setAppointmentDate,
   setSelectedSpecialist,
   setSelectedVisitSlots,
 } from 'appRedux/UserDataSlice.ts';
-import {
-  postBookingSpecialistsRequest,
-  postBookingValidateRequest,
-} from 'appRedux/thunks';
 
 /** Specialist can fill a slot with this category (undefined = wildcard, any master). */
 function specialistCoversCategory(
@@ -35,9 +35,12 @@ function getRemainingRequired(
   for (const slot of slots) {
     const specialist = list.find(s => s.id === slot.specialistId);
     if (!specialist) continue;
-    const idx = remaining.findIndex(r => specialistCoversCategory(specialist, r));
+    const idx = remaining.findIndex(r =>
+      specialistCoversCategory(specialist, r),
+    );
     if (idx >= 0) remaining.splice(idx, 1);
   }
+
   return remaining;
 }
 
@@ -53,9 +56,7 @@ function canSlotsCoverRequired(
 const useGroupBookingChooseSpecialistController = () => {
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
-  const selectedServices = useAppSelector(
-    state => state.data.selectedServices,
-  );
+  const selectedServices = useAppSelector(state => state.data.selectedServices);
   const selectedVisitSlots = useAppSelector(
     state => state.data.selectedVisitSlots,
   );
@@ -121,6 +122,7 @@ const useGroupBookingChooseSpecialistController = () => {
           setModalVisible(true);
           return;
         }
+
         const canFill = remainingRequired.some(r =>
           specialistCoversCategory(specialist, r),
         );
@@ -128,13 +130,15 @@ const useGroupBookingChooseSpecialistController = () => {
           setModalVisible(true);
           return;
         }
+
         if (slots.length === 0) {
           dispatch(setSelectedSpecialist(undefined));
           dispatch(setAppointmentDate(undefined));
         }
+
         const newSlot: VisitSlot = {
-          specialistId: specialist.id,
           appointmentDate: '',
+          specialistId: specialist.id,
           specialistName: specialist.name,
         };
         dispatch(setSelectedVisitSlots([...slots, newSlot]));
@@ -160,6 +164,7 @@ const useGroupBookingChooseSpecialistController = () => {
       setWarningModalVisible(true);
       return;
     }
+
     setLoadingContinue(true);
     const slotsBySpecialistId = [...slots].sort(
       (a, b) => a.specialistId - b.specialistId,
@@ -168,9 +173,9 @@ const useGroupBookingChooseSpecialistController = () => {
     const appointmentDates = slotsBySpecialistId.map(s => s.appointmentDate);
     dispatch(
       postBookingValidateRequest({
-        serviceIds: selectedServices.map(it => it.id),
-        specialistIds,
         appointmentDates,
+        specialistIds,
+        serviceIds: selectedServices.map(it => it.id),
       }),
     )
       .then(unwrapResult)

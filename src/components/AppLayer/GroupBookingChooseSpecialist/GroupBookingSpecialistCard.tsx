@@ -3,11 +3,10 @@ import {Image, TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Specialist} from 'api/types';
 import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
-import {useAppSelector} from 'appRedux';
 import {Text} from 'common/components';
 import {hitSlop} from 'common/constants.ts';
-import {useTranslation} from 'react-i18next';
 import dayjs from 'dayjs';
+import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import {getImagePath} from 'utils/images.ts';
 import CheckOff from '../../../assets/svg/CheckOff.tsx';
@@ -57,8 +56,8 @@ const GroupBookingSpecialistCard: FC<Props> = ({
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate('MasterDetail', {
-                  id: specialist.id,
                   forGroupBooking: true,
+                  id: specialist.id,
                 })
               }
               hitSlop={hitSlop}>
@@ -128,8 +127,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     color: theme.text.green,
   },
   nameRow: {
-    flexDirection: 'row',
     alignItems: 'center',
+    flexDirection: 'row',
     gap: 8,
   },
   ratingRow: {
@@ -148,16 +147,16 @@ const styles = StyleSheet.create((theme, rt) => ({
     flex: 1,
   },
   subtitleRow: {
-    flexDirection: 'row',
     alignItems: 'center',
+    flexDirection: 'row',
     justifyContent: 'space-between',
   },
   topRow: {
-    flexDirection: 'row',
     alignItems: 'flex-start',
-    justifyContent: 'space-between',
     borderBottomWidth: 1,
     borderColor: '#F1EBDE',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     paddingBottom: 12,
   },
 }));

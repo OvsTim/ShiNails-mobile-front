@@ -16,12 +16,12 @@ import {
   getUserProfileRequest,
 } from 'appRedux/thunks';
 import {Button, DialogView, Text} from 'common/components';
+import dayjs from 'dayjs';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
-import {getReadableVersion, getVersion} from 'react-native-device-info';
+import {getVersion} from 'react-native-device-info';
 import {StyleSheet} from 'react-native-unistyles';
 import {restartApp} from 'utils/restart';
-import dayjs from 'dayjs';
 import Ar from '../../../assets/svg/Ar.tsx';
 import Card from '../../../assets/svg/Card.tsx';
 import ChewroneLeft from '../../../assets/svg/ChewroneLeft.tsx';
@@ -204,9 +204,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
               {t('profile:deleteAccount')}
             </Text>
           </TouchableOpacity>
-          <Text font={'I12'}>
-            {t('profile:version') + ': ' + getVersion()}
-          </Text>
+          <Text font={'I12'}>{t('profile:version') + ': ' + getVersion()}</Text>
           <DialogView
             isVisible={deleteAccountModalVisible}
             modalStyle={{}}
@@ -311,8 +309,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingBottom: 11,
     paddingTop: 28,
   },
-  logoutTxt: {
-  },
+  logoutTxt: {},
   menuInnerView: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -338,6 +335,28 @@ const styles = StyleSheet.create((theme, rt) => ({
     padding: 16,
     width: rt.screen.width - 32,
   },
+  modalButton: {
+    flex: 1,
+  },
+  modalButtons: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    gap: 10,
+  },
+  modalContainer: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    gap: 16,
+    padding: 16,
+    width: rt.screen.width - 32,
+  },
+  modalSubtitle: {
+    textAlign: 'center',
+  },
+  modalTitle: {
+    textAlign: 'center',
+  },
   transform: {
     transform: [{rotateY: '180deg'}],
   },
@@ -362,28 +381,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   versionTxt: {
     color: theme.text.brownGrey,
-  },
-  modalButton: {
-    flex: 1,
-  },
-  modalButtons: {
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    gap: 10,
-  },
-  modalContainer: {
-    alignItems: 'center',
-    backgroundColor: theme.background.white,
-    borderRadius: 20,
-    gap: 16,
-    padding: 16,
-    width: rt.screen.width - 32,
-  },
-  modalSubtitle: {
-    textAlign: 'center',
-  },
-  modalTitle: {
-    textAlign: 'center',
   },
   welcome: {
     color: theme.text.green,

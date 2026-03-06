@@ -3,14 +3,14 @@ import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {Category, Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
+  getCategoriesRequest,
+  getServiceByCategoryIdRequest,
+} from 'appRedux/thunks';
+import {
   setAppointmentDate,
   setSelectedSpecialist,
   setSelectedVisitSlots,
 } from 'appRedux/UserDataSlice.ts';
-import {
-  getCategoriesRequest,
-  getServiceByCategoryIdRequest,
-} from 'appRedux/thunks';
 
 const EMPTY_CATEGORIES: Category[] = [];
 const emptyMap: Record<number, Service[] | undefined> = {};
@@ -25,12 +25,12 @@ const useReserveController = () => {
     undefined,
   );
   const serviceCategoryMap = useAppSelector(state =>
-    state.data.serviceByCategoryMap ? state.data.serviceByCategoryMap : emptyMap,
+    state.data.serviceByCategoryMap
+      ? state.data.serviceByCategoryMap
+      : emptyMap,
   );
   const fullServices = useAppSelector(state => state.data.fullServices);
-  const selectedServices = useAppSelector(
-    state => state.data.selectedServices,
-  );
+  const selectedServices = useAppSelector(state => state.data.selectedServices);
 
   useFocusEffect(
     useCallback(() => {
@@ -54,9 +54,11 @@ const useReserveController = () => {
     ) {
       return serviceCategoryMap[selectedCategory] ?? [];
     }
+
     if (selectedCategory == null && fullServices) {
       return fullServices;
     }
+
     return [];
   }, [selectedCategory, fullServices, serviceCategoryMap]);
 

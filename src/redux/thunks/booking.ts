@@ -1,12 +1,12 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
-import {Asset} from 'react-native-image-picker';
 import * as API from 'api/requests';
-import {AppError, handleBaseError} from 'utils/handler.tsx';
-import {screenLog} from 'utils/logging';
 import {
   bookingAreasResponseScheme,
   bookingValidateRespomseScheme,
 } from 'api/types';
+import {Asset} from 'react-native-image-picker';
+import {AppError, handleBaseError} from 'utils/handler.tsx';
+import {screenLog} from 'utils/logging';
 
 const postBookingSpecialistsRequest = createAsyncThunk(
   'booking/postBookingSpecialists',
@@ -155,13 +155,14 @@ const postReviewCreateWithAttachmentsRequest = createAsyncThunk(
       if (data.assets.length === 0) {
         const response = await API.Booking.postReviewCreate({
           appointmentId: data.appointmentId,
-          rating: data.rating,
           comment: data.comment,
           images: [],
           isRecommended: data.isRecommended,
+          rating: data.rating,
         });
         return response.data;
       }
+
       const imageUrls: string[] = [];
       for (const asset of data.assets) {
         const response = await API.Profile.uploadImage(asset);
@@ -169,12 +170,13 @@ const postReviewCreateWithAttachmentsRequest = createAsyncThunk(
           imageUrls.push(response.data.imageUrl);
         }
       }
+
       const response = await API.Booking.postReviewCreate({
         appointmentId: data.appointmentId,
-        rating: data.rating,
         comment: data.comment,
         images: imageUrls,
         isRecommended: data.isRecommended,
+        rating: data.rating,
       });
       return response.data;
     } catch (er) {
@@ -208,7 +210,6 @@ const postBookingValidateRequest = createAsyncThunk(
   },
 );
 
-
 const getBookingAreaRequest = createAsyncThunk(
   'booking/getBookingArea',
   async (_, {rejectWithValue}) => {
@@ -224,6 +225,7 @@ const getBookingAreaRequest = createAsyncThunk(
 );
 
 export {
+  getBookingAreaRequest,
   getBookingSlotsRequest,
   postBookingCancelRequest,
   postBookingConfirmRequest,
@@ -232,5 +234,4 @@ export {
   postBookingValidateRequest,
   postReviewCreateRequest,
   postReviewCreateWithAttachmentsRequest,
-  getBookingAreaRequest,
 };

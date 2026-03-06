@@ -1,6 +1,4 @@
-
 const GEOCODE_BASE = 'https://maps.googleapis.com/maps/api/geocode/json';
-
 
 export async function getReverseGeocodeAddress(
   latitude: number,

@@ -306,6 +306,12 @@ const dataSlice = createSlice({
     setAppointmentDate(state, action: PayloadAction<string | undefined>) {
       state.appointmentDate = action.payload;
     },
+    setCurrentOrder(
+      state,
+      action: PayloadAction<CurrentOrder | null | undefined>,
+    ) {
+      state.currentOrder = action.payload ?? undefined;
+    },
     setEditAppointmentDate(state, action: PayloadAction<string | undefined>) {
       state.editAppointmentDate = action.payload;
     },
@@ -318,13 +324,13 @@ const dataSlice = createSlice({
     setEditServices(state, action: PayloadAction<Service[] | undefined>) {
       state.editServices = action.payload;
     },
-    setCurrentOrder(state, action: PayloadAction<CurrentOrder | null | undefined>) {
-      state.currentOrder = action.payload ?? undefined;
-    },
     setHiddenHints(state, action: PayloadAction<number>) {
       if (!state.hiddenHints) {
         state.hiddenHints = [action.payload];
       } else state.hiddenHints.push(action.payload);
+    },
+    setFcmToken(state, action: PayloadAction<string>) {
+      state.fcmToken = action.payload;
     },
     setIsEdit(state, action: PayloadAction<boolean>) {
       state.isEdit = action.payload;
@@ -353,29 +359,26 @@ const dataSlice = createSlice({
     setQuizPage(state, action: PayloadAction<number>) {
       state.quizPage = action.payload;
     },
-    setSelectedSpecialist(
-      state,
-      action: PayloadAction<Specialist | undefined>,
-    ) {
-      state.selectedSpecialist = action.payload;
-    },
-    setServices(state, action: PayloadAction<Service[]>) {
-      state.selectedServices = action.payload;
-    },
     setSelectedServiceForGiftCard(
       state,
       action: PayloadAction<Service | null | undefined>,
     ) {
       state.selectedServiceForGiftCard = action.payload ?? null;
     },
-    setFcmToken(state, action: PayloadAction<string>) {
-      state.fcmToken = action.payload;
+    setSelectedSpecialist(
+      state,
+      action: PayloadAction<Specialist | undefined>,
+    ) {
+      state.selectedSpecialist = action.payload;
     },
     setSelectedVisitSlots(
       state,
       action: PayloadAction<VisitSlot[] | undefined>,
     ) {
       state.selectedVisitSlots = action.payload;
+    },
+    setServices(state, action: PayloadAction<Service[]>) {
+      state.selectedServices = action.payload;
     },
   },
 });

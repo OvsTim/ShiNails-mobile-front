@@ -1,7 +1,8 @@
 import {base_url} from 'utils/enviroment.ts';
 
-export const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
-
+// 5 MB
 export const getImagePath = (imagePath: string) => {
   return `${base_url}${imagePath}`;
 };
+
+export const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024;

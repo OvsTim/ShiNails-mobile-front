@@ -20,6 +20,7 @@ function isPointInPolygon(
       inside = !inside;
     }
   }
+
   return inside;
 }
 
@@ -34,6 +35,7 @@ export function isPointInAnyPolygon(
   if (!areas?.length) {
     return true;
   }
+
   return areas.some(area => {
     const polygon = area.points.map(p => ({
       latitude: parseFloat(p.lat),

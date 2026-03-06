@@ -1,20 +1,15 @@
 import {FC, useCallback} from 'react';
-import {
-  I18nManager,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {I18nManager, ScrollView, TouchableOpacity, View} from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import type {GiftCard} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getGiftCardsRequest} from 'appRedux/thunks';
 import {Button, Text} from 'common/components';
 import {useToast} from 'context';
+import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import dayjs from 'dayjs';
 import Copy from '../../../assets/svg/Copy.tsx';
 
 const UserGiftCards: FC = () => {
@@ -48,9 +43,11 @@ const UserGiftCards: FC = () => {
         ? `SAR ${card.balance}`
         : '';
     }
+
     if (card.valueType === 'service') {
       return card.serviceName ?? '';
     }
+
     return '';
   };
 
@@ -62,13 +59,14 @@ const UserGiftCards: FC = () => {
       <View
         key={`${card.code}-${card.expiresAt}`}
         style={[styles.card, I18nManager.isRTL && styles.cardRtl]}>
-        <View style={[styles.cardRow1, I18nManager.isRTL && styles.cardRow1Rtl]}>
+        <View
+          style={[styles.cardRow1, I18nManager.isRTL && styles.cardRow1Rtl]}>
           <View style={styles.codeRow}>
             <Text font={'I14'} color={'green'} style={styles.codeText}>
               {card.code}
             </Text>
             <TouchableOpacity
-              hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+              hitSlop={{bottom: 8, left: 8, right: 8, top: 8}}
               onPress={() => onCopyCode(card.code)}
               style={styles.copyBtn}>
               <Copy />
@@ -116,54 +114,54 @@ const UserGiftCards: FC = () => {
 export default UserGiftCards;
 
 const styles = StyleSheet.create((theme, rt) => ({
-  container: {
-    flex: 1,
-    backgroundColor: theme.background.bg,
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: rt.insets.bottom + 24 + 52 + 24,
-  },
-  sectionTitle: {
-    marginBottom: 16,
-  },
-  emptyText: {
-    marginBottom: 24,
-    textAlign: 'center',
-  },
   card: {
     backgroundColor: theme.background.white,
     borderRadius: 20,
-    padding: 16,
     marginBottom: 16,
-  },
-  cardRtl: {
-    alignItems: 'flex-end',
+    padding: 16,
   },
   cardRow1: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    flexDirection: 'row',
     gap: 8,
+    justifyContent: 'space-between',
     marginBottom: 8,
   },
   cardRow1Rtl: {
     flexDirection: 'row-reverse',
   },
+  cardRtl: {
+    alignItems: 'flex-end',
+  },
   codeRow: {
-    flexDirection: 'row',
     alignItems: 'center',
+    flexDirection: 'row',
     gap: 12,
   },
   codeText: {
     flexShrink: 0,
   },
+  container: {
+    backgroundColor: theme.background.bg,
+    flex: 1,
+  },
   copyBtn: {
     padding: 4,
   },
+  emptyText: {
+    marginBottom: 24,
+    textAlign: 'center',
+  },
   ctaButton: {
-    marginTop: 8,
     alignSelf: 'stretch',
+    marginTop: 8,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingBottom: rt.insets.bottom + 24 + 52 + 24,
+    paddingTop: 8,
+  },
+  sectionTitle: {
+    marginBottom: 16,
   },
 }));

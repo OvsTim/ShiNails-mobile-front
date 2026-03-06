@@ -1,8 +1,4 @@
 import {RepeatOrder} from 'api/types';
-import History from 'AppLayer/History';
-
-export type ParamsForScreen<T extends keyof RootStackParamList> =
-  RootStackParamList[T];
 
 /** Pass when editing an existing address (Change address from Addresses). */
 export type AddAddressParams = {
@@ -13,20 +9,16 @@ export type AddAddressParams = {
   title: string;
 };
 
-/** Pass when returning from Addresses with a chosen address (do not create new). */
-export type SelectLocationSelectedAddress = {
-  addressId: number;
-  addressLine: string;
-  lat: number;
-  lng: number;
-  title: string;
-};
+export type ParamsForScreen<T extends keyof RootStackParamList> =
+  RootStackParamList[T];
 
 export type RootStackParamList = RootStackScreenParams & {
-  AllMasters: {
-    returnAfterMasterSelection?: boolean;
-    fromAllServices?: boolean;
-  } | undefined;
+  AllMasters:
+    | {
+        returnAfterMasterSelection?: boolean;
+        fromAllServices?: boolean;
+      }
+    | undefined;
   ApiDemo: undefined;
   Auth: undefined;
   Notifications: undefined;
@@ -84,4 +76,13 @@ export type RootStackScreenParams = {
     giftCardCode?: string;
   };
   UserGiftCards: undefined;
+};
+
+/** Pass when returning from Addresses with a chosen address (do not create new). */
+export type SelectLocationSelectedAddress = {
+  addressId: number;
+  addressLine: string;
+  lat: number;
+  lng: number;
+  title: string;
 };

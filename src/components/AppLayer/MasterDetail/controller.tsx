@@ -24,8 +24,8 @@ const useMasterDetailController = (
     forGroupBooking
       ? state.data.selectedSpecialist
       : isEdit
-        ? state.data.editSelectedSpecialist
-        : state.data.selectedSpecialist,
+      ? state.data.editSelectedSpecialist
+      : state.data.selectedSpecialist,
   );
 
   useFocusEffect(
@@ -39,18 +39,19 @@ const useMasterDetailController = (
     if (forGroupBooking) {
       dispatch(
         setSelectedSpecialist({
+          description: specialist.description,
           id: specialist.id,
           name: specialist.name,
           photoUrl: specialist.photoUrl,
           rating: specialist.rating,
           title: specialist.title,
-          description: specialist.description,
           ...(specialist.gallery && {gallery: specialist.gallery}),
         }),
       );
       navigation.goBack();
       return;
     }
+
     if (isEdit) {
       dispatch(setEditSelectedSpecialist(specialist));
       navigation.goBack();

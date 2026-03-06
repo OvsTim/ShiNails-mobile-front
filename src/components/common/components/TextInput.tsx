@@ -61,7 +61,7 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
         onFocus={onFocus}
         onBlur={onBlur}
         style={
-          props.type === 'textBrown'||props.type === 'passwordBrown'
+          props.type === 'textBrown' || props.type === 'passwordBrown'
             ? [
                 props.multiline
                   ? styles.textInputBrownMultiline
@@ -85,7 +85,11 @@ const TextInput = forwardRef<RNTextInput, Props>((props, ref) => {
           ]}>
           <Text
             font={'I14'}
-            style={props.type === 'textBrown'||props.type === 'passwordBrown' ? styles.phBrownGray : styles.ph}>
+            style={
+              props.type === 'textBrown' || props.type === 'passwordBrown'
+                ? styles.phBrownGray
+                : styles.ph
+            }>
             {props.placeholder}
           </Text>
         </View>

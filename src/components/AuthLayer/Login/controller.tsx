@@ -12,6 +12,7 @@ import {
   authGoogleLoginRequest,
   authLoginRequest,
 } from 'appRedux/thunks';
+import {setPassedQuiz} from 'appRedux/UserDataSlice.ts';
 import {useTranslation} from 'react-i18next';
 import {AppError} from 'utils/handler.tsx';
 import {
@@ -21,7 +22,6 @@ import {
   googleLogin,
 } from 'utils/socials.ts';
 import {validateEmail} from 'utils/textUtils.ts';
-import {setPassedQuiz} from 'appRedux/UserDataSlice.ts';
 
 const useLoginController = () => {
   const dispatch = useAppDispatch();
@@ -137,7 +137,6 @@ const useLoginController = () => {
         });
     }
   };
-
 
   const signInAnon = () => {
     dispatch(authAnonymousLoginRequest())

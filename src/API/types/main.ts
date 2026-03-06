@@ -43,8 +43,6 @@ const bookingAreasResponseScheme = createResponseSchema({
   areas: z.array(areaScheme),
 });
 
-
-
 type Category = z.infer<typeof categoryScheme>;
 type Specialist = z.infer<typeof specialistScheme>;
 type Service = z.infer<typeof serviceScheme>;
@@ -64,6 +62,7 @@ export type {
   Category,
   CategoryResponse,
   CurrentOrder,
+  Area,
   MainScreenResponse,
   MasterFull,
   MasterResponse,
@@ -74,16 +73,15 @@ export type {
   ServiceResponse,
   Specialist,
   SpecialistResponse,
-  Area
 };
 
 export {
+  bookingAreasResponseScheme,
+  bookingValidateRespomseScheme,
   categoriesResponse,
   mainScreenResponseScheme,
   masterResponseScheme,
   serviceFullResponseScheme,
   serviceResponse,
   specialistResponse,
-  bookingValidateRespomseScheme,
-  bookingAreasResponseScheme,
 };

@@ -50,6 +50,7 @@ const getServiceByCategoryIdRequest = createAsyncThunk(
           categoryId: s.categoryId ?? data.id,
         }));
       }
+
       return parsed;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);

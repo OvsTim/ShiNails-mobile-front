@@ -7,14 +7,14 @@ import {
   View,
 } from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
+import {unwrapResult} from '@reduxjs/toolkit';
+import {useAppDispatch} from 'appRedux';
+import {downloadGiftCardRequest} from 'appRedux/thunks';
 import {Button, DialogView, Text} from 'common/components';
 import {useToast} from 'context';
 import type {RootStackParamList} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {useAppDispatch} from 'appRedux';
-import {downloadGiftCardRequest} from 'appRedux/thunks';
-import {unwrapResult} from '@reduxjs/toolkit';
 
 type InfoModal = 'terms' | 'policy' | null;
 
@@ -40,10 +40,10 @@ const PurchaseGiftCardFinish: FC = () => {
   const onDownloadPdf = () => {
     dispatch(downloadGiftCardRequest(giftCardId))
       .then(unwrapResult)
-      .then(_=>{
+      .then(_ => {
         showToast(t('purchaseGiftCard:pdfSentToRecipient'), 'success');
         navigation.navigate('TabStack', {screen: 'Main'});
-      })
+      });
   };
 
   const onShare = async () => {

@@ -1,14 +1,10 @@
 import {FC} from 'react';
-import {
-  FlatList,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {FlatList, TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Service} from 'api/types';
+import useGroupBookingAdditionalServicesController from 'AppLayer/GroupBookingAdditionalServices/controller.tsx';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {addService, removeService} from 'appRedux/UserDataSlice.ts';
-import useGroupBookingAdditionalServicesController from 'AppLayer/GroupBookingAdditionalServices/controller.tsx';
 import {Button, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import {useTranslation} from 'react-i18next';
@@ -32,7 +28,10 @@ const ServiceRow: FC<{
   const isSelected = selectedServices.some(it => it.id === service.id);
 
   const onInfoPress = () => {
-    navigation.navigate('ServiceDetail', {id: service.id, forGroupBooking: true});
+    navigation.navigate('ServiceDetail', {
+      forGroupBooking: true,
+      id: service.id,
+    });
   };
 
   const onSelectPress = () => {
@@ -47,13 +46,16 @@ const ServiceRow: FC<{
     <View style={styles.row}>
       <View style={styles.rowContent}>
         <View style={styles.titleRow}>
-          <Text style={styles.serviceName} font={'I14Semibold'} numberOfLines={1}>
+          <Text
+            style={styles.serviceName}
+            font={'I14Semibold'}
+            numberOfLines={1}>
             {service.name}
           </Text>
           <View style={styles.topRightRow}>
             <TouchableOpacity
               onPress={onInfoPress}
-              hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
+              hitSlop={{bottom: 12, left: 12, right: 12, top: 12}}
               style={styles.infoBtn}>
               <Info />
             </TouchableOpacity>
@@ -79,7 +81,9 @@ const ServiceRow: FC<{
           activeOpacity={0.8}>
           <Text
             font={'I14'}
-            style={isSelected ? styles.selectBtnTextSelected : styles.selectBtnText}>
+            style={
+              isSelected ? styles.selectBtnTextSelected : styles.selectBtnText
+            }>
             {t('groupBooking:selectService')}
           </Text>
         </TouchableOpacity>
@@ -124,6 +128,9 @@ export default GroupBookingAdditionalServices;
 const HORIZONTAL_PADDING = 16;
 
 const styles = StyleSheet.create((theme, rt) => ({
+  checkWrap: {
+    marginLeft: INFO_CHECK_GAP,
+  },
   container: {
     paddingBottom: rt.insets.bottom + 100,
     paddingHorizontal: HORIZONTAL_PADDING,
@@ -140,6 +147,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     height: 4,
     width: 4,
   },
+  infoBtn: {},
   loader: {
     alignItems: 'center',
     height: 200,
@@ -152,7 +160,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: 8,
     marginTop: 4,
   },
-  infoBtn: {},
   metaText: {
     color: theme.text.brownGrey,
   },
@@ -164,14 +171,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   rowContent: {
     flex: 1,
-  },
-  topRightRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: CHECK_SIZE,
-  },
-  checkWrap: {
-    marginLeft: INFO_CHECK_GAP,
   },
   selectBtn: {
     alignSelf: 'flex-start',
@@ -206,8 +205,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginRight: 8,
   },
   titleRow: {
-    flexDirection: 'row',
     alignItems: 'center',
+    flexDirection: 'row',
     justifyContent: 'space-between',
     minHeight: CHECK_SIZE,
   },
@@ -215,5 +214,10 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     backgroundColor: theme.background.bg,
     flex: 1,
+  },
+  topRightRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    minHeight: CHECK_SIZE,
   },
 }));

@@ -1,14 +1,14 @@
-import type {HistoryOrder} from 'api/types';
 import {View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
+import type {HistoryOrder} from 'api/types';
+import type {Service} from 'api/types';
+import {historyToRepeatOrder} from 'AppLayer/History/adapters';
 import {useAppDispatch} from 'appRedux';
 import {setSelectedSpecialist, setServices} from 'appRedux/UserDataSlice.ts';
-import type {Service} from 'api/types';
 import {Button, Text} from 'common/components';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {historyToRepeatOrder} from 'AppLayer/History/adapters';
 
 type Props = {
   order: HistoryOrder;
@@ -111,8 +111,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     color: theme.text.green,
   },
   buttonsRow: {
-    flexDirection: 'row',
     alignItems: 'center',
+    flexDirection: 'row',
     gap: 10,
   },
   caption: {
@@ -122,9 +122,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   container: {
     backgroundColor: theme.background.card,
     borderRadius: 20,
+    gap: 16,
     margin: 16,
     padding: 16,
-    gap: 16,
   },
   content: {
     gap: 16,
@@ -150,15 +150,15 @@ const styles = StyleSheet.create((theme, rt) => ({
     height: 40,
   },
   reviewBtn: {
-    height: 40,
     flex: 1,
+    height: 40,
   },
   secondBlock: {
     gap: 8,
   },
   timeDurationRow: {
-    flexDirection: 'row',
     alignItems: 'center',
+    flexDirection: 'row',
     gap: 8,
   },
   timeDurationText: {

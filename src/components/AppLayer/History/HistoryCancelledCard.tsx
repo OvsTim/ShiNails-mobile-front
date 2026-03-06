@@ -1,5 +1,5 @@
-import type {HistoryOrder} from 'api/types';
 import {View} from 'react-native';
+import type {HistoryOrder} from 'api/types';
 import {Text} from 'common/components';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';

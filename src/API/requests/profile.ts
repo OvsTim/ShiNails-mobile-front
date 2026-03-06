@@ -94,11 +94,11 @@ export {
   getTickets,
   getUserHistory,
   getUserProfile,
-  uploadImage,
   postUserAddresses,
   postUserFcmToken,
   postUserPayments,
   postVerifyGiftCard,
   purchaseGiftCard,
+  uploadImage,
   uploadImage,
 };

@@ -45,9 +45,7 @@ const useAllServicesController = (
     }, [dispatch, selectedCategory]),
   );
 
-  const isNextVisible = Boolean(
-    selectedServices?.length && appointmentDate,
-  );
+  const isNextVisible = Boolean(selectedServices?.length && appointmentDate);
 
   const isContinueVisible = Boolean(
     selectedServices?.length && selectedSpecialist && appointmentDate,
@@ -70,9 +68,7 @@ const useAllServicesController = (
       postBookingValidateRequest({
         appointmentDate,
         serviceIds: selectedServices.map(it => it.id),
-        ...(selectedSpecialist
-          ? {specialistIds: [selectedSpecialist.id]}
-          : {}),
+        ...(selectedSpecialist ? {specialistIds: [selectedSpecialist.id]} : {}),
       }),
     )
       .then(unwrapResult)
@@ -103,6 +99,7 @@ const useAllServicesController = (
     if (loadingContinue) {
       return;
     }
+
     setLoadingContinue(true);
     dispatch(
       postBookingValidateRequest({
@@ -147,6 +144,7 @@ const useAllServicesController = (
     categories,
     isContinueVisible,
     isNextVisible,
+    loadingContinue,
     onContinuePressed,
     onDateRowPress,
     onMasterRowPress,
@@ -156,7 +154,6 @@ const useAllServicesController = (
     selectedSpecialist,
     setSelectedCategory,
     services: returnedServices,
-    loadingContinue,
   };
 };
 

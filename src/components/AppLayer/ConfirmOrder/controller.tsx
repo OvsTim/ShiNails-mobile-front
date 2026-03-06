@@ -87,8 +87,7 @@ const useConfirmOrderController = () => {
     }
   };
 
-  const isMultiMasterFlow =
-    !isEdit && (selectedVisitSlots?.length ?? 0) > 1;
+  const isMultiMasterFlow = !isEdit && (selectedVisitSlots?.length ?? 0) > 1;
   const displaySlots =
     !isEdit && (selectedVisitSlots?.length ?? 0) > 0
       ? selectedVisitSlots ?? []
@@ -99,6 +98,7 @@ const useConfirmOrderController = () => {
       navigation.navigate('GroupBookingChooseSpecialist');
       return;
     }
+
     const state = navigation.getState();
     const routes = state.routes;
     const allServicesIndex = routes.findIndex(r => r.name === 'AllServices');
@@ -174,9 +174,9 @@ const useConfirmOrderController = () => {
     dispatch(
       postBookingValidateRequest({
         appointmentDate,
+        appointmentId: currentOrder.id,
         serviceIds: selectedServices.map(s => s.id),
         specialistIds: [selectedSpecialist.id],
-        appointmentId: currentOrder.id,
       }),
     ).then(result => {
       if (postBookingValidateRequest.fulfilled.match(result)) {
@@ -242,6 +242,7 @@ const useConfirmOrderController = () => {
                 : undefined;
             dates = appointmentDate ? [appointmentDate] : [];
           }
+
           const serviceIds = selectedServices?.map(s => s.id) ?? [];
           if (
             specialistIds &&
@@ -251,9 +252,9 @@ const useConfirmOrderController = () => {
           ) {
             return dispatch(
               postBookingValidateRequest({
-                appointmentDates: dates,
                 serviceIds,
                 specialistIds,
+                appointmentDates: dates,
                 giftCardCode: payload.card.code,
               }),
             ).then(validateResult_ => {
@@ -306,10 +307,10 @@ const useConfirmOrderController = () => {
 
       dispatch(
         postBookingValidateRequest({
-          appointmentDate: date,
           serviceIds,
-          specialistIds: [specialistId],
+          appointmentDate: date,
           appointmentId: currentOrder.id,
+          specialistIds: [specialistId],
         }),
       )
         .then(unwrapResult)
@@ -388,6 +389,7 @@ const useConfirmOrderController = () => {
           selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
         appointmentDates = date ? [date] : [];
       }
+
       if (specialistIds.length === 0 || appointmentDates.length === 0) return;
       setLoading(true);
       dispatch(
@@ -396,8 +398,8 @@ const useConfirmOrderController = () => {
             ? {appointmentDates}
             : {appointmentDate: date}),
           serviceIds,
-          specialistIds: specialistIds.length ? specialistIds : undefined,
           giftCardCode: appliedGiftCard?.code,
+          specialistIds: specialistIds.length ? specialistIds : undefined,
         }),
       )
         .then(unwrapResult)
@@ -405,9 +407,9 @@ const useConfirmOrderController = () => {
           setValidateResult(validateRes.data ?? null);
           return dispatch(
             postBookingConfirmRequest({
-              specialistIds,
               appointmentDates,
               serviceIds,
+              specialistIds,
               address: textAddress || '',
               comment: commentary,
               locationCoords: location
@@ -459,13 +461,13 @@ const useConfirmOrderController = () => {
     appointmentDate,
     commentary,
     displaySlots,
-    isMultiMasterFlow,
     effectiveTotal,
     getEffectivePriceForService,
     giftCardError,
     giftCode,
     giftDiscount,
     isEdit,
+    isMultiMasterFlow,
     loading,
     onContinuePressed,
     onRemoveGiftCard,

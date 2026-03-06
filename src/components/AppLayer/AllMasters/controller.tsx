@@ -79,8 +79,8 @@ const useAllMastersController = () => {
       setEditSlotsLoading(true);
       dispatch(
         getBookingSlotsRequest({
-          date: dayjs(editAppointmentDate).format('YYYY-MM-DD'),
           totalDuration,
+          date: dayjs(editAppointmentDate).format('YYYY-MM-DD'),
           specialistId: specialist.id,
         }),
       )
@@ -107,6 +107,7 @@ const useAllMastersController = () => {
       navigation.goBack();
       return;
     }
+
     if (!selectedSpecialist || !selectedService?.length) return;
     if (loadingContinue) return;
 
@@ -144,7 +145,7 @@ const useAllMastersController = () => {
     if (fromAllServices) {
       navigation.goBack();
     } else {
-      navigation.navigate('AllServices',{categoryId:undefined});
+      navigation.navigate('AllServices', {categoryId: undefined});
     }
   }, [fromAllServices, navigation]);
 

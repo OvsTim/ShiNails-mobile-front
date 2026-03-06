@@ -14,14 +14,19 @@ let lang = 'en';
 const locales = RNLocalize.getLocales();
 if (Array.isArray(locales)) {
   const storedLang = storage.getString(APP_SETTINGS.lang);
-  if (storedLang && SUPPORTED_LANGS.includes(storedLang as (typeof SUPPORTED_LANGS)[number])) {
+  if (
+    storedLang &&
+    SUPPORTED_LANGS.includes(storedLang as (typeof SUPPORTED_LANGS)[number])
+  ) {
     lang = storedLang;
     dayjs.locale(storedLang);
   } else {
     const deviceLang = locales[0]?.languageCode;
-    lang = deviceLang && SUPPORTED_LANGS.includes(deviceLang as (typeof SUPPORTED_LANGS)[number])
-      ? deviceLang
-      : 'en';
+    lang =
+      deviceLang &&
+      SUPPORTED_LANGS.includes(deviceLang as (typeof SUPPORTED_LANGS)[number])
+        ? deviceLang
+        : 'en';
     dayjs.locale(lang);
   }
 }

@@ -6,6 +6,9 @@ import {
   createStackNavigator,
   StackNavigationOptions,
 } from '@react-navigation/stack';
+import AddAddress from 'AppLayer/AddAddress';
+import AddPaymentMethod from 'AppLayer/AddPaymentMethod';
+import Addresses from 'AppLayer/Addresses';
 import AllMasters from 'AppLayer/AllMasters';
 import AllServices from 'AppLayer/AllServices';
 import ApiDemo from 'AppLayer/ApiDemo';
@@ -14,17 +17,17 @@ import CreateTicket from 'AppLayer/CreateTicket';
 import EditVisit from 'AppLayer/EditVisit';
 import GroupBookingAdditionalServices from 'AppLayer/GroupBookingAdditionalServices';
 import GroupBookingChooseSpecialist from 'AppLayer/GroupBookingChooseSpecialist';
+import History from 'AppLayer/History';
 import LeaveFeedback from 'AppLayer/LeaveFeedback';
-import AddAddress from 'AppLayer/AddAddress';
-import Addresses from 'AppLayer/Addresses';
-import YourAccount from 'AppLayer/YourAccount';
 import MasterDetail from 'AppLayer/MasterDetail';
 import Notifications from 'AppLayer/Notifications';
-import AddPaymentMethod from 'AppLayer/AddPaymentMethod';
 import PaymentMethods from 'AppLayer/PaymentMethods';
+import PurchaseGiftCard from 'AppLayer/PurchaseGiftCard';
+import PurchaseGiftCardFinish from 'AppLayer/PurchaseGiftCardFinish';
 import SelectDateTime from 'AppLayer/SelectDateTime';
 import SelectLocation from 'AppLayer/SelectLocation';
 import ServiceDetail from 'AppLayer/ServiceDetail';
+import YourAccount from 'AppLayer/YourAccount';
 import {fonts} from 'assets';
 import Auth from 'AuthLayer/Auth';
 import ConfirmContact from 'AuthLayer/ConfirmContact';
@@ -52,9 +55,6 @@ import Profile from 'TabLayer/Profile';
 import Reserve from 'TabLayer/Reserve';
 import Support from 'TabLayer/Support';
 import i18n from 'utils/i18n.ts';
-import History from 'AppLayer/History';
-import PurchaseGiftCard from 'AppLayer/PurchaseGiftCard';
-import PurchaseGiftCardFinish from 'AppLayer/PurchaseGiftCardFinish';
 import UserGiftCards from 'AppLayer/UserGiftCards';
 
 const sharedHederOptions: StackNavigationOptions = {

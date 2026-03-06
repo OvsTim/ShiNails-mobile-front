@@ -63,9 +63,8 @@ const useEditServiceController = () => {
       return;
     }
 
-    dispatch(
-      postBookingSpecialistsRequest({serviceIds: editServiceIds}),
-    ).then(unwrapResult)
+    dispatch(postBookingSpecialistsRequest({serviceIds: editServiceIds}))
+      .then(unwrapResult)
       .then(response => {
         const specialists = response.specialists ?? [];
         setSpecialistsForCurrentServices(specialists);
@@ -123,11 +122,11 @@ const useEditServiceController = () => {
     dispatch(
       postBookingValidateRequest({
         appointmentDate: editAppointmentDate,
+        appointmentId: currentOrder?.id,
         serviceIds: editServiceIds,
         specialistIds: editSelectedSpecialist
           ? [editSelectedSpecialist.id]
           : undefined,
-        appointmentId: currentOrder?.id,
       }),
     )
       .then(unwrapResult)
@@ -138,8 +137,18 @@ const useEditServiceController = () => {
       })
       .catch(e => {})
       .finally(() => setLoadingContinue(false));
-
-  }, [currentOrder, servicesChanged, initialOrderTotal, editSubtotal, loadingContinue, editSelectedSpecialist, editAppointmentDate, dispatch, editServiceIds, navigation]);
+  }, [
+    currentOrder,
+    servicesChanged,
+    initialOrderTotal,
+    editSubtotal,
+    loadingContinue,
+    editSelectedSpecialist,
+    editAppointmentDate,
+    dispatch,
+    editServiceIds,
+    navigation,
+  ]);
 
   const onDismissPriceWarning = useCallback(() => {
     setPriceWarningModalVisible(false);
@@ -202,11 +211,11 @@ const useEditServiceController = () => {
     editSelectedSpecialist,
     editService,
     isContinueVisible,
+    loadingContinue,
     onCancelOrderFromWarning,
     onContinuePressed,
     onDismissPriceWarning,
     priceWarningModalVisible,
-    loadingContinue,
     fullServices: hasInitialSortApplied.current
       ? initialSortedServices
       : fullServices || [],

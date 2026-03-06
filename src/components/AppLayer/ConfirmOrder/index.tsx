@@ -170,33 +170,40 @@ const ConfirmOrder = () => {
 
   const renderTotalAmount = () => {
     const vr = controller.validateResult;
-    const useServerTotals = vr && (vr.totalPrice != null || vr.remainingToPay != null);
+    const useServerTotals =
+      vr && (vr.totalPrice != null || vr.remainingToPay != null);
     const hasDiscount = useServerTotals
       ? Boolean(
           vr?.discountApplied != null &&
             vr.discountApplied !== '' &&
-            Number.parseFloat(String(vr.discountApplied).replace(/^-/, '')) !== 0,
+            Number.parseFloat(String(vr.discountApplied).replace(/^-/, '')) !==
+              0,
         )
       : controller.giftDiscount > 0;
-    const subtotalDisplay = useServerTotals && vr?.totalPrice != null
-      ? vr.totalPrice
-      : controller.selectedServices
+    const subtotalDisplay =
+      useServerTotals && vr?.totalPrice != null
+        ? vr.totalPrice
+        : controller.selectedServices
         ? String(controller.subtotal)
         : '';
-    const discountDisplayRaw = useServerTotals && vr?.discountApplied != null
-      ? vr.discountApplied
-      : String(controller.giftDiscount);
+    const discountDisplayRaw =
+      useServerTotals && vr?.discountApplied != null
+        ? vr.discountApplied
+        : String(controller.giftDiscount);
     const discountDisplay = discountDisplayRaw.startsWith('-')
       ? discountDisplayRaw.slice(1)
       : discountDisplayRaw;
     const totalDisplay = useServerTotals
-      ? (vr?.remainingToPay ?? vr?.totalPrice ?? (controller.selectedServices ? String(controller.effectiveTotal) : ''))
+      ? vr?.remainingToPay ??
+        vr?.totalPrice ??
+        (controller.selectedServices ? String(controller.effectiveTotal) : '')
       : controller.selectedServices
-        ? String(controller.effectiveTotal)
-        : '';
-    const durationDisplay = useServerTotals && vr?.totalDuration != null
-      ? formatDurationMinutes(vr.totalDuration)
-      : formatDurationMinutes(controller.totalDurationMinutes);
+      ? String(controller.effectiveTotal)
+      : '';
+    const durationDisplay =
+      useServerTotals && vr?.totalDuration != null
+        ? formatDurationMinutes(vr.totalDuration)
+        : formatDurationMinutes(controller.totalDurationMinutes);
 
     return (
       <View style={styles.card}>
@@ -208,7 +215,9 @@ const ConfirmOrder = () => {
               (controller.selectedServices?.length ?? 0)}
           </Text>
           <Text font={'I14'}>
-            {subtotalDisplay ? t('confirmOrder:sar') + ' ' + subtotalDisplay : ''}
+            {subtotalDisplay
+              ? t('confirmOrder:sar') + ' ' + subtotalDisplay
+              : ''}
           </Text>
         </View>
         {hasDiscount ? (
@@ -249,9 +258,7 @@ const ConfirmOrder = () => {
           <>
             <Text font={'I14'} color={'white'}>
               {t('confirmOrder:giftCardApplied')}
-              {card.code.length >= 4
-                ? ' •••' + card.code.slice(-4)
-                : ''}
+              {card.code.length >= 4 ? ' •••' + card.code.slice(-4) : ''}
             </Text>
             <Button
               text={t('confirmOrder:removeGiftCard')}
@@ -417,13 +424,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: 'row',
     gap: 12,
   },
-  slotName: {
-    color: theme.text.green,
-  },
-  slotRow: {
-    gap: 4,
-    marginBottom: 8,
-  },
   serviceRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -431,6 +431,13 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   serviceText: {
     width: '75%',
+  },
+  slotName: {
+    color: theme.text.green,
+  },
+  slotRow: {
+    gap: 4,
+    marginBottom: 8,
   },
   title: {
     color: theme.text.green,

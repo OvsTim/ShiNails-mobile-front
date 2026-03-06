@@ -2,10 +2,7 @@ import {useCallback} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getServiceDetailRequest} from 'appRedux/thunks';
-import {
-  addEditService,
-  addService,
-} from 'appRedux/UserDataSlice.ts';
+import {addEditService, addService} from 'appRedux/UserDataSlice.ts';
 import {RootStackParamList} from 'navigation/paramList.ts';
 
 const useServiceDetailController = (
@@ -23,8 +20,8 @@ const useServiceDetailController = (
     forGroupBooking
       ? state.data.selectedServices
       : isEdit
-        ? state.data.editServices
-        : state.data.selectedServices,
+      ? state.data.editServices
+      : state.data.selectedServices,
   );
   const navigation = useNavigation();
 
