@@ -62,6 +62,7 @@ const useGroupBookingChooseSpecialistController = () => {
   const [list, setList] = useState<Specialist[]>([]);
   const [loadingContinue, setLoadingContinue] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
+  const [warningModalVisible, setWarningModalVisible] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -94,11 +95,16 @@ const useGroupBookingChooseSpecialistController = () => {
 
   const isContinueVisible = useMemo(
     () =>
-      allSlotsHaveDate &&
       slots.length === requiredSlots.length &&
       canSlotsCoverRequired(slots, list, requiredSlots),
-    [allSlotsHaveDate, slots, requiredSlots, list],
+    [slots, requiredSlots, list],
   );
+
+  const firstMissingDateIndex = useMemo(() => {
+    const slotWithoutDate = slots.find(s => !s.appointmentDate?.trim());
+    if (!slotWithoutDate) return -1;
+    return list.findIndex(sp => sp.id === slotWithoutDate.specialistId);
+  }, [slots, list]);
 
   const toggleSpecialist = useCallback(
     (specialist: Specialist) => {
@@ -143,10 +149,17 @@ const useGroupBookingChooseSpecialistController = () => {
   );
 
   const onDismissModal = useCallback(() => setModalVisible(false), []);
+  const onDismissWarningModal = useCallback(
+    () => setWarningModalVisible(false),
+    [],
+  );
 
   const onContinuePressed = useCallback(() => {
-    if (!allSlotsHaveDate || !selectedServices?.length || loadingContinue)
+    if (!selectedServices?.length || loadingContinue) return;
+    if (!allSlotsHaveDate) {
+      setWarningModalVisible(true);
       return;
+    }
     setLoadingContinue(true);
     const slotsBySpecialistId = [...slots].sort(
       (a, b) => a.specialistId - b.specialistId,
@@ -176,6 +189,7 @@ const useGroupBookingChooseSpecialistController = () => {
   ]);
 
   return {
+    firstMissingDateIndex,
     getSlotForSpecialist,
     isContinueVisible,
     list,
@@ -183,7 +197,9 @@ const useGroupBookingChooseSpecialistController = () => {
     modalVisible,
     onContinuePressed,
     onDismissModal,
+    onDismissWarningModal,
     toggleSpecialist,
+    warningModalVisible,
   };
 };
 

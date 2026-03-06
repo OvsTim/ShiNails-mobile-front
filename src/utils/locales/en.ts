@@ -428,6 +428,9 @@ export default {
     alreadySelectedAllMasters:
       'You already select all required masters for this service category',
     gotIt: 'I got it',
+    missingTimeWarningTitle: 'Warning',
+    missingTimeWarningSubtitle:
+      'You should select time for all selected masters',
   },
   masterDetail: {
     age: 'Age',

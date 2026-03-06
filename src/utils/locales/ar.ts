@@ -444,6 +444,8 @@ export default {
     alreadySelectedAllMasters:
       'لقد اخترت بالفعل جميع المعلمين المطلوبين لهذه فئة الخدمة',
     gotIt: 'فهمت',
+    missingTimeWarningTitle: 'تحذير',
+    missingTimeWarningSubtitle: 'يجب عليك تحديد الوقت لجميع المعلمين المختارين',
   },
   masterDetail: {
     age: 'العمر',

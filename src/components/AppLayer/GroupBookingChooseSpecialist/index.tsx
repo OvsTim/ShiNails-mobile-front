@@ -1,17 +1,27 @@
-import {FC} from 'react';
+import {FC, useEffect, useRef} from 'react';
 import {FlatList, View} from 'react-native';
 import useGroupBookingChooseSpecialistController from 'AppLayer/GroupBookingChooseSpecialist/controller.tsx';
 import GroupBookingSpecialistCard from 'AppLayer/GroupBookingChooseSpecialist/GroupBookingSpecialistCard.tsx';
 import {Button, DialogView, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import {useTranslation} from 'react-i18next';
+import {Specialist} from 'api/types';
 import {StyleSheet} from 'react-native-unistyles';
 
 const GroupBookingChooseSpecialist: FC = () => {
   const controller = useGroupBookingChooseSpecialistController();
   const {t} = useTranslation(['groupBooking']);
+  const flatListRef = useRef<FlatList<Specialist>>(null);
 
-
+  useEffect(() => {
+    if (controller.warningModalVisible && controller.firstMissingDateIndex >= 0) {
+      flatListRef.current?.scrollToIndex({
+        index: controller.firstMissingDateIndex,
+        animated: true,
+        viewPosition: 0,
+      });
+    }
+  }, [controller.warningModalVisible, controller.firstMissingDateIndex]);
 
   const renderEmpty = () => (
     <View style={styles.loader}>
@@ -22,6 +32,7 @@ const GroupBookingChooseSpecialist: FC = () => {
   return (
     <View style={styles.container}>
       <FlatList
+        ref={flatListRef}
         ListEmptyComponent={renderEmpty}
         contentContainerStyle={styles.listContent}
         data={controller.list}
@@ -55,6 +66,27 @@ const GroupBookingChooseSpecialist: FC = () => {
           </Text>
           <Button
             onPress={controller.onDismissModal}
+            style={styles.modalButton}
+            text={t('groupBooking:gotIt')}
+          />
+        </View>
+      </DialogView>
+      <DialogView
+        isVisible={controller.warningModalVisible}
+        modalStyle={{}}
+        onBackButtonPress={controller.onDismissWarningModal}
+        onBackdropPress={controller.onDismissWarningModal}
+        onSwipeComplete={controller.onDismissWarningModal}
+        onModalHide={controller.onDismissWarningModal}>
+        <View style={styles.modalContainer}>
+          <Text style={styles.modalTitle} font="I20" color="green">
+            {t('groupBooking:missingTimeWarningTitle')}
+          </Text>
+          <Text style={styles.modalSubtitle} font="I14">
+            {t('groupBooking:missingTimeWarningSubtitle')}
+          </Text>
+          <Button
+            onPress={controller.onDismissWarningModal}
             style={styles.modalButton}
             text={t('groupBooking:gotIt')}
           />
@@ -105,6 +137,11 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderRadius: 16,
     padding: 24,
     width: rt.screen.width - 48,
+  },
+  modalSubtitle: {
+    color: theme.text.brownGrey,
+    marginTop: 8,
+    textAlign: 'center',
   },
   modalTitle: {
     textAlign: 'center',
