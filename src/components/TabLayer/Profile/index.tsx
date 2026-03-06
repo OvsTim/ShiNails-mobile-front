@@ -178,9 +178,9 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
           {renderMenuItem(<Time />, t('profile:visitHistory'), () =>
             navigation.navigate('History'),
           )}
-          {/*{renderMenuItem(<Card />, t('profile:paymentMethods'), () =>*/}
-          {/*  navigation.navigate('PaymentMethods'),*/}
-          {/*)}*/}
+          {renderMenuItem(<Card />, t('profile:paymentMethods'), () =>
+            navigation.navigate('PaymentMethods'),
+          )}
           {renderMenuItem(<Location />, t('profile:yourAddress'), () =>
             navigation.navigate('Addresses'),
           )}

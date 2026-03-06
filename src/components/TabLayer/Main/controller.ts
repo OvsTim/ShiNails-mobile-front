@@ -22,6 +22,7 @@ const useMainController = () => {
   );
   const currentOrder = useAppSelector(state => state.data.currentOrder);
   const repeatOrder = useAppSelector(state => state.data.repeatOrder);
+  const selectedServices = useAppSelector(state => state.data.selectedServices);
 
   const user = useAppSelector(state => state.data.user);
 
@@ -53,6 +54,7 @@ const useMainController = () => {
     recommended,
     refreshing,
     repeatOrder,
+    selectedServices,
     user,
   };
 };

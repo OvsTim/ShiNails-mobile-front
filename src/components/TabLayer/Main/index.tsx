@@ -29,7 +29,7 @@ import Sun from '../../../assets/svg/Sun.tsx';
 const Main: FC<BottomTabScreenProps<{}>> = () => {
   const controller = useMainController();
 
-  const {t} = useTranslation(['main']);
+  const {t} = useTranslation(['main', 'allServices']);
   const navigation = useNavigation();
   const scrollRef = useRef(null);
   useScrollToTop(scrollRef);
@@ -259,6 +259,15 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
           </ImageBackground>
         </TouchableOpacity>
       </ScrollView>
+      {controller.selectedServices?.length > 0 && (
+        <Button
+          onPress={() =>
+            navigation.navigate('AllServices', {categoryId: undefined})
+          }
+          text={t('allServices:continue')}
+          style={styles.continueBtn}
+        />
+      )}
       <TabHint index={0} />
     </>
   );
@@ -268,6 +277,12 @@ export default Main;
 
 const styles = StyleSheet.create((theme, rt) => ({
   bookBtn: {marginBottom: 40, marginTop: 16, paddingHorizontal: 16},
+  continueBtn: {
+    bottom: rt.insets.bottom + 84,
+    left: 16,
+    position: 'absolute',
+    width: rt.screen.width - 32,
+  },
   calendarSection: {
     alignItems: 'center',
     marginTop: 24,

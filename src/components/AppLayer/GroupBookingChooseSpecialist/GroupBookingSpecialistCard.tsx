@@ -90,7 +90,9 @@ const GroupBookingSpecialistCard: FC<Props> = ({
               </Text>
             ) : null}
             <TouchableOpacity onPress={onSelectTimePress} hitSlop={hitSlop}>
-              <Text font={'I14Semibold'} style={styles.selectTime}>
+              <Text
+                font={'I14Semibold'}
+                style={[styles.selectTime, !hasDate && styles.selectTimeAlert]}>
                 {hasDate ? t('changeTime') : t('selectTime')}
               </Text>
             </TouchableOpacity>
@@ -139,6 +141,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   selectTime: {
     color: theme.text.green,
+  },
+  selectTimeAlert: {
+    color: theme.text.red,
   },
   star: {
     marginBottom: 2,

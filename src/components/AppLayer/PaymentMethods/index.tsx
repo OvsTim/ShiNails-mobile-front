@@ -32,8 +32,8 @@ const PaymentMethods: FC<Props> = () => {
   );
 
   const onAddPaymentMethod = useCallback(() => {
-    // TODO: navigate to add payment flow when implemented
-  }, []);
+    navigation.navigate('AddPaymentMethod');
+  }, [navigation]);
 
   const onDeletePress = useCallback((item: Payment) => {
     setPaymentToDelete(item);

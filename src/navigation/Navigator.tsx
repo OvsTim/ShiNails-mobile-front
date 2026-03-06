@@ -20,6 +20,7 @@ import Addresses from 'AppLayer/Addresses';
 import YourAccount from 'AppLayer/YourAccount';
 import MasterDetail from 'AppLayer/MasterDetail';
 import Notifications from 'AppLayer/Notifications';
+import AddPaymentMethod from 'AppLayer/AddPaymentMethod';
 import PaymentMethods from 'AppLayer/PaymentMethods';
 import SelectDateTime from 'AppLayer/SelectDateTime';
 import SelectLocation from 'AppLayer/SelectLocation';
@@ -236,6 +237,12 @@ const RootStack = createStackNavigator({
           screen: PaymentMethods,
           options: () => ({
             title: i18n.t('paymentMethods:title'),
+          }),
+        },
+        AddPaymentMethod: {
+          screen: AddPaymentMethod,
+          options: () => ({
+            title: i18n.t('addPaymentMethod:title'),
           }),
         },
         History: {

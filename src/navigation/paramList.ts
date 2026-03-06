@@ -31,6 +31,7 @@ export type RootStackParamList = RootStackScreenParams & {
   Auth: undefined;
   Notifications: undefined;
   PaymentMethods: undefined;
+  AddPaymentMethod: undefined;
   Book: undefined;
   ConfirmOrder: undefined;
   CreateTicket: undefined;
