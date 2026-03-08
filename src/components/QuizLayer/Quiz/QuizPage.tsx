@@ -1,6 +1,6 @@
-import {FlatList, Image, View} from 'react-native';
+import {FlatList, View} from 'react-native';
 import {QuizAnswerRequest, QuizQuestion} from 'api/types';
-import {Text} from 'common/components';
+import {NetworkImage, Text} from 'common/components';
 import CheckItem from 'QuizLayer/Quiz/CheckItem.tsx';
 import {StyleSheet} from 'react-native-unistyles';
 import {getImagePath} from 'utils/images.ts';
@@ -15,7 +15,7 @@ type Props = {
 const QuizPage = ({index, data, answers, onAnswerChange}: Props) => {
   return (
     <View style={styles.containerPage} key={index}>
-      <Image
+      <NetworkImage
         style={styles.headerImage}
         source={{uri: getImagePath(data.imageUrl)}}
       />

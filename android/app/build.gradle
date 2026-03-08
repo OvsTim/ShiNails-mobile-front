@@ -160,6 +160,16 @@ android {
     }
 }
 
+configurations.all {
+    resolutionStrategy {
+        // Avoid duplicate com.caverock.androidsvg classes: FastImage uses androidsvg (JAR),
+        // react-native-svg uses androidsvg-aar (AAR). Force everyone to use the AAR.
+        dependencySubstitution {
+            substitute module('com.caverock:androidsvg') using module('com.caverock:androidsvg-aar:1.4')
+        }
+    }
+}
+
 dependencies {
 
     // The version of react-native is set by the React Native Gradle Plugin

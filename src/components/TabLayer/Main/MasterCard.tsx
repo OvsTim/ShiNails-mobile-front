@@ -1,4 +1,4 @@
-import {Image, TouchableOpacity, View} from 'react-native';
+import {TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
@@ -6,7 +6,7 @@ import {
   setEditSelectedSpecialist,
   setSelectedSpecialist,
 } from 'appRedux/UserDataSlice.ts';
-import {Text} from 'common/components';
+import {NetworkImage, Text} from 'common/components';
 import {hitSlop} from 'common/constants.ts';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -60,7 +60,7 @@ const MasterCard = ({
           ? styles.container
           : [styles.container, styles.selected]
       }>
-      <Image
+      <NetworkImage
         style={styles.avatar}
         source={{uri: getImagePath(specialist.photoUrl)}}
       />

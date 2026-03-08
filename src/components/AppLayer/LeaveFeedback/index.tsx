@@ -10,7 +10,7 @@ import {
 import {StaticScreenProps} from '@react-navigation/core';
 import {RepeatOrder} from 'api/types';
 import useLeaveFeedbackController from 'AppLayer/LeaveFeedback/controller.tsx';
-import {Button, Text, TextInput} from 'common/components';
+import {Button, NetworkImage, Text, TextInput} from 'common/components';
 import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
@@ -79,7 +79,7 @@ const LeaveFeedback = ({route}: Props) => {
           </Text>
         </View>
         <View style={styles.specRow}>
-          <Image
+          <NetworkImage
             style={styles.specAvatar}
             source={{uri: getImagePath(order.specialist.photoUrl)}}
           />

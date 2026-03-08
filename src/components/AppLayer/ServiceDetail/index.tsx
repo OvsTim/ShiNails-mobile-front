@@ -1,14 +1,13 @@
 import {useRef} from 'react';
 import {
   Animated,
-  Image,
   ScrollView,
   useWindowDimensions,
   View,
 } from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import useServiceDetailController from 'AppLayer/ServiceDetail/controller.tsx';
-import {BackButton, Button, Text} from 'common/components';
+import {BackButton, Button, NetworkImage, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
@@ -92,7 +91,7 @@ const ServiceDetail = ({route}: Props) => {
             enabled={controller.service.images.length > 1}
             renderItem={({index}) => {
               return (
-                <Image
+                <NetworkImage
                   style={styles.image}
                   source={{uri: getImagePath(controller.service.images[index])}}
                 />

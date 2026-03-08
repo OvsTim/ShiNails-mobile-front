@@ -1,5 +1,5 @@
 import {useRef, useState} from 'react';
-import {Image, TouchableOpacity, useWindowDimensions, View} from 'react-native';
+import {TouchableOpacity, useWindowDimensions, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
@@ -10,8 +10,7 @@ import {
   removeService,
 } from 'appRedux/UserDataSlice.ts';
 import {images} from 'assets';
-import {BlurView} from 'common/components';
-import {Text} from 'common/components';
+import {BlurView, NetworkImage, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import Carousel from 'react-native-reanimated-carousel/src/components/Carousel.tsx';
@@ -130,7 +129,7 @@ const ServiceCardHalf = ({
             enabled={service.images.length > 1}
             // onProgressChange={progress}
             renderItem={({index}) => (
-              <Image
+              <NetworkImage
                 style={styles.image}
                 source={{uri: getImagePath(service.images[index])}}
               />

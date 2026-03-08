@@ -1,7 +1,6 @@
 import {useRef, useState} from 'react';
 import {
   Animated,
-  Image,
   ScrollView,
   useWindowDimensions,
   View,
@@ -9,7 +8,7 @@ import {
 import {StaticScreenProps} from '@react-navigation/core';
 import useMasterDetailController from 'AppLayer/MasterDetail/controller.tsx';
 import {images} from 'assets';
-import {BackButton, Button, Text} from 'common/components';
+import {BackButton, Button, NetworkImage, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
@@ -28,7 +27,8 @@ const CARD_WIDTH = (screenWidth: number) =>
   screenWidth - 2 * HORIZONTAL_PADDING;
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
-const AnimatedImage = Animated.createAnimatedComponent(Image);
+const AnimatedNetworkImage =
+  Animated.createAnimatedComponent(NetworkImage);
 
 const MasterDetail = ({route}: Props) => {
   const controller = useMasterDetailController(route.params);
@@ -90,7 +90,7 @@ const MasterDetail = ({route}: Props) => {
         )}
         contentContainerStyle={{paddingBottom: insets.bottom + 16}}
         scrollEventThrottle={16}>
-        <AnimatedImage
+        <AnimatedNetworkImage
           resizeMode="cover"
           style={[styles.avatar, {opacity: imageOpacity}]}
           source={{uri: getImagePath(controller.specialist.photoUrl)}}

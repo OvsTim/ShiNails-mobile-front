@@ -1,12 +1,11 @@
 import {useRef, useState} from 'react';
-import {Image, TouchableOpacity, View} from 'react-native';
+import {TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {addService, removeService} from 'appRedux/UserDataSlice.ts';
 import {images} from 'assets';
-import {BlurView} from 'common/components';
-import {Text} from 'common/components';
+import {BlurView, NetworkImage, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import {StyleSheet} from 'react-native-unistyles';
@@ -35,7 +34,7 @@ const ServiceCard = ({service}: Props) => {
             onPress={() =>
               navigation.navigate('ServiceDetail', {id: service.id})
             }>
-            <Image
+            <NetworkImage
               style={{borderRadius: 20, height: 260, width: 232}}
               source={{uri: getImagePath(service.imageUrl)}}
             />

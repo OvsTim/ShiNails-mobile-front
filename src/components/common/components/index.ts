@@ -5,6 +5,7 @@ export * from './TextInput';
 export * from './Toast';
 export {default as AddressAutocomplete} from './AddressAutocomplete';
 export {BackButton} from './BackButton';
+export {NetworkImage} from './NetworkImage';
 export {DialogView} from './DialogView';
 export {Switch} from './Switch';
 export {Text} from './Text';

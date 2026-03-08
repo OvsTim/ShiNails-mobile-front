@@ -1,9 +1,9 @@
 import {FC, useCallback} from 'react';
-import {Image, TouchableOpacity, View} from 'react-native';
+import {TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Specialist} from 'api/types';
 import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
-import {Text} from 'common/components';
+import {NetworkImage, Text} from 'common/components';
 import {hitSlop} from 'common/constants.ts';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
@@ -43,7 +43,7 @@ const GroupBookingSpecialistCard: FC<Props> = ({
 
   return (
     <View style={styles.card}>
-      <Image
+      <NetworkImage
         style={styles.avatar}
         source={{uri: getImagePath(specialist.photoUrl)}}
       />
