@@ -14,43 +14,21 @@ import {
   setSelectedVisitSlots,
 } from 'appRedux/UserDataSlice.ts';
 
-/** Specialist can fill a slot with this category (undefined = wildcard, any master). */
-function specialistCoversCategory(
+function specialistQualifiedForService(
   specialist: Specialist,
-  categoryId: number | undefined,
+  serviceId: number,
 ): boolean {
-  if (categoryId === undefined) return true;
-  const catIds = specialist.categoryId;
-  if (!catIds?.length) return true;
-  return catIds.includes(categoryId);
+  const ids = specialist.qualifiedServiceIds;
+  if (!ids?.length) return false;
+  return ids.includes(serviceId);
 }
 
-/** Greedy assignment: which required slot categories are still unfilled. */
-function getRemainingRequired(
+function getRemainingServiceIds(
   slots: VisitSlot[],
-  list: Specialist[],
-  requiredSlots: (number | undefined)[],
-): (number | undefined)[] {
-  const remaining = [...requiredSlots];
-  for (const slot of slots) {
-    const specialist = list.find(s => s.id === slot.specialistId);
-    if (!specialist) continue;
-    const idx = remaining.findIndex(r =>
-      specialistCoversCategory(specialist, r),
-    );
-    if (idx >= 0) remaining.splice(idx, 1);
-  }
-
-  return remaining;
-}
-
-/** Can current slots be assigned to cover all required slot categories? */
-function canSlotsCoverRequired(
-  slots: VisitSlot[],
-  list: Specialist[],
-  requiredSlots: (number | undefined)[],
-): boolean {
-  return getRemainingRequired(slots, list, requiredSlots).length === 0;
+  serviceIds: number[],
+): number[] {
+  const covered = new Set(slots.map(s => s.serviceId).filter(Boolean));
+  return serviceIds.filter(id => !covered.has(id));
 }
 
 const useGroupBookingChooseSpecialistController = () => {
@@ -62,7 +40,6 @@ const useGroupBookingChooseSpecialistController = () => {
   );
   const [list, setList] = useState<Specialist[]>([]);
   const [loadingContinue, setLoadingContinue] = useState(false);
-  const [modalVisible, setModalVisible] = useState(false);
   const [warningModalVisible, setWarningModalVisible] = useState(false);
 
   useFocusEffect(
@@ -84,21 +61,22 @@ const useGroupBookingChooseSpecialistController = () => {
   const allSlotsHaveDate =
     slots.length > 0 && slots.every(s => s.appointmentDate?.trim() !== '');
 
-  const requiredSlots = useMemo(
-    () => selectedServices?.map(s => s.categoryId) ?? [],
+  const requiredServiceIds = useMemo(
+    () => selectedServices?.map(s => s.id) ?? [],
     [selectedServices],
   );
 
-  const remainingRequired = useMemo(
-    () => getRemainingRequired(slots, list, requiredSlots),
-    [slots, list, requiredSlots],
+  const remainingServiceIds = useMemo(
+    () => getRemainingServiceIds(slots, requiredServiceIds),
+    [slots, requiredServiceIds],
   );
 
   const isContinueVisible = useMemo(
     () =>
-      slots.length === requiredSlots.length &&
-      canSlotsCoverRequired(slots, list, requiredSlots),
-    [slots, requiredSlots, list],
+      selectedServices != null &&
+      selectedServices.length > 0 &&
+      slots.length === selectedServices.length,
+    [slots.length, selectedServices],
   );
 
   const firstMissingDateIndex = useMemo(() => {
@@ -118,33 +96,51 @@ const useGroupBookingChooseSpecialistController = () => {
           dispatch(setAppointmentDate(undefined));
         }
       } else {
-        if (slots.length >= requiredSlots.length) {
-          setModalVisible(true);
+        const qualifiedForRemaining = remainingServiceIds.filter(sid =>
+          specialistQualifiedForService(specialist, sid),
+        );
+
+        if (slots.length >= requiredServiceIds.length) {
+          const replaceableIndex = slots.findIndex(slot =>
+            slot.serviceId != null &&
+            specialistQualifiedForService(specialist, slot.serviceId),
+          );
+          if (replaceableIndex < 0) return;
+          const newSlots = [...slots];
+          const serviceId = newSlots[replaceableIndex].serviceId;
+          newSlots[replaceableIndex] = {
+            specialistId: specialist.id,
+            specialistName: specialist.name,
+            appointmentDate: newSlots[replaceableIndex].appointmentDate ?? '',
+            serviceId,
+          };
+          dispatch(setSelectedVisitSlots(newSlots));
           return;
         }
 
-        const canFill = remainingRequired.some(r =>
-          specialistCoversCategory(specialist, r),
-        );
-        if (!canFill) {
-          setModalVisible(true);
-          return;
-        }
+        if (qualifiedForRemaining.length === 0) return;
 
         if (slots.length === 0) {
           dispatch(setSelectedSpecialist(undefined));
           dispatch(setAppointmentDate(undefined));
         }
 
+        const serviceId = qualifiedForRemaining[0];
         const newSlot: VisitSlot = {
           appointmentDate: '',
           specialistId: specialist.id,
           specialistName: specialist.name,
+          serviceId,
         };
         dispatch(setSelectedVisitSlots([...slots, newSlot]));
       }
     },
-    [dispatch, slots, requiredSlots.length, remainingRequired],
+    [
+      dispatch,
+      slots,
+      requiredServiceIds.length,
+      remainingServiceIds,
+    ],
   );
 
   const getSlotForSpecialist = useCallback(
@@ -152,7 +148,6 @@ const useGroupBookingChooseSpecialistController = () => {
     [slots],
   );
 
-  const onDismissModal = useCallback(() => setModalVisible(false), []);
   const onDismissWarningModal = useCallback(
     () => setWarningModalVisible(false),
     [],
@@ -199,9 +194,7 @@ const useGroupBookingChooseSpecialistController = () => {
     isContinueVisible,
     list,
     loadingContinue,
-    modalVisible,
     onContinuePressed,
-    onDismissModal,
     onDismissWarningModal,
     toggleSpecialist,
     warningModalVisible,

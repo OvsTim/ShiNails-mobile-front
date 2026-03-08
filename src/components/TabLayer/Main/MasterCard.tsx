@@ -1,6 +1,7 @@
 import {TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Specialist} from 'api/types';
+import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
   setEditSelectedSpecialist,
@@ -24,6 +25,10 @@ type Props = {
   forGroupBooking?: boolean;
   onEditMasterSelect?: (specialist: Specialist) => void;
   onMasterSelectAndReturn?: () => void;
+  /** Multi-select (AllMasters create): get slot for specialist to show selected state */
+  getSlotForSpecialist?: (specialistId: number) => VisitSlot | undefined;
+  /** Multi-select (AllMasters create): toggle add/remove/replace master */
+  onToggleMasterForSlots?: (specialist: Specialist) => void;
 };
 
 const MasterCard = ({
@@ -34,6 +39,8 @@ const MasterCard = ({
   forGroupBooking = false,
   onEditMasterSelect,
   onMasterSelectAndReturn,
+  getSlotForSpecialist,
+  onToggleMasterForSlots,
 }: Props) => {
   const {t} = useTranslation(['main']);
   const dispatch = useAppDispatch();
@@ -46,9 +53,15 @@ const MasterCard = ({
       : state.data.selectedSpecialist,
   );
   const navigation = useNavigation();
+
+  const isInSlots =
+    getSlotForSpecialist != null &&
+    getSlotForSpecialist(specialist.id) != null;
   const isSelected =
     !disableSelectedOpacity &&
-    (forGroupBooking
+    (onToggleMasterForSlots != null
+      ? isInSlots
+      : forGroupBooking
       ? selectedSpecialist?.id === specialist.id
       : selectedSpecialist !== undefined &&
         selectedSpecialist.id === specialist.id);
@@ -94,6 +107,11 @@ const MasterCard = ({
 
         <TouchableOpacity
           onPress={() => {
+            if (onToggleMasterForSlots != null) {
+              onToggleMasterForSlots(specialist);
+              return;
+            }
+
             if (forGroupBooking) {
               if (selectedSpecialist?.id === specialist.id) {
                 dispatch(setSelectedSpecialist(undefined));

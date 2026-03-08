@@ -57,24 +57,6 @@ const GroupBookingChooseSpecialist: FC = () => {
         />
       ) : null}
       <DialogView
-        isVisible={controller.modalVisible}
-        modalStyle={{}}
-        onBackButtonPress={controller.onDismissModal}
-        onBackdropPress={controller.onDismissModal}
-        onSwipeComplete={controller.onDismissModal}
-        onModalHide={controller.onDismissModal}>
-        <View style={styles.modalContainer}>
-          <Text style={styles.modalTitle} font="I20" color="green">
-            {t('groupBooking:alreadySelectedAllMasters')}
-          </Text>
-          <Button
-            onPress={controller.onDismissModal}
-            style={styles.modalButton}
-            text={t('groupBooking:gotIt')}
-          />
-        </View>
-      </DialogView>
-      <DialogView
         isVisible={controller.warningModalVisible}
         modalStyle={{}}
         onBackButtonPress={controller.onDismissWarningModal}

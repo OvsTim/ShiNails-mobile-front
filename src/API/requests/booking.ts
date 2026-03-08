@@ -36,6 +36,7 @@ const postBookingConfirm = (data: {
     lat: number;
     lng: number;
   };
+  giftCardCode?: string;
 }) =>
   axiosApiInstance.post('booking/confirm', {
     address: data.address,
@@ -44,6 +45,7 @@ const postBookingConfirm = (data: {
     locationCoords: data.locationCoords,
     serviceIds: data.serviceIds,
     specialistIds: data.specialistIds,
+    ...(data.giftCardCode != null && {giftCardCode: data.giftCardCode}),
   });
 
 const postBookingCancel = (id: number) =>

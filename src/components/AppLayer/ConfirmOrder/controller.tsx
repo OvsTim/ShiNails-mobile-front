@@ -234,7 +234,19 @@ const useConfirmOrderController = () => {
               (a, b) => a.specialistId - b.specialistId,
             );
             specialistIds = slotsBySpecialistId.map(s => s.specialistId);
-            dates = slotsBySpecialistId.map(s => s.appointmentDate);
+            const singleSlotNoDate =
+              visitSlotsForGift.length === 1 &&
+              !(visitSlotsForGift[0].appointmentDate?.trim());
+            dates = singleSlotNoDate && appointmentDate
+              ? [appointmentDate]
+              : slotsBySpecialistId.map(s =>
+                  s.appointmentDate?.trim()
+                    ? s.appointmentDate
+                    : visitSlotsForGift.length === 1
+                    ? appointmentDate ?? ''
+                    : '',
+                );
+            dates = dates.filter(Boolean);
           } else {
             specialistIds =
               selectedSpecialist?.id != null
@@ -383,7 +395,18 @@ const useConfirmOrderController = () => {
           (a, b) => a.specialistId - b.specialistId,
         );
         specialistIds = slotsBySpecialistId.map(s => s.specialistId);
-        appointmentDates = slotsBySpecialistId.map(s => s.appointmentDate);
+        const singleSlotUseGlobalDate =
+          visitSlots.length === 1 && !(visitSlots[0].appointmentDate?.trim());
+        appointmentDates = singleSlotUseGlobalDate && date
+          ? [date]
+          : slotsBySpecialistId.map(s =>
+              s.appointmentDate?.trim()
+                ? s.appointmentDate
+                : visitSlots.length === 1
+                ? date
+                : '',
+            );
+        appointmentDates = appointmentDates.filter(Boolean);
       } else {
         specialistIds =
           selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
@@ -415,6 +438,7 @@ const useConfirmOrderController = () => {
               locationCoords: location
                 ? {lat: location.latitude, lng: location.longitude}
                 : {lat: 0, lng: 0},
+              giftCardCode: appliedGiftCard?.code,
             }),
           );
         })
@@ -427,7 +451,11 @@ const useConfirmOrderController = () => {
             granted = (await NativeCalendar.checkPermission()) === 'granted';
             if (granted && selectedServices?.length) {
               const title = selectedServices.map(s => s.name).join(', ');
-              const startMs = dayjs(appointmentDate).valueOf();
+              const dateForCalendar =
+                appointmentDates?.length > 0
+                  ? appointmentDates[0]
+                  : appointmentDate ?? '';
+              const startMs = dayjs(dateForCalendar).valueOf();
               const totalMinutes = selectedServices.reduce(
                 (a, s) => a + s.duration,
                 0,

@@ -39,6 +39,7 @@ const specialistScheme = z.object({
   id: z.number(),
   name: z.string(),
   photoUrl: z.string(),
+  qualifiedServiceIds: z.array(z.number()).optional(),
   rating: z.string(),
   title: z.string(),
 });

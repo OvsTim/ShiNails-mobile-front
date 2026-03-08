@@ -61,6 +61,7 @@ const postBookingConfirmRequest = createAsyncThunk(
         lat: number;
         lng: number;
       };
+      giftCardCode?: string;
     },
     {rejectWithValue},
   ) => {

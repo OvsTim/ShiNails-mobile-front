@@ -48,11 +48,12 @@ import {
   reset,
 } from './thunks';
 
-/** One specialist–datetime slot for create flow (single or group). specialistName is for display on ConfirmOrder. */
+/** One specialist–datetime slot for create flow (single or group). specialistName is for display on ConfirmOrder. serviceId = which selected service this slot is for (for replace/coverage). */
 export type VisitSlot = {
   specialistId: number;
   appointmentDate: string;
   specialistName?: string;
+  serviceId?: number;
 };
 
 interface dataState {

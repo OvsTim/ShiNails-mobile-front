@@ -164,6 +164,9 @@ const useSelectDateTimeController = () => {
     } else {
       dispatch(setAppointmentDate(dateStr));
       if (selectedSpecialist?.id != null) {
+        const existing = selectedVisitSlots?.find(
+          s => s.specialistId === selectedSpecialist.id,
+        );
         dispatch(
           setSelectedVisitSlots([
             {
@@ -171,6 +174,9 @@ const useSelectDateTimeController = () => {
               specialistId: selectedSpecialist.id,
               ...(selectedSpecialist.name
                 ? {specialistName: selectedSpecialist.name}
+                : {}),
+              ...(existing?.serviceId != null
+                ? {serviceId: existing.serviceId}
                 : {}),
             },
           ]),

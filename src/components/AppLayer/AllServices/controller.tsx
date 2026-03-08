@@ -74,11 +74,7 @@ const useAllServicesController = (
       .then(unwrapResult)
       .then(res => {
         if (res.success) {
-          if (selectedSpecialist) {
-            navigation.navigate('SelectDateTime');
-          } else {
-            navigation.navigate('AllMasters', {fromAllServices: true});
-          }
+          navigation.navigate('AllMasters', {fromAllServices: true});
         }
       })
       .catch(() => {})

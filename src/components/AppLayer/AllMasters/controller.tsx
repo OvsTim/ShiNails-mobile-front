@@ -1,4 +1,4 @@
-import {useCallback, useState} from 'react';
+import {useCallback, useMemo, useState} from 'react';
 import {
   useFocusEffect,
   useNavigation,
@@ -12,18 +12,38 @@ import {
   postBookingSpecialistsRequest,
   postBookingValidateRequest,
 } from 'appRedux/thunks';
+import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
 import {
+  setAppointmentDate,
   setEditAppointmentDate,
   setEditSelectedSpecialist,
+  setSelectedSpecialist,
+  setSelectedVisitSlots,
 } from 'appRedux/UserDataSlice.ts';
 import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList';
+
+function specialistQualifiedForService(
+  specialist: Specialist,
+  serviceId: number,
+): boolean {
+  const ids = specialist.qualifiedServiceIds;
+  if (!ids?.length) return false;
+  return ids.includes(serviceId);
+}
+
+function getRemainingServiceIds(
+  slots: VisitSlot[],
+  serviceIds: number[],
+): number[] {
+  const covered = new Set(slots.map(s => s.serviceId).filter(Boolean));
+  return serviceIds.filter(id => !covered.has(id));
+}
 
 const useAllMastersController = () => {
   const dispatch = useAppDispatch();
   const isEdit = useAppSelector(state => state.data.isEdit);
   const route = useRoute<{params?: RootStackParamList['AllMasters']}>();
-  const returnAfterMasterSelection = route.params?.returnAfterMasterSelection;
   const fromAllServices = route.params?.fromAllServices;
   const editAppointmentDate = useAppSelector(
     state => state.data.editAppointmentDate,
@@ -34,6 +54,9 @@ const useAllMastersController = () => {
   );
   const [list, setList] = useState<Specialist[]>([]);
   const [editSlotsLoading, setEditSlotsLoading] = useState(false);
+  const selectedVisitSlots = useAppSelector(
+    state => state.data.selectedVisitSlots,
+  );
   const selectedSpecialist = useAppSelector(state =>
     isEdit ? state.data.editSelectedSpecialist : state.data.selectedSpecialist,
   );
@@ -41,19 +64,38 @@ const useAllMastersController = () => {
   const navigation = useNavigation();
   const [loadingContinue, setLoadingContinue] = useState(false);
 
+  const serviceIds = useMemo(
+    () => selectedService?.map(it => it.id) ?? [],
+    [selectedService],
+  );
+  const slots = selectedVisitSlots ?? [];
+
+  const remainingServiceIds = useMemo(
+    () => getRemainingServiceIds(slots, serviceIds),
+    [slots, serviceIds],
+  );
+
+  const isContinueVisible = useMemo(
+    () =>
+      !isEdit &&
+      selectedService != null &&
+      selectedService.length > 0 &&
+      slots.length === selectedService.length,
+    [isEdit, selectedService, slots.length],
+  );
+
   useFocusEffect(
     useCallback(() => {
-      const serviceIds = selectedService?.map(it => it.id);
       dispatch(
         postBookingSpecialistsRequest(
-          serviceIds?.length ? {serviceIds} : undefined,
+          serviceIds.length > 0 ? {serviceIds} : undefined,
         ),
       )
         .then(unwrapResult)
         .then(response => {
           setList(response.specialists ?? []);
         });
-    }, [dispatch, selectedService]),
+    }, [dispatch, serviceIds]),
   );
 
   const onEditMasterSelect = useCallback(
@@ -102,39 +144,126 @@ const useAllMastersController = () => {
     [dispatch, editAppointmentDate, editServices, navigation],
   );
 
+  const toggleMaster = useCallback(
+    (specialist: Specialist) => {
+      if (isEdit) return;
+
+      const existingSlot = slots.find(s => s.specialistId === specialist.id);
+      if (existingSlot) {
+        const next = slots.filter(s => s.specialistId !== specialist.id);
+        dispatch(setSelectedVisitSlots(next.length ? next : undefined));
+        if (next.length === 0) {
+          dispatch(setSelectedSpecialist(undefined));
+          dispatch(setAppointmentDate(undefined));
+        } else if (next.length === 1) {
+          const one = list.find(s => s.id === next[0].specialistId);
+          dispatch(setSelectedSpecialist(one ?? undefined));
+        } else {
+          dispatch(setSelectedSpecialist(undefined));
+        }
+        return;
+      }
+
+      if (slots.length >= serviceIds.length) {
+        const replaceableIndex = slots.findIndex(slot =>
+          slot.serviceId != null &&
+          specialistQualifiedForService(specialist, slot.serviceId),
+        );
+        if (replaceableIndex < 0) return;
+        const newSlots = [...slots];
+        const serviceId = newSlots[replaceableIndex].serviceId;
+        const existingDate =
+          newSlots[replaceableIndex].appointmentDate?.trim() ||
+          appointmentDate ||
+          '';
+        newSlots[replaceableIndex] = {
+          specialistId: specialist.id,
+          specialistName: specialist.name,
+          appointmentDate: existingDate,
+          serviceId,
+        };
+        dispatch(setSelectedVisitSlots(newSlots));
+        if (newSlots.length === 1) {
+          dispatch(setSelectedSpecialist(specialist));
+        } else {
+          dispatch(setSelectedSpecialist(undefined));
+        }
+        return;
+      }
+
+      const qualifiedForRemaining = remainingServiceIds.filter(sid =>
+        specialistQualifiedForService(specialist, sid),
+      );
+      if (qualifiedForRemaining.length === 0) return;
+
+      const serviceId = qualifiedForRemaining[0];
+      const newSlot: VisitSlot = {
+        specialistId: specialist.id,
+        specialistName: specialist.name,
+        appointmentDate: appointmentDate ?? '',
+        serviceId,
+      };
+      const next = [...slots, newSlot];
+      dispatch(setSelectedVisitSlots(next));
+      if (next.length === 1) {
+        dispatch(setSelectedSpecialist(specialist));
+      } else {
+        dispatch(setSelectedSpecialist(undefined));
+      }
+    },
+    [
+      isEdit,
+      dispatch,
+      slots,
+      serviceIds.length,
+      remainingServiceIds,
+      list,
+      appointmentDate,
+    ],
+  );
+
+  const getSlotForSpecialist = useCallback(
+    (specialistId: number) => slots.find(s => s.specialistId === specialistId),
+    [slots],
+  );
+
   const onContinuePressed = useCallback(() => {
     if (isEdit) {
       navigation.goBack();
       return;
     }
 
-    if (!selectedSpecialist || !selectedService?.length) return;
-    if (loadingContinue) return;
+    if (!isContinueVisible || !selectedService?.length || loadingContinue) return;
 
-    if (appointmentDate) {
-      setLoadingContinue(true);
-      dispatch(
-        postBookingValidateRequest({
-          appointmentDate,
-          serviceIds: selectedService.map(it => it.id),
-          specialistIds: [selectedSpecialist.id],
-        }),
-      )
-        .then(unwrapResult)
-        .then(res => {
-          if (res.success) {
-            navigation.navigate('SelectLocation');
-          }
-        })
-        .catch(() => {})
-        .finally(() => setLoadingContinue(false));
-    } else {
-      navigation.navigate('SelectDateTime');
-    }
+    setLoadingContinue(true);
+    const specialistIds = slots.map(s => s.specialistId);
+    const hasSlotDates = slots.every(s => (s.appointmentDate ?? '').trim() !== '');
+    const appointmentDates =
+      slots.length > 0 && hasSlotDates
+        ? slots.map(s => s.appointmentDate ?? '')
+        : undefined;
+    dispatch(
+      postBookingValidateRequest({
+        serviceIds: selectedService.map(it => it.id),
+        specialistIds,
+        ...(appointmentDates != null && appointmentDates.length > 0
+          ? {appointmentDates}
+          : appointmentDate != null
+          ? {appointmentDate}
+          : {}),
+      }),
+    )
+      .then(unwrapResult)
+      .then(() => {
+        navigation.navigate('SelectLocation');
+      })
+      .catch(() => {})
+      .finally(() => setLoadingContinue(false));
   }, [
     isEdit,
-    selectedSpecialist,
+    isContinueVisible,
     selectedService,
+    slots,
     appointmentDate,
     loadingContinue,
     dispatch,
@@ -158,6 +287,10 @@ const useAllMastersController = () => {
     onEditMasterSelect,
     onMasterSelectAndReturn,
     selectedSpecialist,
+    selectedVisitSlots: slots,
+    toggleMaster,
+    getSlotForSpecialist,
+    isContinueVisible,
   };
 };
 

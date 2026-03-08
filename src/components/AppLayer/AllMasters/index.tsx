@@ -42,6 +42,12 @@ const AllMasters = () => {
             isAllMasters
             onEditMasterSelect={controller.onEditMasterSelect}
             specialist={item}
+            getSlotForSpecialist={
+              !controller.isEdit ? controller.getSlotForSpecialist : undefined
+            }
+            onToggleMasterForSlots={
+              !controller.isEdit ? controller.toggleMaster : undefined
+            }
           />
         )}
       />
@@ -50,7 +56,7 @@ const AllMasters = () => {
           <ActivityIndicator size="large" />
         </View>
       ) : null}
-      {!controller.isEdit && controller.selectedSpecialist ? (
+      {!controller.isEdit && controller.isContinueVisible ? (
         <Button
           loading={controller.loadingContinue}
           onPress={controller.onContinuePressed}

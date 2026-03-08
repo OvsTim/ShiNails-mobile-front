@@ -92,6 +92,8 @@ const ConfirmOrder = () => {
 
   const renderSelectedSpecialists = () => {
     const slots = controller.displaySlots;
+    const isGroupBooking = (slots?.length ?? 0) > 1;
+    const singleSlotDate = controller.appointmentDate;
     return (
       <View style={styles.card}>
         <Text font={'I14Semibold'}>
@@ -101,22 +103,31 @@ const ConfirmOrder = () => {
         </Text>
         {slots && slots.length > 0 ? (
           <>
-            {slots.map((slot, index) => (
-              <View key={slot.specialistId ?? index} style={styles.slotRow}>
-                <Text font={'I14'} style={styles.slotName}>
-                  {slot.specialistName ?? `Specialist #${slot.specialistId}`}
-                </Text>
-                <View style={styles.dateRow}>
-                  <Text font={'I14'} style={styles.dateText}>
-                    {dayjs(slot.appointmentDate).format('MMMM DD')}
+            {slots.map((slot, index) => {
+              const dateStr = isGroupBooking
+                ? (slot.appointmentDate?.trim() && slot.appointmentDate) || null
+                : singleSlotDate ?? null;
+              const isValidDate =
+                dateStr != null &&
+                dateStr !== '' &&
+                dayjs(dateStr).isValid();
+              return (
+                <View key={slot.specialistId ?? index} style={styles.slotRow}>
+                  <Text font={'I14'} style={styles.slotName}>
+                    {slot.specialistName ?? `Specialist #${slot.specialistId}`}
                   </Text>
-                  <View style={styles.dot} />
-                  <Text font={'I14'} style={styles.dateText}>
-                    {dayjs(slot.appointmentDate).format('HH:mm')}
-                  </Text>
+                  <View style={styles.dateRow}>
+                    <Text font={'I14'} style={styles.dateText}>
+                      {isValidDate ? dayjs(dateStr).format('MMMM DD') : '—'}
+                    </Text>
+                    <View style={styles.dot} />
+                    <Text font={'I14'} style={styles.dateText}>
+                      {isValidDate ? dayjs(dateStr).format('HH:mm') : '—'}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            ))}
+              );
+            })}
             {!controller.isEdit ? (
               <TouchableOpacity
                 onPress={controller.onSelectAnotherMaster}
@@ -133,11 +144,17 @@ const ConfirmOrder = () => {
             <Text font={'I14'}>{controller.selectedSpecialist?.name}</Text>
             <View style={styles.dateRow}>
               <Text font={'I14'} style={styles.dateText}>
-                {dayjs(controller.appointmentDate).format('MMMM DD')}
+                {controller.appointmentDate &&
+                dayjs(controller.appointmentDate).isValid()
+                  ? dayjs(controller.appointmentDate).format('MMMM DD')
+                  : '—'}
               </Text>
               <View style={styles.dot} />
               <Text font={'I14'} style={styles.dateText}>
-                {dayjs(controller.appointmentDate).format('HH:mm')}
+                {controller.appointmentDate &&
+                dayjs(controller.appointmentDate).isValid()
+                  ? dayjs(controller.appointmentDate).format('HH:mm')
+                  : '—'}
               </Text>
             </View>
             {!controller.isEdit ? (
