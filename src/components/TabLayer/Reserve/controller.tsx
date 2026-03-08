@@ -6,11 +6,7 @@ import {
   getCategoriesRequest,
   getServiceByCategoryIdRequest,
 } from 'appRedux/thunks';
-import {
-  setAppointmentDate,
-  setSelectedSpecialist,
-  setSelectedVisitSlots,
-} from 'appRedux/UserDataSlice.ts';
+import {resetBookingSelectionState} from 'appRedux/UserDataSlice.ts';
 
 const EMPTY_CATEGORIES: Category[] = [];
 const emptyMap: Record<number, Service[] | undefined> = {};
@@ -34,9 +30,7 @@ const useReserveController = () => {
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(setSelectedVisitSlots(undefined));
-      dispatch(setSelectedSpecialist(undefined));
-      dispatch(setAppointmentDate(undefined));
+      dispatch(resetBookingSelectionState());
       dispatch(getCategoriesRequest());
       if (selectedCategory != null) {
         dispatch(getServiceByCategoryIdRequest({id: selectedCategory}));

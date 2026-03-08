@@ -68,7 +68,7 @@ const useAllServicesController = (
       postBookingValidateRequest({
         appointmentDate,
         serviceIds: selectedServices.map(it => it.id),
-        ...(selectedSpecialist ? {specialistIds: [selectedSpecialist.id]} : {}),
+       // ...(selectedSpecialist ? {specialistIds: [selectedSpecialist.id]} : {}),
       }),
     )
       .then(unwrapResult)

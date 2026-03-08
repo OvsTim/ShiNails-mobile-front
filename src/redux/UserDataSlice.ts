@@ -296,6 +296,12 @@ const dataSlice = createSlice({
         it => it.id !== action.payload,
       );
     },
+    resetBookingSelectionState(state) {
+      state.selectedVisitSlots = undefined;
+      state.selectedSpecialist = undefined;
+      state.appointmentDate = undefined;
+      state.selectedServices = [];
+    },
     resetEditState(state) {
       state.isEdit = false;
       state.editSelectedSpecialist = undefined;
@@ -413,6 +419,7 @@ export const {
   setEditAppointmentDate,
   addEditService,
   removeEditService,
+  resetBookingSelectionState,
   resetEditState,
   setSelectedServiceForGiftCard,
   setFcmToken,

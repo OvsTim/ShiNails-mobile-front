@@ -74,6 +74,15 @@ const useConfirmOrderController = () => {
   const onSelectServices = () => {
     const state = navigation.getState();
     const routes = state.routes;
+    const isGroupBookingFlow = routes.some(
+      r =>
+        r.name === 'GroupBookingAdditionalServices' ||
+        r.name === 'GroupBookingChooseSpecialist',
+    );
+    if (isGroupBookingFlow) {
+      navigation.navigate('GroupBookingAdditionalServices');
+      return;
+    }
     const allServicesIndex = routes.findIndex(r => r.name === 'AllServices');
     if (allServicesIndex >= 0) {
       const popCount = state.index - allServicesIndex;
@@ -94,13 +103,18 @@ const useConfirmOrderController = () => {
       : null;
 
   const onSelectAnotherMaster = () => {
-    if (isMultiMasterFlow) {
+    const state = navigation.getState();
+    const routes = state.routes;
+    const isGroupBookingFlow = routes.some(
+      r =>
+        r.name === 'GroupBookingAdditionalServices' ||
+        r.name === 'GroupBookingChooseSpecialist',
+    );
+    if (isGroupBookingFlow && isMultiMasterFlow) {
       navigation.navigate('GroupBookingChooseSpecialist');
       return;
     }
 
-    const state = navigation.getState();
-    const routes = state.routes;
     const allServicesIndex = routes.findIndex(r => r.name === 'AllServices');
     const allMastersIndex = routes.findIndex(r => r.name === 'AllMasters');
     if (allMastersIndex >= 0) {
