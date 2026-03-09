@@ -8,6 +8,7 @@ export {BackButton} from './BackButton';
 export {NetworkImage} from './NetworkImage';
 export {DialogView} from './DialogView';
 export {Switch} from './Switch';
+export {ReviewCard} from './ReviewCard';
 export {Text} from './Text';
 export {default as TextInput} from './TextInput';
 export {Wrapper} from './Wrapper';

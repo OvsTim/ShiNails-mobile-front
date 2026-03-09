@@ -64,8 +64,13 @@ const useMasterDetailController = (
   const isHiddenInGroupBooking =
     forGroupBooking && selectedSpecialist?.id === params.id;
 
+  const onLeaveFeedbackPress = () => {
+    navigation.navigate('LeaveFeedback', {specialistId: params.id});
+  };
+
   return {
     onBookPressed,
+    onLeaveFeedbackPress,
     specialist,
     isHidden: forGroupBooking
       ? isHiddenInGroupBooking

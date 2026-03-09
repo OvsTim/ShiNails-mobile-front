@@ -12,6 +12,7 @@ import {RepeatOrder} from 'api/types';
 import useLeaveFeedbackController from 'AppLayer/LeaveFeedback/controller.tsx';
 import {Button, NetworkImage, Text, TextInput} from 'common/components';
 import dayjs from 'dayjs';
+import {useAppSelector} from 'appRedux';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -32,6 +33,13 @@ const LeaveFeedback = ({route}: Props) => {
   const controller = useLeaveFeedbackController(route.params);
   const {t} = useTranslation(['leaveFeedback', 'masterDetail', 'main']);
   const [notesHeight, setNotesHeight] = useState(NOTES_MIN_HEIGHT);
+  const specialistFromStore = useAppSelector(state =>
+    controller.specialistId != null && state.data.specialistFullMap
+      ? state.data.specialistFullMap[controller.specialistId]
+      : undefined,
+  );
+  const specialist =
+    controller.specialistId != null ? specialistFromStore : undefined;
 
   const onNotesContentSizeChange = (
     e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>,
@@ -99,6 +107,35 @@ const LeaveFeedback = ({route}: Props) => {
       </View>
     );
   };
+
+  const renderMasterCard = () => (
+    <View style={styles.orderCard}>
+      <View style={styles.specRow}>
+        <NetworkImage
+          style={styles.specAvatar}
+          source={{
+            uri: specialist ? getImagePath(specialist.photoUrl) : '',
+          }}
+        />
+        <View style={styles.specContent}>
+          <Text font={'I14Semibold'}>
+            {specialist?.name ?? ''}
+          </Text>
+          <View style={styles.specDescRating}>
+            <Text font={'I12'} color={'brownGrey'}>
+              {specialist?.title ?? ''}
+            </Text>
+            {specialist?.rating != null ? (
+              <View style={styles.specRating}>
+                <Text>{specialist.rating}</Text>
+                <Star />
+              </View>
+            ) : null}
+          </View>
+        </View>
+      </View>
+    </View>
+  );
 
   const renderRating = () => {
     return (
@@ -205,7 +242,9 @@ const LeaveFeedback = ({route}: Props) => {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      {renderOrder(route.params.order)}
+      {controller.order != null
+        ? renderOrder(controller.order)
+        : renderMasterCard()}
       {renderRating()}
       {renderReviewCommentary()}
       {renderPhotoSelecy()}

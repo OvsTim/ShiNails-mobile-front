@@ -63,12 +63,25 @@ const postBookingEdit = (
 ) => axiosApiInstance.patch(`booking/edit/${id}`, data);
 
 const postReviewCreate = (data: {
-  appointmentId: number;
+  appointmentId?: number;
+  specialistId?: number;
+  serviceId?: number;
   rating: number;
   comment: string;
   images: string[];
   isRecommended?: boolean;
-}) => axiosApiInstance.post(`reviews/create/`, data);
+}) => {
+  const body: Record<string, unknown> = {
+    comment: data.comment,
+    images: data.images,
+    rating: data.rating,
+  };
+  if (data.appointmentId != null) body.appointmentId = data.appointmentId;
+  if (data.specialistId != null) body.specialistId = data.specialistId;
+  if (data.serviceId != null) body.serviceId = data.serviceId;
+  if (data.isRecommended != null) body.isRecommended = data.isRecommended;
+  return axiosApiInstance.post(`reviews/create/`, body);
+};
 
 const postBookingValidate = (data: {
   appointmentDate?: string;

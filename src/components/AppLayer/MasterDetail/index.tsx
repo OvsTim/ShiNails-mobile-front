@@ -1,6 +1,7 @@
 import {useRef, useState} from 'react';
 import {
   Animated,
+  Pressable,
   ScrollView,
   useWindowDimensions,
   View,
@@ -8,7 +9,7 @@ import {
 import {StaticScreenProps} from '@react-navigation/core';
 import useMasterDetailController from 'AppLayer/MasterDetail/controller.tsx';
 import {images} from 'assets';
-import {BackButton, Button, NetworkImage, Text} from 'common/components';
+import {BackButton, Button, NetworkImage, ReviewCard, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
@@ -186,17 +187,28 @@ const MasterDetail = ({route}: Props) => {
               <Text font={'I14'}>{controller.specialist.rating}</Text>
             </View>
           </View>
-          {controller.specialist.reviews.map((review, index) => (
-            <View style={styles.rewiewContainer} key={index}>
-              <View style={styles.rewiewRow}>
-                <Text font={'I14'}>{review.userName}</Text>
-                <View style={styles.ageSpecRow}>
-                  <Star />
-                  <Text font={'I14'}>{review.rating}</Text>
-                </View>
-              </View>
-              <Text font={'I14'}>{review.comment}</Text>
+          <Pressable
+            style={styles.leaveFeedbackCard}
+            onPress={controller.onLeaveFeedbackPress}>
+            <Text font={'I14Semibold'} color={'green'} style={styles.leaveFeedbackTitle}>
+              {t('masterDetail:shareExperienceTitle')}
+            </Text>
+            <Text font={'I12'} color={'brownGrey'} style={styles.leaveFeedbackSubtitle}>
+              {t('masterDetail:shareExperienceSubtitle')}
+            </Text>
+            <View style={styles.leaveFeedbackStarsRow}>
+              {[1, 2, 3, 4, 5].map(i => (
+                <Star key={i} width={28} height={28} />
+              ))}
             </View>
+          </Pressable>
+          {controller.specialist.reviews.map((review, index) => (
+            <ReviewCard
+              key={index}
+              userName={review.userName}
+              rating={review.rating}
+              comment={review.comment}
+            />
           ))}
         </View>
       </AnimatedScrollView>
@@ -241,19 +253,26 @@ const styles = StyleSheet.create((theme, rt) => ({
     flex: 1,
     justifyContent: 'center',
   },
-  reviewsRow: {
+  leaveFeedbackCard: {
     alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  rewiewContainer: {
     backgroundColor: theme.background.white,
     borderRadius: 20,
     gap: 8,
-    marginVertical: 5,
-    padding: 16,
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 12,
   },
-  rewiewRow: {
+  leaveFeedbackStarsRow: {
+    flexDirection: 'row',
+    gap: 4,
+  },
+  leaveFeedbackSubtitle: {
+    textAlign: 'center',
+  },
+  leaveFeedbackTitle: {
+    textAlign: 'center',
+  },
+  reviewsRow: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',

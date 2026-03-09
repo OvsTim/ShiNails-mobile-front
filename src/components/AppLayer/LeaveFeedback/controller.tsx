@@ -9,6 +9,12 @@ import {useTranslation} from 'react-i18next';
 import {Asset, launchImageLibrary} from 'react-native-image-picker';
 import {MAX_PHOTO_SIZE_BYTES} from 'utils/images';
 
+function isOrderParams(
+  params: RootStackParamList['LeaveFeedback'],
+): params is {order: import('api/types').RepeatOrder} {
+  return 'order' in params && params.order != null;
+}
+
 const useLeaveFeedbackController = (
   params: RootStackParamList['LeaveFeedback'],
 ) => {
@@ -28,13 +34,22 @@ const useLeaveFeedbackController = (
     }
 
     setLoading(true);
-    const data = {
-      comment,
-      rating,
-      appointmentId: params.order.id,
-      assets: photos,
-      ...(recommend !== null && {isRecommended: recommend}),
-    };
+    const data = isOrderParams(params)
+      ? {
+          comment,
+          rating,
+          appointmentId: params.order.id,
+          assets: photos,
+          ...(recommend !== null && {isRecommended: recommend}),
+        }
+      : {
+          comment,
+          rating,
+          specialistId: params.specialistId,
+          ...(params.serviceId != null && {serviceId: params.serviceId}),
+          assets: photos,
+          ...(recommend !== null && {isRecommended: recommend}),
+        };
 
     dispatch(postReviewCreateWithAttachmentsRequest(data))
       .then(unwrapResult)
@@ -45,6 +60,11 @@ const useLeaveFeedbackController = (
         setLoading(false);
       });
   };
+
+  const isOrderMode = isOrderParams(params);
+  const order = isOrderMode ? params.order : undefined;
+  const specialistId = !isOrderMode ? params.specialistId : undefined;
+  const serviceId = !isOrderMode ? params.serviceId : undefined;
 
   const onPhotoAdd = () => {
     launchImageLibrary({mediaType: 'photo', selectionLimit: 10}).then(
@@ -79,12 +99,15 @@ const useLeaveFeedbackController = (
     onPhotoAdd,
     onPhotoDelete,
     onSubmit,
+    order,
     photos,
     rating,
     recommend,
+    serviceId,
     setComment,
     setRating,
     setRecommend,
+    specialistId,
   };
 };
 

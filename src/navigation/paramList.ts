@@ -68,7 +68,9 @@ export type RootStackScreenParams = {
   ResetNewPassword: {resetToken: string};
   MasterDetail: {id: number; forGroupBooking?: boolean};
   ServiceDetail: {id: number; forGroupBooking?: boolean};
-  LeaveFeedback: {order: RepeatOrder};
+  LeaveFeedback:
+    | {order: RepeatOrder}
+    | {specialistId: number; serviceId?: number};
   PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
   PurchaseGiftCardFinish: {
     variant: 'digital' | 'physical';

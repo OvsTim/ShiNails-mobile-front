@@ -140,11 +140,31 @@ const postReviewCreateRequest = createAsyncThunk(
   },
 );
 
+const postReviewCreatePayload = (data: {
+  appointmentId?: number;
+  specialistId?: number;
+  serviceId?: number;
+  rating: number;
+  comment: string;
+  images: string[];
+  isRecommended?: boolean;
+}) => ({
+  ...(data.appointmentId != null && {appointmentId: data.appointmentId}),
+  ...(data.specialistId != null && {specialistId: data.specialistId}),
+  ...(data.serviceId != null && {serviceId: data.serviceId}),
+  comment: data.comment,
+  images: data.images,
+  isRecommended: data.isRecommended,
+  rating: data.rating,
+});
+
 const postReviewCreateWithAttachmentsRequest = createAsyncThunk(
   'booking/postReviewCreateWithAttachments',
   async (
     data: {
-      appointmentId: number;
+      appointmentId?: number;
+      specialistId?: number;
+      serviceId?: number;
       rating: number;
       comment: string;
       isRecommended?: boolean;
@@ -154,13 +174,12 @@ const postReviewCreateWithAttachmentsRequest = createAsyncThunk(
   ) => {
     try {
       if (data.assets.length === 0) {
-        const response = await API.Booking.postReviewCreate({
-          appointmentId: data.appointmentId,
-          comment: data.comment,
-          images: [],
-          isRecommended: data.isRecommended,
-          rating: data.rating,
-        });
+        const response = await API.Booking.postReviewCreate(
+          postReviewCreatePayload({
+            ...data,
+            images: [],
+          }),
+        );
         return response.data;
       }
 
@@ -172,13 +191,12 @@ const postReviewCreateWithAttachmentsRequest = createAsyncThunk(
         }
       }
 
-      const response = await API.Booking.postReviewCreate({
-        appointmentId: data.appointmentId,
-        comment: data.comment,
-        images: imageUrls,
-        isRecommended: data.isRecommended,
-        rating: data.rating,
-      });
+      const response = await API.Booking.postReviewCreate(
+        postReviewCreatePayload({
+          ...data,
+          images: imageUrls,
+        }),
+      );
       return response.data;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);

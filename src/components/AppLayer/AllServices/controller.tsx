@@ -89,7 +89,7 @@ const useAllServicesController = (
   ]);
 
   const onContinuePressed = useCallback(() => {
-    if (!selectedServices?.length || !appointmentDate || !selectedSpecialist)
+    if (!selectedServices?.length || !appointmentDate)
       return;
 
     if (loadingContinue) {
@@ -101,7 +101,6 @@ const useAllServicesController = (
       postBookingValidateRequest({
         appointmentDate,
         serviceIds: selectedServices.map(it => it.id),
-        specialistIds: [selectedSpecialist.id],
       }),
     )
       .then(unwrapResult)
