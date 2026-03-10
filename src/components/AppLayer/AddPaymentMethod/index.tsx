@@ -6,7 +6,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
+import type {RootStackParamList} from 'navigation/paramList';
 import {useAppDispatch} from 'appRedux';
 import {getUserProfileRequest, postUserPaymentsRequest} from 'appRedux/thunks';
 import {Button, Text} from 'common/components';
@@ -38,10 +39,14 @@ const formatExpiry = (raw: string) => {
   return digits;
 };
 
+type Route = RouteProp<RootStackParamList, 'AddPaymentMethod'>;
+
 const AddPaymentMethod = () => {
   const {t} = useTranslation(['addPaymentMethod']);
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
+  const route = useRoute<Route>();
+  const fromConfirmOrder = route.params?.fromConfirmOrder === true;
 
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
@@ -116,6 +121,14 @@ const AddPaymentMethod = () => {
           tokenData.error_codes?.join(', ') ??
             t('addPaymentMethod:tokenizeError'),
         );
+      }
+
+      if (fromConfirmOrder) {
+        navigation.navigate('ConfirmOrder', {
+          paymentToken: tokenData.token,
+          paymentLast4: tokenData.last4,
+        });
+        return;
       }
 
       await dispatch(

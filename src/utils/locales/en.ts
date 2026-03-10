@@ -408,6 +408,12 @@ export default {
       'Your current services price is smaller than was in original order. Please change selected service or cancel your order',
     priceWarningGotIt: 'I got it',
     priceWarningCancelOrder: 'Cancel order',
+    paymentNewCard: 'New card',
+    paymentSavedCard: 'Card •••{{last4}}',
+    paymentSelectMethod: 'Please select a payment method',
+    paymentConfirmationTitle: 'Payment confirmation',
+    noConfirmationUrl: 'No confirmation page available.',
+    done: 'Done',
   },
   groupBooking: {
     title: 'Group Booking',

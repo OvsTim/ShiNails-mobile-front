@@ -23,9 +23,10 @@ export type RootStackParamList = RootStackScreenParams & {
   Auth: undefined;
   Notifications: undefined;
   PaymentMethods: undefined;
-  AddPaymentMethod: undefined;
+  AddPaymentMethod: {fromConfirmOrder?: boolean} | undefined;
   Book: undefined;
-  ConfirmOrder: undefined;
+  ConfirmOrder: {paymentToken?: string; paymentLast4?: string} | undefined;
+  PaymentConfirmationWebView: {url: string};
   CreateTicket: undefined;
   EndQuiz: undefined;
   Login: undefined;

@@ -420,6 +420,12 @@ export default {
       'سعر خدماتك الحالية أقل من الطلب الأصلي. يرجى تغيير الخدمة المختارة أو إلغاء طلبك',
     priceWarningGotIt: 'فهمت',
     priceWarningCancelOrder: 'إلغاء الطلب',
+    paymentNewCard: 'بطاقة جديدة',
+    paymentSavedCard: 'بطاقة •••{{last4}}',
+    paymentSelectMethod: 'يرجى اختيار طريقة الدفع',
+    paymentConfirmationTitle: 'تأكيد الدفع',
+    noConfirmationUrl: 'لا توجد صفحة تأكيد.',
+    done: 'تم',
   },
   groupBooking: {
     title: 'حجز المجموعة',

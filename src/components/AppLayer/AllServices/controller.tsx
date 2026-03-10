@@ -106,7 +106,7 @@ const useAllServicesController = (
       .then(unwrapResult)
       .then(res => {
         if (res.success) {
-          navigation.navigate('SelectLocation');
+          navigation.navigate('AllMasters', {fromAllServices: true});
         }
       })
       .catch(e => {})

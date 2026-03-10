@@ -62,6 +62,8 @@ const postBookingConfirmRequest = createAsyncThunk(
         lng: number;
       };
       giftCardCode?: string;
+      paymentToken?: string;
+      savedPaymentMethodId?: number;
     },
     {rejectWithValue},
   ) => {
@@ -69,7 +71,10 @@ const postBookingConfirmRequest = createAsyncThunk(
       const response = await API.Booking.postBookingConfirm(data);
 
       console.log('response', JSON.stringify(response.data));
-      return response.data;
+      return response.data as Record<string, unknown> & {
+        confirmationUrl?: string;
+        redirectUrl?: string;
+      };
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);

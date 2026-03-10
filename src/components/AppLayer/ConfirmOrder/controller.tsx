@@ -1,14 +1,19 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import {
   CommonActions,
   StackActions,
+  useFocusEffect,
   useNavigation,
+  useRoute,
+  RouteProp,
 } from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {unwrapResult} from '@reduxjs/toolkit';
 import type {GiftCard} from 'api/types';
+import type {RootStackParamList} from 'navigation/paramList';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
+  getUserProfileRequest,
   postBookingConfirmRequest,
   postBookingEditRequest,
   postBookingValidateRequest,
@@ -17,6 +22,8 @@ import {
 import dayjs from 'dayjs';
 import {AppError} from 'utils/handler.tsx';
 import NativeCalendar from '../../../../specs/NativeCalendar.ts';
+
+type Route = RouteProp<RootStackParamList, 'ConfirmOrder'>;
 
 const useConfirmOrderController = () => {
   const isEdit = useAppSelector(state => state.data.isEdit);
@@ -39,13 +46,14 @@ const useConfirmOrderController = () => {
   );
   const navigation = useNavigation<StackNavigationProp<any>>();
   const dispatch = useAppDispatch();
+  const route = useRoute<Route>();
   const location = useAppSelector(state => state.data.point);
   const textAddress = useAppSelector(state => state.data.textAddress);
   const currentOrder = useAppSelector(state => state.data.currentOrder);
+  const payments = useAppSelector(state => state.data.payments ?? []);
 
   const [commentary, setCommentary] = useState('');
   const [giftCode, setGiftCode] = useState('');
-  const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [appliedGiftCard, setAppliedGiftCard] = useState<GiftCard | null>(null);
   const [verifyLoading, setVerifyLoading] = useState(false);
@@ -56,6 +64,33 @@ const useConfirmOrderController = () => {
     discountApplied?: string;
     remainingToPay?: string;
   } | null>(null);
+  const [selectedPaymentToken, setSelectedPaymentToken] = useState<
+    string | null
+  >(null);
+  const [selectedPaymentLast4, setSelectedPaymentLast4] = useState<
+    string | null
+  >(null);
+  const [savedPaymentMethodId, setSavedPaymentMethodId] = useState<
+    number | null
+  >(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(getUserProfileRequest());
+      const token = route.params?.paymentToken;
+      const last4 = route.params?.paymentLast4;
+      if (token != null && token !== '') {
+        setSelectedPaymentToken(token);
+        setSavedPaymentMethodId(null);
+        if (last4 != null) setSelectedPaymentLast4(last4);
+        navigation.setParams({
+          paymentToken: undefined,
+          paymentLast4: undefined,
+        });
+      }
+    }, [dispatch, navigation, route.params?.paymentToken, route.params?.paymentLast4]),
+  );
 
   const getCategoryIdFromServices = (): number => {
     if (!selectedServices?.length) return categories[0]?.id ?? 1;
@@ -194,7 +229,7 @@ const useConfirmOrderController = () => {
       }),
     ).then(result => {
       if (postBookingValidateRequest.fulfilled.match(result)) {
-        const res = result.payload as {
+        const payload = result.payload as {
           data?: {
             totalPrice?: string;
             totalDuration?: number;
@@ -202,7 +237,7 @@ const useConfirmOrderController = () => {
             remainingToPay?: string;
           };
         };
-        setValidateResult(res.data ?? null);
+        setValidateResult(payload.data ?? null);
       }
     });
   }, [
@@ -212,6 +247,70 @@ const useConfirmOrderController = () => {
     dispatch,
     currentOrder,
     selectedServices,
+  ]);
+
+  useEffect(() => {
+    if (isEdit) return;
+    const serviceIds = selectedServices?.map(it => it.id) ?? [];
+    if (serviceIds.length === 0) return;
+    let specialistIds: number[];
+    let appointmentDates: string[];
+    const visitSlots = selectedVisitSlots ?? [];
+    const date = appointmentDate ?? '';
+    if (visitSlots.length > 0) {
+      const slotsBySpecialistId = [...visitSlots].sort(
+        (a, b) => a.specialistId - b.specialistId,
+      );
+      specialistIds = slotsBySpecialistId.map(s => s.specialistId);
+      const singleSlotUseGlobalDate =
+        visitSlots.length === 1 && !(visitSlots[0].appointmentDate?.trim());
+      appointmentDates = singleSlotUseGlobalDate && date
+        ? [date]
+        : slotsBySpecialistId.map(s =>
+            s.appointmentDate?.trim()
+              ? s.appointmentDate
+              : visitSlots.length === 1
+              ? date
+              : '',
+          );
+      appointmentDates = appointmentDates.filter(Boolean);
+    } else {
+      specialistIds =
+        selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
+      appointmentDates = date ? [date] : [];
+    }
+    if (specialistIds.length === 0 || appointmentDates.length === 0) return;
+
+    dispatch(
+      postBookingValidateRequest({
+        ...(appointmentDates.length > 0
+          ? {appointmentDates}
+          : {appointmentDate: date}),
+        serviceIds,
+        giftCardCode: appliedGiftCard?.code,
+        specialistIds: specialistIds.length ? specialistIds : undefined,
+      }),
+    ).then(result => {
+      if (postBookingValidateRequest.fulfilled.match(result)) {
+        const payload = result.payload as {
+          data?: {
+            totalPrice?: string;
+            totalDuration?: number;
+            discountApplied?: string;
+            remainingToPay?: string;
+          };
+        };
+        setValidateResult(payload.data ?? null);
+      }
+    });
+  }, [
+    isEdit,
+    selectedServices,
+    selectedVisitSlots,
+    appointmentDate,
+    selectedSpecialist?.id,
+    appliedGiftCard?.code,
+    dispatch,
   ]);
 
   const getEffectivePriceForService = (
@@ -428,6 +527,20 @@ const useConfirmOrderController = () => {
       }
 
       if (specialistIds.length === 0 || appointmentDates.length === 0) return;
+
+      const remainingToPay = validateResult?.remainingToPay;
+      const needsPayment =
+        remainingToPay != null &&
+        remainingToPay !== '' &&
+        Number(remainingToPay) > 0;
+      const hasPaymentSelection =
+        (selectedPaymentToken != null && selectedPaymentToken !== '') ||
+        savedPaymentMethodId != null;
+      if (needsPayment && !hasPaymentSelection) {
+        setPaymentError('confirmOrder:paymentSelectMethod');
+        return;
+      }
+      setPaymentError(null);
       setLoading(true);
       dispatch(
         postBookingValidateRequest({
@@ -453,11 +566,21 @@ const useConfirmOrderController = () => {
                 ? {lat: location.latitude, lng: location.longitude}
                 : {lat: 0, lng: 0},
               giftCardCode: appliedGiftCard?.code,
+              ...(needsPayment && selectedPaymentToken != null
+                ? {paymentToken: selectedPaymentToken}
+                : needsPayment && savedPaymentMethodId != null
+                  ? {savedPaymentMethodId}
+                  : {}),
             }),
           );
         })
         .then(unwrapResult)
-        .then(async () => {
+        .then(async res => {
+          // Backend returns redirectURL (and possibly confirmationUrl) inside res.data
+          const data = (res as {data?: {redirectURL?: string; confirmationUrl?: string}})
+            ?.data;
+          const confirmationUrl =
+            data?.redirectURL ?? data?.confirmationUrl ?? undefined;
           try {
             let granted =
               (await NativeCalendar.checkPermission()) === 'granted';
@@ -485,20 +608,46 @@ const useConfirmOrderController = () => {
             }
           } catch (_) {}
 
-          navigation.dispatch(
-            CommonActions.reset({
-              index: 0,
-              routes: [{name: 'TabStack'}],
-            }),
-          );
+          if (
+            confirmationUrl != null &&
+            typeof confirmationUrl === 'string' &&
+            confirmationUrl !== ''
+          ) {
+            navigation.navigate('PaymentConfirmationWebView', {
+              url: confirmationUrl,
+            });
+          } else {
+            navigation.dispatch(
+              CommonActions.reset({
+                index: 0,
+                routes: [{name: 'TabStack'}],
+              }),
+            );
+          }
         })
         .catch((e: AppError) => {})
         .finally(() => setLoading(false));
     }
   };
 
+  const remainingToPay = validateResult?.remainingToPay;
+  const needsPayment =
+    remainingToPay != null &&
+    remainingToPay !== '' &&
+    Number(remainingToPay) > 0;
+
+  const onSelectNewCard = useCallback(() => {
+    setSavedPaymentMethodId(null);
+    navigation.navigate('AddPaymentMethod', {fromConfirmOrder: true});
+  }, [navigation]);
+
+  const onSelectSavedCard = useCallback((id: number) => {
+    setSavedPaymentMethodId(id);
+    setSelectedPaymentToken(null);
+    setSelectedPaymentLast4(null);
+  }, []);
+
   return {
-    activeIndex,
     appliedGiftCard,
     appointmentDate,
     commentary,
@@ -511,14 +660,21 @@ const useConfirmOrderController = () => {
     isEdit,
     isMultiMasterFlow,
     loading,
+    needsPayment,
     onContinuePressed,
     onRemoveGiftCard,
     onSelectAnotherMaster,
+    onSelectNewCard,
+    onSelectSavedCard,
     onSelectServices,
     onVerifyGiftCode,
+    paymentError,
+    payments,
+    savedPaymentMethodId,
+    selectedPaymentLast4,
+    selectedPaymentToken,
     selectedServices,
     selectedSpecialist,
-    setActiveIndex,
     setCommentary,
     setGiftCode,
     setLoading,

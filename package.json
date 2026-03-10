@@ -73,6 +73,7 @@
     "react-native-switchery": "^0.1.2",
     "react-native-ui-datepicker": "^3.1.2",
     "react-native-unistyles": "^3.0.13",
+    "react-native-webview": "^13.16.1",
     "react-native-worklets": "^0.6.0",
     "react-redux": "^9.2.0",
     "redux": "^5.0.1",

@@ -332,34 +332,40 @@ const ConfirmOrder = () => {
   };
 
   const renderPaymentMethod = () => {
+    if (!controller.needsPayment) return null;
+    const hasNewCard = controller.selectedPaymentToken != null;
+    const selectedSavedId = controller.savedPaymentMethodId;
     return (
       <View style={styles.card}>
         <Text font={'I14Semibold'}>{t('confirmOrder:paymentMethod')}</Text>
         <TouchableOpacity
-          onPress={() => controller.setActiveIndex(0)}
+          onPress={controller.onSelectNewCard}
           style={styles.paymentRow}>
-          {controller.activeIndex === 0 ? <RadioOn /> : <RadioOff />}
-          <Text font={'I14'}>{t('confirmOrder:paymentMethod1')}</Text>
+          {hasNewCard ? <RadioOn /> : <RadioOff />}
+          <Text font={'I14'}>
+            {hasNewCard && controller.selectedPaymentLast4
+              ? t('confirmOrder:paymentSavedCard', {
+                  last4: controller.selectedPaymentLast4,
+                })
+              : t('confirmOrder:paymentNewCard')}
+          </Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => controller.setActiveIndex(1)}
-          style={styles.paymentRow}>
-          {controller.activeIndex === 1 ? <RadioOn /> : <RadioOff />}
-
-          <Text font={'I14'}>{t('confirmOrder:paymentMethod2')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => controller.setActiveIndex(2)}
-          style={styles.paymentRow}>
-          {controller.activeIndex === 2 ? <RadioOn /> : <RadioOff />}
-          <Text font={'I14'}>{t('confirmOrder:paymentMethod3')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => controller.setActiveIndex(3)}
-          style={styles.paymentRow}>
-          {controller.activeIndex === 3 ? <RadioOn /> : <RadioOff />}
-          <Text font={'I14'}>{t('confirmOrder:paymentMethod4')}</Text>
-        </TouchableOpacity>
+        {controller.payments.map(item => (
+          <TouchableOpacity
+            key={item.id}
+            onPress={() => controller.onSelectSavedCard(item.id)}
+            style={styles.paymentRow}>
+            {selectedSavedId === item.id ? <RadioOn /> : <RadioOff />}
+            <Text font={'I14'}>
+              {t('confirmOrder:paymentSavedCard', {last4: item.lastFour})}
+            </Text>
+          </TouchableOpacity>
+        ))}
+        {controller.paymentError ? (
+          <Text font={'I12'} color={'red'} style={styles.paymentError}>
+            {t(controller.paymentError)}
+          </Text>
+        ) : null}
       </View>
     );
   };
@@ -376,6 +382,11 @@ const ConfirmOrder = () => {
       {renderVisitNotes()}
       {renderPaymentMethod()}
       <Button
+        disabled={
+          controller.needsPayment &&
+          controller.selectedPaymentToken == null &&
+          controller.savedPaymentMethodId == null
+        }
         loading={controller.loading}
         text={t('confirmOrder:payNow')}
         onPress={controller.onContinuePressed}
@@ -435,6 +446,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   notesText: {
     minHeight: NOTES_LINE_HEIGHT,
+  },
+  paymentError: {
+    marginTop: 4,
   },
   paymentRow: {
     alignItems: 'center',

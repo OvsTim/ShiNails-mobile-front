@@ -237,20 +237,15 @@ const useAllMastersController = () => {
 
     setLoadingContinue(true);
     const specialistIds = slots.map(s => s.specialistId);
-    const hasSlotDates = slots.every(s => (s.appointmentDate ?? '').trim() !== '');
-    const appointmentDates =
-      slots.length > 0 && hasSlotDates
-        ? slots.map(s => s.appointmentDate ?? '')
-        : undefined;
+    // Single-day flow: send only one appointmentDate
+    const singleDate =
+      appointmentDate?.trim() ||
+      (slots.length > 0 ? slots[0].appointmentDate?.trim() : undefined);
     dispatch(
       postBookingValidateRequest({
         serviceIds: selectedService.map(it => it.id),
         specialistIds,
-        ...(appointmentDates != null && appointmentDates.length > 0
-          ? {appointmentDates}
-          : appointmentDate != null
-          ? {appointmentDate}
-          : {}),
+        ...(singleDate ? {appointmentDate: singleDate} : {}),
       }),
     )
       .then(unwrapResult)

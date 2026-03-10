@@ -21,6 +21,7 @@ import History from 'AppLayer/History';
 import LeaveFeedback from 'AppLayer/LeaveFeedback';
 import MasterDetail from 'AppLayer/MasterDetail';
 import Notifications from 'AppLayer/Notifications';
+import PaymentConfirmationWebView from 'AppLayer/PaymentConfirmationWebView';
 import PaymentMethods from 'AppLayer/PaymentMethods';
 import PurchaseGiftCard from 'AppLayer/PurchaseGiftCard';
 import PurchaseGiftCardFinish from 'AppLayer/PurchaseGiftCardFinish';
@@ -243,6 +244,12 @@ const RootStack = createStackNavigator({
           screen: AddPaymentMethod,
           options: () => ({
             title: i18n.t('addPaymentMethod:title'),
+          }),
+        },
+        PaymentConfirmationWebView: {
+          screen: PaymentConfirmationWebView,
+          options: () => ({
+            title: i18n.t('confirmOrder:paymentConfirmationTitle'),
           }),
         },
         History: {
