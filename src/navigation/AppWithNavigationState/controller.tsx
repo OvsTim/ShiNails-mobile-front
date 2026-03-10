@@ -1,10 +1,14 @@
 import {useEffect, useRef} from 'react';
 import SplashScreen from '@nfsmonstr/react-native-splash-screen';
 import {getCrashlytics} from '@react-native-firebase/crashlytics';
-import {useNavigationContainerRef} from '@react-navigation/native';
+import {CommonActions, useNavigationContainerRef} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
+import {Linking} from 'react-native';
+import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {APP_SETTINGS} from 'appRedux/storage';
+import {resetBookingSelectionState} from 'appRedux/UserDataSlice';
+import {addBookingToCalendarFromState} from 'utils/calendarBooking';
 import {authMeRequestInitial} from 'appRedux/thunks';
 import {useFirebase} from 'navigation/AppWithNavigationState/hooks/useFirebase.ts';
 import {RootStackParamList} from 'navigation/Navigator';
@@ -37,10 +41,41 @@ const useAppWithNavigationStateController = () => {
     'dark' | 'light'
   >;
 
+  const resetToTabStack = () => {
+    navigationRef.current?.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{name: 'TabStack'}],
+      }),
+    );
+  };
+
+  const handlePaymentReturn = () => {
+    addBookingToCalendarFromState(store.getState()).then(() => {
+      dispatch(resetBookingSelectionState());
+      resetToTabStack();
+    });
+  };
+
+  useEffect(() => {
+    const handleUrl = (event: {url: string}) => {
+      if (event.url.startsWith('shinails://')) {
+        handlePaymentReturn();
+      }
+    };
+    const subscription = Linking.addEventListener('url', handleUrl);
+    return () => subscription.remove();
+  }, []);
+
   const onReady = () => {
     if (navigationRef.current !== null) {
       routeNameRef.current = navigationRef.current?.getCurrentRoute()?.name;
     }
+    Linking.getInitialURL().then(url => {
+      if (url?.startsWith('shinails://')) {
+        handlePaymentReturn();
+      }
+    });
   };
 
   const onStateChange = () => {

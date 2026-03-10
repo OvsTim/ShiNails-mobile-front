@@ -1,4 +1,4 @@
-import {FC} from 'react';
+import {FC, useRef} from 'react';
 import {View} from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
 import {Button, Text} from 'common/components';
@@ -7,22 +7,34 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import {CommonActions} from '@react-navigation/native';
 import {WebView} from 'react-native-webview';
+import store from 'appRedux';
+import {resetBookingSelectionState} from 'appRedux/UserDataSlice';
+import {useAppDispatch} from 'appRedux';
+import {addBookingToCalendarFromState} from 'utils/calendarBooking';
 
 type Route = RouteProp<RootStackParamList, 'PaymentConfirmationWebView'>;
 
 const PaymentConfirmationWebView: FC = () => {
   const {t} = useTranslation(['confirmOrder']);
   const navigation = useNavigation();
+  const dispatch = useAppDispatch();
   const route = useRoute<Route>();
   const url = route.params?.url ?? '';
 
+  const handledRedirectRef = useRef(false);
+
   const onDone = () => {
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{name: 'TabStack'}],
-      }),
-    );
+    if (handledRedirectRef.current) return;
+    handledRedirectRef.current = true;
+    addBookingToCalendarFromState(store.getState()).then(() => {
+      dispatch(resetBookingSelectionState());
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{name: 'TabStack'}],
+        }),
+      );
+    });
   };
 
   if (!url) {
@@ -31,7 +43,10 @@ const PaymentConfirmationWebView: FC = () => {
         <Text font={'I14'} color={'brownGrey'}>
           {t('confirmOrder:noConfirmationUrl')}
         </Text>
-        <Button text={t('confirmOrder:done')} onPress={onDone} />
+        <Button
+          text={t('confirmOrder:done')}
+          onPress={() => navigation.goBack()}
+        />
       </View>
     );
   }
@@ -44,14 +59,20 @@ const PaymentConfirmationWebView: FC = () => {
         startInLoadingState
         javaScriptEnabled
         domStorageEnabled
+        onShouldStartLoadWithRequest={request => {
+          const targetUrl = request.url ?? '';
+          if (targetUrl.startsWith('shinails://')) {
+            onDone();
+            return false;
+          }
+          return true;
+        }}
+        onNavigationStateChange={navState => {
+          if (navState.url?.startsWith('shinails://')) {
+            onDone();
+          }
+        }}
       />
-      <View style={styles.footer}>
-        <Button
-          text={t('confirmOrder:done')}
-          onPress={onDone}
-          style={styles.button}
-        />
-      </View>
     </View>
   );
 };
@@ -59,9 +80,6 @@ const PaymentConfirmationWebView: FC = () => {
 export default PaymentConfirmationWebView;
 
 const styles = StyleSheet.create((theme, rt) => ({
-  button: {
-    marginTop: 8,
-  },
   centered: {
     flex: 1,
     gap: 16,
@@ -70,11 +88,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   flex: {
     flex: 1,
-  },
-  footer: {
-    paddingBottom: rt.insets.bottom + 16,
-    paddingHorizontal: 16,
-    paddingTop: 16,
   },
   webview: {
     flex: 1,

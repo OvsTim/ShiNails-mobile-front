@@ -230,7 +230,14 @@ const dataSlice = createSlice({
       //   action.meta.arg.selectedOptions;
     });
 
-    builder.addCase(postBookingConfirmRequest.fulfilled, state => {
+    builder.addCase(postBookingConfirmRequest.fulfilled, (state, action) => {
+      const payload = action.payload as
+        | {redirectUrl?: string; confirmationUrl?: string}
+        | undefined;
+      const hasPaymentUrl =
+        (payload?.redirectUrl != null && payload.redirectUrl !== '') ||
+        (payload?.confirmationUrl != null && payload.confirmationUrl !== '');
+      if (hasPaymentUrl) return;
       state.appointmentDate = undefined;
       state.selectedServices = [];
       state.selectedSpecialist = undefined;

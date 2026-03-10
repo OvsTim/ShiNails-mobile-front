@@ -22,6 +22,16 @@
 				<string>com.googleusercontent.apps.887000539220-vobo3nuqihofs5go7g994nes721cn2qn</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.shinail.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>shinails</string>
+			</array>
+		</dict>
 	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>

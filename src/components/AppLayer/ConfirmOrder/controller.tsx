@@ -11,7 +11,9 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {unwrapResult} from '@reduxjs/toolkit';
 import type {GiftCard} from 'api/types';
 import type {RootStackParamList} from 'navigation/paramList';
+import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
+import {resetBookingSelectionState} from 'appRedux/UserDataSlice';
 import {
   getUserProfileRequest,
   postBookingConfirmRequest,
@@ -21,6 +23,7 @@ import {
 } from 'appRedux/thunks';
 import dayjs from 'dayjs';
 import {AppError} from 'utils/handler.tsx';
+import {addBookingToCalendarFromState} from 'utils/calendarBooking';
 import NativeCalendar from '../../../../specs/NativeCalendar.ts';
 
 type Route = RouteProp<RootStackParamList, 'ConfirmOrder'>;
@@ -576,53 +579,48 @@ const useConfirmOrderController = () => {
         })
         .then(unwrapResult)
         .then(async res => {
-          // Backend returns redirectURL (and possibly confirmationUrl) inside res.data
-          const data = (res as {data?: {redirectURL?: string; confirmationUrl?: string}})
-            ?.data;
-          const confirmationUrl =
-            data?.redirectURL ?? data?.confirmationUrl ?? undefined;
-          try {
-            let granted =
-              (await NativeCalendar.checkPermission()) === 'granted';
-            if (!granted) await NativeCalendar.requestPermission();
-            granted = (await NativeCalendar.checkPermission()) === 'granted';
-            if (granted && selectedServices?.length) {
-              const title = selectedServices.map(s => s.name).join(', ');
-              const dateForCalendar =
-                appointmentDates?.length > 0
-                  ? appointmentDates[0]
-                  : appointmentDate ?? '';
-              const startMs = dayjs(dateForCalendar).valueOf();
-              const totalMinutes = selectedServices.reduce(
-                (a, s) => a + s.duration,
-                0,
-              );
-              const endMs = startMs + totalMinutes * 60 * 1000;
-              await NativeCalendar.addEvent(
-                title,
-                startMs,
-                endMs,
-                textAddress ?? undefined,
-                commentary || undefined,
-              );
-            }
-          } catch (_) {}
+          // Backend returns { success, requires3DS?, redirectUrl?, appointmentId?, confirmationUrl? }
+          const payload = res as {
+            success?: boolean;
+            requires3DS?: boolean;
+            redirectUrl?: string;
+            appointmentId?: number;
+            confirmationUrl?: string;
+          };
+          const redirectUrl = payload.redirectUrl;
+          const confirmationUrl = payload.confirmationUrl;
 
-          if (
+          const hasRedirectUrl =
+            redirectUrl != null &&
+            typeof redirectUrl === 'string' &&
+            redirectUrl !== '';
+          const hasConfirmationUrl =
             confirmationUrl != null &&
             typeof confirmationUrl === 'string' &&
-            confirmationUrl !== ''
-          ) {
+            confirmationUrl !== '';
+
+          const paymentUrl = hasRedirectUrl
+            ? redirectUrl
+            : hasConfirmationUrl
+              ? confirmationUrl
+              : undefined;
+          if (paymentUrl) {
             navigation.navigate('PaymentConfirmationWebView', {
-              url: confirmationUrl,
+              url: paymentUrl,
             });
           } else {
-            navigation.dispatch(
-              CommonActions.reset({
-                index: 0,
-                routes: [{name: 'TabStack'}],
-              }),
-            );
+            addBookingToCalendarFromState(
+              store.getState(),
+              commentary || undefined,
+            ).then(() => {
+              dispatch(resetBookingSelectionState());
+              navigation.dispatch(
+                CommonActions.reset({
+                  index: 0,
+                  routes: [{name: 'TabStack'}],
+                }),
+              );
+            });
           }
         })
         .catch((e: AppError) => {})
