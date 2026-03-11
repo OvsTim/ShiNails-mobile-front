@@ -102,8 +102,8 @@ const postBookingEditRequest = createAsyncThunk(
     data: {
       id: number;
       data: {
-        specialistId?: number;
-        appointmentDate?: string;
+        specialistIds?: number[];
+        appointmentDates?: string[];
         serviceIds?: number[];
         address?: string;
         comment?: string;

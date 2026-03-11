@@ -161,12 +161,16 @@ const useSelectDateTimeController = () => {
           ];
       dispatch(setSelectedVisitSlots(updated));
       navigation.goBack();
-    } else {
+      } else {
       dispatch(setAppointmentDate(dateStr));
       if (selectedSpecialist?.id != null) {
         const existing = selectedVisitSlots?.find(
           s => s.specialistId === selectedSpecialist.id,
         );
+        const serviceId =
+          existing?.serviceId != null
+            ? existing.serviceId
+            : selectedService?.[0]?.id;
         dispatch(
           setSelectedVisitSlots([
             {
@@ -175,9 +179,7 @@ const useSelectDateTimeController = () => {
               ...(selectedSpecialist.name
                 ? {specialistName: selectedSpecialist.name}
                 : {}),
-              ...(existing?.serviceId != null
-                ? {serviceId: existing.serviceId}
-                : {}),
+              ...(serviceId != null ? {serviceId} : {}),
             },
           ]),
         );

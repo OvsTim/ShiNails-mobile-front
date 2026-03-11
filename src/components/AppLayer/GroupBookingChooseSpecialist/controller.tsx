@@ -9,6 +9,7 @@ import {
 } from 'appRedux/thunks';
 import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
 import {
+  getOrderedSlotsForPayload,
   setAppointmentDate,
   setSelectedSpecialist,
   setSelectedVisitSlots,
@@ -161,16 +162,15 @@ const useGroupBookingChooseSpecialistController = () => {
     }
 
     setLoadingContinue(true);
-    const slotsBySpecialistId = [...slots].sort(
-      (a, b) => a.specialistId - b.specialistId,
-    );
-    const specialistIds = slotsBySpecialistId.map(s => s.specialistId);
-    const appointmentDates = slotsBySpecialistId.map(s => s.appointmentDate);
+    const orderedSlots = getOrderedSlotsForPayload(slots);
+    const serviceIds = orderedSlots.map(s => s.serviceId!);
+    const specialistIds = orderedSlots.map(s => s.specialistId);
+    const appointmentDates = orderedSlots.map(s => s.appointmentDate ?? '');
     dispatch(
       postBookingValidateRequest({
         appointmentDates,
         specialistIds,
-        serviceIds: selectedServices.map(it => it.id),
+        serviceIds,
       }),
     )
       .then(unwrapResult)

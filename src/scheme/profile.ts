@@ -56,6 +56,8 @@ const orderHistoryScheme = z.object({
     'cancelled',
     'in_progress',
     'no_show',
+    'pending',
+    'failed',
   ]),
   totalPrice: z.string(),
 });

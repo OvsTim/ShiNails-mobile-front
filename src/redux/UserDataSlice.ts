@@ -56,6 +56,13 @@ export type VisitSlot = {
   serviceId?: number;
 };
 
+/** Slots ordered for API payloads so serviceIds[i], specialistIds[i], appointmentDates[i] refer to the same visit. */
+export function getOrderedSlotsForPayload(slots: VisitSlot[]): VisitSlot[] {
+  return [...slots]
+    .filter((s): s is VisitSlot & {serviceId: number} => s.serviceId != null)
+    .sort((a, b) => a.serviceId - b.serviceId);
+}
+
 interface dataState {
   isEdit?: boolean;
   editSelectedSpecialist?: Specialist;

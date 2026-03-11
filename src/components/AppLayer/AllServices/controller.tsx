@@ -1,4 +1,5 @@
 import {useCallback, useMemo, useState} from 'react';
+import {Alert} from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {Category, Service} from 'api/types';
@@ -56,8 +57,16 @@ const useAllServicesController = (
   }, [navigation]);
 
   const onMasterRowPress = useCallback(() => {
+    if (!selectedServices?.length) {
+      Alert.alert(
+        '', // title can be from i18n if needed
+        'Select at least one service first',
+        [{text: 'OK'}],
+      );
+      return;
+    }
     navigation.navigate('AllMasters', {fromAllServices: true});
-  }, [navigation]);
+  }, [navigation, selectedServices]);
 
   const onNextPressed = useCallback(() => {
     if (!selectedServices?.length || !appointmentDate) return;

@@ -60,8 +60,8 @@ const postBookingCancel = (id: number) =>
 const postBookingEdit = (
   id: number,
   data: {
-    specialistId?: number;
-    appointmentDate?: string;
+    specialistIds?: number[];
+    appointmentDates?: string[];
     serviceIds?: number[];
     address?: string;
     comment?: string;

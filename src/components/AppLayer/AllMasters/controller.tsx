@@ -1,5 +1,6 @@
 import {useCallback, useMemo, useState} from 'react';
 import {
+  StackActions,
   useFocusEffect,
   useNavigation,
   useRoute,
@@ -14,6 +15,7 @@ import {
 } from 'appRedux/thunks';
 import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
 import {
+  getOrderedSlotsForPayload,
   setAppointmentDate,
   setEditAppointmentDate,
   setEditSelectedSpecialist,
@@ -86,6 +88,13 @@ const useAllMastersController = () => {
 
   useFocusEffect(
     useCallback(() => {
+      if (!isEdit && serviceIds.length === 0) {
+        setList([]);
+        navigation.dispatch(
+          StackActions.replace('AllServices', {categoryId: undefined}),
+        );
+        return;
+      }
       dispatch(
         postBookingSpecialistsRequest(
           serviceIds.length > 0 ? {serviceIds} : undefined,
@@ -95,7 +104,7 @@ const useAllMastersController = () => {
         .then(response => {
           setList(response.specialists ?? []);
         });
-    }, [dispatch, serviceIds]),
+    }, [dispatch, serviceIds, fromAllServices, isEdit, navigation]),
   );
 
   const onEditMasterSelect = useCallback(
@@ -236,14 +245,35 @@ const useAllMastersController = () => {
     if (!isContinueVisible || !selectedService?.length || loadingContinue) return;
 
     setLoadingContinue(true);
-    const specialistIds = slots.map(s => s.specialistId);
+    const orderedSlots = getOrderedSlotsForPayload(slots);
+    let serviceIds: number[];
+    let specialistIds: number[];
+    if (orderedSlots.length > 0) {
+      serviceIds = orderedSlots.map(s => s.serviceId!);
+      specialistIds = orderedSlots.map(s => s.specialistId);
+    } else if (
+      slots.length > 0 &&
+      selectedService &&
+      slots.length === selectedService.length
+    ) {
+      // Slots exist but lack serviceId (e.g. created in SelectDateTime before service was set). Assign by index.
+      serviceIds = selectedService.map(s => s.id);
+      specialistIds = slots.map(s => s.specialistId);
+    } else {
+      serviceIds = [];
+      specialistIds = [];
+    }
+    if (serviceIds.length === 0 || specialistIds.length === 0) {
+      setLoadingContinue(false);
+      return;
+    }
     // Single-day flow: send only one appointmentDate
     const singleDate =
       appointmentDate?.trim() ||
       (slots.length > 0 ? slots[0].appointmentDate?.trim() : undefined);
     dispatch(
       postBookingValidateRequest({
-        serviceIds: selectedService.map(it => it.id),
+        serviceIds,
         specialistIds,
         ...(singleDate ? {appointmentDate: singleDate} : {}),
       }),

@@ -13,7 +13,10 @@ import type {GiftCard} from 'api/types';
 import type {RootStackParamList} from 'navigation/paramList';
 import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {resetBookingSelectionState} from 'appRedux/UserDataSlice';
+import {
+  getOrderedSlotsForPayload,
+  resetBookingSelectionState,
+} from 'appRedux/UserDataSlice';
 import {
   getUserProfileRequest,
   postBookingConfirmRequest,
@@ -254,22 +257,21 @@ const useConfirmOrderController = () => {
 
   useEffect(() => {
     if (isEdit) return;
-    const serviceIds = selectedServices?.map(it => it.id) ?? [];
-    if (serviceIds.length === 0) return;
-    let specialistIds: number[];
-    let appointmentDates: string[];
     const visitSlots = selectedVisitSlots ?? [];
     const date = appointmentDate ?? '';
+    let serviceIds: number[];
+    let specialistIds: number[];
+    let appointmentDates: string[];
     if (visitSlots.length > 0) {
-      const slotsBySpecialistId = [...visitSlots].sort(
-        (a, b) => a.specialistId - b.specialistId,
-      );
-      specialistIds = slotsBySpecialistId.map(s => s.specialistId);
+      const orderedSlots = getOrderedSlotsForPayload(visitSlots);
+      if (orderedSlots.length === 0) return;
+      serviceIds = orderedSlots.map(s => s.serviceId!);
+      specialistIds = orderedSlots.map(s => s.specialistId);
       const singleSlotUseGlobalDate =
         visitSlots.length === 1 && !(visitSlots[0].appointmentDate?.trim());
       appointmentDates = singleSlotUseGlobalDate && date
         ? [date]
-        : slotsBySpecialistId.map(s =>
+        : orderedSlots.map(s =>
             s.appointmentDate?.trim()
               ? s.appointmentDate
               : visitSlots.length === 1
@@ -278,6 +280,8 @@ const useConfirmOrderController = () => {
           );
       appointmentDates = appointmentDates.filter(Boolean);
     } else {
+      serviceIds = selectedServices?.map(it => it.id) ?? [];
+      if (serviceIds.length === 0) return;
       specialistIds =
         selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
       appointmentDates = date ? [date] : [];
@@ -344,18 +348,18 @@ const useConfirmOrderController = () => {
           setGiftCardError(null);
           let specialistIds: number[] | undefined;
           let dates: string[];
+          let serviceIds: number[];
           const visitSlotsForGift = selectedVisitSlots ?? [];
           if (visitSlotsForGift.length > 0) {
-            const slotsBySpecialistId = [...visitSlotsForGift].sort(
-              (a, b) => a.specialistId - b.specialistId,
-            );
-            specialistIds = slotsBySpecialistId.map(s => s.specialistId);
+            const orderedSlots = getOrderedSlotsForPayload(visitSlotsForGift);
+            serviceIds = orderedSlots.map(s => s.serviceId!);
+            specialistIds = orderedSlots.map(s => s.specialistId);
             const singleSlotNoDate =
               visitSlotsForGift.length === 1 &&
               !(visitSlotsForGift[0].appointmentDate?.trim());
             dates = singleSlotNoDate && appointmentDate
               ? [appointmentDate]
-              : slotsBySpecialistId.map(s =>
+              : orderedSlots.map(s =>
                   s.appointmentDate?.trim()
                     ? s.appointmentDate
                     : visitSlotsForGift.length === 1
@@ -364,14 +368,13 @@ const useConfirmOrderController = () => {
                 );
             dates = dates.filter(Boolean);
           } else {
+            serviceIds = selectedServices?.map(s => s.id) ?? [];
             specialistIds =
               selectedSpecialist?.id != null
                 ? [selectedSpecialist.id]
                 : undefined;
             dates = appointmentDate ? [appointmentDate] : [];
           }
-
-          const serviceIds = selectedServices?.map(s => s.id) ?? [];
           if (
             specialistIds &&
             specialistIds.length > 0 &&
@@ -446,9 +449,9 @@ const useConfirmOrderController = () => {
           setValidateResult(validateRes.data ?? null);
           const data: any = {
             serviceIds,
-            specialistId,
+            specialistIds: [specialistId],
+            appointmentDates: [date],
             address: textAddress,
-            appointmentDate: date,
           };
           if (commentary) {
             data.comment = commentary;
@@ -501,21 +504,20 @@ const useConfirmOrderController = () => {
         .catch((e: AppError) => {})
         .finally(() => setLoading(false));
     } else {
-      const serviceIds = selectedServices?.map(it => it.id) ?? [];
       const date = appointmentDate ?? '';
+      let serviceIds: number[];
       let specialistIds: number[];
       let appointmentDates: string[];
       const visitSlots = selectedVisitSlots ?? [];
       if (visitSlots.length > 0) {
-        const slotsBySpecialistId = [...visitSlots].sort(
-          (a, b) => a.specialistId - b.specialistId,
-        );
-        specialistIds = slotsBySpecialistId.map(s => s.specialistId);
+        const orderedSlots = getOrderedSlotsForPayload(visitSlots);
+        serviceIds = orderedSlots.map(s => s.serviceId!);
+        specialistIds = orderedSlots.map(s => s.specialistId);
         const singleSlotUseGlobalDate =
           visitSlots.length === 1 && !(visitSlots[0].appointmentDate?.trim());
         appointmentDates = singleSlotUseGlobalDate && date
           ? [date]
-          : slotsBySpecialistId.map(s =>
+          : orderedSlots.map(s =>
               s.appointmentDate?.trim()
                 ? s.appointmentDate
                 : visitSlots.length === 1
@@ -524,6 +526,7 @@ const useConfirmOrderController = () => {
             );
         appointmentDates = appointmentDates.filter(Boolean);
       } else {
+        serviceIds = selectedServices?.map(it => it.id) ?? [];
         specialistIds =
           selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
         appointmentDates = date ? [date] : [];
