@@ -1,4 +1,4 @@
-import {useCallback, useMemo, useState} from 'react';
+import {useCallback, useMemo, useRef, useState} from 'react';
 import {Alert} from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
@@ -9,6 +9,7 @@ import {
   postBookingValidateRequest,
 } from 'appRedux/thunks';
 import {RootStackParamList} from 'navigation/Navigator.tsx';
+import {sortServicesSelectedFirst} from 'utils/sortServicesSelectedFirst.ts';
 
 const EMPTY_STATE: Array<Category> = [];
 const emptyMap: Record<number, any> = {};
@@ -21,6 +22,8 @@ const useAllServicesController = (
   );
   const navigation = useNavigation();
   const selectedServices = useAppSelector(state => state.data.selectedServices);
+  const selectedServicesRef = useRef(selectedServices);
+  selectedServicesRef.current = selectedServices;
   const selectedSpecialist = useAppSelector(
     state => state.data.selectedSpecialist,
   );
@@ -29,6 +32,7 @@ const useAllServicesController = (
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
     params.categoryId,
   );
+  const [selectedIdsAtFocus, setSelectedIdsAtFocus] = useState<number[]>([]);
   const [loadingContinue, setLoadingContinue] = useState<boolean>(false);
 
   const serviceCategoryMap = useAppSelector(state =>
@@ -43,6 +47,10 @@ const useAllServicesController = (
       if (selectedCategory)
         dispatch(getServiceByCategoryIdRequest({id: selectedCategory}));
       else dispatch(getServiceByCategoryIdRequest({id: undefined}));
+      // Snapshot selected IDs at focus only (ref so list does not re-sort on selection).
+      setSelectedIdsAtFocus(
+        selectedServicesRef.current?.map(s => s.id) ?? [],
+      );
     }, [dispatch, selectedCategory]),
   );
 
@@ -130,18 +138,18 @@ const useAllServicesController = (
   ]);
 
   const returnedServices: Service[] = useMemo(() => {
+    let base: Service[] = [];
     if (
       selectedCategory &&
       serviceCategoryMap &&
       serviceCategoryMap[selectedCategory]
-    )
-      return serviceCategoryMap[selectedCategory];
-    else if (!selectedCategory && fullServices) {
-      return fullServices;
+    ) {
+      base = serviceCategoryMap[selectedCategory];
+    } else if (!selectedCategory && fullServices) {
+      base = fullServices;
     }
-
-    return [];
-  }, [selectedCategory, fullServices, serviceCategoryMap]);
+    return sortServicesSelectedFirst(base, selectedIdsAtFocus);
+  }, [selectedCategory, fullServices, serviceCategoryMap, selectedIdsAtFocus]);
 
   return {
     appointmentDate,

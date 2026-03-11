@@ -1,4 +1,4 @@
-import {useCallback, useMemo, useState} from 'react';
+import {useCallback, useMemo, useRef, useState} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {Category, Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
@@ -7,6 +7,7 @@ import {
   getServiceByCategoryIdRequest,
 } from 'appRedux/thunks';
 import {resetBookingSelectionState} from 'appRedux/UserDataSlice.ts';
+import {sortServicesSelectedFirst} from 'utils/sortServicesSelectedFirst.ts';
 
 const EMPTY_CATEGORIES: Category[] = [];
 const emptyMap: Record<number, Service[] | undefined> = {};
@@ -20,6 +21,7 @@ const useReserveController = () => {
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
     undefined,
   );
+  const [selectedIdsAtFocus, setSelectedIdsAtFocus] = useState<number[]>([]);
   const serviceCategoryMap = useAppSelector(state =>
     state.data.serviceByCategoryMap
       ? state.data.serviceByCategoryMap
@@ -27,9 +29,15 @@ const useReserveController = () => {
   );
   const fullServices = useAppSelector(state => state.data.fullServices);
   const selectedServices = useAppSelector(state => state.data.selectedServices);
+  const selectedServicesRef = useRef(selectedServices);
+  selectedServicesRef.current = selectedServices;
 
   useFocusEffect(
     useCallback(() => {
+      // Snapshot selected IDs first (before reset) so list sort is correct; ref avoids infinite loop and re-sort on selection.
+      setSelectedIdsAtFocus(
+        selectedServicesRef.current?.map(s => s.id) ?? [],
+      );
       dispatch(resetBookingSelectionState());
       dispatch(getCategoriesRequest());
       if (selectedCategory != null) {
@@ -41,20 +49,18 @@ const useReserveController = () => {
   );
 
   const services: Service[] = useMemo(() => {
+    let base: Service[] = [];
     if (
       selectedCategory != null &&
       serviceCategoryMap &&
       serviceCategoryMap[selectedCategory]
     ) {
-      return serviceCategoryMap[selectedCategory] ?? [];
+      base = serviceCategoryMap[selectedCategory] ?? [];
+    } else if (selectedCategory == null && fullServices) {
+      base = fullServices;
     }
-
-    if (selectedCategory == null && fullServices) {
-      return fullServices;
-    }
-
-    return [];
-  }, [selectedCategory, fullServices, serviceCategoryMap]);
+    return sortServicesSelectedFirst(base, selectedIdsAtFocus);
+  }, [selectedCategory, fullServices, serviceCategoryMap, selectedIdsAtFocus]);
 
   const isContinueVisible = Boolean(
     selectedServices && selectedServices.length > 0,
