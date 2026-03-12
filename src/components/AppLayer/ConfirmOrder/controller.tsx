@@ -1,7 +1,6 @@
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import {
   CommonActions,
-  StackActions,
   useFocusEffect,
   useNavigation,
   useRoute,
@@ -124,17 +123,9 @@ const useConfirmOrderController = () => {
       navigation.navigate('GroupBookingAdditionalServices');
       return;
     }
-    const allServicesIndex = routes.findIndex(r => r.name === 'AllServices');
-    if (allServicesIndex >= 0) {
-      const popCount = state.index - allServicesIndex;
-      if (popCount > 0) {
-        navigation.dispatch(StackActions.pop(popCount));
-      }
-    } else {
-      navigation.navigate('AllServices', {
-        categoryId: getCategoryIdFromServices(),
-      });
-    }
+    navigation.navigate('AllServices', {
+      categoryId: getCategoryIdFromServices(),
+    });
   };
 
   const isMultiMasterFlow = !isEdit && (selectedVisitSlots?.length ?? 0) > 1;
@@ -155,26 +146,7 @@ const useConfirmOrderController = () => {
       navigation.navigate('GroupBookingChooseSpecialist');
       return;
     }
-
-    const allServicesIndex = routes.findIndex(r => r.name === 'AllServices');
-    const allMastersIndex = routes.findIndex(r => r.name === 'AllMasters');
-    if (allMastersIndex >= 0) {
-      const popCount = state.index - allMastersIndex;
-      if (popCount > 0) {
-        navigation.dispatch(StackActions.pop(popCount));
-      }
-    } else if (allServicesIndex >= 0) {
-      const popCount = state.index - allServicesIndex;
-      if (popCount > 0) {
-        navigation.dispatch(StackActions.pop(popCount));
-      }
-
-      navigation.navigate('AllMasters');
-    } else {
-      const categoryId = getCategoryIdFromServices();
-      navigation.navigate('AllServices', {categoryId});
-      navigation.navigate('AllMasters');
-    }
+    navigation.navigate('AllMasters');
   };
 
   const subtotal = useMemo(() => {
