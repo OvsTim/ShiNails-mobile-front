@@ -37,6 +37,8 @@ function getRemainingServiceIds(
   return serviceIds.filter(id => !covered.has(id));
 }
 
+const EMPTY_SLOTS: VisitSlot[] = [];
+
 const useAllMastersController = () => {
   const dispatch = useAppDispatch();
   const isEdit = useAppSelector(state => state.data.isEdit);
@@ -66,7 +68,7 @@ const useAllMastersController = () => {
     () => selectedService?.map(it => it.id) ?? [],
     [selectedService],
   );
-  const slots = selectedVisitSlots ?? [];
+  const slots = selectedVisitSlots ?? EMPTY_SLOTS;
 
   const remainingServiceIds = useMemo(
     () => getRemainingServiceIds(slots, serviceIds),

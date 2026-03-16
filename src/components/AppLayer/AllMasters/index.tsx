@@ -37,6 +37,10 @@ const AllMasters = () => {
         ListHeaderComponent={renderHeader}
         ListEmptyComponent={renderEmpty}
         data={controller.list}
+        keyExtractor={item => String(item.id)}
+        initialNumToRender={8}
+        windowSize={6}
+        maxToRenderPerBatch={8}
         renderItem={({item}) => (
           <MasterCard
             isAllMasters
