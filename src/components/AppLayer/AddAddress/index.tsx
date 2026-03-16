@@ -1,4 +1,4 @@
-import {useCallback, useRef, useState} from 'react';
+import {useCallback, useMemo, useRef, useState} from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import {
   useFocusEffect,
+  useIsFocused,
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
@@ -65,6 +66,18 @@ const AddAddress = () => {
   const [scrollEnabled, setScrollEnabled] = useState(true);
   const [loading, setLoading] = useState(false);
   const [isOutsideArea, setIsOutsideArea] = useState(false);
+  const isFocused = useIsFocused();
+
+  const polygonCoordinates = useMemo(() => {
+    if (!areas?.length) return [];
+    return areas.map(area => ({
+      id: area.id,
+      coordinates: area.points.map(p => ({
+        latitude: parseFloat(p.lat),
+        longitude: parseFloat(p.lng),
+      })),
+    }));
+  }, [areas]);
 
   useFocusEffect(
     useCallback(() => {
@@ -200,42 +213,50 @@ const AddAddress = () => {
             {t('selectLocation:pleaseSelectAddress')}
           </Text>
           <View style={styles.mapView}>
-            <MapView
-              initialRegion={
-                params
-                  ? {
-                      latitude: params.lat,
-                      latitudeDelta: 0.25,
-                      longitude: params.lng,
-                      longitudeDelta: 0.25,
-                    }
-                  : DEFAULT_REGION
-              }
-              ref={mapRef}
-              userInterfaceStyle={'light'}
-              onPress={onMapPress}
-              onRegionChange={handleRegionChange}
-              onRegionChangeComplete={handleRegionChangeComplete}
-              onMapLoaded={() => {
-                mapRef.current?.getCamera().then(camera => {
-                  setZoom(camera.zoom || 0);
-                });
-              }}
-              style={styles.map}>
-              {areas?.map(area => (
-                <Polygon
-                  key={area.id}
-                  coordinates={area.points.map(p => ({
-                    latitude: parseFloat(p.lat),
-                    longitude: parseFloat(p.lng),
-                  }))}
-                  fillColor="rgba(0,180,0,0.15)"
-                  strokeColor="rgba(0,180,0,0.7)"
-                  strokeWidth={2}
-                />
-              ))}
-              {point ? <Marker coordinate={point} /> : null}
-            </MapView>
+            {isFocused ? (
+              <MapView
+                initialRegion={
+                  point
+                    ? {
+                        latitude: point.latitude,
+                        latitudeDelta: 0.25,
+                        longitude: point.longitude,
+                        longitudeDelta: 0.25,
+                      }
+                    : params
+                      ? {
+                          latitude: params.lat,
+                          latitudeDelta: 0.25,
+                          longitude: params.lng,
+                          longitudeDelta: 0.25,
+                        }
+                      : DEFAULT_REGION
+                }
+                ref={mapRef}
+                userInterfaceStyle={'light'}
+                onPress={onMapPress}
+                onRegionChange={handleRegionChange}
+                onRegionChangeComplete={handleRegionChangeComplete}
+                onMapLoaded={() => {
+                  mapRef.current?.getCamera().then(camera => {
+                    setZoom(camera.zoom || 0);
+                  });
+                }}
+                style={styles.map}>
+                {polygonCoordinates.map(({id, coordinates}) => (
+                  <Polygon
+                    key={id}
+                    coordinates={coordinates}
+                    fillColor="rgba(0,180,0,0.15)"
+                    strokeColor="rgba(0,180,0,0.7)"
+                    strokeWidth={2}
+                  />
+                ))}
+                {point ? <Marker coordinate={point} /> : null}
+              </MapView>
+            ) : (
+              <View style={[styles.map, styles.mapPlaceholder]} />
+            )}
             <View style={styles.zoomContainer}>
               <TouchableOpacity
                 onPress={() => {
@@ -317,6 +338,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   map: {
     aspectRatio: 1,
     width: rt.screen.width - 32,
+  },
+  mapPlaceholder: {
+    backgroundColor: theme.background.card,
   },
   mapView: {
     borderRadius: 20,

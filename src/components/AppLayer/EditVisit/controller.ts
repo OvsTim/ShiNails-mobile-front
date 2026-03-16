@@ -38,6 +38,7 @@ const useEditServiceController = () => {
   const hasInitialSortApplied = useRef(false);
   const editSelectedSpecialistRef = useRef(editSelectedSpecialist);
   editSelectedSpecialistRef.current = editSelectedSpecialist;
+  const mountedRef = useRef(true);
   const [loadingContinue, setLoadingContinue] = useState<boolean>(false);
 
   const normalizeServiceIds = useCallback((services?: Service[]) => {
@@ -58,14 +59,18 @@ const useEditServiceController = () => {
   );
 
   useEffect(() => {
+    mountedRef.current = true;
     if (!editServiceIds.length) {
       setSpecialistsForCurrentServices([]);
-      return;
+      return () => {
+        mountedRef.current = false;
+      };
     }
 
     dispatch(postBookingSpecialistsRequest({serviceIds: editServiceIds}))
       .then(unwrapResult)
       .then(response => {
+        if (!mountedRef.current) return;
         const specialists = response.specialists ?? [];
         setSpecialistsForCurrentServices(specialists);
         const current = editSelectedSpecialistRef.current;
@@ -73,6 +78,9 @@ const useEditServiceController = () => {
           dispatch(setEditSelectedSpecialist(undefined));
         }
       });
+    return () => {
+      mountedRef.current = false;
+    };
   }, [dispatch, editServiceIds.join(',')]);
 
   const selectedServiceIds = useMemo(

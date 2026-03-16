@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   InteractionManager,
   KeyboardAvoidingView,
@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import {
   useFocusEffect,
+  useIsFocused,
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
@@ -82,6 +83,38 @@ const SelectLocation = () => {
   const defaultAddressIdRef = useRef<number | null>(null);
   const hasPrefilledFromDefaultRef = useRef(false);
   const animateToPointRef = useRef<LatLng | null>(null);
+  const mountedRef = useRef(true);
+  const regionChangeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+  const animateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isFocused = useIsFocused();
+
+  const polygonCoordinates = useMemo(() => {
+    if (!areas?.length) return [];
+    return areas.map(area => ({
+      id: area.id,
+      coordinates: area.points.map(p => ({
+        latitude: parseFloat(p.lat),
+        longitude: parseFloat(p.lng),
+      })),
+    }));
+  }, [areas]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (regionChangeTimeoutRef.current != null) {
+        clearTimeout(regionChangeTimeoutRef.current);
+        regionChangeTimeoutRef.current = null;
+      }
+      if (animateTimeoutRef.current != null) {
+        clearTimeout(animateTimeoutRef.current);
+        animateTimeoutRef.current = null;
+      }
+    };
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -101,6 +134,7 @@ const SelectLocation = () => {
         setPoint(coords);
         setTextAddress(selectedAddress.addressLine);
         setTimeout(() => {
+          if (!mountedRef.current) return;
           placesRef.current?.setAddressText?.(selectedAddress.addressLine);
           mapRef.current?.animateToRegion(
             {
@@ -120,6 +154,7 @@ const SelectLocation = () => {
         if (address) {
           setTextAddress(address);
           setTimeout(() => {
+            if (!mountedRef.current) return;
             placesRef.current?.setAddressText?.(address);
           }, 0);
         }
@@ -128,7 +163,7 @@ const SelectLocation = () => {
   );
 
   useEffect(() => {
-    if (selectedAddress) {
+    if (selectedAddress && mountedRef.current) {
       setPoint({latitude: selectedAddress.lat, longitude: selectedAddress.lng});
       setTextAddress(selectedAddress.addressLine);
     }
@@ -143,7 +178,12 @@ const SelectLocation = () => {
     ) {
       animateToPointRef.current = null;
       InteractionManager.runAfterInteractions(() => {
-        setTimeout(() => {
+        if (animateTimeoutRef.current != null) {
+          clearTimeout(animateTimeoutRef.current);
+        }
+        animateTimeoutRef.current = setTimeout(() => {
+          animateTimeoutRef.current = null;
+          if (!mountedRef.current) return;
           mapRef.current?.animateToRegion(
             {
               latitude: point.latitude,
@@ -156,6 +196,12 @@ const SelectLocation = () => {
         }, 100);
       });
     }
+    return () => {
+      if (animateTimeoutRef.current != null) {
+        clearTimeout(animateTimeoutRef.current);
+        animateTimeoutRef.current = null;
+      }
+    };
   }, [point]);
 
   useEffect(() => {
@@ -168,9 +214,11 @@ const SelectLocation = () => {
       latitude: defaultAddr.coords.lat,
       longitude: defaultAddr.coords.lng,
     };
+    if (!mountedRef.current) return;
     setPoint(coords);
     setTextAddress(defaultAddr.addressLine);
     setTimeout(() => {
+      if (!mountedRef.current) return;
       placesRef.current?.setAddressText?.(defaultAddr.addressLine);
     }, 0);
   }, [addresses, isAnonymous, selectedAddress]);
@@ -216,7 +264,9 @@ const SelectLocation = () => {
       .then(unwrapResult)
       .then(() => setLocationAndNavigate())
       .catch(() => {})
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (mountedRef.current) setLoading(false);
+      });
   }, [addresses, dispatch, loading, navigation, point, textAddress]);
 
   const handleRegionChange = (
@@ -233,7 +283,13 @@ const SelectLocation = () => {
     details: {isGesture?: boolean},
   ) => {
     if (details?.isGesture) {
-      setTimeout(() => setScrollEnabled(true), 100);
+      if (regionChangeTimeoutRef.current != null) {
+        clearTimeout(regionChangeTimeoutRef.current);
+      }
+      regionChangeTimeoutRef.current = setTimeout(() => {
+        regionChangeTimeoutRef.current = null;
+        if (mountedRef.current) setScrollEnabled(true);
+      }, 100);
     }
   };
 
@@ -297,42 +353,43 @@ const SelectLocation = () => {
             {t('selectLocation:pleaseSelectAddress')}
           </Text>
           <View style={styles.mapView}>
-            <MapView
-              initialRegion={
-                point
-                  ? {
-                      latitude: point.latitude,
-                      latitudeDelta: 0.25,
-                      longitude: point.longitude,
-                      longitudeDelta: 0.25,
-                    }
-                  : DEFAULT_REGION
-              }
-              ref={mapRef}
-              userInterfaceStyle={'light'}
-              onPress={onMapPress}
-              onRegionChange={handleRegionChange}
-              onRegionChangeComplete={handleRegionChangeComplete}
-              onMapLoaded={() => {
-                mapRef.current?.getCamera().then(camera => {
-                  setZoom(camera.zoom || 0);
-                });
-              }}
-              style={styles.map}>
-              {areas?.map(area => (
-                <Polygon
-                  key={area.id}
-                  coordinates={area.points.map(p => ({
-                    latitude: parseFloat(p.lat),
-                    longitude: parseFloat(p.lng),
-                  }))}
-                  fillColor="rgba(0,180,0,0.15)"
-                  strokeColor="rgba(0,180,0,0.7)"
-                  strokeWidth={2}
-                />
-              ))}
-              {point ? <Marker coordinate={point} /> : null}
-            </MapView>
+            {isFocused ? (
+              <MapView
+                initialRegion={
+                  point
+                    ? {
+                        latitude: point.latitude,
+                        latitudeDelta: 0.25,
+                        longitude: point.longitude,
+                        longitudeDelta: 0.25,
+                      }
+                    : DEFAULT_REGION
+                }
+                ref={mapRef}
+                userInterfaceStyle={'light'}
+                onPress={onMapPress}
+                onRegionChange={handleRegionChange}
+                onRegionChangeComplete={handleRegionChangeComplete}
+                onMapLoaded={() => {
+                  mapRef.current?.getCamera().then(camera => {
+                    setZoom(camera.zoom || 0);
+                  });
+                }}
+                style={styles.map}>
+                {polygonCoordinates.map(({id, coordinates}) => (
+                  <Polygon
+                    key={id}
+                    coordinates={coordinates}
+                    fillColor="rgba(0,180,0,0.15)"
+                    strokeColor="rgba(0,180,0,0.7)"
+                    strokeWidth={2}
+                  />
+                ))}
+                {point ? <Marker coordinate={point} /> : null}
+              </MapView>
+            ) : (
+              <View style={[styles.map, styles.mapPlaceholder]} />
+            )}
             <View style={styles.zoomContainer}>
               <TouchableOpacity
                 onPress={() => {
@@ -424,6 +481,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   map: {
     aspectRatio: 1,
     width: rt.screen.width - 32,
+  },
+  mapPlaceholder: {
+    backgroundColor: theme.background.card,
   },
   mapView: {
     borderRadius: 20,

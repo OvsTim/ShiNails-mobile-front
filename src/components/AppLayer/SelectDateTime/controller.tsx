@@ -45,6 +45,7 @@ const useSelectDateTimeController = () => {
   );
   const [loading, setLoading] = useState<boolean>(false);
   const skipClearSlotRef = useRef(false);
+  const mountedRef = useRef(true);
 
   const specialistIdForSlots = isGroupBookingSlotMode
     ? forGroupBookingSpecialistId
@@ -109,6 +110,7 @@ const useSelectDateTimeController = () => {
 
   useFocusEffect(
     useCallback(() => {
+      mountedRef.current = true;
       setLoading(true);
       const totalDuration = selectedService?.length
         ? selectedService.reduce((acc, it) => acc + (it.duration ?? 0), 0)
@@ -124,9 +126,15 @@ const useSelectDateTimeController = () => {
       )
         .then(unwrapResult)
         .then(res => {
+          if (!mountedRef.current) return;
           setSlots(res.slots);
         })
-        .finally(() => setLoading(false));
+        .finally(() => {
+          if (mountedRef.current) setLoading(false);
+        });
+      return () => {
+        mountedRef.current = false;
+      };
     }, [dispatch, selected, selectedService, specialistIdForSlots]),
   );
 

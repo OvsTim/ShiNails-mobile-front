@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   CommonActions,
   useFocusEffect,
@@ -79,6 +79,14 @@ const useConfirmOrderController = () => {
     number | null
   >(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -206,6 +214,7 @@ const useConfirmOrderController = () => {
         specialistIds: [selectedSpecialist.id],
       }),
     ).then(result => {
+      if (!mountedRef.current) return;
       if (postBookingValidateRequest.fulfilled.match(result)) {
         const payload = result.payload as {
           data?: {
@@ -283,6 +292,7 @@ const useConfirmOrderController = () => {
         specialistIds: specialistIds.length ? specialistIds : undefined,
       }),
     ).then(result => {
+      if (!mountedRef.current) return;
       if (postBookingValidateRequest.fulfilled.match(result)) {
         const payload = result.payload as {
           data?: {
@@ -327,6 +337,7 @@ const useConfirmOrderController = () => {
     setVerifyLoading(true);
     dispatch(postVerifyGiftCardRequest(code))
       .then(result => {
+        if (!mountedRef.current) return;
         if (postVerifyGiftCardRequest.fulfilled.match(result)) {
           const payload = result.payload as {card: GiftCard};
           setAppliedGiftCard(payload.card);
@@ -374,6 +385,7 @@ const useConfirmOrderController = () => {
                 giftCardCode: payload.card.code,
               }),
             ).then(validateResult_ => {
+              if (!mountedRef.current) return;
               if (postBookingValidateRequest.fulfilled.match(validateResult_)) {
                 const res = validateResult_.payload as {
                   data?: {
@@ -390,12 +402,15 @@ const useConfirmOrderController = () => {
             });
           }
         } else if (postVerifyGiftCardRequest.rejected.match(result)) {
+          if (!mountedRef.current) return;
           const err = result.payload as AppError;
           setGiftCardError(err?.message ?? 'INVALID_GIFT_CARD_CODE');
           setAppliedGiftCard(null);
         }
       })
-      .finally(() => setVerifyLoading(false));
+      .finally(() => {
+        if (mountedRef.current) setVerifyLoading(false);
+      });
   };
 
   const onRemoveGiftCard = () => {
@@ -431,6 +446,7 @@ const useConfirmOrderController = () => {
       )
         .then(unwrapResult)
         .then(validateRes => {
+          if (!mountedRef.current) return Promise.reject();
           setValidateResult(validateRes.data ?? null);
           const data: any = {
             serviceIds,
@@ -446,6 +462,7 @@ const useConfirmOrderController = () => {
         })
         .then(unwrapResult)
         .then(async () => {
+          if (!mountedRef.current) return;
           try {
             let granted =
               (await NativeCalendar.checkPermission()) === 'granted';
@@ -487,7 +504,9 @@ const useConfirmOrderController = () => {
           );
         })
         .catch((e: AppError) => {})
-        .finally(() => setLoading(false));
+        .finally(() => {
+          if (mountedRef.current) setLoading(false);
+        });
     } else {
       const date = appointmentDate ?? '';
       let serviceIds: number[];
@@ -557,6 +576,7 @@ const useConfirmOrderController = () => {
       )
         .then(unwrapResult)
         .then(validateRes => {
+          if (!mountedRef.current) return Promise.reject();
           setValidateResult(validateRes.data ?? null);
           const remainingToPayFromRes = validateRes.data?.remainingToPay;
           const needsPaymentFromRes =
@@ -584,6 +604,7 @@ const useConfirmOrderController = () => {
         })
         .then(unwrapResult)
         .then(async res => {
+          if (!mountedRef.current) return;
           // Backend returns { success, requires3DS?, redirectUrl?, appointmentId?, confirmationUrl? }
           const payload = res as {
             success?: boolean;
@@ -618,6 +639,7 @@ const useConfirmOrderController = () => {
               store.getState(),
               commentary || undefined,
             ).then(() => {
+              if (!mountedRef.current) return;
               dispatch(resetBookingSelectionState());
               navigation.dispatch(
                 CommonActions.reset({
@@ -629,7 +651,9 @@ const useConfirmOrderController = () => {
           }
         })
         .catch((e: AppError) => {})
-        .finally(() => setLoading(false));
+        .finally(() => {
+          if (mountedRef.current) setLoading(false);
+        });
     }
   };
 
