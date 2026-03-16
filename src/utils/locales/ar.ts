@@ -383,6 +383,7 @@ export default {
     subtitle: 'أساتذة محترفون يهتمون بعملائهم',
     caringMasters: 'رعاية الماجستير',
     continue: 'متابعة',
+    next: 'التالي',
   },
   confirmOrder: {
     title: 'راجع تفاصيلك واختر طريقة الدفع المفضلة',

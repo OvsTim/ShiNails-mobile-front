@@ -1,10 +1,5 @@
-import {useCallback, useMemo, useState} from 'react';
-import {
-  StackActions,
-  useFocusEffect,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import {useCallback, useMemo, useRef, useState} from 'react';
+import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
@@ -65,6 +60,7 @@ const useAllMastersController = () => {
   const appointmentDate = useAppSelector(state => state.data.appointmentDate);
   const navigation = useNavigation();
   const [loadingContinue, setLoadingContinue] = useState(false);
+  const slotsRef = useRef<VisitSlot[]>([]);
 
   const serviceIds = useMemo(
     () => selectedService?.map(it => it.id) ?? [],
@@ -86,15 +82,19 @@ const useAllMastersController = () => {
     [isEdit, selectedService, slots.length],
   );
 
+  const isGoToServicesVisible = useMemo(
+    () => !isEdit && serviceIds.length === 0 && slots.length > 0,
+    [isEdit, serviceIds.length, slots.length],
+  );
+
+  const onGoToServicesPressed = useCallback(() => {
+    if (!isGoToServicesVisible) return;
+    navigation.navigate('AllServices', {categoryId: undefined});
+  }, [isGoToServicesVisible, navigation]);
+
   useFocusEffect(
     useCallback(() => {
-      if (!isEdit && serviceIds.length === 0) {
-        setList([]);
-        navigation.dispatch(
-          StackActions.replace('AllServices', {categoryId: undefined}),
-        );
-        return;
-      }
+      slotsRef.current = slots;
       dispatch(
         postBookingSpecialistsRequest(
           serviceIds.length > 0 ? {serviceIds} : undefined,
@@ -102,9 +102,31 @@ const useAllMastersController = () => {
       )
         .then(unwrapResult)
         .then(response => {
-          setList(response.specialists ?? []);
+          const specialists = response.specialists ?? [];
+          setList(specialists);
+          if (
+            !isEdit &&
+            serviceIds.length > 0 &&
+            specialists.length > 0
+          ) {
+            const ids = new Set(specialists.map(s => s.id));
+            const currentSlots = slotsRef.current;
+            const filtered =
+              currentSlots?.filter(s => ids.has(s.specialistId)) ?? [];
+            if (filtered.length !== (currentSlots?.length ?? 0)) {
+              dispatch(
+                setSelectedVisitSlots(
+                  filtered.length > 0 ? filtered : undefined,
+                ),
+              );
+              if (filtered.length === 0) {
+                dispatch(setSelectedSpecialist(undefined));
+                dispatch(setAppointmentDate(undefined));
+              }
+            }
+          }
         });
-    }, [dispatch, serviceIds, fromAllServices, isEdit, navigation]),
+    }, [dispatch, serviceIds, isEdit, slots]),
   );
 
   const onEditMasterSelect = useCallback(
@@ -167,6 +189,23 @@ const useAllMastersController = () => {
         } else if (next.length === 1) {
           const one = list.find(s => s.id === next[0].specialistId);
           dispatch(setSelectedSpecialist(one ?? undefined));
+        } else {
+          dispatch(setSelectedSpecialist(undefined));
+        }
+        return;
+      }
+
+      if (serviceIds.length === 0) {
+        const newSlot: VisitSlot = {
+          specialistId: specialist.id,
+          specialistName: specialist.name,
+          appointmentDate: appointmentDate ?? '',
+          serviceId: undefined,
+        };
+        const next = [...slots, newSlot];
+        dispatch(setSelectedVisitSlots(next));
+        if (next.length === 1) {
+          dispatch(setSelectedSpecialist(specialist));
         } else {
           dispatch(setSelectedSpecialist(undefined));
         }
@@ -310,12 +349,14 @@ const useAllMastersController = () => {
     loadingContinue,
     onContinuePressed,
     onEditMasterSelect,
+    onGoToServicesPressed,
     onMasterSelectAndReturn,
     selectedSpecialist,
     selectedVisitSlots: slots,
     toggleMaster,
     getSlotForSpecialist,
     isContinueVisible,
+    isGoToServicesVisible,
   };
 };
 

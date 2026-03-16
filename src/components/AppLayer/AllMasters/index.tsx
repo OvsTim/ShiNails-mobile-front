@@ -63,6 +63,12 @@ const AllMasters = () => {
           style={styles.continueBtn}
           text={t('allMasters:continue')}
         />
+      ) : !controller.isEdit && controller.isGoToServicesVisible ? (
+        <Button
+          onPress={controller.onGoToServicesPressed}
+          style={styles.continueBtn}
+          text={t('allMasters:next')}
+        />
       ) : null}
     </View>
   );

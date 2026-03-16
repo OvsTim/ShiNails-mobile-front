@@ -370,6 +370,7 @@ export default {
     subtitle: 'Caring professional masters',
     caringMasters: 'Caring masters',
     continue: 'Continue',
+    next: 'Next',
   },
   confirmOrder: {
     title: 'Review your details and choose a preferred payment method',
