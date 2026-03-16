@@ -533,6 +533,11 @@ const useConfirmOrderController = () => {
         .then(unwrapResult)
         .then(validateRes => {
           setValidateResult(validateRes.data ?? null);
+          const remainingToPayFromRes = validateRes.data?.remainingToPay;
+          const needsPaymentFromRes =
+            remainingToPayFromRes != null &&
+            remainingToPayFromRes !== '' &&
+            Number(remainingToPayFromRes) > 0;
           return dispatch(
             postBookingConfirmRequest({
               appointmentDates,
@@ -544,9 +549,9 @@ const useConfirmOrderController = () => {
                 ? {lat: location.latitude, lng: location.longitude}
                 : {lat: 0, lng: 0},
               giftCardCode: appliedGiftCard?.code,
-              ...(needsPayment && selectedPaymentToken != null
+              ...(needsPaymentFromRes && selectedPaymentToken != null
                 ? {paymentToken: selectedPaymentToken}
-                : needsPayment && savedPaymentMethodId != null
+                : needsPaymentFromRes && savedPaymentMethodId != null
                   ? {savedPaymentMethodId}
                   : {}),
             }),
