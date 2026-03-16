@@ -50,6 +50,7 @@ const SelectDateTime: FC<Props> = ({route}: Props) => {
             selected: styles.calendarSelectedContainer,
             selected_label: styles.calendarSelectedLabel,
             today: styles.calendarTodayContainer,
+            today_label: styles.calendarTodayLabel,
             weekday_label: {...fonts.I14, ...styles.calendarWeekday},
             year_selector_label: {...fonts.I14},
           }}
@@ -118,6 +119,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   calendarSelectedLabel: {color: theme.text.white, ...fonts.I14},
   calendarTodayContainer: {
     backgroundColor: theme.background.white,
+  },
+  calendarTodayLabel: {
+    color: theme.colors.text,
+    ...fonts.I14,
   },
   calendarWeekday: {
     color: theme.text.brownGrey,
