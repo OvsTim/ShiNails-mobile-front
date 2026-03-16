@@ -227,6 +227,7 @@ const useConfirmOrderController = () => {
     selectedServices,
   ]);
 
+  // Non-edit: run validate on mount/deps to populate validateResult (and needsPayment) so payment block and Pay button state are correct.
   useEffect(() => {
     if (isEdit) return;
     const visitSlots = selectedVisitSlots ?? [];
@@ -235,7 +236,19 @@ const useConfirmOrderController = () => {
     let specialistIds: number[];
     let appointmentDates: string[];
     if (visitSlots.length > 0) {
-      const orderedSlots = getOrderedSlotsForPayload(visitSlots);
+      let orderedSlots = getOrderedSlotsForPayload(visitSlots);
+      // Fallback: slots were created before services were selected (master first, then services),
+      // so they lack serviceId. In that case, align by index with selectedServices.
+      if (
+        orderedSlots.length === 0 &&
+        selectedServices?.length &&
+        visitSlots.length === selectedServices.length
+      ) {
+        orderedSlots = visitSlots.map((slot, idx) => ({
+          ...slot,
+          serviceId: selectedServices[idx].id,
+        }));
+      }
       if (orderedSlots.length === 0) return;
       serviceIds = orderedSlots.map(s => s.serviceId!);
       specialistIds = orderedSlots.map(s => s.specialistId);
@@ -258,7 +271,7 @@ const useConfirmOrderController = () => {
         selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
       appointmentDates = date ? [date] : [];
     }
-    if (specialistIds.length === 0 || appointmentDates.length === 0) return;
+    if (appointmentDates.length === 0) return;
 
     dispatch(
       postBookingValidateRequest({
@@ -482,7 +495,19 @@ const useConfirmOrderController = () => {
       let appointmentDates: string[];
       const visitSlots = selectedVisitSlots ?? [];
       if (visitSlots.length > 0) {
-        const orderedSlots = getOrderedSlotsForPayload(visitSlots);
+        let orderedSlots = getOrderedSlotsForPayload(visitSlots);
+        // Fallback: slots were created before services were selected (master first, then services),
+        // so they lack serviceId. In that case, align by index with selectedServices.
+        if (
+          orderedSlots.length === 0 &&
+          selectedServices?.length &&
+          visitSlots.length === selectedServices.length
+        ) {
+          orderedSlots = visitSlots.map((slot, idx) => ({
+            ...slot,
+            serviceId: selectedServices[idx].id,
+          }));
+        }
         serviceIds = orderedSlots.map(s => s.serviceId!);
         specialistIds = orderedSlots.map(s => s.specialistId);
         const singleSlotUseGlobalDate =
