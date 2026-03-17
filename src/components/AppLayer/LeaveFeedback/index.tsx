@@ -93,7 +93,7 @@ const LeaveFeedback = ({route}: Props) => {
           />
           <View style={styles.specContent}>
             <Text font={'I14Semibold'}>{order.specialist.name}</Text>
-            <View style={styles.specDescRating}>
+            {/* <View style={styles.specDescRating}>
               <Text font={'I12'} color={'brownGrey'}>
                 {order.specialist.title}
               </Text>
@@ -101,7 +101,7 @@ const LeaveFeedback = ({route}: Props) => {
                 <Text>{order.specialist.rating}</Text>
                 <Star />
               </View>
-            </View>
+            </View> */}
           </View>
         </View>
       </View>

@@ -44,14 +44,9 @@ const AllMasters = () => {
         renderItem={({item}) => (
           <MasterCard
             isAllMasters
-            onEditMasterSelect={controller.onEditMasterSelect}
             specialist={item}
-            getSlotForSpecialist={
-              !controller.isEdit ? controller.getSlotForSpecialist : undefined
-            }
-            onToggleMasterForSlots={
-              !controller.isEdit ? controller.toggleMaster : undefined
-            }
+            getSlotForSpecialist={controller.getSlotForSpecialist}
+            onToggleMasterForSlots={controller.toggleMaster}
           />
         )}
       />
@@ -60,7 +55,14 @@ const AllMasters = () => {
           <ActivityIndicator size="large" />
         </View>
       ) : null}
-      {!controller.isEdit && controller.isContinueVisible ? (
+      {controller.isEdit && controller.isEditContinueVisible ? (
+        <Button
+          loading={controller.loadingEditContinue}
+          onPress={controller.onEditContinuePressed}
+          style={styles.continueBtn}
+          text={t('allMasters:continue')}
+        />
+      ) : !controller.isEdit && controller.isContinueVisible ? (
         <Button
           loading={controller.loadingContinue}
           onPress={controller.onContinuePressed}

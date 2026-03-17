@@ -30,7 +30,7 @@ const HistoryCompletedCard = ({order}: Props) => {
       isGroup: false,
     }));
     dispatch(setServices(services));
-    navigation.navigate('SelectDateTime');
+    navigation.navigate('AllServices', {categoryId: undefined});
   };
 
   const onLeaveReview = () => {

@@ -76,7 +76,7 @@ const RepeatVisitCard = ({order}: Props) => {
             isGroup: false,
           }));
           dispatch(setServices(services));
-          navigation.navigate('SelectDateTime');
+          navigation.navigate('AllServices', {categoryId: undefined});
         }}
         containerStyle={[styles.btnsRepeat, styles.btnsRepeatFirst]}
         text={t('main:repeatAppointment')}

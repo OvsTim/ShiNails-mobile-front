@@ -123,7 +123,7 @@ const useEditServiceController = () => {
       return;
     }
 
-    if (loadingContinue || !editSelectedSpecialist || !editAppointmentDate)
+    if (loadingContinue || !editAppointmentDate || !editServiceIds.length)
       return;
 
     setLoadingContinue(true);
@@ -132,18 +132,16 @@ const useEditServiceController = () => {
         appointmentDate: editAppointmentDate,
         appointmentId: currentOrder?.id,
         serviceIds: editServiceIds,
-        specialistIds: editSelectedSpecialist
-          ? [editSelectedSpecialist.id]
-          : undefined,
+        specialistIds: undefined,
       }),
     )
       .then(unwrapResult)
       .then(res => {
         if (res.success) {
-          navigation.navigate('SelectLocation');
+          navigation.navigate('AllMasters');
         }
       })
-      .catch(e => {})
+      .catch(() => {})
       .finally(() => setLoadingContinue(false));
   }, [
     currentOrder,
@@ -151,7 +149,6 @@ const useEditServiceController = () => {
     initialOrderTotal,
     editSubtotal,
     loadingContinue,
-    editSelectedSpecialist,
     editAppointmentDate,
     dispatch,
     editServiceIds,
@@ -179,19 +176,8 @@ const useEditServiceController = () => {
   }, [currentOrder, dispatch, navigation]);
 
   const isContinueVisible = useMemo(
-    () =>
-      Boolean(
-        editAppointmentDate &&
-          editSelectedSpecialist &&
-          specialistsForCurrentServices?.some(
-            s => s.id === editSelectedSpecialist.id,
-          ),
-      ),
-    [
-      editAppointmentDate,
-      editSelectedSpecialist,
-      specialistsForCurrentServices,
-    ],
+    () => Boolean(editAppointmentDate && editService?.length),
+    [editAppointmentDate, editService?.length],
   );
 
   useEffect(() => {

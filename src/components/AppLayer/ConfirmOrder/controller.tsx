@@ -136,11 +136,11 @@ const useConfirmOrderController = () => {
     });
   };
 
-  const isMultiMasterFlow = !isEdit && (selectedVisitSlots?.length ?? 0) > 1;
+  const isMultiMasterFlow =
+    (selectedVisitSlots?.length ?? 0) > 1 && !isEdit;
+  const hasSlots = (selectedVisitSlots?.length ?? 0) > 0;
   const displaySlots =
-    !isEdit && (selectedVisitSlots?.length ?? 0) > 0
-      ? selectedVisitSlots ?? []
-      : null;
+    hasSlots ? (selectedVisitSlots ?? []) : null;
 
   const onSelectAnotherMaster = () => {
     const state = navigation.getState();
@@ -196,16 +196,40 @@ const useConfirmOrderController = () => {
   }, [selectedServices]);
 
   useEffect(() => {
-    if (
-      !isEdit ||
-      !currentOrder ||
-      !selectedSpecialist?.id ||
-      !selectedServices?.length ||
-      !appointmentDate
-    ) {
+    if (!isEdit || !currentOrder || !selectedServices?.length) return;
+    const visitSlots = selectedVisitSlots ?? [];
+    if (visitSlots.length === selectedServices.length) {
+      const orderedSlots = getOrderedSlotsForPayload(visitSlots);
+      if (orderedSlots.length === 0) return;
+      const serviceIds = orderedSlots.map(s => s.serviceId!);
+      const specialistIds = orderedSlots.map(s => s.specialistId);
+      const appointmentDates = orderedSlots.map(s =>
+        s.appointmentDate?.trim() ? s.appointmentDate : appointmentDate ?? '',
+      );
+      dispatch(
+        postBookingValidateRequest({
+          appointmentId: currentOrder.id,
+          serviceIds,
+          specialistIds,
+          appointmentDates,
+        }),
+      ).then(result => {
+        if (!mountedRef.current) return;
+        if (postBookingValidateRequest.fulfilled.match(result)) {
+          const payload = result.payload as {
+            data?: {
+              totalPrice?: string;
+              totalDuration?: number;
+              discountApplied?: string;
+              remainingToPay?: string;
+            };
+          };
+          setValidateResult(payload.data ?? null);
+        }
+      });
       return;
     }
-
+    if (!selectedSpecialist?.id || !appointmentDate) return;
     dispatch(
       postBookingValidateRequest({
         appointmentDate,
@@ -234,6 +258,7 @@ const useConfirmOrderController = () => {
     dispatch,
     currentOrder,
     selectedServices,
+    selectedVisitSlots,
   ]);
 
   // Non-edit: run validate on mount/deps to populate validateResult (and needsPayment) so payment block and Pay button state are correct.
@@ -422,26 +447,35 @@ const useConfirmOrderController = () => {
   const onContinuePressed = () => {
     if (loading) return;
     if (isEdit === true) {
-      if (
-        !currentOrder ||
-        !selectedSpecialist ||
-        !selectedServices?.length ||
-        !appointmentDate
-      ) {
-        return;
+      if (!currentOrder || !selectedServices?.length) return;
+      const visitSlots = selectedVisitSlots ?? [];
+      let serviceIds: number[];
+      let specialistIds: number[];
+      let appointmentDates: string[];
+      if (visitSlots.length === selectedServices.length) {
+        const orderedSlots = getOrderedSlotsForPayload(visitSlots);
+        if (orderedSlots.length === 0) return;
+        serviceIds = orderedSlots.map(s => s.serviceId!);
+        specialistIds = orderedSlots.map(s => s.specialistId);
+        appointmentDates = orderedSlots.map(s =>
+          s.appointmentDate?.trim() ? s.appointmentDate : appointmentDate ?? '',
+        );
+      } else {
+        if (!selectedSpecialist || !appointmentDate) return;
+        serviceIds = selectedServices.map(s => s.id);
+        specialistIds = [selectedSpecialist.id];
+        appointmentDates = [appointmentDate];
       }
-
-      const specialistId = selectedSpecialist.id;
-      const serviceIds = selectedServices.map(s => s.id);
-      const date = appointmentDate;
 
       setLoading(true);
       dispatch(
         postBookingValidateRequest({
-          serviceIds,
-          appointmentDate: date,
           appointmentId: currentOrder.id,
-          specialistIds: [specialistId],
+          serviceIds,
+          specialistIds,
+          ...(appointmentDates.length === 1 && appointmentDates[0]
+            ? {appointmentDate: appointmentDates[0]}
+            : {appointmentDates}),
         }),
       )
         .then(unwrapResult)
@@ -468,8 +502,8 @@ const useConfirmOrderController = () => {
 
           const data: Record<string, unknown> = {
             serviceIds,
-            specialistIds: [specialistId],
-            appointmentDates: [date],
+            specialistIds,
+            appointmentDates,
             address: textAddress,
           };
           if (commentary) {

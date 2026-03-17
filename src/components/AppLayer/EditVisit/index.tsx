@@ -6,14 +6,12 @@ import {Button, DialogView, Text} from 'common/components';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import MasterCard from 'TabLayer/Main/MasterCard.tsx';
 import Calendar from '../../../assets/svg/Calendar.tsx';
 import ChewroneLeft from '../../../assets/svg/ChewroneLeft.tsx';
-import Person from '../../../assets/svg/Person.tsx';
 
 const EditVisit = () => {
   const navigation = useNavigation();
-  const {t} = useTranslation(['allServices', 'main', 'confirmOrder']);
+  const {t} = useTranslation(['allServices', 'confirmOrder']);
   const controller = useEditServiceController();
 
   const renderHeader = () => {
@@ -34,24 +32,6 @@ const EditVisit = () => {
           </Text>
           <ChewroneLeft style={styles.icon} />
         </TouchableOpacity>
-        {controller.editSelectedSpecialist ? (
-          <MasterCard
-            isEditVisit
-            specialist={controller.editSelectedSpecialist}
-          />
-        ) : (
-          <TouchableOpacity
-            style={styles.selectTouchable}
-            onPress={() => navigation.navigate('SelectDateTime')}>
-            <View style={styles.calendarBackground}>
-              <Person />
-            </View>
-            <Text font={'I14Semibold'} style={styles.selectDateTxt}>
-              {t('allServices:selectMaster')}
-            </Text>
-            <ChewroneLeft style={styles.icon} />
-          </TouchableOpacity>
-        )}
       </View>
     );
   };

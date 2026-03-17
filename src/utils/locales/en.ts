@@ -286,7 +286,7 @@ export default {
     cancelNoText: 'No',
     noteTitle: 'Please note',
     noteSubtitle:
-      "Less than 2 hours remain until the tour starts. We've already started preparing, so cancellations are currently unavailable",
+      "Less than 24 hours remain until the tour starts. We've already started preparing, so cancellations are currently unavailable",
     iGotIt: 'I got it',
     writeSupport: 'Write to support',
     min: 'min',
