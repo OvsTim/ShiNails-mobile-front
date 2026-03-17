@@ -415,6 +415,7 @@ export default {
     paymentConfirmationTitle: 'Payment confirmation',
     noConfirmationUrl: 'No confirmation page available.',
     done: 'Done',
+    paymentConfirmationError: 'Error during payment confirmation',
   },
   groupBooking: {
     title: 'Group Booking',

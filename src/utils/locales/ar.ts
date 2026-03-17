@@ -427,6 +427,7 @@ export default {
     paymentConfirmationTitle: 'تأكيد الدفع',
     noConfirmationUrl: 'لا توجد صفحة تأكيد.',
     done: 'تم',
+    paymentConfirmationError: 'خطأ أثناء تأكيد الدفع',
   },
   groupBooking: {
     title: 'حجز المجموعة',

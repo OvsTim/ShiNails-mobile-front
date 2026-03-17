@@ -11,17 +11,26 @@ import store from 'appRedux';
 import {resetBookingSelectionState} from 'appRedux/UserDataSlice';
 import {useAppDispatch} from 'appRedux';
 import {addBookingToCalendarFromState} from 'utils/calendarBooking';
+import {useToast} from 'context';
 
 type Route = RouteProp<RootStackParamList, 'PaymentConfirmationWebView'>;
 
 const PaymentConfirmationWebView: FC = () => {
   const {t} = useTranslation(['confirmOrder']);
+  const {showToast} = useToast();
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
   const route = useRoute<Route>();
   const url = route.params?.url ?? '';
 
   const handledRedirectRef = useRef(false);
+
+  const onPaymentFailure = () => {
+    if (handledRedirectRef.current) return;
+    handledRedirectRef.current = true;
+    showToast(t('confirmOrder:paymentConfirmationError'), 'error');
+    navigation.goBack();
+  };
 
   const onDone = () => {
     if (handledRedirectRef.current) return;
@@ -60,18 +69,23 @@ const PaymentConfirmationWebView: FC = () => {
         javaScriptEnabled
         domStorageEnabled
         onShouldStartLoadWithRequest={request => {
-          console.log('onShouldStartLoadWithRequest',request)
           const targetUrl = request.url ?? '';
-          if (targetUrl.startsWith('shinails://')) {
+          if (targetUrl.startsWith('shinails://payment-success')) {
             onDone();
+            return false;
+          }
+          if (targetUrl.startsWith('shinails://payment-failure')) {
+            onPaymentFailure();
             return false;
           }
           return true;
         }}
         onNavigationStateChange={navState => {
-          console.log('onNavigationStateChange',navState)
-          if (navState.url?.startsWith('shinails://')) {
+          const navUrl = navState.url ?? '';
+          if (navUrl.startsWith('shinails://payment-success')) {
             onDone();
+          } else if (navUrl.startsWith('shinails://payment-failure')) {
+            onPaymentFailure();
           }
         }}
       />

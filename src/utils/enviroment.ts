@@ -19,11 +19,11 @@ const env = NativeRNConfig.getENV();
 const getUrl = () => {
   switch (env) {
     case 'dev':
-      return 'https://shi-nails-test.duckdns.org/';
+      return 'https://api.shinailconcierge.com/';
     case 'stg':
       return 'stg';
     case 'prod':
-      return 'http://45.135.234.73:3001/';
+      return 'https://api.shinailconcierge.com/';
   }
 };
 
