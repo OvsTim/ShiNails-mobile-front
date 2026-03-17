@@ -55,7 +55,7 @@ const HistoryCompletedCard = ({order}: Props) => {
           </Text>
           <View style={styles.timeDurationRow}>
             <Text font={'I14'} style={styles.timeDurationText}>
-              –
+            {order.specialist.name}
             </Text>
             <View style={styles.dot} />
             <Text font={'I14'} style={styles.timeDurationText}>
