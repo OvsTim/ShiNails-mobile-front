@@ -431,11 +431,11 @@ const useConfirmOrderController = () => {
         return;
       }
 
-      setLoading(true);
       const specialistId = selectedSpecialist.id;
       const serviceIds = selectedServices.map(s => s.id);
       const date = appointmentDate;
 
+      setLoading(true);
       dispatch(
         postBookingValidateRequest({
           serviceIds,
@@ -448,7 +448,25 @@ const useConfirmOrderController = () => {
         .then(validateRes => {
           if (!mountedRef.current) return Promise.reject();
           setValidateResult(validateRes.data ?? null);
-          const data: any = {
+          const remainingToPayEdit = validateRes.data?.remainingToPay;
+          const needsPaymentEdit =
+            remainingToPayEdit != null &&
+            remainingToPayEdit !== '' &&
+            Number(remainingToPayEdit) > 0;
+
+          if (needsPaymentEdit) {
+            const hasPaymentSelection =
+              (selectedPaymentToken != null && selectedPaymentToken !== '') ||
+              savedPaymentMethodId != null;
+            if (!hasPaymentSelection) {
+              setPaymentError('confirmOrder:paymentSelectMethod');
+              setLoading(false);
+              return Promise.reject();
+            }
+            setPaymentError(null);
+          }
+
+          const data: Record<string, unknown> = {
             serviceIds,
             specialistIds: [specialistId],
             appointmentDates: [date],
@@ -457,12 +475,48 @@ const useConfirmOrderController = () => {
           if (commentary) {
             data.comment = commentary;
           }
+          if (needsPaymentEdit) {
+            if (selectedPaymentToken != null && selectedPaymentToken !== '') {
+              data.paymentToken = selectedPaymentToken;
+            } else if (savedPaymentMethodId != null) {
+              data.savedPaymentMethodId = savedPaymentMethodId;
+            }
+          }
 
-          return dispatch(postBookingEditRequest({data, id: currentOrder.id}));
+          return dispatch(
+            postBookingEditRequest({data: data as any, id: currentOrder.id}),
+          );
         })
         .then(unwrapResult)
-        .then(async () => {
+        .then(async res => {
           if (!mountedRef.current) return;
+          const payload = res as {
+            redirectUrl?: string;
+            confirmationUrl?: string;
+          };
+          const redirectUrl = payload.redirectUrl;
+          const confirmationUrl = payload.confirmationUrl;
+          const hasRedirectUrl =
+            redirectUrl != null &&
+            typeof redirectUrl === 'string' &&
+            redirectUrl !== '';
+          const hasConfirmationUrl =
+            confirmationUrl != null &&
+            typeof confirmationUrl === 'string' &&
+            confirmationUrl !== '';
+          const paymentUrl = hasRedirectUrl
+            ? redirectUrl
+            : hasConfirmationUrl
+              ? confirmationUrl
+              : undefined;
+
+          if (paymentUrl) {
+            navigation.navigate('PaymentConfirmationWebView', {
+              url: paymentUrl,
+            });
+            return;
+          }
+
           try {
             let granted =
               (await NativeCalendar.checkPermission()) === 'granted';

@@ -65,6 +65,8 @@ const postBookingEdit = (
     serviceIds?: number[];
     address?: string;
     comment?: string;
+    paymentToken?: string;
+    savedPaymentMethodId?: number;
   },
 ) => axiosApiInstance.patch(`booking/edit/${id}`, data);
 

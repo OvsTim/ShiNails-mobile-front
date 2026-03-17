@@ -99,6 +99,8 @@ const MasterCard = ({
             </TouchableOpacity>
           ) : null}
         </View>
+        {!isEditVisit?
+
         <View style={styles.secondRow}>
           <Text font={'I12'} style={styles.subtitle}>
             {specialist.title}
@@ -107,7 +109,7 @@ const MasterCard = ({
             <Star style={{marginBottom: 2}} />
             <Text font={'I12'}>{specialist.rating}</Text>
           </View>
-        </View>
+        </View>:null}
 
         <TouchableOpacity
           onPress={() => {

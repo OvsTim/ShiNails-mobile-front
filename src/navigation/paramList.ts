@@ -23,10 +23,16 @@ export type RootStackParamList = RootStackScreenParams & {
   Auth: undefined;
   Notifications: undefined;
   PaymentMethods: undefined;
-  AddPaymentMethod: {fromConfirmOrder?: boolean} | undefined;
+  AddPaymentMethod:
+    | {fromConfirmOrder?: boolean; fromPurchaseGiftCard?: boolean}
+    | undefined;
   Book: undefined;
   ConfirmOrder: {paymentToken?: string; paymentLast4?: string} | undefined;
-  PaymentConfirmationWebView: {url: string};
+  PaymentConfirmationWebView: {
+    url: string;
+    mode?: 'order' | 'giftCard';
+    giftFinishParams?: RootStackParamList['PurchaseGiftCardFinish'];
+  };
   CreateTicket: undefined;
   EndQuiz: undefined;
   Login: undefined;
@@ -39,13 +45,19 @@ export type RootStackParamList = RootStackScreenParams & {
   Start: undefined;
   StartAuth: undefined;
   StartQuiz: undefined;
-  TabStack: undefined;
+  TabStack: {screen?: string} | undefined;
   SelectDateTime: {forGroupBookingSpecialistId?: number} | undefined;
   EditVisit: undefined;
   YourAccount: undefined;
   Addresses: {fromSelectLocation?: boolean} | undefined;
   History: undefined;
-  PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
+  PurchaseGiftCard:
+    | {
+        preselectedVariant?: 'digital' | 'physical';
+        paymentToken?: string;
+        paymentLast4?: string;
+      }
+    | undefined;
   PurchaseGiftCardFinish: {
     variant: 'digital' | 'physical';
     giftCardId?: number;
@@ -72,7 +84,13 @@ export type RootStackScreenParams = {
   LeaveFeedback:
     | {order: RepeatOrder}
     | {specialistId: number; appointmentId?: number};
-  PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
+  PurchaseGiftCard:
+    | {
+        preselectedVariant?: 'digital' | 'physical';
+        paymentToken?: string;
+        paymentLast4?: string;
+      }
+    | undefined;
   PurchaseGiftCardFinish: {
     variant: 'digital' | 'physical';
     giftCardId?: number;

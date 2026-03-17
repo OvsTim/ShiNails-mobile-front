@@ -22,6 +22,8 @@ const PaymentConfirmationWebView: FC = () => {
   const dispatch = useAppDispatch();
   const route = useRoute<Route>();
   const url = route.params?.url ?? '';
+  const mode = route.params?.mode ?? 'order';
+  const giftFinishParams = route.params?.giftFinishParams;
 
   const handledRedirectRef = useRef(false);
 
@@ -35,6 +37,10 @@ const PaymentConfirmationWebView: FC = () => {
   const onDone = () => {
     if (handledRedirectRef.current) return;
     handledRedirectRef.current = true;
+    if (mode === 'giftCard' && giftFinishParams != null) {
+      navigation.navigate('PurchaseGiftCardFinish', giftFinishParams);
+      return;
+    }
     addBookingToCalendarFromState(store.getState()).then(() => {
       dispatch(resetBookingSelectionState());
       navigation.dispatch(

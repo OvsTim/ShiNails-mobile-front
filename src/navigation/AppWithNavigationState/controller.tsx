@@ -53,7 +53,7 @@ const useAppWithNavigationStateController = () => {
   const handlePaymentReturn = () => {
     addBookingToCalendarFromState(store.getState()).then(() => {
       dispatch(resetBookingSelectionState());
-      resetToTabStack();
+      // resetToTabStack();
     });
   };
 

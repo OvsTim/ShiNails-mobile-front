@@ -255,6 +255,14 @@ const ConfirmOrder = () => {
             </View>
           </>
         ) : null}
+        {controller.isEdit && controller.needsPayment && vr?.remainingToPay != null && vr.remainingToPay !== '' ? (
+          <View style={styles.serviceRow}>
+            <Text font={'I14Semibold'}>{t('confirmOrder:remainingToPay')}</Text>
+            <Text font={'I14Semibold'}>
+              {t('confirmOrder:sar') + ' ' + vr.remainingToPay}
+            </Text>
+          </View>
+        ) : null}
         <View style={styles.serviceRow}>
           <Text font={'I14'}>{t('confirmOrder:totalTime')}</Text>
           <Text font={'I14'}>{durationDisplay}</Text>
@@ -388,7 +396,11 @@ const ConfirmOrder = () => {
           controller.savedPaymentMethodId == null
         }
         loading={controller.loading}
-        text={t('confirmOrder:payNow')}
+        text={
+          controller.isEdit && !controller.needsPayment
+            ? t('confirmOrder:edit')
+            : t('confirmOrder:payNow')
+        }
         onPress={controller.onContinuePressed}
       />
     </ScrollView>

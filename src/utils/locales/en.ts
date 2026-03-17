@@ -392,6 +392,7 @@ export default {
     giftCardApplied: 'Gift card applied',
     giftCardDiscount: 'Gift card',
     total: 'Total',
+    remainingToPay: 'Remaining to pay',
     invalidGiftCardCode: 'Invalid gift card code',
     visitNotes: 'Visit Notes',
     visitNotesPh:
@@ -402,6 +403,7 @@ export default {
     paymentMethod3: 'STC Pay',
     paymentMethod4: 'Mada',
     payNow: 'Pay Now',
+    edit: 'Edit',
     hours: 'hours',
     minutes: 'minutes',
     priceWarningTitle: 'Warning',

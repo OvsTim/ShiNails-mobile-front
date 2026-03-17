@@ -40,11 +40,12 @@ const purchaseGiftCard = (data: {
   contactName?: string;
   contactPhone?: string;
   deliveryAddress?: string;
-}) =>
-  axiosApiInstance.post<{data: {code: string; id: number}}>(
-    'gift-cards/purchase',
-    data,
-  );
+  paymentToken?: string;
+  savedPaymentMethodId?: number;
+  }) =>
+  axiosApiInstance.post<
+    {data?: {code: string; id: number}; redirectUrl?: string; confirmationUrl?: string}
+  >('gift-cards/purchase', data);
 
 const downloadGiftCard = (id: number) =>
   axiosApiInstance.get(`gift-cards/download/${id}`);

@@ -1,12 +1,20 @@
-import {FC, useState} from 'react';
+import {FC, useCallback, useEffect, useState} from 'react';
 import {
+  BackHandler,
   I18nManager,
   Share,
   ScrollView,
   TouchableOpacity,
   View,
 } from 'react-native';
-import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
+import {
+  type NavigationProp,
+  StackActions,
+  useNavigation,
+  useRoute,
+  RouteProp,
+} from '@react-navigation/native';
+import {BackButton} from 'common/components';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch} from 'appRedux';
 import {downloadGiftCardRequest} from 'appRedux/thunks';
@@ -22,7 +30,7 @@ type Route = RouteProp<RootStackParamList, 'PurchaseGiftCardFinish'>;
 
 const PurchaseGiftCardFinish: FC = () => {
   const {t} = useTranslation(['purchaseGiftCard']);
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const route = useRoute<Route>();
   const dispatch = useAppDispatch();
   const variant = route.params?.variant ?? 'digital';
@@ -33,11 +41,48 @@ const PurchaseGiftCardFinish: FC = () => {
 
   const isDigital = variant === 'digital';
 
+  const goBackToBeforeGiftCard = useCallback(() => {
+    const state = navigation.getState();
+    if (!state) {
+      navigation.goBack();
+      return;
+    }
+    // Pop until we're at the screen that opens PurchaseGiftCard (i.e. pop
+    // PurchaseGiftCardFinish + PaymentConfirmationWebView + PurchaseGiftCard).
+    const canPop = state.routes.length - 1;
+    const popCount = Math.min(3, canPop);
+    if (popCount > 0) {
+      navigation.dispatch(StackActions.pop(popCount));
+    } else {
+      navigation.goBack();
+    }
+  }, [navigation]);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      goBackToBeforeGiftCard();
+      return true;
+    });
+    return () => sub.remove();
+  }, [goBackToBeforeGiftCard]);
+
+  useEffect(() => {
+    navigation.setOptions({
+      headerLeft: () => (
+        <BackButton
+          onPress={goBackToBeforeGiftCard}
+          style={{marginRight: 12}}
+        />
+      ),
+    });
+  }, [navigation, goBackToBeforeGiftCard]);
+
   const onHome = () => {
     navigation.navigate('TabStack', {screen: 'Main'});
   };
 
   const onDownloadPdf = () => {
+    if (giftCardId == null) return;
     dispatch(downloadGiftCardRequest(giftCardId))
       .then(unwrapResult)
       .then(_ => {

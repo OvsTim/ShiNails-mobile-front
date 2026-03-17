@@ -107,6 +107,8 @@ const postBookingEditRequest = createAsyncThunk(
         serviceIds?: number[];
         address?: string;
         comment?: string;
+        paymentToken?: string;
+        savedPaymentMethodId?: number;
       };
     },
     {rejectWithValue},
@@ -114,7 +116,10 @@ const postBookingEditRequest = createAsyncThunk(
     try {
       const response = await API.Booking.postBookingEdit(data.id, data.data);
 
-      return response.data;
+      return response.data as Record<string, unknown> & {
+        confirmationUrl?: string;
+        redirectUrl?: string;
+      };
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);

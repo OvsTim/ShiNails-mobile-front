@@ -47,6 +47,7 @@ const AddPaymentMethod = () => {
   const navigation = useNavigation();
   const route = useRoute<Route>();
   const fromConfirmOrder = route.params?.fromConfirmOrder === true;
+  const fromPurchaseGiftCard = route.params?.fromPurchaseGiftCard === true;
 
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
@@ -125,6 +126,13 @@ const AddPaymentMethod = () => {
 
       if (fromConfirmOrder) {
         navigation.navigate('ConfirmOrder', {
+          paymentToken: tokenData.token,
+          paymentLast4: tokenData.last4,
+        });
+        return;
+      }
+      if (fromPurchaseGiftCard) {
+        navigation.navigate('PurchaseGiftCard', {
           paymentToken: tokenData.token,
           paymentLast4: tokenData.last4,
         });

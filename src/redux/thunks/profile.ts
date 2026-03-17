@@ -123,13 +123,19 @@ const purchaseGiftCardRequest = createAsyncThunk(
       contactName?: string;
       contactPhone?: string;
       deliveryAddress?: string;
+      paymentToken?: string;
+      savedPaymentMethodId?: number;
     },
     {rejectWithValue},
   ) => {
     try {
       const response = await API.Profile.purchaseGiftCard(data);
 
-      return response.data;
+      return response.data as Record<string, unknown> & {
+        data?: {id: number; code: string};
+        redirectUrl?: string;
+        confirmationUrl?: string;
+      };
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);
