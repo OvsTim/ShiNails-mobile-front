@@ -1,4 +1,4 @@
-import {FC, useCallback, useState} from 'react';
+import {FC, useCallback, useRef, useState} from 'react';
 import {
   I18nManager,
   RefreshControl,
@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation, useScrollToTop} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import storage, {APP_SETTINGS} from 'appRedux/storage';
 import {
@@ -35,6 +35,8 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
   const {t, i18n} = useTranslation(['profile']);
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTop(scrollRef);
   const [refreshing, setRefreshing] = useState(false);
   const [deleteAccountModalVisible, setDeleteAccountModalVisible] =
     useState(false);
@@ -165,6 +167,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
         renderAnonymous()
       ) : (
         <ScrollView
+          ref={scrollRef}
           refreshControl={
             <RefreshControl
               progressViewOffset={100}

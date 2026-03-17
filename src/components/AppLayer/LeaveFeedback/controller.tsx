@@ -46,7 +46,9 @@ const useLeaveFeedbackController = (
           comment,
           rating,
           specialistId: params.specialistId,
-          ...(params.serviceId != null && {serviceId: params.serviceId}),
+          ...(params.appointmentId != null && {
+            appointmentId: params.appointmentId,
+          }),
           assets: photos,
           ...(recommend !== null && {isRecommended: recommend}),
         };
@@ -64,7 +66,6 @@ const useLeaveFeedbackController = (
   const isOrderMode = isOrderParams(params);
   const order = isOrderMode ? params.order : undefined;
   const specialistId = !isOrderMode ? params.specialistId : undefined;
-  const serviceId = !isOrderMode ? params.serviceId : undefined;
 
   const onPhotoAdd = () => {
     launchImageLibrary({mediaType: 'photo', selectionLimit: 10}).then(
@@ -103,7 +104,6 @@ const useLeaveFeedbackController = (
     photos,
     rating,
     recommend,
-    serviceId,
     setComment,
     setRating,
     setRecommend,

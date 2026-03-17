@@ -1,7 +1,7 @@
-import {useCallback} from 'react';
+import {useCallback, useRef} from 'react';
 import {Alert, ScrollView, TouchableOpacity, View} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation, useScrollToTop} from '@react-navigation/native';
 import {Ticket} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {deleteTicketRequest, getTicketsRequest} from 'appRedux/thunks';
@@ -16,6 +16,8 @@ const Support: React.FC<BottomTabScreenProps<{}>> = () => {
   const {t} = useTranslation(['support']);
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTop(scrollRef);
   const tickets = useAppSelector(state => state.data.tickets ?? []);
   const sortedTickets = [...tickets].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
@@ -136,6 +138,7 @@ const Support: React.FC<BottomTabScreenProps<{}>> = () => {
   return (
     <>
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled">
         <Text style={styles.title} font={'I20'}>

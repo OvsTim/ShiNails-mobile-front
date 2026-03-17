@@ -18,6 +18,14 @@ import {postUserFcmTokenRequest} from 'appRedux/thunks';
 import {setFcmToken} from 'appRedux/UserDataSlice';
 import {env} from 'utils/enviroment.ts';
 
+/** Push notification data payload (FCM sends values as strings). */
+export type PushNotificationData = {
+  type?: string;
+  id?: string;
+  appointmentId?: string;
+  specialistId?: string;
+};
+
 const analytics = getAnalytics();
 const messaging = getMessaging();
 export const useFirebase = (
@@ -81,13 +89,32 @@ export const useFirebase = (
   // }, []);
 
   const handlePressedNotification = useCallback(
-    ({type, id}: {type: string; id?: string}) => {
-      console.log('handlePress', type, id);
+    (data: PushNotificationData) => {
+      const type = data?.type ?? '';
       checkNavigation(navigationRef).then(() => {
-        console.log('nav checked');
+        if (type === 'reminder' || type === 'promo') {
+          navigationRef.current?.navigate('TabStack', {screen: 'Main'});
+          return;
+        }
+        if (type === 'review') {
+          const appointmentIdRaw = data?.appointmentId;
+          const specialistIdRaw = data?.specialistId;
+          if (appointmentIdRaw == null || specialistIdRaw == null) {
+            return;
+          }
+          const appointmentId = Number(appointmentIdRaw);
+          const specialistId = Number(specialistIdRaw);
+          if (!Number.isFinite(appointmentId) || !Number.isFinite(specialistId)) {
+            return;
+          }
+          navigationRef.current?.navigate('LeaveFeedback', {
+            specialistId,
+            appointmentId,
+          });
+        }
       });
     },
-    [checkNavigation, dispatch, navigationRef],
+    [checkNavigation, navigationRef],
   );
 
   // const handleForegroundRemoteMessage = useCallback(
@@ -124,13 +151,20 @@ export const useFirebase = (
 
   const handleBackgroundMessage = useCallback(
     async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
-      console.log('background message', remoteMessage);
-      if (remoteMessage?.data /*&& authorized*/) {
-        const {type = '', id = ''} = remoteMessage.data;
-        handlePressedNotification({id: id as string, type: type as string});
-      }
+      if (!isAuthenticated) return;
+      const raw = remoteMessage?.data;
+      if (!raw) return;
+      const data: PushNotificationData = {
+        type: typeof raw.type === 'string' ? raw.type : undefined,
+        id: typeof raw.id === 'string' ? raw.id : undefined,
+        appointmentId:
+          typeof raw.appointmentId === 'string' ? raw.appointmentId : undefined,
+        specialistId:
+          typeof raw.specialistId === 'string' ? raw.specialistId : undefined,
+      };
+      handlePressedNotification(data);
     },
-    [/*authorized,*/ handlePressedNotification],
+    [isAuthenticated, handlePressedNotification],
   );
 
   // const handleNotifeeMessage = useCallback(
@@ -152,29 +186,11 @@ export const useFirebase = (
     });
   }, [dispatch]);
 
-  useEffect(
-    () => {
-      return onMessage(messaging, async remoteMessage => {
-        console.log(
-          '---------------------------------------------------------',
-        );
-        console.log('remoteMessage', JSON.stringify(remoteMessage));
-        console.log(
-          '---------------------------------------------------------',
-        );
-        // const notification: Notification | null =
-        //   handleForegroundRemoteMessage(remoteMessage);
-        // try {
-        //   notification && (await notifee.displayNotification(notification));
-        // } catch (e) {
-        //   console.log('er', e);
-        // }
-      });
-    },
-    [
-      /*handleForegroundRemoteMessage*/
-    ],
-  );
+  useEffect(() => {
+    return onMessage(messaging, async _remoteMessage => {
+      // Foreground notifications can be displayed here if needed
+    });
+  }, []);
 
   useEffect(() => {
     onNotificationOpenedApp(messaging, handleBackgroundMessage);

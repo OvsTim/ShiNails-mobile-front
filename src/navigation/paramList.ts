@@ -71,7 +71,7 @@ export type RootStackScreenParams = {
   ServiceDetail: {id: number; forGroupBooking?: boolean};
   LeaveFeedback:
     | {order: RepeatOrder}
-    | {specialistId: number; serviceId?: number};
+    | {specialistId: number; appointmentId?: number};
   PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
   PurchaseGiftCardFinish: {
     variant: 'digital' | 'physical';

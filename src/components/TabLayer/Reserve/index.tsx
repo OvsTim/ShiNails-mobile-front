@@ -1,7 +1,7 @@
-import {FC} from 'react';
+import {FC, useRef} from 'react';
 import {FlatList, ImageBackground, TouchableOpacity, View} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation, useScrollToTop} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
 import {images} from 'assets';
@@ -21,6 +21,8 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
   const controller = useReserveController();
   const {t} = useTranslation(['groupBooking', 'tabHints']);
   const navigation = useNavigation();
+  const listRef = useRef<FlatList>(null);
+  useScrollToTop(listRef);
 
   const onRequestGroupBooking = () => {
     navigation.navigate('GroupBookingAdditionalServices');
@@ -85,6 +87,7 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
     <>
       <View style={styles.topContainer}>
         <FlatList
+          ref={listRef}
           ListHeaderComponent={renderHeader}
           ListEmptyComponent={renderEmpty}
           contentContainerStyle={styles.listContent}
