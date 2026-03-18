@@ -6,6 +6,10 @@ const checkoutConfigs: Partial<Record<string, CheckoutConfiguration>> = {
     environment: 'sandbox',
     publicKey: 'pk_sbox_hziysyprf6yvrukrqdnykg43km2',
   },
+prod: {
+    environment: 'sandbox',
+    publicKey: 'pk_sbox_hziysyprf6yvrukrqdnykg43km2',
+  },
 };
 
 export const checkoutConfig: CheckoutConfiguration | null =
