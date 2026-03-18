@@ -19,8 +19,12 @@ import {setSelectedServiceForGiftCard} from 'appRedux/UserDataSlice';
 import {Button, Text, TextInput} from 'common/components';
 import type {RootStackParamList} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
+import {PaymentIcon} from 'react-native-payment-icons';
 import {StyleSheet} from 'react-native-unistyles';
 import {AppError} from 'utils/handler.tsx';
+import {getCardIconType} from 'utils/paymentIcons';
+import ApplePay from '../../../assets/svg/ApplePay.tsx';
+import GooglePay from '../../../assets/svg/GooglePay.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
 import RadioOff from '../../../assets/svg/RadioOff.tsx';
 import RadioOn from '../../../assets/svg/RadioOn.tsx';
@@ -57,6 +61,8 @@ const PurchaseGiftCard: FC = () => {
   const [selectedPaymentLast4, setSelectedPaymentLast4] = useState<
     string | null
   >(null);
+  const platformPayToken = Platform.OS === 'ios' ? 'apple_pay' : 'google_pay';
+  const [selectedPlatformPay, setSelectedPlatformPay] = useState(false);
   const [savedPaymentMethodId, setSavedPaymentMethodId] = useState<
     number | null
   >(null);
@@ -76,6 +82,7 @@ const PurchaseGiftCard: FC = () => {
       const token = params?.paymentToken;
       const last4 = params?.paymentLast4;
       if (token != null && token !== '') {
+        setSelectedPlatformPay(false);
         setSelectedPaymentToken(token);
         setSavedPaymentMethodId(null);
         if (last4 != null) setSelectedPaymentLast4(last4);
@@ -471,44 +478,81 @@ const PurchaseGiftCard: FC = () => {
             {t('purchaseGiftCard:paymentMethod')}
           </Text>
           <TouchableOpacity
-            onPress={() =>
+            onPress={() => {
+              setSelectedPlatformPay(true);
+              setSavedPaymentMethodId(null);
+              setSelectedPaymentToken(platformPayToken);
+              setSelectedPaymentLast4(null);
+            }}
+            style={styles.paymentRow}>
+            {selectedPlatformPay ? <RadioOn /> : <RadioOff />}
+            {Platform.OS === 'ios' ? (
+              <View style={styles.paymentIconWrap}>
+                <ApplePay width={48} height={32} />
+              </View>
+            ) : (
+              <View style={styles.paymentIconWrap}>
+                <GooglePay/>
+              </View>
+            )}
+            <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
+              {Platform.OS === 'ios' ? 'Apple Pay' : 'Google Pay'}
+            </Text>
+          </TouchableOpacity>
+
+          {payments.map(item => (
+            <TouchableOpacity
+              key={item.id}
+              onPress={() => {
+                setSelectedPlatformPay(false);
+                setSavedPaymentMethodId(item.id);
+                setSelectedPaymentToken(null);
+                setSelectedPaymentLast4(null);
+              }}
+              style={styles.paymentRow}>
+              {savedPaymentMethodId === item.id ? <RadioOn /> : <RadioOff />}
+              <View style={styles.paymentIconWrap}>
+                <PaymentIcon
+                  type={getCardIconType(item.type)}
+                  width={48}
+                  height={32}
+                />
+              </View>
+              <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
+                {t('confirmOrder:paymentSavedCard', {last4: item.lastFour})}
+              </Text>
+            </TouchableOpacity>
+          ))}
+
+          <TouchableOpacity
+            onPress={() => {
+              setSelectedPlatformPay(false);
+              setSavedPaymentMethodId(null);
+              setSelectedPaymentToken(null);
+              setSelectedPaymentLast4(null);
               navigation.navigate('AddPaymentMethod', {
                 fromPurchaseGiftCard: true,
-              })
-            }
+              });
+            }}
             style={styles.paymentRow}>
-            {selectedPaymentToken != null ? (
+            {selectedPaymentToken != null && !selectedPlatformPay ? (
               <RadioOn />
             ) : (
               <RadioOff />
             )}
+            <View style={styles.paymentIconWrap}>
+              <PaymentIcon type={'generic'} width={48} height={32} />
+            </View>
             <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
-              {selectedPaymentToken != null && selectedPaymentLast4
+              {selectedPaymentToken != null &&
+              !selectedPlatformPay &&
+              selectedPaymentLast4
                 ? t('confirmOrder:paymentSavedCard', {
                     last4: selectedPaymentLast4,
                   })
                 : t('confirmOrder:paymentNewCard')}
             </Text>
           </TouchableOpacity>
-          {payments.map(item => (
-            <TouchableOpacity
-              key={item.id}
-              onPress={() => {
-                setSavedPaymentMethodId(item.id);
-                setSelectedPaymentToken(null);
-                setSelectedPaymentLast4(null);
-              }}
-              style={styles.paymentRow}>
-              {savedPaymentMethodId === item.id ? (
-                <RadioOn />
-              ) : (
-                <RadioOff />
-              )}
-              <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
-                {t('confirmOrder:paymentSavedCard', {last4: item.lastFour})}
-              </Text>
-            </TouchableOpacity>
-          ))}
           {paymentError ? (
             <Text font={'I12'} color={'red'} style={styles.paymentError}>
               {t(paymentError as 'confirmOrder:paymentSelectMethod')}
@@ -567,12 +611,18 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: 'row',
     gap: 12,
   },
-  paymentRowText: {
-    marginTop: 2,
+  paymentIconWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 32,
+    width: 48,
   },
   payButton: {
     marginBottom: 40,
     marginTop: 8,
+  },
+  paymentRowText: {
+    marginTop: 2,
   },
   radioGroup: {
     gap: 12,

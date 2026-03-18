@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {
   NativeSyntheticEvent,
+  Platform,
   ScrollView,
   TextInputContentSizeChangeEventData,
   TouchableOpacity,
@@ -11,9 +12,13 @@ import {Button, Text, TextInput} from 'common/components';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
 import {useTranslation} from 'react-i18next';
+import {PaymentIcon} from 'react-native-payment-icons';
 
 dayjs.extend(duration);
 import {StyleSheet} from 'react-native-unistyles';
+import {getCardIconType} from 'utils/paymentIcons';
+import ApplePay from '../../../assets/svg/ApplePay.tsx';
+import GooglePay from '../../../assets/svg/GooglePay.tsx';
 import PencilLine from '../../../assets/svg/PencilLine.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
 import RadioOff from '../../../assets/svg/RadioOff.tsx';
@@ -341,15 +346,53 @@ const ConfirmOrder = () => {
 
   const renderPaymentMethod = () => {
     if (!controller.needsPayment) return null;
-    const hasNewCard = controller.selectedPaymentToken != null;
+    const platformPayLabel = Platform.OS === 'ios' ? 'Apple Pay' : 'Google Pay';
+    const PlatformPayIcon = Platform.OS === 'ios' ? ApplePay : GooglePay;
     const selectedSavedId = controller.savedPaymentMethodId;
+    const hasNewCard =
+      controller.selectedPaymentToken != null && !controller.selectedPlatformPay;
+    const isPlatformPaySelected = controller.selectedPlatformPay;
+    // Cards use a 48x32 bounding icon; Google Pay SVG content looks shorter,
+    // so we scale it slightly while staying centered in the same wrapper.
+    const platformPayWidth = Platform.OS === 'ios' ? 48 : 50;
+    const platformPayHeight = Platform.OS === 'ios' ? 32 : 34;
     return (
       <View style={styles.card}>
         <Text font={'I14Semibold'}>{t('confirmOrder:paymentMethod')}</Text>
         <TouchableOpacity
+          onPress={controller.onSelectPlatformPay}
+          style={styles.paymentRow}>
+          {isPlatformPaySelected ? <RadioOn /> : <RadioOff />}
+          <View style={styles.paymentIconWrap}>
+            <PlatformPayIcon width={platformPayWidth} height={platformPayHeight} />
+          </View>
+          <Text font={'I14'}>{platformPayLabel}</Text>
+        </TouchableOpacity>
+        {controller.payments.map(item => (
+          <TouchableOpacity
+            key={item.id}
+            onPress={() => controller.onSelectSavedCard(item.id)}
+            style={styles.paymentRow}>
+            {selectedSavedId === item.id ? <RadioOn /> : <RadioOff />}
+            <View style={styles.paymentIconWrap}>
+              <PaymentIcon
+                type={getCardIconType(item.type)}
+                width={48}
+                height={32}
+              />
+            </View>
+            <Text font={'I14'}>
+              {t('confirmOrder:paymentSavedCard', {last4: item.lastFour})}
+            </Text>
+          </TouchableOpacity>
+        ))}
+        <TouchableOpacity
           onPress={controller.onSelectNewCard}
           style={styles.paymentRow}>
           {hasNewCard ? <RadioOn /> : <RadioOff />}
+          <View style={styles.paymentIconWrap}>
+            <PaymentIcon type={getCardIconType('card')} width={48} height={32} />
+          </View>
           <Text font={'I14'}>
             {hasNewCard && controller.selectedPaymentLast4
               ? t('confirmOrder:paymentSavedCard', {
@@ -358,17 +401,6 @@ const ConfirmOrder = () => {
               : t('confirmOrder:paymentNewCard')}
           </Text>
         </TouchableOpacity>
-        {controller.payments.map(item => (
-          <TouchableOpacity
-            key={item.id}
-            onPress={() => controller.onSelectSavedCard(item.id)}
-            style={styles.paymentRow}>
-            {selectedSavedId === item.id ? <RadioOn /> : <RadioOff />}
-            <Text font={'I14'}>
-              {t('confirmOrder:paymentSavedCard', {last4: item.lastFour})}
-            </Text>
-          </TouchableOpacity>
-        ))}
         {controller.paymentError ? (
           <Text font={'I12'} color={'red'} style={styles.paymentError}>
             {t(controller.paymentError)}
@@ -461,6 +493,12 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   paymentError: {
     marginTop: 4,
+  },
+  paymentIconWrap: {
+    alignItems: 'center',
+    height: 32,
+    justifyContent: 'center',
+    width: 48,
   },
   paymentRow: {
     alignItems: 'center',

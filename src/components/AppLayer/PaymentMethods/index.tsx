@@ -11,7 +11,9 @@ import {
 import {Button, DialogView, Text} from 'common/components';
 import {RootStackParamList} from 'navigation/Navigator';
 import {useTranslation} from 'react-i18next';
+import {PaymentIcon} from 'react-native-payment-icons';
 import {StyleSheet, UnistylesRuntime} from 'react-native-unistyles';
+import {getCardIconType} from 'utils/paymentIcons';
 import Delete from '../../../assets/svg/Delete.tsx';
 
 type Props = StaticScreenProps<RootStackParamList['PaymentMethods']>;
@@ -59,9 +61,22 @@ const PaymentMethods: FC<Props> = () => {
       <View style={styles.card}>
         <View style={styles.cardContent}>
           <View style={styles.cardRow}>
-            <Text font={'I14Semibold'} color={'black'}>
-              {item.type || t('paymentMethods:bankCard')}
-            </Text>
+            <View style={styles.cardLeft}>
+              <View
+                style={[
+                  styles.paymentDot,
+                  item.isDefault && styles.paymentDotSelected,
+                ]}
+              />
+              <PaymentIcon
+                type={getCardIconType(item.type)}
+                width={40}
+                height={26}
+              />
+              <Text font={'I14Semibold'} color={'black'}>
+                {item.type || t('paymentMethods:bankCard')}
+              </Text>
+            </View>
             <TouchableOpacity
               hitSlop={{bottom: 12, left: 12, right: 12, top: 12}}
               onPress={() => onDeletePress(item)}
@@ -181,6 +196,12 @@ const styles = StyleSheet.create((theme, rt) => ({
   cardContent: {
     gap: 4,
   },
+  cardLeft: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flex: 1,
+    gap: 8,
+  },
   cardRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -237,6 +258,15 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   modalTitle: {
     textAlign: 'center',
+  },
+  paymentDot: {
+    backgroundColor: theme.text.brownGrey,
+    borderRadius: 8,
+    height: 4,
+    width: 4,
+  },
+  paymentDotSelected: {
+    backgroundColor: theme.text.green,
   },
   root: {
     backgroundColor: theme.background.bg,

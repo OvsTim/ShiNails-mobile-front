@@ -12,6 +12,7 @@ import type {GiftCard} from 'api/types';
 import type {RootStackParamList} from 'navigation/paramList';
 import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
+import {Platform} from 'react-native';
 import {
   getOrderedSlotsForPayload,
   resetBookingSelectionState,
@@ -75,6 +76,8 @@ const useConfirmOrderController = () => {
   const [selectedPaymentLast4, setSelectedPaymentLast4] = useState<
     string | null
   >(null);
+  const platformPayToken = Platform.OS === 'ios' ? 'apple_pay' : 'google_pay';
+  const [selectedPlatformPay, setSelectedPlatformPay] = useState(false);
   const [savedPaymentMethodId, setSavedPaymentMethodId] = useState<
     number | null
   >(null);
@@ -94,6 +97,7 @@ const useConfirmOrderController = () => {
       const token = route.params?.paymentToken;
       const last4 = route.params?.paymentLast4;
       if (token != null && token !== '') {
+        setSelectedPlatformPay(false);
         setSelectedPaymentToken(token);
         setSavedPaymentMethodId(null);
         if (last4 != null) setSelectedPaymentLast4(last4);
@@ -752,11 +756,22 @@ const useConfirmOrderController = () => {
     Number(remainingToPay) > 0;
 
   const onSelectNewCard = useCallback(() => {
+    setSelectedPlatformPay(false);
     setSavedPaymentMethodId(null);
+    setSelectedPaymentToken(null);
+    setSelectedPaymentLast4(null);
     navigation.navigate('AddPaymentMethod', {fromConfirmOrder: true});
   }, [navigation]);
 
+  const onSelectPlatformPay = useCallback(() => {
+    setSelectedPlatformPay(true);
+    setSavedPaymentMethodId(null);
+    setSelectedPaymentToken(platformPayToken);
+    setSelectedPaymentLast4(null);
+  }, [platformPayToken]);
+
   const onSelectSavedCard = useCallback((id: number) => {
+    setSelectedPlatformPay(false);
     setSavedPaymentMethodId(id);
     setSelectedPaymentToken(null);
     setSelectedPaymentLast4(null);
@@ -780,6 +795,7 @@ const useConfirmOrderController = () => {
     onRemoveGiftCard,
     onSelectAnotherMaster,
     onSelectNewCard,
+    onSelectPlatformPay,
     onSelectSavedCard,
     onSelectServices,
     onVerifyGiftCode,
@@ -787,6 +803,7 @@ const useConfirmOrderController = () => {
     payments,
     savedPaymentMethodId,
     selectedPaymentLast4,
+    selectedPlatformPay,
     selectedPaymentToken,
     selectedServices,
     selectedSpecialist,
