@@ -99,10 +99,10 @@ const Notifications: FC<Props> = () => {
 
 export default Notifications;
 
-const styles = StyleSheet.create(theme => ({
+const styles = StyleSheet.create((theme, rt) => ({
   content: {
     flexGrow: 1,
-    paddingBottom: 100,
+    paddingBottom: 100 + rt.insets.bottom,
     paddingHorizontal: 16,
     paddingTop: 16,
   },

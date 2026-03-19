@@ -846,7 +846,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 24,
+    paddingBottom: 24 + rt.insets.bottom,
     paddingHorizontal: 16,
     paddingTop: 16,
   },

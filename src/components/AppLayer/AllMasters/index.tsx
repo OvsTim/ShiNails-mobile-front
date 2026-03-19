@@ -1,6 +1,6 @@
 import {ActivityIndicator, FlatList, View} from 'react-native';
 import useAllMastersController from 'AppLayer/AllMasters/controller.tsx';
-import {Button, Text} from 'common/components';
+import {Button, DialogView, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -34,6 +34,7 @@ const AllMasters = () => {
   return (
     <View style={styles.container}>
       <FlatList
+        contentContainerStyle={styles.listContent}
         ListHeaderComponent={renderHeader}
         ListEmptyComponent={renderEmpty}
         data={controller.list}
@@ -76,6 +77,28 @@ const AllMasters = () => {
           text={t('allMasters:next')}
         />
       ) : null}
+
+      <DialogView
+        isVisible={controller.wrongMasterModalVisible}
+        modalStyle={{}}
+        onBackButtonPress={controller.onDismissWrongMasterModal}
+        onBackdropPress={controller.onDismissWrongMasterModal}
+        onSwipeComplete={controller.onDismissWrongMasterModal}
+        onModalHide={controller.onDismissWrongMasterModal}>
+        <View style={styles.modalContainer}>
+          <Text style={styles.modalTitle} font={'I20'} color={'green'}>
+            {t('wrongMasterModalTitle')}
+          </Text>
+          <Text style={styles.modalSubtitle} font={'I14'} color={'brownGrey'}>
+            {t('wrongMasterModalCaption')}
+          </Text>
+          <Button
+            onPress={controller.onDismissWrongMasterModal}
+            style={styles.modalButton}
+            text={t('wrongMasterModalGotIt')}
+          />
+        </View>
+      </DialogView>
     </View>
   );
 };
@@ -94,6 +117,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     bottom: rt.insets.bottom + 16,
     position: 'absolute',
     width: rt.screen.width - 32,
+  },
+  listContent: {
+    paddingBottom: rt.insets.bottom + 100,
   },
   header: {
     gap: 12,
@@ -114,5 +140,23 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   subtitle: {
     color: theme.text.brownGrey,
+  },
+  modalContainer: {
+    backgroundColor: theme.background.bg,
+    borderRadius: 16,
+    padding: 24,
+    width: rt.screen.width - 48,
+  },
+  modalTitle: {
+    textAlign: 'center',
+  },
+  modalSubtitle: {
+    color: theme.text.brownGrey,
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  modalButton: {
+    marginTop: 16,
+    width: '100%',
   },
 }));

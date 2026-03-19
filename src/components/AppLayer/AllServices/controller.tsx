@@ -27,6 +27,9 @@ const useAllServicesController = (
   const selectedSpecialist = useAppSelector(
     state => state.data.selectedSpecialist,
   );
+  const selectedVisitSlots = useAppSelector(
+    state => state.data.selectedVisitSlots,
+  );
   const appointmentDate = useAppSelector(state => state.data.appointmentDate);
 
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
@@ -42,16 +45,40 @@ const useAllServicesController = (
   );
   const fullServices = useAppSelector(state => state.data.fullServices);
 
+  // If user already selected a specialist (or multiple specialists in group flow),
+  // filter services accordingly on the AllServices screen.
+  const specialistIds = useMemo(() => {
+    const idsFromSlots = selectedVisitSlots?.map(s => s.specialistId) ?? [];
+    const idsFallback =
+      selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
+
+    const ids = idsFromSlots.length > 0 ? idsFromSlots : idsFallback;
+    if (!ids.length) return undefined;
+
+    return Array.from(new Set(ids)).sort((a, b) => a - b);
+  }, [selectedVisitSlots, selectedSpecialist?.id]);
+
   useFocusEffect(
     useCallback(() => {
-      if (selectedCategory)
-        dispatch(getServiceByCategoryIdRequest({id: selectedCategory}));
-      else dispatch(getServiceByCategoryIdRequest({id: undefined}));
+      if (selectedCategory) {
+        dispatch(
+          getServiceByCategoryIdRequest({
+            specialistIds,
+            id: selectedCategory,
+          }),
+        );
+      } else {
+        dispatch(
+          getServiceByCategoryIdRequest({
+            specialistIds,
+            id: undefined,
+          }),
+        );
+      }
       // Snapshot selected IDs at focus only (ref so list does not re-sort on selection).
-      setSelectedIdsAtFocus(
-        selectedServicesRef.current?.map(s => s.id) ?? [],
-      );
-    }, [dispatch, selectedCategory]),
+
+      setSelectedIdsAtFocus(selectedServicesRef.current?.map(s => s.id) ?? []);
+    }, [dispatch, selectedCategory, specialistIds]),
   );
 
   const isNextVisible = Boolean(selectedServices?.length && appointmentDate);
@@ -73,6 +100,7 @@ const useAllServicesController = (
       );
       return;
     }
+
     navigation.navigate('AllMasters', {fromAllServices: true});
   }, [navigation, selectedServices]);
 
@@ -85,7 +113,7 @@ const useAllServicesController = (
       postBookingValidateRequest({
         appointmentDate,
         serviceIds: selectedServices.map(it => it.id),
-       // ...(selectedSpecialist ? {specialistIds: [selectedSpecialist.id]} : {}),
+        // ...(selectedSpecialist ? {specialistIds: [selectedSpecialist.id]} : {}),
       }),
     )
       .then(unwrapResult)
@@ -106,8 +134,7 @@ const useAllServicesController = (
   ]);
 
   const onContinuePressed = useCallback(() => {
-    if (!selectedServices?.length || !appointmentDate)
-      return;
+    if (!selectedServices?.length || !appointmentDate) return;
 
     if (loadingContinue) {
       return;
@@ -126,7 +153,7 @@ const useAllServicesController = (
           navigation.navigate('AllMasters', {fromAllServices: true});
         }
       })
-      .catch(e => {})
+      .catch(() => {})
       .finally(() => setLoadingContinue(false));
   }, [
     dispatch,
@@ -148,6 +175,7 @@ const useAllServicesController = (
     } else if (!selectedCategory && fullServices) {
       base = fullServices;
     }
+
     return sortServicesSelectedFirst(base, selectedIdsAtFocus);
   }, [selectedCategory, fullServices, serviceCategoryMap, selectedIdsAtFocus]);
 

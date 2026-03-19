@@ -64,6 +64,8 @@ const useAllMastersController = () => {
   const [loadingContinue, setLoadingContinue] = useState(false);
   const [loadingEditContinue, setLoadingEditContinue] = useState(false);
   const slotsRef = useRef<VisitSlot[]>([]);
+  const [wrongMasterModalVisible, setWrongMasterModalVisible] =
+    useState(false);
 
   const serviceIds = useMemo(
     () => selectedService?.map(it => it.id) ?? [],
@@ -139,9 +141,19 @@ const useAllMastersController = () => {
               ];
         dispatch(setSelectedVisitSlots(initialSlots));
       }
+      const appointmentDateForSpecialists =
+        (isEdit ? editAppointmentDate : appointmentDate)?.trim() ||
+        slotsRef.current?.[0]?.appointmentDate?.trim();
       dispatch(
         postBookingSpecialistsRequest(
-          serviceIds.length > 0 ? {serviceIds} : undefined,
+          serviceIds.length > 0
+            ? {
+                serviceIds,
+                ...(appointmentDateForSpecialists
+                  ? {appointmentDate: appointmentDateForSpecialists}
+                  : {}),
+              }
+            : undefined,
         ),
       )
         .then(unwrapResult)
@@ -177,6 +189,7 @@ const useAllMastersController = () => {
       slots.length,
       editServices,
       editAppointmentDate,
+      appointmentDate,
       selectedSpecialist,
     ]),
   );
@@ -226,7 +239,10 @@ const useAllMastersController = () => {
           slot.serviceId != null &&
           specialistQualifiedForService(specialist, slot.serviceId),
         );
-        if (replaceableIndex < 0) return;
+        if (replaceableIndex < 0) {
+          setWrongMasterModalVisible(true);
+          return;
+        }
         const newSlots = [...slots];
         const serviceId = newSlots[replaceableIndex].serviceId;
         const existingDate =
@@ -253,7 +269,10 @@ const useAllMastersController = () => {
       const qualifiedForRemaining = remainingServiceIds.filter(sid =>
         specialistQualifiedForService(specialist, sid),
       );
-      if (qualifiedForRemaining.length === 0) return;
+      if (qualifiedForRemaining.length === 0) {
+        setWrongMasterModalVisible(true);
+        return;
+      }
 
       const serviceId = qualifiedForRemaining[0];
       const newSlot: VisitSlot = {
@@ -283,6 +302,10 @@ const useAllMastersController = () => {
       editAppointmentDate,
     ],
   );
+
+  const onDismissWrongMasterModal = useCallback(() => {
+    setWrongMasterModalVisible(false);
+  }, []);
 
   const getSlotForSpecialist = useCallback(
     (specialistId: number) => slots.find(s => s.specialistId === specialistId),
@@ -414,6 +437,8 @@ const useAllMastersController = () => {
     getSlotForSpecialist,
     isContinueVisible,
     isGoToServicesVisible,
+    wrongMasterModalVisible,
+    onDismissWrongMasterModal,
   };
 };
 

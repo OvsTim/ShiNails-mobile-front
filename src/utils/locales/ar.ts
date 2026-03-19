@@ -384,6 +384,10 @@ export default {
     caringMasters: 'رعاية الماجستير',
     continue: 'متابعة',
     next: 'التالي',
+    wrongMasterModalTitle: 'عذرًا',
+    wrongMasterModalCaption:
+      'الماجستير الحالي لم يقدم الخدمات التي قمت باختيارها حاليًا',
+    wrongMasterModalGotIt: 'حصلت عليه',
   },
   confirmOrder: {
     title: 'راجع تفاصيلك واختر طريقة الدفع المفضلة',

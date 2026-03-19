@@ -12,10 +12,23 @@ const getCategories = () =>
 const getMainDashboard = () =>
   axiosApiInstance.get<MainScreenResponse>('main/dashboard');
 
-const getServiceByCategoryId = (categoryId?: number) =>
-  axiosApiInstance.get<ServiceResponse>(
+const getServiceByCategoryId = (
+  categoryId?: number,
+  specialistIds?: number[],
+) => {
+  const params =
+    specialistIds != null && specialistIds.length > 0
+      ? {
+          // Backend expects comma-separated list like `specialistId=20,8`
+          specialistId: specialistIds.join(','),
+        }
+      : undefined;
+
+  return axiosApiInstance.get<ServiceResponse>(
     categoryId ? `catalog/services/${categoryId}` : 'catalog/services',
+    params != null ? {params} : undefined,
   );
+};
 
 const getSpecialistsByServiceId = (serviceId: number) =>
   axiosApiInstance.get<CategoryResponse>(`catalog/specialists/${serviceId}`);

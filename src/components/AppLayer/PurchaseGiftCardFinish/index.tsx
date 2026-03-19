@@ -276,7 +276,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     width: '100%',
   },
   modalScrollContent: {
-    paddingBottom: 8,
+    paddingBottom: 8 + rt.insets.bottom,
   },
   modalTitle: {
     textAlign: 'center',

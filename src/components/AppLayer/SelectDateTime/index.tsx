@@ -130,6 +130,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   container: {
     alignItems: 'center',
     backgroundColor: theme.background.bg,
+    paddingBottom: rt.insets.bottom + 16,
   },
   dayTxt: {
     color: theme.colors.text,

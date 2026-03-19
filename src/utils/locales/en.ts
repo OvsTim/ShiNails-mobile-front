@@ -371,6 +371,10 @@ export default {
     caringMasters: 'Caring masters',
     continue: 'Continue',
     next: 'Next',
+    wrongMasterModalTitle: 'Sorry',
+    wrongMasterModalCaption:
+      'Current master didn\'t provide services you currently selected',
+    wrongMasterModalGotIt: 'I got it',
   },
   confirmOrder: {
     title: 'Review your details and choose a preferred payment method',

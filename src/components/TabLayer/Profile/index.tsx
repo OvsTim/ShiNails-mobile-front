@@ -281,6 +281,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     flex: 1,
     justifyContent: 'flex-start',
     paddingTop: rt.insets.top + 64,
+    paddingBottom: rt.insets.bottom + 16,
   },
   createAccount: {
     paddingHorizontal: 16,

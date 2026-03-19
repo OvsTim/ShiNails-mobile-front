@@ -201,7 +201,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   container: {
     flexGrow: 1,
-    paddingBottom: 100,
+    paddingBottom: 100 + rt.insets.bottom,
     paddingTop: 60,
   },
   deleteButton: {

@@ -352,7 +352,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 40,
+    paddingBottom: 40 + rt.insets.bottom,
   },
   text: {
     marginBottom: 10,
