@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {ComponentProps, useState} from 'react';
 import {
   NativeSyntheticEvent,
   Platform,
@@ -7,6 +7,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import {
+  ApplePay as CheckoutApplePay,
+  CheckoutProvider,
+  GooglePay as CheckoutGooglePay,
+} from '@checkout.com/checkout-react-native-components';
 import useConfirmOrderController from 'AppLayer/ConfirmOrder/controller.tsx';
 import {Button, Text, TextInput} from 'common/components';
 import dayjs from 'dayjs';
@@ -16,6 +21,7 @@ import {PaymentIcon} from 'react-native-payment-icons';
 
 dayjs.extend(duration);
 import {StyleSheet} from 'react-native-unistyles';
+import {checkoutConfig} from '../../../config/checkout';
 import {getCardIconType} from 'utils/paymentIcons';
 import ApplePay from '../../../assets/svg/ApplePay.tsx';
 import GooglePay from '../../../assets/svg/GooglePay.tsx';
@@ -359,6 +365,7 @@ const ConfirmOrder = () => {
     return (
       <View style={styles.card}>
         <Text font={'I14Semibold'}>{t('confirmOrder:paymentMethod')}</Text>
+        {/* Temporarily disabled Apple Pay / Google Pay option.
         <TouchableOpacity
           onPress={controller.onSelectPlatformPay}
           style={styles.paymentRow}>
@@ -368,6 +375,28 @@ const ConfirmOrder = () => {
           </View>
           <Text font={'I14'}>{platformPayLabel}</Text>
         </TouchableOpacity>
+        {isPlatformPaySelected && checkoutConfig && controller.paymentSession ? (
+          Platform.OS === 'ios' ? (
+            <CheckoutApplePay
+              ref={controller.applePayRef}
+              style={styles.walletButton}
+            />
+          ) : (
+            <CheckoutGooglePay
+              ref={controller.googlePayRef}
+              style={styles.walletButton}
+            />
+          )
+        ) : isPlatformPaySelected && controller.paymentSessionLoading ? (
+          <Text font={'I14'} style={styles.paymentError}>
+            Loading…
+          </Text>
+        ) : null} */}
+        {controller.paymentSessionError ? (
+          <Text font={'I12'} color={'red'} style={styles.paymentError}>
+            {t(controller.paymentSessionError as 'confirmOrder:paymentSelectMethod')}
+          </Text>
+        ) : null}
         {controller.payments.map(item => (
           <TouchableOpacity
             key={item.id}
@@ -376,7 +405,7 @@ const ConfirmOrder = () => {
             {selectedSavedId === item.id ? <RadioOn /> : <RadioOff />}
             <View style={styles.paymentIconWrap}>
               <PaymentIcon
-                type={getCardIconType(item.type)}
+                type={getCardIconType(item.type) as ComponentProps<typeof PaymentIcon>['type']}
                 width={48}
                 height={32}
               />
@@ -391,7 +420,11 @@ const ConfirmOrder = () => {
           style={styles.paymentRow}>
           {hasNewCard ? <RadioOn /> : <RadioOff />}
           <View style={styles.paymentIconWrap}>
-            <PaymentIcon type={getCardIconType('card')} width={48} height={32} />
+            <PaymentIcon
+              type={getCardIconType('card') as ComponentProps<typeof PaymentIcon>['type']}
+              width={48}
+              height={32}
+            />
           </View>
           <Text font={'I14'}>
             {hasNewCard && controller.selectedPaymentLast4
@@ -403,14 +436,14 @@ const ConfirmOrder = () => {
         </TouchableOpacity>
         {controller.paymentError ? (
           <Text font={'I12'} color={'red'} style={styles.paymentError}>
-            {t(controller.paymentError)}
+            {t(controller.paymentError as 'confirmOrder:paymentSelectMethod')}
           </Text>
         ) : null}
       </View>
     );
   };
 
-  return (
+  const content = (
     <ScrollView contentContainerStyle={styles.container}>
       <Text font={'I20'} style={styles.title}>
         {t('confirmOrder:title')}
@@ -437,6 +470,23 @@ const ConfirmOrder = () => {
       />
     </ScrollView>
   );
+
+  if (checkoutConfig) {
+    return (
+      <CheckoutProvider
+        config={checkoutConfig}
+        paymentSession={controller.paymentSession ?? undefined}
+        onTokenized={async tokenizationResult => {
+          controller.onWalletTokenized(tokenizationResult.data.token);
+          return {continue: true, error: null};
+        }}
+        onError={controller.onCheckoutError}>
+        {content}
+      </CheckoutProvider>
+    );
+  }
+
+  return content;
 };
 
 export default ConfirmOrder;
@@ -493,6 +543,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   paymentError: {
     marginTop: 4,
+  },
+  walletButton: {
+    height: 60,
+    marginVertical: 8,
   },
   paymentIconWrap: {
     alignItems: 'center',

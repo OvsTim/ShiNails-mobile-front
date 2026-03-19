@@ -253,12 +253,35 @@ const getBookingAreaRequest = createAsyncThunk(
   },
 );
 
+const postBookingPaymentSessionRequest = createAsyncThunk(
+  'booking/postBookingPaymentSession',
+  async (
+    data: {
+      serviceIds: number[];
+      appointmentDates?: string[];
+      appointmentDate?: string;
+      specialistIds?: number[];
+      giftCardCode?: string;
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Checkout.postBookingPaymentSession(data);
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
   getBookingAreaRequest,
   getBookingSlotsRequest,
   postBookingCancelRequest,
   postBookingConfirmRequest,
   postBookingEditRequest,
+  postBookingPaymentSessionRequest,
   postBookingSpecialistsRequest,
   postBookingValidateRequest,
   postReviewCreateRequest,

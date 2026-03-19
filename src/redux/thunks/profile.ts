@@ -111,6 +111,26 @@ const deleteUserProfileRequest = createAsyncThunk(
   },
 );
 
+const postGiftCardPaymentSessionRequest = createAsyncThunk(
+  'profile/postGiftCardPaymentSession',
+  async (
+    data: {
+      amount?: number;
+      serviceId?: number;
+      valueType: 'amount' | 'service';
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Checkout.postGiftCardPaymentSession(data);
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 const purchaseGiftCardRequest = createAsyncThunk(
   'profile/purchaseGiftCard',
   async (
@@ -295,6 +315,7 @@ export {
   deleteTicketRequest,
   getUserHistoryRequest,
   getTicketsRequest,
+  postGiftCardPaymentSessionRequest,
   postUserFcmTokenRequest,
   getUserProfileRequest,
   postUserAddressesRequest,
