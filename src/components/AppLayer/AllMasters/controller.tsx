@@ -67,7 +67,6 @@ const useAllMastersController = () => {
   const slotsRef = useRef<VisitSlot[]>([]);
   const [wrongMasterModalVisible, setWrongMasterModalVisible] =
     useState(false);
-  const [loadingMasterSelect, setLoadingMasterSelect] = useState(false);
 
   const serviceIds = useMemo(
     () => selectedService?.map(it => it.id) ?? [],
@@ -83,11 +82,10 @@ const useAllMastersController = () => {
   const isContinueVisible = useMemo(
     () =>
       !isEdit &&
-      !fromConfirmOrder &&
       selectedService != null &&
       selectedService.length > 0 &&
       slots.length === selectedService.length,
-    [isEdit, fromConfirmOrder, selectedService, slots.length],
+    [isEdit, selectedService, slots.length],
   );
 
   const isGoToServicesVisible = useMemo(
@@ -220,7 +218,6 @@ const useAllMastersController = () => {
           }
         }
 
-        if (fromConfirmOrder) navigation.goBack();
         return;
       }
 
@@ -284,68 +281,11 @@ const useAllMastersController = () => {
         nextSelectedSpecialist = nextSlots.length === 1 ? specialist : undefined;
       }
 
-      // Default flow: just apply.
-      if (!fromConfirmOrder || isEdit) {
-        dispatch(setSelectedVisitSlots(nextSlots));
-        if (!isEdit) {
-          dispatch(setSelectedSpecialist(nextSelectedSpecialist));
-        }
-        return;
+      // Apply candidate state; navigation happens on the "Continue" button.
+      dispatch(setSelectedVisitSlots(nextSlots));
+      if (!isEdit) {
+        dispatch(setSelectedSpecialist(nextSelectedSpecialist));
       }
-
-      // ConfirmOrder flow: validate before applying the candidate master.
-      if (loadingMasterSelect) return;
-      setLoadingMasterSelect(true);
-
-      const orderedSlots = getOrderedSlotsForPayload(nextSlots);
-      let validateServiceIds: number[] = [];
-      let validateSpecialistIds: number[] = [];
-
-      if (orderedSlots.length > 0) {
-        validateServiceIds = orderedSlots.map(s => s.serviceId!);
-        validateSpecialistIds = orderedSlots.map(s => s.specialistId);
-      } else if (
-        nextSlots.length > 0 &&
-        selectedService &&
-        nextSlots.length === selectedService.length
-      ) {
-        // Slots exist but lack serviceId (fallback from original Continue logic).
-        validateServiceIds = selectedService.map(s => s.id);
-        validateSpecialistIds = nextSlots.map(s => s.specialistId);
-      }
-
-      const singleDate =
-        appointmentDate?.trim() ||
-        nextSlots.find(s => s.appointmentDate?.trim())?.appointmentDate?.trim();
-
-      if (validateServiceIds.length === 0 || validateSpecialistIds.length === 0) {
-        // Can't validate (missing service ids). Apply and return to ConfirmOrder.
-        dispatch(setSelectedVisitSlots(nextSlots));
-        if (!isEdit) dispatch(setSelectedSpecialist(nextSelectedSpecialist));
-        setLoadingMasterSelect(false);
-        navigation.goBack();
-        return;
-      }
-
-      dispatch(
-        postBookingValidateRequest({
-          serviceIds: validateServiceIds,
-          specialistIds: validateSpecialistIds,
-          ...(singleDate ? {appointmentDate: singleDate} : {}),
-        }),
-      )
-        .then(unwrapResult)
-        .then(() => {
-          dispatch(setSelectedVisitSlots(nextSlots));
-          if (!isEdit) {
-            dispatch(setSelectedSpecialist(nextSelectedSpecialist));
-          }
-          navigation.goBack();
-        })
-        .catch(() => {
-          // Validation failed: keep previous state, so the tapped master is not applied.
-        })
-        .finally(() => setLoadingMasterSelect(false));
     },
     [
       isEdit,
@@ -356,8 +296,6 @@ const useAllMastersController = () => {
       list,
       appointmentDate,
       editAppointmentDate,
-      fromConfirmOrder,
-      loadingMasterSelect,
       navigation,
       selectedService,
     ],
@@ -418,7 +356,6 @@ const useAllMastersController = () => {
     if (isEdit) {
       return;
     }
-    if (fromConfirmOrder) return;
 
     if (!isContinueVisible || !selectedService?.length || loadingContinue) return;
 
@@ -445,15 +382,28 @@ const useAllMastersController = () => {
       setLoadingContinue(false);
       return;
     }
-    // Single-day flow: send only one appointmentDate
-    const singleDate =
+
+    const slotsForDate = orderedSlots.length > 0 ? orderedSlots : slots;
+    const dateFallback =
       appointmentDate?.trim() ||
-      (slots.length > 0 ? slots[0].appointmentDate?.trim() : undefined);
+      slotsForDate.find(s => s.appointmentDate?.trim())?.appointmentDate?.trim();
+
+    const appointmentPayload =
+      dateFallback && slotsForDate.length > 0
+        ? serviceIds.length > 1
+          ? {
+              appointmentDates: slotsForDate.map(s =>
+                s.appointmentDate?.trim() ? s.appointmentDate : dateFallback,
+              ),
+            }
+          : {appointmentDate: (slotsForDate[0]?.appointmentDate?.trim() || dateFallback)}
+        : {};
+
     dispatch(
       postBookingValidateRequest({
         serviceIds,
         specialistIds,
-        ...(singleDate ? {appointmentDate: singleDate} : {}),
+        ...appointmentPayload,
       }),
     )
       .then(unwrapResult)

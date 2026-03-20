@@ -1,4 +1,4 @@
-import {FC, useRef} from 'react';
+import {FC, useEffect, useRef} from 'react';
 import {View} from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
 import {Button, Text} from 'common/components';
@@ -26,10 +26,21 @@ const PaymentConfirmationWebView: FC = () => {
   const giftFinishParams = route.params?.giftFinishParams;
 
   const handledRedirectRef = useRef(false);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      // User might press back while the WebView is still triggering redirects.
+      // Avoid resetting booking state after we've left the screen.
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const onPaymentFailure = () => {
     if (handledRedirectRef.current) return;
     handledRedirectRef.current = true;
+    if (!isMountedRef.current) return;
     showToast(t('confirmOrder:paymentConfirmationError'), 'error');
     navigation.goBack();
   };
@@ -37,12 +48,15 @@ const PaymentConfirmationWebView: FC = () => {
   const onDone = () => {
     if (handledRedirectRef.current) return;
     handledRedirectRef.current = true;
+    if (!isMountedRef.current) return;
     if (mode === 'giftCard' && giftFinishParams != null) {
       navigation.navigate('PurchaseGiftCardFinish', giftFinishParams);
       return;
     }
     addBookingToCalendarFromState(store.getState()).then(() => {
+      if (!isMountedRef.current) return;
       dispatch(resetBookingSelectionState());
+      if (!isMountedRef.current) return;
       navigation.dispatch(
         CommonActions.reset({
           index: 0,
@@ -71,6 +85,7 @@ const PaymentConfirmationWebView: FC = () => {
       <WebView
         source={{uri: url}}
         style={styles.webview}
+        originWhitelist={['*']}
         startInLoadingState
         javaScriptEnabled
         domStorageEnabled

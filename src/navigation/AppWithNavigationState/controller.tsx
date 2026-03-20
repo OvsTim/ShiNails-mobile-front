@@ -57,26 +57,26 @@ const useAppWithNavigationStateController = () => {
     });
   };
 
-  useEffect(() => {
-    const handleUrl = (event: {url: string}) => {
-      if (event.url.startsWith('shinails://')) {
-        handlePaymentReturn();
-      }
-    };
-    const subscription = Linking.addEventListener('url', handleUrl);
-    return () => subscription.remove();
-  }, []);
+  // useEffect(() => {
+  //   const handleUrl = (event: {url: string}) => {
+  //     if (event.url.startsWith('shinails://')) {
+  //       handlePaymentReturn();
+  //     }
+  //   };
+  //   const subscription = Linking.addEventListener('url', handleUrl);
+  //   return () => subscription.remove();
+  // }, []);
 
-  const onReady = () => {
-    if (navigationRef.current !== null) {
-      routeNameRef.current = navigationRef.current?.getCurrentRoute()?.name;
-    }
-    Linking.getInitialURL().then(url => {
-      if (url?.startsWith('shinails://')) {
-        handlePaymentReturn();
-      }
-    });
-  };
+  // const onReady = () => {
+  //   if (navigationRef.current !== null) {
+  //     routeNameRef.current = navigationRef.current?.getCurrentRoute()?.name;
+  //   }
+  //   Linking.getInitialURL().then(url => {
+  //     if (url?.startsWith('shinails://')) {
+  //       handlePaymentReturn();
+  //     }
+  //   });
+  // };
 
   const onStateChange = () => {
     const previousRouteName = routeNameRef.current;
@@ -99,7 +99,7 @@ const useAppWithNavigationStateController = () => {
     // theme === 'dark' ? 'light' : 'dark'
     'dark' as SystemBarsProps['style'];
 
-  return {barColor, onReady, onStateChange, ref: navigationRef};
+  return {barColor, onReady:()=>{}, onStateChange, ref: navigationRef};
 };
 
 export default useAppWithNavigationStateController;

@@ -611,29 +611,28 @@ const useConfirmOrderController = () => {
         .then(async res => {
           if (!mountedRef.current) return;
           const payload = res as {
+            success?: boolean;
+            requires3DS?: boolean;
             redirectUrl?: string;
-            confirmationUrl?: string;
           };
           const redirectUrl = payload.redirectUrl;
-          const confirmationUrl = payload.confirmationUrl;
           const hasRedirectUrl =
             redirectUrl != null &&
             typeof redirectUrl === 'string' &&
             redirectUrl !== '';
-          const hasConfirmationUrl =
-            confirmationUrl != null &&
-            typeof confirmationUrl === 'string' &&
-            confirmationUrl !== '';
-          const paymentUrl = hasRedirectUrl
-            ? redirectUrl
-            : hasConfirmationUrl
-              ? confirmationUrl
-              : undefined;
 
-          if (paymentUrl) {
+          if (hasRedirectUrl) {
             navigation.navigate('PaymentConfirmationWebView', {
-              url: paymentUrl,
+              url: redirectUrl,
             });
+            return;
+          }
+
+          const shouldShowNoConfirmation =
+            payload.requires3DS === true || payload.success === false;
+
+          if (shouldShowNoConfirmation) {
+            navigation.navigate('PaymentConfirmationWebView', {url: ''});
             return;
           }
 
@@ -794,50 +793,48 @@ const useConfirmOrderController = () => {
         .then(unwrapResult)
         .then(async res => {
           if (!mountedRef.current) return;
-          // Backend returns { success, requires3DS?, redirectUrl?, appointmentId?, confirmationUrl? }
+          // Backend returns { success, requires3DS?, redirectUrl?, appointmentId? }
           const payload = res as {
             success?: boolean;
             requires3DS?: boolean;
             redirectUrl?: string;
             appointmentId?: number;
-            confirmationUrl?: string;
           };
           const redirectUrl = payload.redirectUrl;
-          const confirmationUrl = payload.confirmationUrl;
 
           const hasRedirectUrl =
             redirectUrl != null &&
             typeof redirectUrl === 'string' &&
             redirectUrl !== '';
-          const hasConfirmationUrl =
-            confirmationUrl != null &&
-            typeof confirmationUrl === 'string' &&
-            confirmationUrl !== '';
 
-          const paymentUrl = hasRedirectUrl
-            ? redirectUrl
-            : hasConfirmationUrl
-              ? confirmationUrl
-              : undefined;
-          if (paymentUrl) {
+          if (hasRedirectUrl) {
             navigation.navigate('PaymentConfirmationWebView', {
-              url: paymentUrl,
+              url: redirectUrl,
             });
-          } else {
-            addBookingToCalendarFromState(
-              store.getState(),
-              commentary || undefined,
-            ).then(() => {
-              if (!mountedRef.current) return;
-              dispatch(resetBookingSelectionState());
-              navigation.dispatch(
-                CommonActions.reset({
-                  index: 0,
-                  routes: [{name: 'TabStack'}],
-                }),
-              );
-            });
+            return;
           }
+
+          const shouldShowNoConfirmation =
+            payload.requires3DS === true || payload.success === false;
+
+          if (shouldShowNoConfirmation) {
+            navigation.navigate('PaymentConfirmationWebView', {url: ''});
+            return;
+          }
+
+          addBookingToCalendarFromState(
+            store.getState(),
+            commentary || undefined,
+          ).then(() => {
+            if (!mountedRef.current) return;
+            dispatch(resetBookingSelectionState());
+            navigation.dispatch(
+              CommonActions.reset({
+                index: 0,
+                routes: [{name: 'TabStack'}],
+              }),
+            );
+          });
         })
         .catch((e: AppError) => {})
         .finally(() => {
@@ -955,11 +952,31 @@ const useConfirmOrderController = () => {
           .then(unwrapResult)
           .then(async res => {
             if (!mountedRef.current) return;
-            const payload = res as {redirectUrl?: string; confirmationUrl?: string};
-            const paymentUrl = payload.redirectUrl ?? payload.confirmationUrl;
-            if (paymentUrl) {
-              navigation.navigate('PaymentConfirmationWebView', {url: paymentUrl});
-            } else {
+            const payload = res as {
+              success?: boolean;
+              requires3DS?: boolean;
+              redirectUrl?: string;
+            };
+            const redirectUrl = payload.redirectUrl;
+            const hasRedirectUrl =
+              redirectUrl != null &&
+              typeof redirectUrl === 'string' &&
+              redirectUrl !== '';
+
+            if (hasRedirectUrl) {
+              navigation.navigate('PaymentConfirmationWebView', {url: redirectUrl});
+              return;
+            }
+
+            const shouldShowNoConfirmation =
+              payload.requires3DS === true || payload.success === false;
+
+            if (shouldShowNoConfirmation) {
+              navigation.navigate('PaymentConfirmationWebView', {url: ''});
+              return;
+            }
+
+            {
               try {
                 const granted =
                   (await NativeCalendar.checkPermission()) === 'granted';
@@ -1027,30 +1044,42 @@ const useConfirmOrderController = () => {
           .then(async res => {
             if (!mountedRef.current) return;
             const payload = res as {
+              success?: boolean;
+              requires3DS?: boolean;
               redirectUrl?: string;
-              confirmationUrl?: string;
             };
-            const paymentUrl =
-              payload.redirectUrl ?? payload.confirmationUrl;
-            if (paymentUrl) {
-              navigation.navigate('PaymentConfirmationWebView', {
-                url: paymentUrl,
-              });
-            } else {
-              addBookingToCalendarFromState(
-                store.getState(),
-                commentary || undefined,
-              ).then(() => {
-                if (!mountedRef.current) return;
-                dispatch(resetBookingSelectionState());
-                navigation.dispatch(
-                  CommonActions.reset({
-                    index: 0,
-                    routes: [{name: 'TabStack'}],
-                  }),
-                );
-              });
+            const redirectUrl = payload.redirectUrl;
+            const hasRedirectUrl =
+              redirectUrl != null &&
+              typeof redirectUrl === 'string' &&
+              redirectUrl !== '';
+
+            if (hasRedirectUrl) {
+              navigation.navigate('PaymentConfirmationWebView', {url: redirectUrl});
+              return;
             }
+
+            const shouldShowNoConfirmation =
+              payload.requires3DS === true || payload.success === false;
+
+            if (shouldShowNoConfirmation) {
+              navigation.navigate('PaymentConfirmationWebView', {url: ''});
+              return;
+            }
+
+            addBookingToCalendarFromState(
+              store.getState(),
+              commentary || undefined,
+            ).then(() => {
+              if (!mountedRef.current) return;
+              dispatch(resetBookingSelectionState());
+              navigation.dispatch(
+                CommonActions.reset({
+                  index: 0,
+                  routes: [{name: 'TabStack'}],
+                }),
+              );
+            });
           })
           .catch(() => {})
           .finally(() => {
