@@ -170,7 +170,7 @@ const useConfirmOrderController = () => {
       navigation.navigate('GroupBookingChooseSpecialist');
       return;
     }
-    navigation.navigate('AllMasters');
+    navigation.navigate('AllMasters', {fromConfirmOrder: true});
   };
 
   const subtotal = useMemo(() => {
@@ -506,9 +506,6 @@ const useConfirmOrderController = () => {
       serviceIds,
       specialistIds,
       appointmentDates,
-      ...(appointmentDates.length > 0
-        ? {appointmentDates}
-        : {appointmentDate: date}),
       giftCardCode: appliedGiftCard?.code,
     };
   }, [

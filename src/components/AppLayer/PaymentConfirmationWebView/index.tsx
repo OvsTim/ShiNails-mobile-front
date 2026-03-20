@@ -75,6 +75,7 @@ const PaymentConfirmationWebView: FC = () => {
         javaScriptEnabled
         domStorageEnabled
         onShouldStartLoadWithRequest={request => {
+          console.log('request', request);
           const targetUrl = request.url ?? '';
           if (targetUrl.startsWith('shinails://payment-success')) {
             onDone();
@@ -87,6 +88,7 @@ const PaymentConfirmationWebView: FC = () => {
           return true;
         }}
         onNavigationStateChange={navState => {
+          console.log('navState', navState);
           const navUrl = navState.url ?? '';
           if (navUrl.startsWith('shinails://payment-success')) {
             onDone();

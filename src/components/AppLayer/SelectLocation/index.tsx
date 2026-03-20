@@ -375,6 +375,7 @@ const SelectLocation = () => {
                     setZoom(camera.zoom || 0);
                   });
                 }}
+                toolbarEnabled={false}
                 style={styles.map}>
                 {polygonCoordinates.map(({id, coordinates}) => (
                   <Polygon

@@ -17,6 +17,7 @@ export type RootStackParamList = RootStackScreenParams & {
     | {
         returnAfterMasterSelection?: boolean;
         fromAllServices?: boolean;
+        fromConfirmOrder?: boolean;
       }
     | undefined;
   ApiDemo: undefined;
