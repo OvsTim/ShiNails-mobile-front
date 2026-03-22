@@ -10,6 +10,7 @@ import {useTranslation} from 'react-i18next';
 import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import {StyleSheet} from 'react-native-unistyles';
 import {getImagePath} from 'utils/images.ts';
+import {displayServiceRating} from 'utils/serviceRating.ts';
 import CheckWhiteOn from '../../../assets/svg/CheckWhiteOn.tsx';
 import StarWhite from '../../../assets/svg/StawWhite.tsx';
 
@@ -78,7 +79,7 @@ const ServiceCard = ({service}: Props) => {
               </Text>
               <View style={styles.dot} />
               <Text font={'I12'} style={styles.timeDurationText}>
-                {'5'}
+                {displayServiceRating(service.rating)}
               </Text>
               <StarWhite />
             </View>

@@ -74,6 +74,7 @@ const RepeatVisitCard = ({order}: Props) => {
             description: '',
             images: [],
             isGroup: false,
+            rating: undefined,
           }));
           dispatch(setServices(services));
           navigation.navigate('AllServices', {categoryId: undefined});

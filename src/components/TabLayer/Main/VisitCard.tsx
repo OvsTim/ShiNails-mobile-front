@@ -56,6 +56,7 @@ const VisitCard = ({order}: Props) => {
         description: '',
         images: [],
         isGroup: false,
+        rating: undefined,
       }));
       dispatch(setEditServices(services));
       dispatch(setEditAppointmentDate(order.date));

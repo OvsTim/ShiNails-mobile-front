@@ -16,6 +16,7 @@ import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import Carousel from 'react-native-reanimated-carousel/src/components/Carousel.tsx';
 import {StyleSheet} from 'react-native-unistyles';
 import {getImagePath} from 'utils/images.ts';
+import {displayServiceRating} from 'utils/serviceRating.ts';
 import CheckWhiteOn from '../../../assets/svg/CheckWhiteOn.tsx';
 import StarWhite from '../../../assets/svg/StawWhite.tsx';
 
@@ -159,7 +160,7 @@ const ServiceCardHalf = ({
             </View>
             <View style={styles.timeDurationRow}>
               <Text font={'I12'} style={styles.timeDurationText}>
-                {'5'}
+                {displayServiceRating(service.rating)}
               </Text>
               <StarWhite />
             </View>

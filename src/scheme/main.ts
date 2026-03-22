@@ -13,6 +13,18 @@ const categoryScheme = z.object({
   name: z.string(),
 });
 
+/** Accepts string or number from API; empty/absent becomes undefined for UI default. */
+const optionalServiceRating = z
+  .union([z.string(), z.number()])
+  .optional()
+  .transform(v => {
+    if (v === undefined || v === null) {
+      return undefined;
+    }
+    const s = String(v).trim();
+    return s === '' ? undefined : s;
+  });
+
 const serviceScheme = z.object({
   categoryId: z.number().optional(),
   description: z.string(),
@@ -23,6 +35,7 @@ const serviceScheme = z.object({
   isGroup: z.boolean(),
   name: z.string(),
   price: z.string(),
+  rating: optionalServiceRating,
 });
 
 const serviceSchemeShort = z.object({
@@ -95,7 +108,7 @@ const serviceFullScheme = z.object({
   images: z.array(z.string()),
   name: z.string(),
   photoUrl: z.string().optional(),
-  rating: z.string().optional(),
+  rating: optionalServiceRating,
   reviews: z.array(z.object()),
   tags: z.array(z.string()),
 });

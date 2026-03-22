@@ -16,6 +16,7 @@ import Carousel, {ICarouselInstance} from 'react-native-reanimated-carousel';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {StyleSheet} from 'react-native-unistyles';
 import {getImagePath} from 'utils/images.ts';
+import {displayServiceRating} from 'utils/serviceRating.ts';
 import Star from '../../../assets/svg/Star.tsx';
 
 const SCROLL_RANGE = 300;
@@ -134,7 +135,9 @@ const ServiceDetail = ({route}: Props) => {
             </Text>
             <View style={styles.ageSpecRow}>
               <Star />
-              <Text font={'I14'}>{controller.service.rating}</Text>
+              <Text font={'I14'}>
+                {displayServiceRating(controller.service.rating)}
+              </Text>
             </View>
           </View>
           {!controller.isAlreadyAdded ? (
