@@ -154,10 +154,6 @@ const useConfirmOrderController = () => {
 
   const isMultiMasterFlow =
     (selectedVisitSlots?.length ?? 0) > 1 && !isEdit;
-  const hasSlots = (selectedVisitSlots?.length ?? 0) > 0;
-  const displaySlots =
-    hasSlots ? (selectedVisitSlots ?? []) : null;
-
   const onSelectAnotherMaster = () => {
     const state = navigation.getState();
     const routes = state.routes;
@@ -1122,7 +1118,6 @@ const useConfirmOrderController = () => {
     appliedGiftCard,
     appointmentDate,
     commentary,
-    displaySlots,
     effectiveTotal,
     getEffectivePriceForService,
     giftCardError,
@@ -1154,6 +1149,7 @@ const useConfirmOrderController = () => {
     selectedPaymentToken,
     selectedServices,
     selectedSpecialist,
+    selectedVisitSlots,
     setCommentary,
     setGiftCode,
     setLoading,

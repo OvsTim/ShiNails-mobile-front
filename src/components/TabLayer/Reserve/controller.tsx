@@ -6,7 +6,6 @@ import {
   getCategoriesRequest,
   getServiceByCategoryIdRequest,
 } from 'appRedux/thunks';
-import {resetBookingSelectionState} from 'appRedux/UserDataSlice.ts';
 import {sortServicesSelectedFirst} from 'utils/sortServicesSelectedFirst.ts';
 
 const EMPTY_CATEGORIES: Category[] = [];
@@ -34,11 +33,12 @@ const useReserveController = () => {
 
   useFocusEffect(
     useCallback(() => {
-      // Snapshot selected IDs first (before reset) so list sort is correct; ref avoids infinite loop and re-sort on selection.
+      // Snapshot selected IDs for sort; ref avoids infinite loop and re-sort on selection.
+      // Do not reset booking state here — resetting on every Reserve focus (or when category
+      // changes while focused) cleared selectedVisitSlots / appointmentDate during group flow.
       setSelectedIdsAtFocus(
         selectedServicesRef.current?.map(s => s.id) ?? [],
       );
-      dispatch(resetBookingSelectionState());
       dispatch(getCategoriesRequest());
       if (selectedCategory != null) {
         dispatch(getServiceByCategoryIdRequest({id: selectedCategory}));

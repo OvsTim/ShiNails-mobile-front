@@ -48,7 +48,9 @@ const useSelectDateTimeController = () => {
   const mountedRef = useRef(true);
 
   const specialistIdForSlots = isGroupBookingSlotMode
-    ? forGroupBookingSpecialistId
+    ? forGroupBookingSpecialistId != null
+      ? Number(forGroupBookingSpecialistId)
+      : undefined
     : selectedSpecialist?.id;
 
   useEffect(() => {
@@ -75,9 +77,10 @@ const useSelectDateTimeController = () => {
 
   useFocusEffect(
     useCallback(() => {
-      if (isGroupBookingSlotMode) {
+      if (isGroupBookingSlotMode && forGroupBookingSpecialistId != null) {
+        const sid = Number(forGroupBookingSpecialistId);
         const existing = selectedVisitSlots?.find(
-          s => s.specialistId === forGroupBookingSpecialistId,
+          s => Number(s.specialistId) === sid,
         );
         if (existing?.appointmentDate) {
           const d = dayjs(existing.appointmentDate);
@@ -150,13 +153,14 @@ const useSelectDateTimeController = () => {
       dispatch(setEditAppointmentDate(dateStr));
       navigation.goBack();
     } else if (isGroupBookingSlotMode && forGroupBookingSpecialistId != null) {
+      const specialistIdNum = Number(forGroupBookingSpecialistId);
       const existing = selectedVisitSlots ?? [];
       const existingSlot = existing.find(
-        s => s.specialistId === forGroupBookingSpecialistId,
+        s => Number(s.specialistId) === specialistIdNum,
       );
       const updated: VisitSlot[] = existingSlot
         ? existing.map(s =>
-            s.specialistId === forGroupBookingSpecialistId
+            Number(s.specialistId) === specialistIdNum
               ? {...s, appointmentDate: dateStr}
               : s,
           )
@@ -164,12 +168,13 @@ const useSelectDateTimeController = () => {
             ...existing,
             {
               appointmentDate: dateStr,
-              specialistId: forGroupBookingSpecialistId,
+              specialistId: specialistIdNum,
             },
           ];
       dispatch(setSelectedVisitSlots(updated));
+      dispatch(setAppointmentDate(dateStr));
       navigation.goBack();
-      } else {
+    } else {
       dispatch(setAppointmentDate(dateStr));
       if (selectedSpecialist?.id != null) {
         const existing = selectedVisitSlots?.find(

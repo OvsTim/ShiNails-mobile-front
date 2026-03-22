@@ -36,6 +36,26 @@ const NOTES_INITIAL_LINES = 4;
 const NOTES_MIN_HEIGHT =
   NOTES_LINE_HEIGHT * NOTES_INITIAL_LINES + NOTES_VERTICAL_PADDING;
 
+function normalizeAppointmentRaw(raw: unknown): string | null {
+  if (raw == null) return null;
+  if (typeof raw === 'number' && Number.isFinite(raw)) {
+    return new Date(raw).toISOString();
+  }
+  const s = String(raw).trim();
+  return s !== '' ? s : null;
+}
+
+/** Parse slot/global appointment values for display (ISO strings, timestamps, edge formats). */
+function dayjsForAppointmentDisplay(raw: unknown): dayjs.Dayjs | null {
+  const s = normalizeAppointmentRaw(raw);
+  if (s == null) return null;
+  const d = dayjs(s);
+  if (d.isValid()) return d;
+  const ms = Date.parse(s);
+  if (!Number.isNaN(ms)) return dayjs(ms);
+  return null;
+}
+
 const ConfirmOrder = () => {
   const {t} = useTranslation(['confirmOrder']);
   const controller = useConfirmOrderController();
@@ -102,26 +122,36 @@ const ConfirmOrder = () => {
   };
 
   const renderSelectedSpecialists = () => {
-    const slots = controller.displaySlots;
-    const isGroupBooking = (slots?.length ?? 0) > 1;
+    const rawSlots = controller.selectedVisitSlots ?? [];
+    const specialist = controller.selectedSpecialist;
+    const rows =
+      rawSlots.length > 0
+        ? rawSlots
+        : specialist
+          ? [
+              {
+                appointmentDate: '',
+                specialistId: specialist.id,
+                specialistName: specialist.name,
+              },
+            ]
+          : [];
     const singleSlotDate = controller.appointmentDate;
     return (
       <View style={styles.card}>
         <Text font={'I14Semibold'}>
-          {slots && slots.length > 1
+          {rows.length > 1
             ? t('confirmOrder:selectedSpecialists')
             : t('confirmOrder:selectedSpecialist')}
         </Text>
-        {slots && slots.length > 0 ? (
+        {rows.length > 0 ? (
           <>
-            {slots.map((slot, index) => {
-              const dateStr = isGroupBooking
-                ? (slot.appointmentDate?.trim() && slot.appointmentDate) || null
-                : singleSlotDate ?? null;
+            {rows.map((slot, index) => {
+              const displayD =
+                dayjsForAppointmentDisplay(slot.appointmentDate) ??
+                dayjsForAppointmentDisplay(singleSlotDate);
               const isValidDate =
-                dateStr != null &&
-                dateStr !== '' &&
-                dayjs(dateStr).isValid();
+                displayD != null && displayD.isValid();
               return (
                 <View key={slot.specialistId ?? index} style={styles.slotRow}>
                   <Text font={'I14'} style={styles.slotName}>
@@ -129,11 +159,11 @@ const ConfirmOrder = () => {
                   </Text>
                   <View style={styles.dateRow}>
                     <Text font={'I14'} style={styles.dateText}>
-                      {isValidDate ? dayjs(dateStr).format('MMMM DD') : '—'}
+                      {isValidDate ? displayD.format('MMMM DD') : '—'}
                     </Text>
                     <View style={styles.dot} />
                     <Text font={'I14'} style={styles.dateText}>
-                      {isValidDate ? dayjs(dateStr).format('HH:mm') : '—'}
+                      {isValidDate ? displayD.format('HH:mm') : '—'}
                     </Text>
                   </View>
                 </View>
@@ -150,36 +180,34 @@ const ConfirmOrder = () => {
               </TouchableOpacity>
             ) : null}
           </>
-        ) : (
-          <>
-            <Text font={'I14'}>{controller.selectedSpecialist?.name}</Text>
-            <View style={styles.dateRow}>
-              <Text font={'I14'} style={styles.dateText}>
-                {controller.appointmentDate &&
-                dayjs(controller.appointmentDate).isValid()
-                  ? dayjs(controller.appointmentDate).format('MMMM DD')
-                  : '—'}
-              </Text>
-              <View style={styles.dot} />
-              <Text font={'I14'} style={styles.dateText}>
-                {controller.appointmentDate &&
-                dayjs(controller.appointmentDate).isValid()
-                  ? dayjs(controller.appointmentDate).format('HH:mm')
-                  : '—'}
-              </Text>
-            </View>
-            {!controller.isEdit ? (
-              <TouchableOpacity
-                onPress={controller.onSelectAnotherMaster}
-                style={styles.serviceRow}>
-                <Text font={'I14Semibold'} color={'green'}>
-                  {t('confirmOrder:selectAnotherSpecialist')}
+        ) : (() => {
+          const d = dayjsForAppointmentDisplay(controller.appointmentDate);
+          const ok = d != null && d.isValid();
+          return (
+            <>
+              <Text font={'I14'}>{controller.selectedSpecialist?.name}</Text>
+              <View style={styles.dateRow}>
+                <Text font={'I14'} style={styles.dateText}>
+                  {ok ? d!.format('MMMM DD') : '—'}
                 </Text>
-                <PencilLine />
-              </TouchableOpacity>
-            ) : null}
-          </>
-        )}
+                <View style={styles.dot} />
+                <Text font={'I14'} style={styles.dateText}>
+                  {ok ? d!.format('HH:mm') : '—'}
+                </Text>
+              </View>
+              {!controller.isEdit ? (
+                <TouchableOpacity
+                  onPress={controller.onSelectAnotherMaster}
+                  style={styles.serviceRow}>
+                  <Text font={'I14Semibold'} color={'green'}>
+                    {t('confirmOrder:selectAnotherSpecialist')}
+                  </Text>
+                  <PencilLine />
+                </TouchableOpacity>
+              ) : null}
+            </>
+          );
+        })()}
       </View>
     );
   };
