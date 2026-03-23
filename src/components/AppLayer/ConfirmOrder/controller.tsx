@@ -435,6 +435,9 @@ const useConfirmOrderController = () => {
                 setValidateResult(res.data ?? null);
               } else {
                 setValidateResult(null);
+                const err = validateResult_.payload as AppError;
+                setGiftCardError(err?.message ?? 'INVALID_GIFT_CARD_CODE');
+                setAppliedGiftCard(null);
               }
             });
           }
