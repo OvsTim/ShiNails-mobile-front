@@ -41,7 +41,18 @@ export type RootStackParamList = RootStackScreenParams & {
   Quiz: undefined;
   ResetPassword: undefined;
   AddAddress: AddAddressParams | undefined;
-  SelectLocation: {selectedAddress?: SelectLocationSelectedAddress} | undefined;
+  SelectLocation:
+    | {
+        selectedAddress?: SelectLocationSelectedAddress;
+        forGroupBooking?: boolean;
+        groupBookingData?: {
+          name: string;
+          phoneNumber: string;
+          numberOfPeople: number;
+          comment: string;
+        };
+      }
+    | undefined;
   SignUpPager: undefined;
   Start: undefined;
   StartAuth: undefined;

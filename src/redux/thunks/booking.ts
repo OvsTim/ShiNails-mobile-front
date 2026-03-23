@@ -275,6 +275,34 @@ const postBookingPaymentSessionRequest = createAsyncThunk(
   },
 );
 
+
+const postBookingGroup = createAsyncThunk(
+  'booking/postBookingGroup',
+  async (
+    data: {
+      "name": string,
+  "phoneNumber": string,
+  "numberOfPeople": number,
+  "comment": string,
+  "address": string,
+  "locationCoords": {
+    "lat": number,
+    "lng": number
+  }
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Booking.postBookingGroup(data);
+
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
   getBookingAreaRequest,
   getBookingSlotsRequest,
@@ -286,4 +314,5 @@ export {
   postBookingValidateRequest,
   postReviewCreateRequest,
   postReviewCreateWithAttachmentsRequest,
+  postBookingGroup,
 };

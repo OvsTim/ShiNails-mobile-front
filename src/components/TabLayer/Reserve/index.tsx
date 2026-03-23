@@ -1,8 +1,9 @@
-import {FC, useRef} from 'react';
+import {FC, useRef, useState} from 'react';
 import {FlatList, ImageBackground, TouchableOpacity, View} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {useNavigation, useScrollToTop} from '@react-navigation/native';
+import {useScrollToTop} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
+import GroupBookingRequestModal from 'AppLayer/GroupBookingRequestModal/index.tsx';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
 import {images} from 'assets';
 import {Button, Text} from 'common/components';
@@ -20,12 +21,14 @@ const TAB_BAR_BOTTOM_OFFSET = 16;
 const Reserve: FC<BottomTabScreenProps<{}>> = () => {
   const controller = useReserveController();
   const {t} = useTranslation(['groupBooking', 'tabHints']);
-  const navigation = useNavigation();
   const listRef = useRef<FlatList>(null);
   useScrollToTop(listRef);
 
+  const [isGroupBookingModalVisible, setIsGroupBookingModalVisible] =
+    useState(false);
+
   const onRequestGroupBooking = () => {
-    navigation.navigate('GroupBookingAdditionalServices');
+    setIsGroupBookingModalVisible(true);
   };
 
   const renderHeader = () => (
@@ -116,6 +119,10 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
         />
       </View>
       <TabHint index={1} />
+      <GroupBookingRequestModal
+        isVisible={isGroupBookingModalVisible}
+        onClose={() => setIsGroupBookingModalVisible(false)}
+      />
     </>
   );
 };

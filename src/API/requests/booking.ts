@@ -116,6 +116,18 @@ const postBookingValidate = (data: {
 
 const getBookingArea = () => axiosApiInstance.get('booking/areas');
 
+const postBookingGroup = (data:{
+  "name": string,
+  "phoneNumber": string,
+  "numberOfPeople": number,
+  "comment": string,
+  "address":string
+  "locationCoords": {
+    "lat":number,
+    "lng": number
+  }
+}) => axiosApiInstance.post('booking/group', data);
+
 export {
   getBookingArea,
   getBookingSlots,
@@ -125,4 +137,5 @@ export {
   postBookingSpecialists,
   postBookingValidate,
   postReviewCreate,
+  postBookingGroup,
 };

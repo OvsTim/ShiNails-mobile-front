@@ -459,6 +459,14 @@ export default {
     gotIt: 'فهمت',
     missingTimeWarningTitle: 'تحذير',
     missingTimeWarningSubtitle: 'يجب عليك تحديد الوقت لجميع المعلمين المختارين',
+    modalSubtitle:
+      'يرجى ترك رقم هاتفك، وسيتواصل معك مديرنا شخصياً لترتيب كل التفاصيل',
+    namePlaceholder: 'الاسم',
+    phoneNumberPlaceholder: 'رقم الهاتف',
+    numberOfPeoplePlaceholder: 'عدد الأشخاص',
+    commentPlaceholder: 'تعليق (اختياري)',
+    selectLocation: 'اختر الموقع',
+    requestSentSuccess: 'تم إرسال طلبك بنجاح',
   },
   masterDetail: {
     age: 'العمر',

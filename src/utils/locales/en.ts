@@ -450,6 +450,14 @@ export default {
     missingTimeWarningTitle: 'Warning',
     missingTimeWarningSubtitle:
       'You should select time for all selected masters',
+    modalSubtitle:
+      'Please leave your phone number, and our manager will personally contact you to arrange every detail',
+    namePlaceholder: 'Name',
+    phoneNumberPlaceholder: 'Phone number',
+    numberOfPeoplePlaceholder: 'Number of people',
+    commentPlaceholder: 'Comment (optional)',
+    selectLocation: 'Select a location',
+    requestSentSuccess: 'Your request was succesfully sent',
   },
   masterDetail: {
     age: 'Age',

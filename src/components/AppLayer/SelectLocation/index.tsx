@@ -20,8 +20,10 @@ import {
   getUserProfileRequest,
   postUserAddressesRequest,
 } from 'appRedux/thunks';
+import {postBookingGroup} from 'appRedux/thunks/booking';
 import {setLocation} from 'appRedux/UserDataSlice.ts';
 import {AddressAutocomplete, Button, Text} from 'common/components';
+import {useToast} from 'context';
 import {useIsAnonymous} from 'hooks';
 import type {SelectLocationSelectedAddress} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
@@ -44,12 +46,22 @@ const DEFAULT_REGION = {
 };
 
 const SelectLocation = () => {
-  const {t} = useTranslation(['selectLocation']);
+  const {t} = useTranslation(['selectLocation', 'groupBooking']);
+  const {showToast} = useToast();
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
   const route = useRoute();
   const params = route.params as
-    | {selectedAddress?: SelectLocationSelectedAddress}
+    | {
+        selectedAddress?: SelectLocationSelectedAddress;
+        forGroupBooking?: boolean;
+        groupBookingData?: {
+          name: string;
+          phoneNumber: string;
+          numberOfPeople: number;
+          comment: string;
+        };
+      }
     | undefined;
   const location = useAppSelector(state => state.data.point);
   const address = useAppSelector(state => state.data.textAddress);
@@ -63,6 +75,8 @@ const SelectLocation = () => {
   const [zoom, setZoom] = useState<number>(0);
   const isAnonymous = useIsAnonymous();
   const selectedAddress = params?.selectedAddress;
+  const forGroupBooking = params?.forGroupBooking;
+  const groupBookingData = params?.groupBookingData;
   const [point, setPoint] = useState<LatLng | null>(() => {
     if (selectedAddress) {
       return {latitude: selectedAddress.lat, longitude: selectedAddress.lng};
@@ -231,6 +245,27 @@ const SelectLocation = () => {
     const addressText = placesRef.current?.getAddressText?.() ?? textAddress;
     if (!point || !addressText || loading) return;
 
+    if (forGroupBooking && groupBookingData) {
+      setLoading(true);
+      dispatch(
+        postBookingGroup({
+          ...groupBookingData,
+          address: addressText,
+          locationCoords: {lat: point.latitude, lng: point.longitude},
+        }),
+      )
+        .then(unwrapResult)
+        .then(() => {
+          showToast(t('groupBooking:requestSentSuccess'), 'success');
+          navigation.navigate('TabStack', {screen: 'Main'});
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (mountedRef.current) setLoading(false);
+        });
+      return;
+    }
+
     const setLocationAndNavigate = () => {
       dispatch(setLocation({point, address: addressText}));
       navigation.navigate('ConfirmOrder');
@@ -267,7 +302,7 @@ const SelectLocation = () => {
       .finally(() => {
         if (mountedRef.current) setLoading(false);
       });
-  }, [addresses, dispatch, loading, navigation, point, textAddress]);
+  }, [addresses, dispatch, forGroupBooking, groupBookingData, loading, navigation, point, showToast, t, textAddress]);
 
   const handleRegionChange = (
     _region: Region,
