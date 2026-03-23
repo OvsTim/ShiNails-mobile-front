@@ -352,6 +352,10 @@ export default {
     groupServices: 'خدمات المجموعة',
     groupVisitsSubmitRequest: 'لزيارات المجموعة، يرجى تقديم طلب',
     enterPhoneNumber: 'أدخل رقم الهاتف',
+    deleteConfirmTitle: 'هل أنت متأكد أنك تريد حذف العنوان؟',
+    deleteConfirmSubtitle: 'سيتم إزالة العنوان من العناوين المحفوظة',
+    yes: 'نعم',
+    no: 'لا',
   },
   paymentMethods: {
     title: 'طريقة الدفع المحفوظة',

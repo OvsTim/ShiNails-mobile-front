@@ -1,4 +1,4 @@
-import {FC, useCallback} from 'react';
+import {FC, useCallback, useState} from 'react';
 import {I18nManager, FlatList, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import {
@@ -8,12 +8,13 @@ import {
 } from '@react-navigation/native';
 import type {Address} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {getUserProfileRequest} from 'appRedux/thunks';
+import {deleteUserAddressesRequest, getUserProfileRequest} from 'appRedux/thunks';
 import {setLocation} from 'appRedux/UserDataSlice';
-import {Button, Text} from 'common/components';
+import {Button, DialogView, Text} from 'common/components';
 import {RootStackParamList} from 'navigation/Navigator';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet} from 'react-native-unistyles';
+import {StyleSheet, UnistylesRuntime} from 'react-native-unistyles';
+import Delete from '../../../assets/svg/Delete.tsx';
 import Location from '../../../assets/svg/Location.tsx';
 import PencilLine from '../../../assets/svg/PencilLine.tsx';
 
@@ -28,6 +29,8 @@ const Addresses: FC<Props> = () => {
   const fromSelectLocation = params?.fromSelectLocation === true;
   const addresses = useAppSelector(state => state.data.addresses);
   const data = addresses ?? [];
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [addressToDelete, setAddressToDelete] = useState<Address | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -68,6 +71,25 @@ const Addresses: FC<Props> = () => {
     [dispatch, navigation],
   );
 
+  const onDeletePress = useCallback((item: Address) => {
+    setAddressToDelete(item);
+    setDeleteModalVisible(true);
+  }, []);
+
+  const onConfirmDelete = useCallback(() => {
+    if (!addressToDelete) return;
+    setDeleteModalVisible(false);
+    setAddressToDelete(null);
+    dispatch(deleteUserAddressesRequest(addressToDelete.id)).then(() => {
+      dispatch(getUserProfileRequest());
+    });
+  }, [dispatch, addressToDelete]);
+
+  const onCancelDelete = useCallback(() => {
+    setDeleteModalVisible(false);
+    setAddressToDelete(null);
+  }, []);
+
   const onItemPress = useCallback(
     (item: Address) => {
       if (fromSelectLocation) {
@@ -89,21 +111,38 @@ const Addresses: FC<Props> = () => {
               {item.title || item.addressLine}
             </Text>
           </View>
-          <TouchableOpacity
-            style={styles.changeRow}
-            onPress={() => onItemPress(item)}
-            activeOpacity={0.7}>
-            <Text font={'I14Semibold'} color={'green'}>
-              {t('addresses:changeAddress')}
-            </Text>
-            <PencilLine
-              style={I18nManager.isRTL ? styles.editIconRtl : styles.editIcon}
-            />
-          </TouchableOpacity>
+          <View style={styles.changeRow}>
+            <TouchableOpacity
+              style={styles.changeButton}
+              onPress={() => onItemPress(item)}
+              activeOpacity={0.7}>
+              <Text font={'I14Semibold'} color={'green'}>
+                {t('addresses:changeAddress')}
+              </Text>
+              <PencilLine
+                style={I18nManager.isRTL ? styles.editIconRtl : styles.editIcon}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              hitSlop={{bottom: 12, left: 12, right: 12, top: 12}}
+              onPress={() => onDeletePress(item)}
+              activeOpacity={0.7}>
+              <Delete
+                stroke={
+                  UnistylesRuntime.getTheme()?.text.brownGrey ?? '#B1A079'
+                }
+                strokeOpacity={1}
+                style={[
+                  styles.deleteIcon,
+                  I18nManager.isRTL && styles.deleteIconRtl,
+                ]}
+              />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     ),
-    [onItemPress, t],
+    [onDeletePress, onItemPress, t],
   );
 
   const listEmptyComponent = useCallback(
@@ -165,6 +204,36 @@ const Addresses: FC<Props> = () => {
         ]}
         showsVerticalScrollIndicator={false}
       />
+      <DialogView
+        isVisible={deleteModalVisible}
+        modalStyle={{}}
+        onBackButtonPress={onCancelDelete}
+        onBackdropPress={onCancelDelete}
+        onSwipeComplete={onCancelDelete}
+        onModalHide={onCancelDelete}>
+        <View style={styles.modalContainer}>
+          <Text style={styles.modalTitle} font={'I20'} color={'green'}>
+            {t('addresses:deleteConfirmTitle')}
+          </Text>
+          <Text style={styles.modalSubtitle} font={'I14'} color={'brownGrey'}>
+            {t('addresses:deleteConfirmSubtitle')}
+          </Text>
+          <View style={styles.modalButtons}>
+            <Button
+              onPress={onConfirmDelete}
+              style={styles.modalButton}
+              variant="outline"
+              text={t('addresses:yes')}
+            />
+            <Button
+              onPress={onCancelDelete}
+              style={styles.modalButton}
+              variant="outline"
+              text={t('addresses:no')}
+            />
+          </View>
+        </View>
+      </DialogView>
     </View>
   );
 };
@@ -195,11 +264,21 @@ const styles = StyleSheet.create((theme, rt) => ({
   cardTop: {
     gap: 12,
   },
-  changeRow: {
+  changeButton: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
+  },
+  changeRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  deleteIcon: {
+    opacity: 0.8,
+  },
+  deleteIconRtl: {
+    transform: [{scaleX: -1}],
   },
   content: {
     flexGrow: 1,
@@ -242,6 +321,28 @@ const styles = StyleSheet.create((theme, rt) => ({
   groupTitle: {
     color: theme.text.black,
     marginBottom: 8,
+  },
+  modalButton: {
+    flex: 1,
+  },
+  modalButtons: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    gap: 10,
+  },
+  modalContainer: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    gap: 16,
+    padding: 16,
+    width: rt.screen.width - 32,
+  },
+  modalSubtitle: {
+    textAlign: 'center',
+  },
+  modalTitle: {
+    textAlign: 'center',
   },
   phoneInput: {},
   root: {

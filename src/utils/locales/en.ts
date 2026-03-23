@@ -339,6 +339,10 @@ export default {
     groupServices: 'Group Services',
     groupVisitsSubmitRequest: 'For group visits, please submit a request',
     enterPhoneNumber: 'Enter phone number',
+    deleteConfirmTitle: 'Are you sure you want to delete the address?',
+    deleteConfirmSubtitle: 'The address will be removed from saved addresses',
+    yes: 'Yes',
+    no: 'No',
   },
   paymentMethods: {
     title: 'Saved payment method',
