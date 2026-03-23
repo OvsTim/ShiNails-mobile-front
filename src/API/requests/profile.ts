@@ -6,6 +6,8 @@ import {
   HistoryResponse,
 } from 'api/types';
 import {Asset} from 'react-native-image-picker';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import {base_url} from 'utils/enviroment.ts';
 
 const getUserProfile = () =>
   axiosApiInstance.get<FullUserResponse>('user/profile');
@@ -47,8 +49,12 @@ const purchaseGiftCard = (data: {
     {data?: {code: string; id: number}; redirectUrl?: string; confirmationUrl?: string}
   >('gift-cards/purchase', data);
 
-const downloadGiftCard = (id: number) =>
-  axiosApiInstance.get(`gift-cards/download/${id}`);
+const downloadGiftCard = (id: number, authToken: string) =>
+  ReactNativeBlobUtil.config({fileCache: true, appendExt: 'pdf'}).fetch(
+    'GET',
+    `${base_url}gift-cards/download/${id}`,
+    {Accept: '*/*', Authorization: `Bearer ${authToken}`},
+  );
 
 const getGiftCards = () => axiosApiInstance.get(`gift-cards/my`);
 
@@ -100,6 +106,5 @@ export {
   postUserPayments,
   postVerifyGiftCard,
   purchaseGiftCard,
-  uploadImage,
   uploadImage,
 };

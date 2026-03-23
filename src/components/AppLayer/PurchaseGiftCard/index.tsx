@@ -238,6 +238,7 @@ const PurchaseGiftCard: FC = () => {
         purchaseGiftCardRequest(payload),
       ).unwrap()) as {
         data?: {id: number; code: string};
+        giftCardId?: number;
         redirectUrl?: string;
         confirmationUrl?: string;
       };
@@ -248,6 +249,8 @@ const PurchaseGiftCard: FC = () => {
       if (result?.data != null) {
         finishParams.giftCardId = result.data.id;
         finishParams.giftCardCode = result.data.code;
+      } else if (result?.giftCardId != null) {
+        finishParams.giftCardId = result.giftCardId;
       }
 
       const redirectUrl = result?.redirectUrl;
@@ -329,6 +332,7 @@ const PurchaseGiftCard: FC = () => {
           purchaseGiftCardRequest(payload),
         ).unwrap()) as {
           data?: {id: number; code: string};
+          giftCardId?: number;
           redirectUrl?: string;
           confirmationUrl?: string;
         };
@@ -338,6 +342,8 @@ const PurchaseGiftCard: FC = () => {
         if (result?.data != null) {
           finishParams.giftCardId = result.data.id;
           finishParams.giftCardCode = result.data.code;
+        } else if (result?.giftCardId != null) {
+          finishParams.giftCardId = result.giftCardId;
         }
         const redirectUrl = result?.redirectUrl;
         const confirmationUrl = result?.confirmationUrl;

@@ -1,3 +1,4 @@
+import {viewDocument} from '@react-native-documents/viewer';
 import {FC, useCallback, useEffect, useState} from 'react';
 import {
   BackHandler,
@@ -85,9 +86,16 @@ const PurchaseGiftCardFinish: FC = () => {
     if (giftCardId == null) return;
     dispatch(downloadGiftCardRequest(giftCardId))
       .then(unwrapResult)
-      .then(_ => {
-        showToast(t('purchaseGiftCard:pdfSentToRecipient'), 'success');
-        navigation.navigate('TabStack', {screen: 'Main'});
+      .then(filePath => {
+        const uri = filePath.startsWith('file://') ? filePath : `file://${filePath}`;
+        return viewDocument({
+          grantPermissions: 'read',
+          mimeType: 'application/pdf',
+          uri,
+        });
+      })
+      .catch(() => {
+        showToast(t('purchaseGiftCard:downloadError'), 'error');
       });
   };
 

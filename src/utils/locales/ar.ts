@@ -544,6 +544,7 @@ export default {
     successTitle: 'تم إرسال البيانات بنجاح',
     successSubtitle: 'سيتواصل معك الكونسيرج لترتيب التوصيل',
     home: 'الرئيسية',
+    downloadError: 'فشل تنزيل PDF. يرجى المحاولة مرة أخرى.',
     errorGeneric: 'حدث خطأ. يرجى المحاولة مرة أخرى.',
   },
 };

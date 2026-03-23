@@ -153,6 +153,7 @@ const purchaseGiftCardRequest = createAsyncThunk(
 
       return response.data as Record<string, unknown> & {
         data?: {id: number; code: string};
+        giftCardId?: number;
         redirectUrl?: string;
         confirmationUrl?: string;
       };
@@ -167,9 +168,9 @@ const downloadGiftCardRequest = createAsyncThunk(
   'profile/downloadGiftCard',
   async (id: number, {rejectWithValue}) => {
     try {
-      const response = await API.Profile.downloadGiftCard(id);
-
-      return response.data;
+      const token = storage.getString(AUTH_SETTINGS.ACCESS_TOKEN) ?? '';
+      const res = await API.Profile.downloadGiftCard(id, token);
+      return res.path();
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);

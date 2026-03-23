@@ -538,6 +538,7 @@ export default {
     successTitle: 'Data sent successfully',
     successSubtitle: 'Our concierge will contact you to arrange delivery',
     home: 'Home',
+    downloadError: 'Failed to download PDF. Please try again.',
     errorGeneric: 'Something went wrong. Please try again.',
   },
 };
