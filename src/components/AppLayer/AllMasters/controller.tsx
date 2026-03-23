@@ -182,7 +182,6 @@ const useAllMastersController = () => {
               );
               if (filtered.length === 0) {
                 dispatch(setSelectedSpecialist(undefined));
-                dispatch(setAppointmentDate(undefined));
               }
             }
           }
@@ -384,20 +383,21 @@ const useAllMastersController = () => {
     }
 
     const slotsForDate = orderedSlots.length > 0 ? orderedSlots : slots;
-    const dateFallback =
+    const resolvedDate =
       appointmentDate?.trim() ||
       slotsForDate.find(s => s.appointmentDate?.trim())?.appointmentDate?.trim();
 
-    const appointmentPayload =
-      dateFallback && slotsForDate.length > 0
-        ? serviceIds.length > 1
-          ? {
-              appointmentDates: slotsForDate.map(s =>
-                s.appointmentDate?.trim() ? s.appointmentDate : dateFallback,
-              ),
-            }
-          : {appointmentDate: (slotsForDate[0]?.appointmentDate?.trim() || dateFallback)}
-        : {};
+    const appointmentPayload: {appointmentDate?: string; appointmentDates?: string[]} = {};
+    if (resolvedDate) {
+      if (serviceIds.length > 1) {
+        appointmentPayload.appointmentDates = slotsForDate.map(
+          s => s.appointmentDate?.trim() || resolvedDate,
+        );
+      } else {
+        appointmentPayload.appointmentDate =
+          slotsForDate[0]?.appointmentDate?.trim() || resolvedDate;
+      }
+    }
 
     dispatch(
       postBookingValidateRequest({
