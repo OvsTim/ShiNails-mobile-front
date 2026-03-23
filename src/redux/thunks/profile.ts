@@ -154,6 +154,7 @@ const purchaseGiftCardRequest = createAsyncThunk(
       return response.data as Record<string, unknown> & {
         data?: {id: number; code: string};
         giftCardId?: number;
+        code?: string;
         redirectUrl?: string;
         confirmationUrl?: string;
       };
