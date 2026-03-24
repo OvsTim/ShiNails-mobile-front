@@ -268,9 +268,8 @@ const deleteTicketRequest = createAsyncThunk(
   'profile/deleteTicket',
   async (id: number, {rejectWithValue}) => {
     try {
-      const response = await API.Profile.deleteTicket(id);
-
-      return response.data;
+      await API.Profile.deleteTicket(id);
+      return id;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);

@@ -28,6 +28,7 @@ import {
 import dayjs from 'dayjs';
 import {AppError} from 'utils/handler.tsx';
 import {addBookingToCalendarFromState} from 'utils/calendarBooking';
+import {errorToast} from 'utils/toasts';
 import NativeCalendar from '../../../../specs/NativeCalendar.ts';
 
 type Route = RouteProp<RootStackParamList, 'ConfirmOrder'>;
@@ -436,7 +437,7 @@ const useConfirmOrderController = () => {
               } else {
                 setValidateResult(null);
                 const err = validateResult_.payload as AppError;
-                setGiftCardError(err?.message ?? 'INVALID_GIFT_CARD_CODE');
+                errorToast(err?.message ?? 'INVALID_GIFT_CARD_CODE');
                 setAppliedGiftCard(null);
               }
             });

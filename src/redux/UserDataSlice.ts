@@ -39,6 +39,7 @@ import {
   getServiceDetailRequest,
   getSpecialistsByServiceIdRequest,
   getSpecialistsDetailRequest,
+  deleteTicketRequest,
   getTicketsRequest,
   getUserHistoryRequest,
   getUserProfileRequest,
@@ -281,6 +282,10 @@ const dataSlice = createSlice({
     builder.addCase(getTicketsRequest.fulfilled, (state, action) => {
       if (!state.tickets) state.tickets = [];
       state.tickets = action.payload.tickets;
+    });
+    builder.addCase(deleteTicketRequest.fulfilled, (state, action) => {
+      if (!state.tickets) return;
+      state.tickets = state.tickets.filter(ticket => ticket.id !== action.payload);
     });
     builder.addCase(getBookingAreaRequest.fulfilled, (state, action) => {
       if (!state.areas) state.areas = [];

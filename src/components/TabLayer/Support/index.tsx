@@ -1,11 +1,11 @@
-import {useCallback, useRef} from 'react';
-import {Alert, ScrollView, TouchableOpacity, View} from 'react-native';
+import {useCallback, useRef, useState} from 'react';
+import {I18nManager, ScrollView, TouchableOpacity, View} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
 import {useFocusEffect, useNavigation, useScrollToTop} from '@react-navigation/native';
 import {Ticket} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {deleteTicketRequest, getTicketsRequest} from 'appRedux/thunks';
-import {Button, Text} from 'common/components';
+import {Button, DialogView, Text} from 'common/components';
 import dayjs from 'dayjs';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
@@ -19,6 +19,8 @@ const Support: React.FC<BottomTabScreenProps<{}>> = () => {
   const scrollRef = useRef<ScrollView>(null);
   useScrollToTop(scrollRef);
   const tickets = useAppSelector(state => state.data.tickets ?? []);
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [ticketToDelete, setTicketToDelete] = useState<Ticket | null>(null);
   const sortedTickets = [...tickets].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
@@ -38,15 +40,22 @@ const Support: React.FC<BottomTabScreenProps<{}>> = () => {
   };
 
   const onDeleteTicket = (ticket: Ticket) => {
-    Alert.alert(t('deleteConfirmTitle'), t('deleteConfirmSubtitle'), [
-      {style: 'cancel', text: t('paymentMethods:no', {ns: 'paymentMethods'})},
-      {
-        onPress: () => dispatch(deleteTicketRequest(ticket.id)),
-        style: 'destructive',
-        text: t('paymentMethods:yes', {ns: 'paymentMethods'}),
-      },
-    ]);
+    setTicketToDelete(ticket);
+    setDeleteModalVisible(true);
   };
+
+  const onConfirmDelete = useCallback(() => {
+    if (!ticketToDelete) return;
+    const deletingTicket = ticketToDelete;
+    setDeleteModalVisible(false);
+    setTicketToDelete(null);
+    dispatch(deleteTicketRequest(deletingTicket.id));
+  }, [dispatch, ticketToDelete]);
+
+  const onCancelDelete = useCallback(() => {
+    setDeleteModalVisible(false);
+    setTicketToDelete(null);
+  }, []);
 
   const formatDate = (dateStr: string) => {
     return dayjs(dateStr).format('h:mm A, MMMM D');
@@ -88,43 +97,72 @@ const Support: React.FC<BottomTabScreenProps<{}>> = () => {
     return 'brownGrey';
   };
 
+  const getMutedTextStyle = (status: Ticket['status']) => {
+    if (status === 'in_progress' || status === 'completed') {
+      return styles.mutedText;
+    }
+    return undefined;
+  };
+
+  const getDividerStyle = (status: Ticket['status']) => {
+    switch (status) {
+      case 'in_progress':
+        return styles.dividerInProgress;
+      case 'completed':
+        return styles.dividerCompleted;
+      case 'new':
+      default:
+        return styles.dividerNew;
+    }
+  };
+
+  const getStatusTextStyle = (status: Ticket['status']) => {
+    if (status !== 'completed') return undefined;
+    return I18nManager.isRTL
+      ? [styles.statusTextWithDeleteIcon, styles.statusTextWithDeleteIconRtl]
+      : [styles.statusTextWithDeleteIcon, styles.statusTextWithDeleteIconLtr];
+  };
+
   const renderTicketCard = (ticket: Ticket) => {
-    const isInProgress = ticket.status === 'in_progress';
     const isCompleted = ticket.status === 'completed';
     const textColor = getCardTextColor(ticket.status);
     const mutedColor = getCardMutedColor(ticket.status);
+    const mutedTextStyle = getMutedTextStyle(ticket.status);
+    const rtlTextStyle = I18nManager.isRTL ? styles.rtlText : undefined;
+    const statusTextStyle = getStatusTextStyle(ticket.status);
 
     return (
       <View
         key={ticket.id}
         style={[styles.ticketCard, getCardStyle(ticket.status)]}>
         <View style={styles.cardContent}>
-          <Text font={'I14'} color={mutedColor}>
+          <Text font={'I14'} color={mutedColor} style={[mutedTextStyle, rtlTextStyle]}>
             {t('yourRequest')}
           </Text>
           <View style={styles.messageRow}>
-            <Text font={'I14Semibold'} color={textColor}>
+            <Text font={'I14Semibold'} color={textColor} style={rtlTextStyle}>
               "{ticket.message}"
             </Text>
-            <Text font={'I14'} color={mutedColor}>
+            <Text font={'I14'} color={mutedColor} style={[mutedTextStyle, rtlTextStyle]}>
               {formatDate(ticket.createdAt)}
             </Text>
           </View>
         </View>
-        <View style={styles.divider} />
-        <Text font={'I14'} color={textColor}>
+        <View style={[styles.divider, getDividerStyle(ticket.status)]} />
+        <Text font={'I14'} color={textColor} style={[rtlTextStyle, statusTextStyle]}>
           {getStatusText(ticket.status)}
         </Text>
         {isCompleted && (
           <TouchableOpacity
-            style={styles.deleteButton}
+            style={[
+              styles.deleteButton,
+              I18nManager.isRTL ? styles.deleteButtonRtl : styles.deleteButtonLtr,
+            ]}
             onPress={() => onDeleteTicket(ticket)}
             hitSlop={{bottom: 12, left: 12, right: 12, top: 12}}>
             <Delete
               stroke={
-                isInProgress
-                  ? '#fff'
-                  : UnistylesRuntime.getTheme()?.text.brownGrey ?? '#B1A079'
+                UnistylesRuntime.getTheme()?.text.brownGrey ?? '#B1A079'
               }
               strokeOpacity={1}
               style={styles.deleteIcon}
@@ -169,6 +207,36 @@ const Support: React.FC<BottomTabScreenProps<{}>> = () => {
           />
         </View>
       </ScrollView>
+      <DialogView
+        isVisible={deleteModalVisible}
+        modalStyle={{}}
+        onBackButtonPress={onCancelDelete}
+        onBackdropPress={onCancelDelete}
+        onSwipeComplete={onCancelDelete}
+        onModalHide={onCancelDelete}>
+        <View style={styles.modalContainer}>
+          <Text style={styles.modalTitle} font={'I20'} color={'green'}>
+            {t('deleteConfirmTitle')}
+          </Text>
+          <Text style={styles.modalSubtitle} font={'I14'} color={'brownGrey'}>
+            {t('deleteConfirmSubtitle')}
+          </Text>
+          <View style={styles.modalButtons}>
+            <Button
+              onPress={onConfirmDelete}
+              style={styles.modalButton}
+              variant="outline"
+              text={t('paymentMethods:yes', {ns: 'paymentMethods'})}
+            />
+            <Button
+              onPress={onCancelDelete}
+              style={styles.modalButton}
+              variant="outline"
+              text={t('paymentMethods:no', {ns: 'paymentMethods'})}
+            />
+          </View>
+        </View>
+      </DialogView>
       <TabHint index={3} />
     </>
   );
@@ -205,27 +273,77 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingTop: 60,
   },
   deleteButton: {
+    bottom: 16,
     position: 'absolute',
+  },
+  deleteButtonLtr: {
     right: 16,
-    top: 16,
+  },
+  deleteButtonRtl: {
+    left: 16,
   },
   deleteIcon: {
     height: 24,
     width: 24,
   },
   divider: {
-    borderTopColor: theme.background.dividerLight,
     borderTopWidth: 1,
     marginVertical: 16,
+  },
+  dividerCompleted: {
+    borderTopColor: '#D5C5A1',
+  },
+  dividerInProgress: {
+    borderTopColor: '#FFFFFF29',
+  },
+  dividerNew: {
+    borderTopColor: theme.background.dividerLight,
   },
   messageRow: {
     gap: 8,
   },
+  mutedText: {
+    opacity: 0.54,
+  },
+  modalButton: {
+    flex: 1,
+  },
+  modalButtons: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    gap: 10,
+  },
+  modalContainer: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    gap: 16,
+    padding: 16,
+    width: rt.screen.width - 32,
+  },
+  modalSubtitle: {
+    textAlign: 'center',
+  },
+  modalTitle: {
+    textAlign: 'center',
+  },
   primaryButton: {
     width: '100%',
   },
+  rtlText: {
+    textAlign: 'right',
+  },
   secondaryButton: {
     width: '100%',
+  },
+  statusTextWithDeleteIcon: {
+    width: '100%',
+  },
+  statusTextWithDeleteIconLtr: {
+    paddingRight: 40,
+  },
+  statusTextWithDeleteIconRtl: {
+    paddingLeft: 40,
   },
   subtitle: {
     marginTop: 12,
