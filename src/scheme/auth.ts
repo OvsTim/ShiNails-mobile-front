@@ -92,6 +92,7 @@ const userResponseScheme = z.object({
   authProvider: z.string(),
   email: z.email().nullable(),
   id: z.number(),
+  language: z.string().nullable().optional(),
   name: z.string().nullable(),
   notifyOrders: z.boolean(),
   notifyPromos: z.boolean(),

@@ -12,6 +12,7 @@ import {useAppDispatch, useAppSelector} from 'appRedux';
 import storage, {APP_SETTINGS} from 'appRedux/storage';
 import {
   authLogoutRequest,
+  authMePatchRequest,
   deleteUserProfileRequest,
   getUserProfileRequest,
 } from 'appRedux/thunks';
@@ -54,9 +55,14 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
     storage.set(APP_SETTINGS.lang, nextLang);
     dayjs.locale(nextLang);
     I18nManager.forceRTL(nextLang === 'ar');
+
+    if (user && user.authProvider !== 'anonymous') {
+      dispatch(authMePatchRequest({language: nextLang}));
+    }
+
     // Delay restart so MMKV has time to persist before process exit (avoids first reload showing previous lang)
     setTimeout(restartApp, 300);
-  }, [i18n]);
+  }, [i18n, dispatch, user]);
 
   const logout = () => {
     dispatch(authLogoutRequest());
