@@ -4,6 +4,7 @@ import {
   AddPaymentScheme,
   FullUserResponse,
   HistoryResponse,
+  NotificationsResponse,
 } from 'api/types';
 import {Asset} from 'react-native-image-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -26,6 +27,9 @@ const deleteUserPayments = (id: number) =>
 
 const getUserHistory = () =>
   axiosApiInstance.get<HistoryResponse>('user/history');
+
+const getUserNotifications = () =>
+  axiosApiInstance.get<NotificationsResponse>('user/notifications');
 
 const deleteUserProfile = () =>
   axiosApiInstance.delete('user/account', {isLogout: true});
@@ -100,6 +104,7 @@ export {
   getGiftCards,
   getTickets,
   getUserHistory,
+  getUserNotifications,
   getUserProfile,
   postUserAddresses,
   postUserFcmToken,

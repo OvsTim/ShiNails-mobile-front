@@ -1,6 +1,7 @@
 import {FC, useRef} from 'react';
 import {
   FlatList,
+  I18nManager,
   ImageBackground,
   RefreshControl,
   ScrollView,
@@ -25,6 +26,7 @@ import ServiceCard from 'TabLayer/Main/ServiceCard.tsx';
 import VisitCard from 'TabLayer/Main/VisitCard.tsx';
 import {getImagePath} from 'utils/images.ts';
 import Sun from '../../../assets/svg/Sun.tsx';
+import Notifications from '../../../assets/svg/Notifications.tsx';
 
 const Main: FC<BottomTabScreenProps<{}>> = () => {
   const controller = useMainController();
@@ -165,15 +167,15 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         }
         ref={scrollRef}
         contentContainerStyle={styles.container}>
-        {/*<TouchableOpacity>*/}
-        {/*  <Notifications*/}
-        {/*    style={*/}
-        {/*      I18nManager.isRTL*/}
-        {/*        ? styles.notificationTouchableRotate*/}
-        {/*        : styles.notificationTouchable*/}
-        {/*    }*/}
-        {/*  />*/}
-        {/*</TouchableOpacity>*/}
+        <TouchableOpacity onPress={() => navigation.navigate('NotificationList')}>
+          <Notifications
+            style={
+              I18nManager.isRTL
+                ? styles.notificationTouchableRotate
+                : styles.notificationTouchable
+            }
+          />
+        </TouchableOpacity>
         <View style={styles.header}>
           <Text style={styles.welcome} font={'I14'}>
             {t('main:welcome') + ', ' + (controller.user?.name || '') + '!'}
@@ -261,7 +263,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
           </ImageBackground>
         </TouchableOpacity>
       </ScrollView>
-      {controller.selectedServices?.length > 0 && (
+      {controller.selectedServices && controller.selectedServices.length > 0 && (
         <Button
           onPress={() =>
             navigation.navigate('AllServices', {categoryId: undefined})

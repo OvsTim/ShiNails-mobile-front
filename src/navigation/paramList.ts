@@ -23,6 +23,7 @@ export type RootStackParamList = RootStackScreenParams & {
   ApiDemo: undefined;
   Auth: undefined;
   Notifications: undefined;
+  NotificationList: undefined;
   PaymentMethods: undefined;
   AddPaymentMethod:
     | {fromConfirmOrder?: boolean; fromPurchaseGiftCard?: boolean}

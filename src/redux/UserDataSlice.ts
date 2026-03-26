@@ -8,6 +8,7 @@ import {
   GiftCard,
   HistoryOrder,
   MasterFull,
+  NotificationType,
   Payment,
   Post,
   QuizAnswerRequest,
@@ -42,6 +43,7 @@ import {
   deleteTicketRequest,
   getTicketsRequest,
   getUserHistoryRequest,
+  getUserNotificationsRequest,
   getUserProfileRequest,
   postBookingConfirmRequest,
   quizAnswerRequest,
@@ -105,6 +107,7 @@ interface dataState {
   selectedServiceForGiftCard?: Service | null;
   giftCards?: GiftCard[];
   tickets?: Ticket[];
+  notifications?: NotificationType[];
   areas?: Area[];
 }
 
@@ -274,6 +277,10 @@ const dataSlice = createSlice({
     builder.addCase(getUserHistoryRequest.fulfilled, (state, action) => {
       if (!state.orderHistory) state.orderHistory = [];
       state.orderHistory = action.payload.history;
+    });
+    builder.addCase(getUserNotificationsRequest.fulfilled, (state, action) => {
+      if (!state.notifications) state.notifications = [];
+      state.notifications = action.payload.notifications;
     });
     builder.addCase(getGiftCardsRequest.fulfilled, (state, action) => {
       if (!state.giftCards) state.giftCards = [];

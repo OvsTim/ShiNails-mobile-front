@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useCallback, useState} from 'react';
 import {
   Image,
   NativeSyntheticEvent,
@@ -7,12 +7,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {StaticScreenProps} from '@react-navigation/core';
+import {StaticScreenProps, useFocusEffect} from '@react-navigation/native';
 import {RepeatOrder} from 'api/types';
 import useLeaveFeedbackController from 'AppLayer/LeaveFeedback/controller.tsx';
 import {Button, NetworkImage, Text, TextInput} from 'common/components';
 import dayjs from 'dayjs';
-import {useAppSelector} from 'appRedux';
+import {useAppDispatch, useAppSelector} from 'appRedux';
+import {getSpecialistsDetailRequest} from 'appRedux/thunks';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -30,6 +31,7 @@ const NOTES_INITIAL_LINES = 4;
 const NOTES_MIN_HEIGHT =
   NOTES_LINE_HEIGHT * NOTES_INITIAL_LINES + NOTES_VERTICAL_PADDING;
 const LeaveFeedback = ({route}: Props) => {
+  const dispatch = useAppDispatch();
   const controller = useLeaveFeedbackController(route.params);
   const {t} = useTranslation(['leaveFeedback', 'masterDetail', 'main']);
   const [notesHeight, setNotesHeight] = useState(NOTES_MIN_HEIGHT);
@@ -40,6 +42,14 @@ const LeaveFeedback = ({route}: Props) => {
   );
   const specialist =
     controller.specialistId != null ? specialistFromStore : undefined;
+
+  useFocusEffect(
+    useCallback(() => {
+      if (controller.specialistId != null && !specialistFromStore) {
+        dispatch(getSpecialistsDetailRequest(controller.specialistId));
+      }
+    }, [controller.specialistId, dispatch, specialistFromStore])
+  );
 
   const onNotesContentSizeChange = (
     e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>,

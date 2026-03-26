@@ -86,9 +86,19 @@ const ticketScheme = z.object({
   userId: z.number(),
 });
 
+const notificationScheme = z.object({
+  appointmentId: z.number().optional().nullable(),
+  body: z.string(),
+  id: z.string(),
+  specialistId: z.number().optional().nullable(),
+  title: z.string(),
+  type: z.enum(['upcoming', 'review', 'promo']),
+});
+
 export {
   addressScheme,
   giftCardScheme,
+  notificationScheme,
   orderHistoryScheme,
   paymentScheme,
   ticketScheme,

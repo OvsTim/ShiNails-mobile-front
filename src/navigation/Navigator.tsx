@@ -21,6 +21,7 @@ import History from 'AppLayer/History';
 import LeaveFeedback from 'AppLayer/LeaveFeedback';
 import MasterDetail from 'AppLayer/MasterDetail';
 import Notifications from 'AppLayer/Notifications';
+import NotificationList from 'AppLayer/NotificationList';
 import PaymentConfirmationWebView from 'AppLayer/PaymentConfirmationWebView';
 import PaymentMethods from 'AppLayer/PaymentMethods';
 import PurchaseGiftCard from 'AppLayer/PurchaseGiftCard';
@@ -230,6 +231,12 @@ const RootStack = createStackNavigator({
         },
         Notifications: {
           screen: Notifications,
+          options: () => ({
+            title: i18n.t('notifications:title'),
+          }),
+        },
+        NotificationList: {
+          screen: NotificationList,
           options: () => ({
             title: i18n.t('notifications:title'),
           }),

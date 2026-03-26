@@ -7,6 +7,7 @@ import {
   giftCardResponseScheme,
   giftCardsResponseScheme,
   historyResponseScheme,
+  notificationsResponseScheme,
   ticketResponseScheme,
 } from 'api/types';
 
@@ -88,6 +89,19 @@ const getUserHistoryRequest = createAsyncThunk(
     try {
       const response = await API.Profile.getUserHistory();
       return historyResponseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const getUserNotificationsRequest = createAsyncThunk(
+  'profile/getUserNotifications',
+  async (_, {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.getUserNotifications();
+      return notificationsResponseScheme.parse(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);
@@ -315,6 +329,7 @@ export {
   getGiftCardsRequest,
   deleteTicketRequest,
   getUserHistoryRequest,
+  getUserNotificationsRequest,
   getTicketsRequest,
   postGiftCardPaymentSessionRequest,
   postUserFcmTokenRequest,
