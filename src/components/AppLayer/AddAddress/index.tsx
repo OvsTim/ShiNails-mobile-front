@@ -176,6 +176,44 @@ const AddAddress = () => {
     [areas],
   );
 
+  const handleZoom = async (delta: number) => {
+    if (!mapRef.current) return;
+
+    try {
+      const camera = await mapRef.current.getCamera();
+
+      if (Platform.OS === 'ios') {
+        // Apple Maps (iOS) uses camera.altitude for zoom, not camera.zoom.
+        const currentAltitude =
+          typeof camera.altitude === 'number' && camera.altitude > 0
+            ? camera.altitude
+            : 1000;
+
+        // zoom-in => smaller altitude, zoom-out => larger altitude
+        const factor = 0.7;
+        const newAltitude =
+          delta > 0 ? currentAltitude * factor : currentAltitude / factor;
+
+        // Keep altitude in a safe range.
+        const clampedAltitude = Math.max(1, Math.min(newAltitude, 100000000));
+
+        mapRef.current.animateCamera(
+          {altitude: clampedAltitude},
+          {duration: 300},
+        );
+        return;
+      }
+
+      // Google Maps (Android) uses camera.zoom.
+      const currentZoom = typeof camera.zoom === 'number' ? camera.zoom : zoom;
+      const newZoom = Math.max(0, Math.min(currentZoom + delta, 20));
+      mapRef.current.animateCamera({zoom: newZoom}, {duration: 300});
+      setZoom(newZoom);
+    } catch (_) {
+      // no-op
+    }
+  };
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -259,27 +297,12 @@ const AddAddress = () => {
             )}
             <View style={styles.zoomContainer}>
               <TouchableOpacity
-                onPress={() => {
-                  if (zoom === 0) return;
-                  const newZoom = zoom - 1;
-                  mapRef.current?.animateCamera(
-                    {zoom: newZoom},
-                    {duration: 300},
-                  );
-                  setZoom(newZoom);
-                }}
+                onPress={() => handleZoom(-1)}
                 style={styles.zoomTouchhable}>
                 <Minus />
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => {
-                  const newZoom = zoom + 1;
-                  mapRef.current?.animateCamera(
-                    {zoom: newZoom},
-                    {duration: 300},
-                  );
-                  setZoom(newZoom);
-                }}
+                onPress={() => handleZoom(1)}
                 style={styles.zoomTouchhable}>
                 <Plus />
               </TouchableOpacity>
