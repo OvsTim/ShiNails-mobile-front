@@ -4,6 +4,7 @@ import {BasicError} from 'utils/errors';
 export default {
   common: {
     authorizationRequired: 'تحتاجين إلى تسجيل الدخول للمتابعة',
+    socialAuthFailed: 'فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.',
   },
   auth: {
     button: 'Войти',

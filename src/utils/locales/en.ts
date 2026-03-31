@@ -2,6 +2,7 @@
 export default {
   common: {
     authorizationRequired: 'You need to authorize to continue',
+    socialAuthFailed: 'Sign-in failed. Please try again.',
   },
   screen_title: {
     ApiDemo: 'Демо API',

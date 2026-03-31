@@ -25,7 +25,7 @@ import {validateEmail} from 'utils/textUtils.ts';
 
 const useLoginController = () => {
   const dispatch = useAppDispatch();
-  const {t} = useTranslation(['login', 'signUp']);
+  const {t} = useTranslation(['login', 'signUp', 'common']);
   const [login, setLogin] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
@@ -78,15 +78,21 @@ const useLoginController = () => {
   };
 
   const onGooglePressed = () => {
+    setError('');
     googleInit();
     googleLogin()
       .then(res => {
         if (res.idToken) {
           dispatch(authGoogleLoginRequest({idToken: res.idToken}))
             .then(unwrapResult)
-            .then(res => {
-              console.log('res', res);
+            .then(_result => {
+              console.log('res', _result);
+            })
+            .catch((err: AppError) => {
+              setError(err.message);
             });
+        } else {
+          setError(t('common:socialAuthFailed'));
         }
       })
       .catch((err: AppError) => {
@@ -95,6 +101,7 @@ const useLoginController = () => {
   };
 
   const onApplePressed = () => {
+    setError('');
     if (Platform.OS === 'android') {
       appleLoginAndroid()
         .then(res => {
@@ -107,9 +114,14 @@ const useLoginController = () => {
               }),
             )
               .then(unwrapResult)
-              .then(res => {
-                console.log('res', res);
+              .then(_result => {
+                console.log('res', _result);
+              })
+              .catch((err: AppError) => {
+                setError(err.message);
               });
+          } else {
+            setError(t('common:socialAuthFailed'));
           }
         })
         .catch((err: AppError) => {
@@ -127,9 +139,14 @@ const useLoginController = () => {
               }),
             )
               .then(unwrapResult)
-              .then(res => {
-                console.log('res', res);
+              .then(_result => {
+                console.log('res', _result);
+              })
+              .catch((err: AppError) => {
+                setError(err.message);
               });
+          } else {
+            setError(t('common:socialAuthFailed'));
           }
         })
         .catch((err: AppError) => {
@@ -141,7 +158,7 @@ const useLoginController = () => {
   const signInAnon = () => {
     dispatch(authAnonymousLoginRequest())
       .then(unwrapResult)
-      .then(res => {
+      .then(() => {
         dispatch(setPassedQuiz(true));
       });
   };

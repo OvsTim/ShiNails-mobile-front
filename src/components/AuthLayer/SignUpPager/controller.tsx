@@ -31,7 +31,7 @@ type LoadingType = 'getCode' | 'confirmCode' | 'setPassword' | '';
 type CreditalType = 'phone' | 'email';
 const useSignUpPagerController = () => {
   const dispatch = useAppDispatch();
-  const {t} = useTranslation(['signUp']);
+  const {t} = useTranslation(['signUp', 'common']);
   const [page, setPage] = useState(0);
   const [registerEmail, setRegisterEmail] = useState('');
   const [registerPhone, setRegisterPhone] = useState('');
@@ -51,7 +51,7 @@ const useSignUpPagerController = () => {
   const [googleSupported, setGoogleSupported] = useState<boolean>(false);
   const pagerRef = useRef<PagerView>(null);
 
-  const {timeString, reset, stop, start, isRunning} = useTimeout();
+  const {timeString, reset, start, isRunning} = useTimeout();
 
   useEffect(() => {
     GoogleSignin.hasPlayServices({showPlayServicesUpdateDialog: false}).then(
@@ -72,15 +72,21 @@ const useSignUpPagerController = () => {
   };
 
   const onGooglePressed = () => {
+    setErrorSocial('');
     googleInit();
     googleLogin()
       .then(res => {
         if (res.idToken) {
           dispatch(authGoogleLoginRequest({idToken: res.idToken}))
             .then(unwrapResult)
-            .then(res => {
-              console.log('res', res);
+            .then(_result => {
+              console.log('res', _result);
+            })
+            .catch((err: AppError) => {
+              setErrorSocial(err.message);
             });
+        } else {
+          setErrorSocial(t('common:socialAuthFailed'));
         }
       })
       .catch((err: AppError) => {
@@ -90,6 +96,7 @@ const useSignUpPagerController = () => {
   };
 
   const onApplePressed = () => {
+    setErrorSocial('');
     if (Platform.OS === 'android') {
       appleLoginAndroid()
         .then(res => {
@@ -102,9 +109,14 @@ const useSignUpPagerController = () => {
               }),
             )
               .then(unwrapResult)
-              .then(res => {
-                console.log('res', res);
+              .then(_result => {
+                console.log('res', _result);
+              })
+              .catch((err: AppError) => {
+                setErrorSocial(err.message);
               });
+          } else {
+            setErrorSocial(t('common:socialAuthFailed'));
           }
         })
         .catch((err: AppError) => {
@@ -123,9 +135,14 @@ const useSignUpPagerController = () => {
               }),
             )
               .then(unwrapResult)
-              .then(res => {
-                console.log('res', res);
+              .then(_result => {
+                console.log('res', _result);
+              })
+              .catch((err: AppError) => {
+                setErrorSocial(err.message);
               });
+          } else {
+            setErrorSocial(t('common:socialAuthFailed'));
           }
         })
         .catch((err: AppError) => {
@@ -234,7 +251,7 @@ const useSignUpPagerController = () => {
   const signInAnon = () => {
     dispatch(authAnonymousLoginRequest())
       .then(unwrapResult)
-      .then(res => {
+      .then(() => {
         dispatch(setPassedQuiz(true));
       });
   };
@@ -270,10 +287,10 @@ const useSignUpPagerController = () => {
     setPassword,
     setRegisterEmail,
     setRegisterName,
-    signInAnon,
     setRegisterPhone,
     setRepeatPassword,
     setVerificationCode,
+    signInAnon,
     timeString,
     verificationCode,
   };
