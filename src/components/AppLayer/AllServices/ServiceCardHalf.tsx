@@ -11,6 +11,8 @@ import {
 } from 'appRedux/UserDataSlice.ts';
 import {images} from 'assets';
 import {BlurView, NetworkImage, Text} from 'common/components';
+import {useToast} from 'context';
+import {useIsAnonymous} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import Carousel from 'react-native-reanimated-carousel/src/components/Carousel.tsx';
@@ -50,6 +52,9 @@ const ServiceCardHalf = ({
       : state.data.selectedServices || EMPTY_STATE,
   );
   const {t} = useTranslation(['main']);
+  const {t: tCommon} = useTranslation(['common']);
+  const {showToast} = useToast();
+  const isAnonymous = useIsAnonymous();
   const ref = useRef<ICarouselInstance>(null);
   const {width} = useWindowDimensions();
   const navigation = useNavigation();
@@ -57,6 +62,11 @@ const ServiceCardHalf = ({
   const cardWidth = CARD_WIDTH(width);
 
   const handlePress = () => {
+    if (isAnonymous && !forGroupBooking) {
+      showToast(tCommon('authorizationRequired'), 'error');
+      navigation.navigate('TabStack', {screen: 'Profile'});
+      return;
+    }
     if (onSelectService) {
       onSelectService(service);
       return;
@@ -74,6 +84,11 @@ const ServiceCardHalf = ({
   };
 
   const handleBlurPress = () => {
+    if (isAnonymous && !forGroupBooking) {
+      showToast(tCommon('authorizationRequired'), 'error');
+      navigation.navigate('TabStack', {screen: 'Profile'});
+      return;
+    }
     if (onSelectService) {
       onSelectService(service);
       return;

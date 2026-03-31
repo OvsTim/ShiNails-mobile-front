@@ -2,6 +2,9 @@
 import {BasicError} from 'utils/errors';
 
 export default {
+  common: {
+    authorizationRequired: 'تحتاجين إلى تسجيل الدخول للمتابعة',
+  },
   auth: {
     button: 'Войти',
     error: 'Неправильный логин или пароль',

@@ -27,9 +27,11 @@ import VisitCard from 'TabLayer/Main/VisitCard.tsx';
 import {getImagePath} from 'utils/images.ts';
 import Sun from '../../../assets/svg/Sun.tsx';
 import Notifications from '../../../assets/svg/Notifications.tsx';
+import {useIsAnonymous} from 'hooks';
 
 const Main: FC<BottomTabScreenProps<{}>> = () => {
   const controller = useMainController();
+  const isAnonymous = useIsAnonymous();
 
   const {t} = useTranslation(['main', 'allServices']);
   const navigation = useNavigation();
@@ -167,15 +169,18 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         }
         ref={scrollRef}
         contentContainerStyle={styles.container}>
-        <TouchableOpacity onPress={() => navigation.navigate('NotificationList')}>
-          <Notifications
-            style={
-              I18nManager.isRTL
-                ? styles.notificationTouchableRotate
-                : styles.notificationTouchable
-            }
-          />
-        </TouchableOpacity>
+        {!isAnonymous ? (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('NotificationList')}>
+            <Notifications
+              style={
+                I18nManager.isRTL
+                  ? styles.notificationTouchableRotate
+                  : styles.notificationTouchable
+              }
+            />
+          </TouchableOpacity>
+        ) : null}
         <View style={styles.header}>
           <Text style={styles.welcome} font={'I14'}>
             {t('main:welcome') + ', ' + (controller.user?.name || '') + '!'}

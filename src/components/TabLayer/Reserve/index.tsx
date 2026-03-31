@@ -1,12 +1,14 @@
 import {FC, useRef, useState} from 'react';
 import {FlatList, ImageBackground, TouchableOpacity, View} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {useScrollToTop} from '@react-navigation/native';
+import {useNavigation, useScrollToTop} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
 import GroupBookingRequestModal from 'AppLayer/GroupBookingRequestModal/index.tsx';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
 import {images} from 'assets';
 import {Button, Text} from 'common/components';
+import {useToast} from 'context';
+import {useIsAnonymous} from 'hooks';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
@@ -21,7 +23,11 @@ const TAB_BAR_BOTTOM_OFFSET = 16;
 const Reserve: FC<BottomTabScreenProps<{}>> = () => {
   const controller = useReserveController();
   const {t} = useTranslation(['groupBooking', 'tabHints']);
+  const {t: tCommon} = useTranslation(['common']);
+  const {showToast} = useToast();
+  const isAnonymous = useIsAnonymous();
   const listRef = useRef<FlatList>(null);
+  const navigation = useNavigation();
   useScrollToTop(listRef);
 
   const [isGroupBookingModalVisible, setIsGroupBookingModalVisible] =
@@ -30,6 +36,15 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
   const onRequestGroupBooking = () => {
     setIsGroupBookingModalVisible(true);
   };
+
+  const goAdditional = () => {
+    if (isAnonymous) {
+      showToast(tCommon('authorizationRequired'), 'error');
+      navigation.navigate('TabStack', {screen: 'Profile'});
+      return;
+    }
+    navigation.navigate('GroupBookingAdditionalServices')
+  }
 
   const renderHeader = () => (
     <>
@@ -99,14 +114,14 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
           keyExtractor={item => String(item.id)}
           numColumns={2}
           renderItem={({item}) => (
-            <ServiceCardHalf service={item} forGroupBooking />
+            <ServiceCardHalf service={item} forGroupBooking={!isAnonymous} />
           )}
         />
       </View>
       <View style={styles.bottomBar}>
         <TouchableOpacity
           style={styles.additionalServicesRow}
-          onPress={onRequestGroupBooking}
+          onPress={goAdditional}
           activeOpacity={0.8}>
           <Text font={'I14Semibold'} style={styles.additionalServicesText}>
             {t('groupBooking:selectAdditionalServices')}
@@ -114,7 +129,7 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
         </TouchableOpacity>
         <Button
           text={t('groupBooking:continue')}
-          onPress={onRequestGroupBooking}
+          onPress={goAdditional}
           style={styles.continueBtn}
         />
       </View>

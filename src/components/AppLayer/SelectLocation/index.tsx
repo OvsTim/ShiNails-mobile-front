@@ -132,12 +132,14 @@ const SelectLocation = () => {
 
   useFocusEffect(
     useCallback(() => {
-      if (isAnonymous) {
+      if (isAnonymous && !forGroupBooking) {
         navigation.navigate('TabStack', {screen: 'Profile'});
         return;
       }
 
-      dispatch(getUserProfileRequest());
+      if (!isAnonymous) {
+        dispatch(getUserProfileRequest());
+      }
       dispatch(getBookingAreaRequest());
       selectedAddressIdRef.current = selectedAddress?.addressId ?? null;
       if (selectedAddress) {
@@ -173,7 +175,15 @@ const SelectLocation = () => {
           }, 0);
         }
       }
-    }, [address, dispatch, isAnonymous, location, navigation, selectedAddress]),
+    }, [
+      address,
+      dispatch,
+      forGroupBooking,
+      isAnonymous,
+      location,
+      navigation,
+      selectedAddress,
+    ]),
   );
 
   useEffect(() => {
@@ -237,7 +247,7 @@ const SelectLocation = () => {
     }, 0);
   }, [addresses, isAnonymous, selectedAddress]);
 
-  if (isAnonymous) {
+  if (isAnonymous && !forGroupBooking) {
     return null;
   }
 

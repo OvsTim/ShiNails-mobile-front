@@ -1,5 +1,8 @@
 /* eslint-disable sort-keys-plus/sort-keys */
 export default {
+  common: {
+    authorizationRequired: 'You need to authorize to continue',
+  },
   screen_title: {
     ApiDemo: 'Демо API',
     Auth: 'Авторизация',

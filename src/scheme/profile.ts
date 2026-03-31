@@ -74,7 +74,7 @@ const giftCardScheme = z.object({
 const ticketScheme = z.object({
   address: z.string().nullable(),
   created_at: z.string(),
-  email: z.email().nullable(),
+  email: z.string().nullable(),
   fullName: z.string(),
   giftCardId: z.number().nullable(),
   id: z.number(),

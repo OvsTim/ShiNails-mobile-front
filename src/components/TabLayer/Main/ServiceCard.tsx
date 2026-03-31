@@ -6,6 +6,8 @@ import {useAppDispatch, useAppSelector} from 'appRedux';
 import {addService, removeService} from 'appRedux/UserDataSlice.ts';
 import {images} from 'assets';
 import {BlurView, NetworkImage, Text} from 'common/components';
+import {useToast} from 'context';
+import {useIsAnonymous} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import {StyleSheet} from 'react-native-unistyles';
@@ -25,16 +27,25 @@ const ServiceCard = ({service}: Props) => {
     state => state.data.selectedServices || EMPTY_STATE,
   );
   const {t} = useTranslation(['main']);
+  const {t: tCommon} = useTranslation(['common']);
+  const {showToast} = useToast();
+  const isAnonymous = useIsAnonymous();
   const ref = useRef<ICarouselInstance>(null);
   const navigation = useNavigation();
+
+  const requireAuth = () => {
+    showToast(tCommon('authorizationRequired'), 'error');
+    navigation.navigate('TabStack', {screen: 'Profile'});
+  };
   return (
     <View style={styles.border}>
       <View style={styles.container}>
         <View>
           <TouchableOpacity
-            onPress={() =>
-              navigation.navigate('ServiceDetail', {id: service.id})
-            }>
+            onPress={() => {
+              if (isAnonymous) return requireAuth();
+              navigation.navigate('ServiceDetail', {id: service.id});
+            }}>
             <NetworkImage
               style={{borderRadius: 20, height: 260, width: 232}}
               source={{uri: getImagePath(service.imageUrl)}}
@@ -62,9 +73,10 @@ const ServiceCard = ({service}: Props) => {
           style={styles.blurView}>
           <View>
             <TouchableOpacity
-              onPress={() =>
-                navigation.navigate('ServiceDetail', {id: service.id})
-              }>
+              onPress={() => {
+                if (isAnonymous) return requireAuth();
+                navigation.navigate('ServiceDetail', {id: service.id});
+              }}>
               <Text style={styles.title} font={'I14'}>
                 {service.name}
               </Text>
@@ -85,6 +97,7 @@ const ServiceCard = ({service}: Props) => {
             </View>
             <TouchableOpacity
               onPress={() => {
+                if (isAnonymous) return requireAuth();
                 if (
                   selectedServices &&
                   selectedServices.filter(it => it.id === service.id).length > 0

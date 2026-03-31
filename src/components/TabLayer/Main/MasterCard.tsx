@@ -9,6 +9,8 @@ import {
 } from 'appRedux/UserDataSlice.ts';
 import {NetworkImage, Text} from 'common/components';
 import {hitSlop} from 'common/constants.ts';
+import {useToast} from 'context';
+import {useIsAnonymous} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import {getImagePath} from 'utils/images.ts';
@@ -44,6 +46,9 @@ const MasterCard = ({
   onToggleMasterForSlots,
 }: Props) => {
   const {t} = useTranslation(['main']);
+  const {t: tCommon} = useTranslation(['common']);
+  const {showToast} = useToast();
+  const isAnonymous = useIsAnonymous();
   const dispatch = useAppDispatch();
   const isEdit = useAppSelector(state => state.data.isEdit || false);
   const selectedSpecialist = useAppSelector(state =>
@@ -113,6 +118,11 @@ const MasterCard = ({
 
         <TouchableOpacity
           onPress={() => {
+            if (isAnonymous && !forGroupBooking) {
+              showToast(tCommon('authorizationRequired'), 'error');
+              navigation.navigate('TabStack', {screen: 'Profile'});
+              return;
+            }
             if (onToggleMasterForSlots != null) {
               onToggleMasterForSlots(specialist);
               return;
