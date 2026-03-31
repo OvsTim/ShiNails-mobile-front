@@ -187,21 +187,22 @@ const MasterDetail = ({route}: Props) => {
               <Text font={'I14'}>{controller.specialist.rating}</Text>
             </View>
           </View>
-          <Pressable
-            style={styles.leaveFeedbackCard}
-            onPress={controller.onLeaveFeedbackPress}>
-            <Text font={'I14Semibold'} color={'green'} style={styles.leaveFeedbackTitle}>
-              {t('masterDetail:shareExperienceTitle')}
-            </Text>
-            <Text font={'I12'} color={'brownGrey'} style={styles.leaveFeedbackSubtitle}>
-              {t('masterDetail:shareExperienceSubtitle')}
-            </Text>
-            <View style={styles.leaveFeedbackStarsRow}>
-              {[1, 2, 3, 4, 5].map(i => (
-                <Star key={i} width={28} height={28} />
-              ))}
-            </View>
-          </Pressable>
+
+          {/*<Pressable*/}
+          {/*  style={styles.leaveFeedbackCard}*/}
+          {/*  onPress={controller.onLeaveFeedbackPress}>*/}
+          {/*  <Text font={'I14Semibold'} color={'green'} style={styles.leaveFeedbackTitle}>*/}
+          {/*    {t('masterDetail:shareExperienceTitle')}*/}
+          {/*  </Text>*/}
+          {/*  <Text font={'I12'} color={'brownGrey'} style={styles.leaveFeedbackSubtitle}>*/}
+          {/*    {t('masterDetail:shareExperienceSubtitle')}*/}
+          {/*  </Text>*/}
+          {/*  <View style={styles.leaveFeedbackStarsRow}>*/}
+          {/*    {[1, 2, 3, 4, 5].map(i => (*/}
+          {/*      <Star key={i} width={28} height={28} />*/}
+          {/*    ))}*/}
+          {/*  </View>*/}
+          {/*</Pressable>*/}
           {controller.specialist.reviews.map((review, index) => (
             <ReviewCard
               key={index}

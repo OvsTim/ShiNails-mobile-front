@@ -1,5 +1,5 @@
 import {viewDocument} from '@react-native-documents/viewer';
-import {FC, useCallback, useEffect, useState} from 'react';
+import {FC, useCallback, useEffect, useRef, useState} from 'react';
 import {
   BackHandler,
   I18nManager,
@@ -39,44 +39,46 @@ const PurchaseGiftCardFinish: FC = () => {
   const giftCardCode = route.params?.giftCardCode;
   const [infoModal, setInfoModal] = useState<InfoModal>(null);
   const {showToast} = useToast();
+  const isPoppingToTopRef = useRef(false);
 
   const isDigital = variant === 'digital';
 
-  const goBackToBeforeGiftCard = useCallback(() => {
-    const state = navigation.getState();
-    if (!state) {
-      navigation.goBack();
-      return;
-    }
-    // Pop until we're at the screen that opens PurchaseGiftCard (i.e. pop
-    // PurchaseGiftCardFinish + PaymentConfirmationWebView + PurchaseGiftCard).
-    const canPop = state.routes.length - 1;
-    const popCount = Math.min(3, canPop);
-    if (popCount > 0) {
-      navigation.dispatch(StackActions.pop(popCount));
-    } else {
-      navigation.goBack();
-    }
+  const popToTop = useCallback(() => {
+    if (isPoppingToTopRef.current) return;
+    isPoppingToTopRef.current = true;
+    navigation.dispatch(StackActions.popToTop());
+    requestAnimationFrame(() => {
+      isPoppingToTopRef.current = false;
+    });
   }, [navigation]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      goBackToBeforeGiftCard();
+      popToTop();
       return true;
     });
     return () => sub.remove();
-  }, [goBackToBeforeGiftCard]);
+  }, [popToTop]);
+
+  useEffect(() => {
+    const unsub = navigation.addListener('beforeRemove', e => {
+      if (isPoppingToTopRef.current) return;
+      e.preventDefault();
+      popToTop();
+    });
+    return unsub;
+  }, [navigation, popToTop]);
 
   useEffect(() => {
     navigation.setOptions({
       headerLeft: () => (
         <BackButton
-          onPress={goBackToBeforeGiftCard}
+          onPress={popToTop}
           style={{marginRight: 12}}
         />
       ),
     });
-  }, [navigation, goBackToBeforeGiftCard]);
+  }, [navigation, popToTop]);
 
   const onHome = () => {
     navigation.navigate('TabStack', {screen: 'Main'});

@@ -1,4 +1,4 @@
-import {ComponentProps, FC, useCallback, useRef, useState} from 'react';
+import {ComponentProps, FC, useCallback, useEffect, useRef, useState} from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -24,7 +24,11 @@ import {
   postGiftCardPaymentSessionRequest,
   purchaseGiftCardRequest,
 } from 'appRedux/thunks';
-import {setSelectedServiceForGiftCard} from 'appRedux/UserDataSlice';
+import {
+  clearPurchaseGiftCardDraft,
+  setPurchaseGiftCardDraft,
+  setSelectedServiceForGiftCard,
+} from 'appRedux/UserDataSlice';
 import {Button, Text, TextInput} from 'common/components';
 import type {RootStackParamList} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
@@ -56,27 +60,38 @@ const PurchaseGiftCard: FC = () => {
     state => state.data.selectedServiceForGiftCard,
   );
   const payments = useAppSelector(state => state.data.payments ?? []);
+  const draft = useAppSelector(state => state.data.purchaseGiftCardDraft);
 
   const [cardVariant, setCardVariant] = useState<CardVariant>(
-    () => params?.preselectedVariant ?? 'digital',
+    () => params?.preselectedVariant ?? draft?.cardVariant ?? 'digital',
   );
-  const [giftType, setGiftType] = useState<GiftType>('byAmount');
-  const [amount, setAmount] = useState('');
-  const [recipientEmail, setRecipientEmail] = useState('');
-  const [contactName, setContactName] = useState('');
-  const [contactPhone, setContactPhone] = useState('');
+  const [giftType, setGiftType] = useState<GiftType>(
+    () => draft?.giftType ?? 'byAmount',
+  );
+  const [amount, setAmount] = useState(() => draft?.amount ?? '');
+  const [recipientEmail, setRecipientEmail] = useState(
+    () => draft?.recipientEmail ?? '',
+  );
+  const [contactName, setContactName] = useState(() => draft?.contactName ?? '');
+  const [contactPhone, setContactPhone] = useState(
+    () => draft?.contactPhone ?? '',
+  );
   const [selectedPaymentToken, setSelectedPaymentToken] = useState<
     string | null
-  >(null);
+  >(() => draft?.selectedPaymentToken ?? null);
   const [selectedPaymentLast4, setSelectedPaymentLast4] = useState<
     string | null
-  >(null);
+  >(() => draft?.selectedPaymentLast4 ?? null);
   const platformPayToken = Platform.OS === 'ios' ? 'apple_pay' : 'google_pay';
-  const [selectedPlatformPay, setSelectedPlatformPay] = useState(false);
+  const [selectedPlatformPay, setSelectedPlatformPay] = useState(
+    () => draft?.selectedPlatformPay ?? false,
+  );
   const [savedPaymentMethodId, setSavedPaymentMethodId] = useState<
     number | null
-  >(null);
-  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  >(() => draft?.savedPaymentMethodId ?? null);
+  const [selectedService, setSelectedService] = useState<Service | null>(
+    () => draft?.selectedService ?? null,
+  );
 
   const [amountError, setAmountError] = useState(false);
   const [emailError, setEmailError] = useState(false);
@@ -124,6 +139,37 @@ const PurchaseGiftCard: FC = () => {
       selectedServiceForGiftCard,
     ]),
   );
+
+  useEffect(() => {
+    dispatch(
+      setPurchaseGiftCardDraft({
+        amount,
+        cardVariant,
+        contactName,
+        contactPhone,
+        giftType,
+        recipientEmail,
+        savedPaymentMethodId,
+        selectedPaymentLast4,
+        selectedPaymentToken,
+        selectedPlatformPay,
+        selectedService,
+      }),
+    );
+  }, [
+    amount,
+    cardVariant,
+    contactName,
+    contactPhone,
+    dispatch,
+    giftType,
+    recipientEmail,
+    savedPaymentMethodId,
+    selectedPaymentLast4,
+    selectedPaymentToken,
+    selectedPlatformPay,
+    selectedService,
+  ]);
 
   const validate = useCallback((): boolean => {
     let ok = true;
@@ -273,6 +319,7 @@ const PurchaseGiftCard: FC = () => {
           ? confirmationUrl
           : undefined;
 
+      dispatch(clearPurchaseGiftCardDraft());
       if (paymentUrl) {
         navigation.navigate('PaymentConfirmationWebView', {
           url: paymentUrl,
@@ -361,6 +408,7 @@ const PurchaseGiftCard: FC = () => {
             : confirmationUrl != null && confirmationUrl !== ''
               ? confirmationUrl
               : undefined) ?? undefined;
+        dispatch(clearPurchaseGiftCardDraft());
         if (paymentUrl) {
           navigation.navigate('PaymentConfirmationWebView', {
             url: paymentUrl,
@@ -732,6 +780,21 @@ const PurchaseGiftCard: FC = () => {
               setSelectedPaymentLast4(null);
               setPaymentSession(null);
               setPaymentSessionError(null);
+              dispatch(
+                setPurchaseGiftCardDraft({
+                  amount,
+                  cardVariant,
+                  contactName,
+                  contactPhone,
+                  giftType,
+                  recipientEmail,
+                  savedPaymentMethodId: null,
+                  selectedPaymentLast4: null,
+                  selectedPaymentToken: null,
+                  selectedPlatformPay: false,
+                  selectedService,
+                }),
+              );
               navigation.navigate('AddPaymentMethod', {
                 fromPurchaseGiftCard: true,
               });

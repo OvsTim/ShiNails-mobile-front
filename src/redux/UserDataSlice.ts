@@ -105,6 +105,22 @@ interface dataState {
   orderHistory?: HistoryOrder[];
   /** Set when user selects a service from AllServices in selectForGiftCard mode; consumed by PurchaseGiftCard then cleared. */
   selectedServiceForGiftCard?: Service | null;
+  /** Gift card purchase draft (kept only for current app session). */
+  purchaseGiftCardDraft?:
+    | {
+        cardVariant: 'physical' | 'digital';
+        giftType: 'byService' | 'byAmount';
+        amount: string;
+        recipientEmail: string;
+        contactName: string;
+        contactPhone: string;
+        selectedService: Service | null;
+        selectedPaymentToken: string | null;
+        selectedPaymentLast4: string | null;
+        selectedPlatformPay: boolean;
+        savedPaymentMethodId: number | null;
+      }
+    | null;
   giftCards?: GiftCard[];
   tickets?: Ticket[];
   notifications?: NotificationType[];
@@ -398,6 +414,15 @@ const dataSlice = createSlice({
     ) {
       state.selectedServiceForGiftCard = action.payload ?? null;
     },
+    setPurchaseGiftCardDraft(
+      state,
+      action: PayloadAction<dataState['purchaseGiftCardDraft']>,
+    ) {
+      state.purchaseGiftCardDraft = action.payload ?? null;
+    },
+    clearPurchaseGiftCardDraft(state) {
+      state.purchaseGiftCardDraft = null;
+    },
     setSelectedSpecialist(
       state,
       action: PayloadAction<Specialist | undefined>,
@@ -448,6 +473,8 @@ export const {
   resetBookingSelectionState,
   resetEditState,
   setSelectedServiceForGiftCard,
+  setPurchaseGiftCardDraft,
+  clearPurchaseGiftCardDraft,
   setFcmToken,
   setSelectedVisitSlots,
 } = dataSlice.actions;
