@@ -169,6 +169,9 @@ export default {
       "Have a question or special request? Write to us — we'll take care of it.",
     newRequest: 'New request',
     returnToMyAccount: 'Return to My Account',
+    anonymousEmailTitle: 'Email',
+    anonymousEmailPlaceholder: 'Enter your email',
+    anonymousEmailInvalid: 'Please enter a valid email address',
     yourRequest: 'Your request',
     sendingRequest: 'Sending your request…',
     requestReceived:

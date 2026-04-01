@@ -39,7 +39,7 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
 
   const goAdditional = () => {
     if (isAnonymous) {
-      showToast(tCommon('authorizationRequired'), 'error');
+      showToast(tCommon('authorizationRequired'), 'warn');
       navigation.navigate('TabStack', {screen: 'Profile'});
       return;
     }

@@ -7,6 +7,8 @@ import {useToast} from 'context';
 import {useTranslation} from 'react-i18next';
 import {Asset, launchImageLibrary} from 'react-native-image-picker';
 import {MAX_PHOTO_SIZE_BYTES} from 'utils/images';
+import {useIsAnonymous} from 'hooks/useIsAnonymous.ts';
+import {validateEmail} from 'utils/textUtils.ts';
 
 const useCreateTicketController = () => {
   const dispatch = useAppDispatch();
@@ -15,6 +17,8 @@ const useCreateTicketController = () => {
   const [message, setMessage] = useState<string>('');
   const [photos, setPhotos] = useState<Asset[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
+  const [email, setEmail] = useState<string>('');
+  const isAnonymous = useIsAnonymous();
   const navigation = useNavigation();
 
   const onSubmit = () => {
@@ -22,10 +26,17 @@ const useCreateTicketController = () => {
       return;
     }
 
+    const trimmedEmail = email.trim();
+    if (isAnonymous && !validateEmail(trimmedEmail)) {
+      showToast(t('anonymousEmailInvalid'), 'error');
+      return;
+    }
+
     setLoading(true);
     dispatch(
       createTicketWithAttachmentsRequest({
         assets: photos,
+        email: isAnonymous ? trimmedEmail : undefined,
         message: message.trim(),
       }),
     )
@@ -64,12 +75,15 @@ const useCreateTicketController = () => {
   };
 
   return {
+    email,
+    isAnonymous,
     loading,
     message,
     onPhotoAdd,
     onPhotoDelete,
     onSubmit,
     photos,
+    setEmail,
     setMessage,
   };
 };

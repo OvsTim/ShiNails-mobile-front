@@ -62,12 +62,12 @@ const ServiceCardHalf = ({
   const cardWidth = CARD_WIDTH(width);
 
   const handlePress = () => {
-    if (isAnonymous && !forGroupBooking) {
-      showToast(tCommon('authorizationRequired'), 'error');
-      navigation.navigate('TabStack', {screen: 'Profile'});
-      return;
-    }
     if (onSelectService) {
+      if (isAnonymous && !forGroupBooking) {
+        showToast(tCommon('authorizationRequired'), 'warn');
+        navigation.navigate('TabStack', {screen: 'Profile'});
+        return;
+      }
       onSelectService(service);
       return;
     }
@@ -84,12 +84,12 @@ const ServiceCardHalf = ({
   };
 
   const handleBlurPress = () => {
-    if (isAnonymous && !forGroupBooking) {
-      showToast(tCommon('authorizationRequired'), 'error');
-      navigation.navigate('TabStack', {screen: 'Profile'});
-      return;
-    }
     if (onSelectService) {
+      if (isAnonymous && !forGroupBooking) {
+        showToast(tCommon('authorizationRequired'), 'warn');
+        navigation.navigate('TabStack', {screen: 'Profile'});
+        return;
+      }
       onSelectService(service);
       return;
     }
@@ -103,6 +103,12 @@ const ServiceCardHalf = ({
         dispatch(addService(service));
       }
 
+      return;
+    }
+
+    if (isAnonymous) {
+      showToast(tCommon('authorizationRequired'), 'warn');
+      navigation.navigate('TabStack', {screen: 'Profile'});
       return;
     }
 

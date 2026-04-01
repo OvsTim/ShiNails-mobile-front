@@ -12,6 +12,7 @@ import {useAppSelector} from 'appRedux';
 import {Button, Text, TextInput} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import {validateEmail} from 'utils/textUtils.ts';
 import AddPhoto from '../../../assets/svg/AddPhoto.tsx';
 import Close from '../../../assets/svg/Close.tsx';
 
@@ -37,6 +38,7 @@ const CreateTicket = () => {
   };
 
   const contactValue = user?.email || user?.phoneNumber || user?.name || '—';
+  const isEmailValid = !controller.isAnonymous || !!validateEmail(controller.email.trim());
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -48,6 +50,24 @@ const CreateTicket = () => {
       {/*    {contactValue}*/}
       {/*  </Text>*/}
       {/*</View>*/}
+
+      {controller.isAnonymous && (
+        <View style={styles.sectionCard}>
+          <Text font={'I14Semibold'} color={'black'}>
+            {t('anonymousEmailTitle')}
+          </Text>
+          <TextInput
+            value={controller.email}
+            onChangeText={controller.setEmail}
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            autoCapitalize="none"
+            containerStyle={[styles.emailInput, styles.emailContainer]}
+            placeholder={t('anonymousEmailPlaceholder')}
+            type={'textBrown'}
+          />
+        </View>
+      )}
 
       <View style={styles.sectionCard}>
         <Text font={'I14Semibold'} color={'black'}>
@@ -98,7 +118,7 @@ const CreateTicket = () => {
       <Button
         loading={controller.loading}
         onPress={() => controller.onSubmit()}
-        disabled={!controller.message.trim()}
+        disabled={!controller.message.trim() || !isEmailValid}
         text={t('send')}
       />
     </ScrollView>
@@ -140,6 +160,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: 16,
     padding: 16,
     paddingBottom: 16 + rt.insets.bottom,
+  },
+  emailInput: {
+    marginTop: 8,
+  },
+  emailContainer: {
+    backgroundColor: theme.background.bg,
+    borderRadius: 20,
   },
   notesContainer: {
     backgroundColor: theme.background.bg,

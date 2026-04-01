@@ -3,13 +3,19 @@ import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getServiceDetailRequest} from 'appRedux/thunks';
 import {addEditService, addService} from 'appRedux/UserDataSlice.ts';
+import {useToast} from 'context';
+import {useIsAnonymous} from 'hooks';
 import {RootStackParamList} from 'navigation/paramList.ts';
+import {useTranslation} from 'react-i18next';
 
 const useServiceDetailController = (
   params: RootStackParamList['ServiceDetail'],
 ) => {
   const forGroupBooking = params?.forGroupBooking === true;
   const dispatch = useAppDispatch();
+  const {t: tCommon} = useTranslation(['common']);
+  const {showToast} = useToast();
+  const isAnonymous = useIsAnonymous();
   const service = useAppSelector(state =>
     state.data.serviceFullMap && state.data.serviceFullMap[params.id]
       ? state.data.serviceFullMap[params.id]
@@ -36,6 +42,11 @@ const useServiceDetailController = (
   );
 
   const onBookPressed = () => {
+    if (isAnonymous && !forGroupBooking) {
+      showToast(tCommon('authorizationRequired'), 'warn');
+      navigation.navigate('TabStack', {screen: 'Profile'});
+      return;
+    }
     if (!service) {
       return;
     }

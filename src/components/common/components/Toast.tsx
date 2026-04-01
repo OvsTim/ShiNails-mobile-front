@@ -19,7 +19,7 @@ export interface ToastProps {
   onHide?: () => void;
 }
 
-export type ToastType = 'error' | 'success' | 'loading' | 'none';
+export type ToastType = 'error' | 'warn' | 'success' | 'loading' | 'none';
 
 export const Toast: FC<ToastProps> = ({
   message,
@@ -110,6 +110,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   error: {
     backgroundColor: theme.accent.red,
+  },
+  warn: {
+    backgroundColor: theme.accent.yellow,
   },
   loading: {
     backgroundColor: theme.accent.default,

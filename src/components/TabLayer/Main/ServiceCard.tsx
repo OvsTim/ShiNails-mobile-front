@@ -34,7 +34,7 @@ const ServiceCard = ({service}: Props) => {
   const navigation = useNavigation();
 
   const requireAuth = () => {
-    showToast(tCommon('authorizationRequired'), 'error');
+    showToast(tCommon('authorizationRequired'), 'warn');
     navigation.navigate('TabStack', {screen: 'Profile'});
   };
   return (
@@ -43,7 +43,6 @@ const ServiceCard = ({service}: Props) => {
         <View>
           <TouchableOpacity
             onPress={() => {
-              if (isAnonymous) return requireAuth();
               navigation.navigate('ServiceDetail', {id: service.id});
             }}>
             <NetworkImage
@@ -74,7 +73,6 @@ const ServiceCard = ({service}: Props) => {
           <View>
             <TouchableOpacity
               onPress={() => {
-                if (isAnonymous) return requireAuth();
                 navigation.navigate('ServiceDetail', {id: service.id});
               }}>
               <Text style={styles.title} font={'I14'}>

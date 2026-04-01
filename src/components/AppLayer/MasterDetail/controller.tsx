@@ -6,7 +6,10 @@ import {
   setEditSelectedSpecialist,
   setSelectedSpecialist,
 } from 'appRedux/UserDataSlice.ts';
+import {useToast} from 'context';
+import {useIsAnonymous} from 'hooks';
 import {RootStackParamList} from 'navigation/paramList.ts';
+import {useTranslation} from 'react-i18next';
 
 const useMasterDetailController = (
   params: RootStackParamList['MasterDetail'],
@@ -14,6 +17,9 @@ const useMasterDetailController = (
   const forGroupBooking = params?.forGroupBooking === true;
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
+  const {t: tCommon} = useTranslation(['common']);
+  const {showToast} = useToast();
+  const isAnonymous = useIsAnonymous();
   const specialist = useAppSelector(state =>
     state.data.specialistFullMap && state.data.specialistFullMap[params.id]
       ? state.data.specialistFullMap[params.id]
@@ -35,6 +41,11 @@ const useMasterDetailController = (
   );
 
   const onBookPressed = () => {
+    if (isAnonymous && !forGroupBooking) {
+      showToast(tCommon('authorizationRequired'), 'warn');
+      navigation.navigate('TabStack', {screen: 'Profile'});
+      return;
+    }
     if (!specialist) return;
     if (forGroupBooking) {
       dispatch(

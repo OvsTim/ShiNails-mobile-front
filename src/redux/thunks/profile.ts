@@ -254,10 +254,17 @@ const createTicketRequest = createAsyncThunk(
 
 const createTicketWithAttachmentsRequest = createAsyncThunk(
   'profile/createTicketWithAttachments',
-  async (data: {message: string; assets: Asset[]}, {rejectWithValue}) => {
+  async (
+    data: {message: string; assets: Asset[]; email?: string},
+    {rejectWithValue},
+  ) => {
     try {
       if (data.assets.length === 0) {
-        const response = await API.Profile.createTicket(data.message, []);
+        const response = await API.Profile.createTicket(
+          data.message,
+          [],
+          data.email,
+        );
         return response.data;
       }
 
@@ -269,7 +276,11 @@ const createTicketWithAttachmentsRequest = createAsyncThunk(
         }
       }
 
-      const response = await API.Profile.createTicket(data.message, imageUrls);
+      const response = await API.Profile.createTicket(
+        data.message,
+        imageUrls,
+        data.email,
+      );
       return response.data;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);

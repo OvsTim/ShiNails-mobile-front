@@ -6,8 +6,8 @@ import {
   HistoryResponse,
   NotificationsResponse,
 } from 'api/types';
-import {Asset} from 'react-native-image-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import {Asset} from 'react-native-image-picker';
 import {base_url} from 'utils/enviroment.ts';
 
 const getUserProfile = () =>
@@ -65,8 +65,12 @@ const getGiftCards = () => axiosApiInstance.get(`gift-cards/my`);
 const postVerifyGiftCard = (code: string) =>
   axiosApiInstance.post(`gift-cards/verify`, {code});
 
-const createTicket = (message: string, images: string[]) =>
-  axiosApiInstance.post(`support/create`, {images, message});
+const createTicket = (message: string, images: string[], email?: string) =>
+  axiosApiInstance.post(`support/create`, {
+    images,
+    message,
+    ...(email ? {email} : {}),
+  });
 
 const deleteTicket = (id: number) => axiosApiInstance.delete(`support/${id}`);
 

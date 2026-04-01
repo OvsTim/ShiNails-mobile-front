@@ -119,7 +119,7 @@ const MasterCard = ({
         <TouchableOpacity
           onPress={() => {
             if (isAnonymous && !forGroupBooking) {
-              showToast(tCommon('authorizationRequired'), 'error');
+              showToast(tCommon('authorizationRequired'), 'warn');
               navigation.navigate('TabStack', {screen: 'Profile'});
               return;
             }
