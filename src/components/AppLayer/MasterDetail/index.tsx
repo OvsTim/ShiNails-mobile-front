@@ -1,20 +1,18 @@
-import {useRef, useState} from 'react';
-import {
-  Animated,
-  Pressable,
-  ScrollView,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import {useRef} from 'react';
+import {Animated, ScrollView, useWindowDimensions, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import useMasterDetailController from 'AppLayer/MasterDetail/controller.tsx';
-import {images} from 'assets';
-import {BackButton, Button, NetworkImage, ReviewCard, Text} from 'common/components';
+import {
+  BackButton,
+  Button,
+  NetworkImage,
+  ReviewCard,
+  Text,
+} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
-import {useSharedValue} from 'react-native-reanimated';
-import {ICarouselInstance} from 'react-native-reanimated-carousel';
+import Carousel, {ICarouselInstance} from 'react-native-reanimated-carousel';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {StyleSheet} from 'react-native-unistyles';
 import {getImagePath} from 'utils/images.ts';
@@ -28,19 +26,16 @@ const CARD_WIDTH = (screenWidth: number) =>
   screenWidth - 2 * HORIZONTAL_PADDING;
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
-const AnimatedNetworkImage =
-  Animated.createAnimatedComponent(NetworkImage);
+const AnimatedNetworkImage = Animated.createAnimatedComponent(NetworkImage);
 
 const MasterDetail = ({route}: Props) => {
   const controller = useMasterDetailController(route.params);
   const {t} = useTranslation(['masterDetail']);
   const insets = useSafeAreaInsets();
   const scrollY = useRef(new Animated.Value(0)).current;
-  const [imageData] = useState([images.service_2, images.service]);
   const {width} = useWindowDimensions();
-  const progress = useSharedValue<number>(0);
+  const galleryRef = useRef<ICarouselInstance>(null);
 
-  const ref = useRef<ICarouselInstance>(null);
   const cardWidth = CARD_WIDTH(width);
   const imageOpacity = scrollY.interpolate({
     extrapolate: 'clamp',
@@ -62,12 +57,7 @@ const MasterDetail = ({route}: Props) => {
     );
   }
 
-  const onPressPagination = (index: number) => {
-    ref.current?.scrollTo({
-      animated: true,
-      count: index - progress.value,
-    });
-  };
+  const gallery = controller.specialist.gallery ?? [];
 
   return (
     <View style={styles.container}>
@@ -122,54 +112,37 @@ const MasterDetail = ({route}: Props) => {
               </View>
             ))}
           </View>
-          {/*<Text font={'I20'} color={'green'}>*/}
-          {/*  {t('masterDetail:galleryOfWorks')}*/}
-          {/*</Text>*/}
-          {/*<View>*/}
-          {/*  <Carousel*/}
-          {/*    ref={ref}*/}
-          {/*    onConfigurePanGesture={gestureChain =>*/}
-          {/*      gestureChain.activeOffsetX([-10, 10])*/}
-          {/*    }*/}
-          {/*    height={cardWidth}*/}
-          {/*    width={cardWidth}*/}
-          {/*    style={{height: cardWidth, width: cardWidth}}*/}
-          {/*    data={imageData}*/}
-          {/*    onProgressChange={(offsetProgress, absoluteProgress) => {*/}
-          {/*      progress.value = absoluteProgress;*/}
-          {/*    }}*/}
-          {/*    // onProgressChange={progress}*/}
-          {/*    renderItem={({index}) => (*/}
-          {/*      <Image style={styles.image} source={imageData[index]} />*/}
-          {/*    )}*/}
-          {/*  />*/}
-          {/*  <Pagination.Basic<{color: string}>*/}
-          {/*    progress={progress}*/}
-          {/*    data={imageData}*/}
-          {/*    size={20}*/}
-          {/*    dotStyle={{*/}
-          {/*      backgroundColor: '#FFFFFF',*/}
-          {/*      borderRadius: 8,*/}
-          {/*      height: 8,*/}
-          {/*      opacity: 0.4,*/}
-          {/*      width: 8,*/}
-          {/*    }}*/}
-          {/*    activeDotStyle={{*/}
-          {/*      backgroundColor: '#FFFFFF',*/}
-          {/*      borderRadius: 8,*/}
-          {/*      opacity: 1,*/}
-          {/*    }}*/}
-          {/*    containerStyle={[*/}
-          {/*      {*/}
-          {/*        bottom: 16,*/}
-          {/*        gap: 4,*/}
-          {/*        position: 'absolute',*/}
-          {/*      },*/}
-          {/*    ]}*/}
-          {/*    horizontal*/}
-          {/*    onPress={onPressPagination}*/}
-          {/*  />*/}
-          {/*</View>*/}
+          {gallery.length > 0 ? (
+            <View style={styles.gallerySection}>
+              <Text font={'I20'} color={'green'}>
+                {t('masterDetail:galleryOfWorks')}
+              </Text>
+              {gallery.length >= 2 ? (
+                <Carousel
+                  ref={galleryRef}
+                  onConfigurePanGesture={gestureChain =>
+                    gestureChain.activeOffsetX([-10, 10])
+                  }
+                  height={cardWidth}
+                  width={cardWidth}
+                  style={{height: cardWidth, width: cardWidth}}
+                  data={gallery}
+                  enabled={gallery.length > 1}
+                  renderItem={({index}) => (
+                    <NetworkImage
+                      style={styles.image}
+                      source={{uri: getImagePath(gallery[index])}}
+                    />
+                  )}
+                />
+              ) : (
+                <NetworkImage
+                  style={styles.image}
+                  source={{uri: getImagePath(gallery[0])}}
+                />
+              )}
+            </View>
+          ) : null}
           {!controller.isHidden ? (
             <Button
               onPress={controller.onBookPressed}
@@ -244,15 +217,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     height: 4,
     width: 4,
   },
+  gallerySection: {
+    gap: 8,
+  },
   image: {
     borderRadius: 20,
     height: rt.screen.width - 2 * 16,
     width: rt.screen.width - 2 * 16,
-  },
-  loaderView: {
-    alignItems: 'center',
-    flex: 1,
-    justifyContent: 'center',
   },
   leaveFeedbackCard: {
     alignItems: 'center',
@@ -272,6 +243,11 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   leaveFeedbackTitle: {
     textAlign: 'center',
+  },
+  loaderView: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
   },
   reviewsRow: {
     alignItems: 'center',

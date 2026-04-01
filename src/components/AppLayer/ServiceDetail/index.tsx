@@ -1,10 +1,5 @@
 import {useRef} from 'react';
-import {
-  Animated,
-  ScrollView,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import {Animated, ScrollView, useWindowDimensions, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import useServiceDetailController from 'AppLayer/ServiceDetail/controller.tsx';
 import {BackButton, Button, NetworkImage, Text} from 'common/components';
@@ -54,6 +49,12 @@ const ServiceDetail = ({route}: Props) => {
     );
   }
 
+  const images = controller.service.images ?? [];
+  const heroImage =
+    images[0] != null && images[0] !== ''
+      ? images[0]
+      : controller.service.photoUrl ?? '';
+
   return (
     <View style={styles.container}>
       <View style={[styles.stickyHeader, {paddingTop: insets.top}]}>
@@ -77,28 +78,35 @@ const ServiceDetail = ({route}: Props) => {
         scrollEventThrottle={16}
         contentContainerStyle={styles.scrollContent}>
         <Animated.View style={{opacity: imageOpacity}}>
-          <Carousel
-            ref={ref}
-            onConfigurePanGesture={gestureChain =>
-              gestureChain.activeOffsetX([-10, 10])
-            }
-            height={width}
-            width={width}
-            style={{height: width, width: width}}
-            data={controller.service.images}
-            onProgressChange={(offsetProgress, absoluteProgress) => {
-              progress.value = absoluteProgress;
-            }}
-            enabled={controller.service.images.length > 1}
-            renderItem={({index}) => {
-              return (
-                <NetworkImage
-                  style={styles.image}
-                  source={{uri: getImagePath(controller.service.images[index])}}
-                />
-              );
-            }}
-          />
+          {images.length >= 2 ? (
+            <Carousel
+              ref={ref}
+              onConfigurePanGesture={gestureChain =>
+                gestureChain.activeOffsetX([-10, 10])
+              }
+              height={width}
+              width={width}
+              style={{height: width, width: width}}
+              data={images}
+              onProgressChange={(offsetProgress, absoluteProgress) => {
+                progress.value = absoluteProgress;
+              }}
+              enabled={images.length > 1}
+              renderItem={({index}) => {
+                return (
+                  <NetworkImage
+                    style={styles.image}
+                    source={{uri: getImagePath(images[index])}}
+                  />
+                );
+              }}
+            />
+          ) : (
+            <NetworkImage
+              style={styles.image}
+              source={{uri: getImagePath(heroImage)}}
+            />
+          )}
           {/*<Image*/}
           {/*  style={styles.image}*/}
           {/*  source={{uri: getImagePath(controller.service.photoUrl||'')}}*/}
