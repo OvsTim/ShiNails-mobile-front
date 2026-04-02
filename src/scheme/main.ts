@@ -90,6 +90,7 @@ const mainScreenScheme = z.object({
 });
 
 const masterFullScheme = z.object({
+  age: z.number().optional().nullable(),
   description: z.string(),
   gallery: z.array(z.string()),
   id: z.number(),
