@@ -21,6 +21,7 @@ const optionalServiceRating = z
     if (v === undefined || v === null) {
       return undefined;
     }
+
     const s = String(v).trim();
     return s === '' ? undefined : s;
   });
@@ -30,8 +31,15 @@ const serviceScheme = z.object({
   description: z.string(),
   duration: z.number(),
   id: z.number(),
-  imageUrl: z.string().optional(),
-  images: z.array(z.string()),
+  imageUrl: z.string().optional().nullable(),
+  // Backend may return `null` entries inside `images` array.
+  // We keep `null` array support for "no images", but filter out null elements.
+  images: z
+    .array(z.string().nullable())
+    .nullable()
+    .transform(v =>
+      v == null ? null : v.filter((x): x is string => x != null),
+    ),
   isGroup: z.boolean(),
   name: z.string(),
   price: z.string(),
@@ -105,7 +113,10 @@ const serviceFullScheme = z.object({
   description: z.string(),
   gallery: z.array(z.string()).optional(),
   id: z.number(),
-  images: z.array(z.string()),
+  // Backend may return `null` entries inside `images` array.
+  images: z
+    .array(z.string().nullable())
+    .transform(v => v.filter((x): x is string => x != null)),
   name: z.string(),
   photoUrl: z.string().optional(),
   rating: optionalServiceRating,

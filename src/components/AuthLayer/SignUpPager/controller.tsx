@@ -21,8 +21,14 @@ import PagerView from 'react-native-pager-view';
 import {AppError} from 'utils/handler.tsx';
 import {screenLog} from 'utils/logging';
 import {
+  appleAndroidAuthDebugPayload,
+  appleIOSAuthDebugPayload,
   appleLoginAndroid,
   appleLoginiOS,
+  displayNameFromAppleAndroid,
+  displayNameFromAppleFullName,
+  displayNameFromGoogleSignIn,
+  googleAuthDebugPayload,
   googleInit,
   googleLogin,
 } from 'utils/socials.ts';
@@ -76,8 +82,18 @@ const useSignUpPagerController = () => {
     googleInit();
     googleLogin()
       .then(res => {
+        const name = displayNameFromGoogleSignIn(res);
+        screenLog.info(
+          'Google auth provider data',
+          googleAuthDebugPayload(res, name),
+        );
         if (res.idToken) {
-          dispatch(authGoogleLoginRequest({idToken: res.idToken}))
+          dispatch(
+            authGoogleLoginRequest({
+              idToken: res.idToken,
+              ...(name && {name}),
+            }),
+          )
             .then(unwrapResult)
             .then(_result => {
               console.log('res', _result);
@@ -100,12 +116,18 @@ const useSignUpPagerController = () => {
     if (Platform.OS === 'android') {
       appleLoginAndroid()
         .then(res => {
+          const name = displayNameFromAppleAndroid(res);
+          screenLog.info(
+            'Apple auth provider data',
+            appleAndroidAuthDebugPayload(res, name),
+          );
           if (res.id_token && res.code) {
             dispatch(
               authAppleLoginRequest({
                 authorizationCode: res.code,
                 idToken: res.id_token,
                 nonce: res.nonce || '',
+                ...(name && {name}),
               }),
             )
               .then(unwrapResult)
@@ -126,12 +148,18 @@ const useSignUpPagerController = () => {
     } else if (Platform.OS === 'ios') {
       appleLoginiOS()
         .then(res => {
+          const name = displayNameFromAppleFullName(res.fullName);
+          screenLog.info(
+            'Apple auth provider data',
+            appleIOSAuthDebugPayload(res, name),
+          );
           if (res.identityToken && res.authorizationCode) {
             dispatch(
               authAppleLoginRequest({
                 authorizationCode: res.authorizationCode,
                 idToken: res.identityToken,
                 nonce: res.nonce,
+                ...(name && {name}),
               }),
             )
               .then(unwrapResult)

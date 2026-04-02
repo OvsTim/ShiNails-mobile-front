@@ -19,6 +19,7 @@ const refreshResponseScheme = signInResponseScheme;
 const authAppleLoginRequestScheme = z.object({
   authorizationCode: z.string(),
   idToken: z.string(),
+  name: z.string().min(1).optional(),
   nonce: z.string(),
 });
 
@@ -63,6 +64,7 @@ const authResendCodeRequestScheme = z.object({
 
 const authGoogleLoginRequestScheme = z.object({
   idToken: z.string(),
+  name: z.string().min(1).optional(),
 });
 
 const authAnonymousLoginRequestScheme = z.object({
