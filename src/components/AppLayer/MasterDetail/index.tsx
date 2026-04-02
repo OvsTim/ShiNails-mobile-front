@@ -95,7 +95,7 @@ const MasterDetail = ({route}: Props) => {
 
           <View style={styles.ageSpecRow}>
             <Text font={'I12'} color={'brownGrey'}>
-              {'Age:46'}
+              {t('masterDetail:age', {age: controller.specialist.age})}
             </Text>
             <View style={styles.dot} />
             <Text font={'I12'} color={'brownGrey'}>

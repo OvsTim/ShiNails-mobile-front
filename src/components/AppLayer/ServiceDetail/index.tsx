@@ -118,15 +118,6 @@ const ServiceDetail = ({route}: Props) => {
               {controller.service.name}
             </Text>
           </Animated.View>
-          <View style={styles.ageSpecRow}>
-            <Text font={'I12'} color={'brownGrey'}>
-              {'Age:46'}
-            </Text>
-            <View style={styles.dot} />
-            <Text font={'I12'} color={'brownGrey'}>
-              {'Skincare and Massage Therapist'}
-            </Text>
-          </View>
           <Text font={'I14'}>{controller.service.description}</Text>
           <View style={styles.tagsRow}>
             {controller.service.tags.map(tag => (

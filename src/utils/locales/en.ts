@@ -467,7 +467,7 @@ export default {
     requestSentSuccess: 'Your request was succesfully sent',
   },
   masterDetail: {
-    age: 'Age',
+    age: 'Age: {{age}}',
     galleryOfWorks: 'Gallery of works',
     reviews: 'Reviews',
     shareExperienceTitle: 'Share Your Experience',

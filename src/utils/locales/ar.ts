@@ -476,7 +476,7 @@ export default {
     requestSentSuccess: 'تم إرسال طلبك بنجاح',
   },
   masterDetail: {
-    age: 'العمر',
+    age: 'العمر: {{age}}',
     galleryOfWorks: 'معرض الأعمال',
     reviews: 'التقييمات',
     shareExperienceTitle: 'شارك تجربتك',
