@@ -108,7 +108,7 @@ const ConfirmOrder = () => {
               <Plus />
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={controller.onSelectServices}
+              onPress={controller.onEditSelectedServices}
               style={styles.serviceRow}>
               <Text font={'I14Semibold'} color={'green'}>
                 {t('confirmOrder:selectedServicesEdit')}

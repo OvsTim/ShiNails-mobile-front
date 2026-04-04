@@ -137,6 +137,25 @@ const useConfirmOrderController = () => {
     });
   };
 
+  const onEditSelectedServices = () => {
+    const state = navigation.getState();
+    const routes = state.routes;
+    const isGroupBookingFlow = routes.some(
+      r =>
+        r.name === 'GroupBookingAdditionalServices' ||
+        r.name === 'GroupBookingChooseSpecialist',
+    );
+    navigation.navigate('AllServices', {
+      categoryId: getCategoryIdFromServices(),
+      ...(isGroupBookingFlow
+        ? {
+            hideDateRow: true,
+            returnToConfirmOrderAfterValidate: true,
+          }
+        : {}),
+    });
+  };
+
   const isMultiMasterFlow =
     (selectedVisitSlots?.length ?? 0) > 1 && !isEdit;
   const onSelectAnotherMaster = () => {
@@ -1139,6 +1158,7 @@ const useConfirmOrderController = () => {
     onSelectPlatformPay,
     onSelectSavedCard,
     onSelectServices,
+    onEditSelectedServices,
     onVerifyGiftCode,
     onWalletTokenized,
     paymentError,

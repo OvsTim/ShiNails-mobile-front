@@ -88,7 +88,13 @@ export type RootStackParamList = RootStackScreenParams & {
  */
 export type RootStackScreenParams = {
   AddAddress: AddAddressParams | undefined;
-  AllServices: {categoryId?: number; selectForGiftCard?: boolean};
+  AllServices: {
+    categoryId?: number;
+    hideDateRow?: boolean;
+    /** Confirm Order → edit services in group booking: Next/Continue validate then pop back to ConfirmOrder. */
+    returnToConfirmOrderAfterValidate?: boolean;
+    selectForGiftCard?: boolean;
+  };
   ConfirmContact: {cred: 'phone' | 'email'; value: string; uid: string};
   ResetCode: {type: 'phone' | 'email'; value: string};
   ResetNewPassword: {resetToken: string};

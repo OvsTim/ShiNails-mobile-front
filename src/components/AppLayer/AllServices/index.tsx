@@ -23,6 +23,7 @@ const AllServices: FC<Props> = ({route}: Props) => {
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
   const selectForGiftCard = route.params?.selectForGiftCard === true;
+  const hideDateRow = route.params?.hideDateRow === true;
 
   const onSelectServiceForGiftCard = useCallback(
     (service: Service) => {
@@ -38,7 +39,7 @@ const AllServices: FC<Props> = ({route}: Props) => {
         <Text style={styles.caption} font={'I14'}>
           {t('allServices:caption')}
         </Text>
-        {!selectForGiftCard && (
+        {!selectForGiftCard && !hideDateRow && (
           <>
             <TouchableOpacity
               style={styles.selectTouchable}

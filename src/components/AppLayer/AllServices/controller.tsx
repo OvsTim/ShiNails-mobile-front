@@ -1,6 +1,12 @@
 import {useCallback, useMemo, useRef, useState} from 'react';
 import {Alert} from 'react-native';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {
+  StackActions,
+  useFocusEffect,
+  useNavigation,
+  type NavigationProp,
+  type ParamListBase,
+} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {Category, Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
@@ -13,6 +19,24 @@ import {sortServicesSelectedFirst} from 'utils/sortServicesSelectedFirst.ts';
 
 const EMPTY_STATE: Array<Category> = [];
 const emptyMap: Record<number, any> = {};
+
+function popBackToConfirmOrder(nav: NavigationProp<ParamListBase>): void {
+  let current: NavigationProp<ParamListBase> | undefined = nav;
+  while (current) {
+    const routes = current.getState()?.routes ?? [];
+    const confirmIdx = routes.findIndex(r => r.name === 'ConfirmOrder');
+    if (confirmIdx >= 0) {
+      const popCount = routes.length - 1 - confirmIdx;
+      if (popCount > 0) {
+        current.dispatch(StackActions.pop(popCount));
+        return;
+      }
+    }
+    current = current.getParent() as NavigationProp<ParamListBase> | undefined;
+  }
+  nav.navigate('ConfirmOrder' as never);
+}
+
 const useAllServicesController = (
   params: RootStackParamList['AllServices'],
 ) => {
@@ -31,6 +55,9 @@ const useAllServicesController = (
     state => state.data.selectedVisitSlots,
   );
   const appointmentDate = useAppSelector(state => state.data.appointmentDate);
+
+  const returnToConfirmOrderAfterValidate =
+    params?.returnToConfirmOrderAfterValidate === true;
 
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
     params.categoryId,
@@ -119,7 +146,11 @@ const useAllServicesController = (
       .then(unwrapResult)
       .then(res => {
         if (res.success) {
-          navigation.navigate('AllMasters', {fromAllServices: true});
+          if (returnToConfirmOrderAfterValidate) {
+            popBackToConfirmOrder(navigation);
+          } else {
+            navigation.navigate('AllMasters', {fromAllServices: true});
+          }
         }
       })
       .catch(() => {})
@@ -131,6 +162,7 @@ const useAllServicesController = (
     selectedSpecialist,
     loadingContinue,
     navigation,
+    returnToConfirmOrderAfterValidate,
   ]);
 
   const onContinuePressed = useCallback(() => {
@@ -150,7 +182,11 @@ const useAllServicesController = (
       .then(unwrapResult)
       .then(res => {
         if (res.success) {
-          navigation.navigate('AllMasters', {fromAllServices: true});
+          if (returnToConfirmOrderAfterValidate) {
+            popBackToConfirmOrder(navigation);
+          } else {
+            navigation.navigate('AllMasters', {fromAllServices: true});
+          }
         }
       })
       .catch(() => {})
@@ -162,6 +198,7 @@ const useAllServicesController = (
     selectedSpecialist,
     loadingContinue,
     navigation,
+    returnToConfirmOrderAfterValidate,
   ]);
 
   const returnedServices: Service[] = useMemo(() => {
