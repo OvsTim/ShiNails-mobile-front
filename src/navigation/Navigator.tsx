@@ -1,6 +1,8 @@
 import 'react-native-gesture-handler';
+import {Dimensions, Platform} from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {StaticParamList} from '@react-navigation/core';
+import {getDefaultHeaderHeight} from '@react-navigation/elements';
 import {createStaticNavigation} from '@react-navigation/native';
 import {
   createStackNavigator,
@@ -20,8 +22,8 @@ import GroupBookingChooseSpecialist from 'AppLayer/GroupBookingChooseSpecialist'
 import History from 'AppLayer/History';
 import LeaveFeedback from 'AppLayer/LeaveFeedback';
 import MasterDetail from 'AppLayer/MasterDetail';
-import Notifications from 'AppLayer/Notifications';
 import NotificationList from 'AppLayer/NotificationList';
+import Notifications from 'AppLayer/Notifications';
 import PaymentConfirmationWebView from 'AppLayer/PaymentConfirmationWebView';
 import PaymentMethods from 'AppLayer/PaymentMethods';
 import PurchaseGiftCard from 'AppLayer/PurchaseGiftCard';
@@ -29,6 +31,7 @@ import PurchaseGiftCardFinish from 'AppLayer/PurchaseGiftCardFinish';
 import SelectDateTime from 'AppLayer/SelectDateTime';
 import SelectLocation from 'AppLayer/SelectLocation';
 import ServiceDetail from 'AppLayer/ServiceDetail';
+import UserGiftCards from 'AppLayer/UserGiftCards';
 import YourAccount from 'AppLayer/YourAccount';
 import {fonts} from 'assets';
 import Auth from 'AuthLayer/Auth';
@@ -51,30 +54,48 @@ import Start from 'OnboardLayer/Start';
 import EndQuiz from 'QuizLayer/EndQuiz';
 import Quiz from 'QuizLayer/Quiz';
 import StartQuiz from 'QuizLayer/StartQuiz';
+import {initialWindowMetrics} from 'react-native-safe-area-context';
 import {UnistylesRuntime} from 'react-native-unistyles';
 import Main from 'TabLayer/Main';
 import Profile from 'TabLayer/Profile';
 import Reserve from 'TabLayer/Reserve';
 import Support from 'TabLayer/Support';
 import i18n from 'utils/i18n.ts';
-import UserGiftCards from 'AppLayer/UserGiftCards';
 
-const sharedHederOptions: StackNavigationOptions = {
-  headerBackButtonDisplayMode: 'minimal',
-  headerBackImage: () => <BackButton style={{marginRight: 12}} />,
-  headerLeftContainerStyle: {paddingStart: 4},
-  headerRightContainerStyle: {paddingEnd: 4},
-  headerShadowVisible: false,
-  headerStyle: {
-    backgroundColor: UnistylesRuntime.getTheme()?.background.bg,
-    // Do not set height here – let the stack use its default (status bar + header)
-    // so the header position matches safe area from SafeAreaProvider.
-  },
-  headerTitleAlign: 'left',
-  headerTitleStyle: {
-    ...fonts.I20,
-    color: UnistylesRuntime.getTheme()?.text.green,
-  },
+/**
+ * Extra toolbar height beyond React Navigation defaults (iOS 44 / Android 64).
+ * iOS uses a larger bump so titles/back controls sit lower in the bar (see All Services, etc.).
+ */
+const HEADER_TOOLBAR_EXTRA_PT = Platform.select({
+  android: 4,
+  default: 0,
+  ios: 24,
+});
+
+/** Match stack header math to the same top inset the navigator uses (avoid Unistyles lag vs SafeArea). */
+const headerTopInset = () =>
+  Math.max(UnistylesRuntime.insets.top, initialWindowMetrics?.insets.top ?? 0);
+
+const getSharedStackScreenOptions = (): StackNavigationOptions => {
+  const layout = Dimensions.get('window');
+  const baseHeight = getDefaultHeaderHeight(layout, false, headerTopInset());
+
+  return {
+    headerBackButtonDisplayMode: 'minimal',
+    headerBackImage: () => <BackButton style={{marginRight: 12}} />,
+    headerLeftContainerStyle: {paddingStart: 4},
+    headerRightContainerStyle: {paddingEnd: 4},
+    headerShadowVisible: false,
+    headerStyle: {
+      backgroundColor: UnistylesRuntime.getTheme()?.background.bg,
+      height: baseHeight + HEADER_TOOLBAR_EXTRA_PT,
+    },
+    headerTitleAlign: 'left',
+    headerTitleStyle: {
+      ...fonts.I20,
+      color: UnistylesRuntime.getTheme()?.text.green,
+    },
+  };
 };
 
 const TabStack = createBottomTabNavigator({
@@ -109,7 +130,7 @@ const RootStack = createStackNavigator({
     AuthLayer: {
       if: () => Boolean(useIsNotSignedIn()),
       screenOptions: ({route}) => ({
-        ...sharedHederOptions,
+        ...getSharedStackScreenOptions(),
         headerShown: false,
       }),
       screens: {
@@ -126,7 +147,7 @@ const RootStack = createStackNavigator({
     Quiz: {
       if: () => Boolean(useIsNotPassedQuiz()),
       screenOptions: ({route}) => ({
-        ...sharedHederOptions,
+        ...getSharedStackScreenOptions(),
         headerShown: false,
       }),
       screens: {
@@ -140,7 +161,7 @@ const RootStack = createStackNavigator({
       if: () => Boolean(useIsSignedIn()),
       screenOptions: () => ({
         // headerShown: false,
-        ...sharedHederOptions,
+        ...getSharedStackScreenOptions(),
         // title: i18n.t(`screen_title:${route.name as ScreenTitleKeys}`),
       }),
       screens: {
