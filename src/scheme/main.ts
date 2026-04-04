@@ -65,12 +65,28 @@ const specialistScheme = z.object({
   title: z.string(),
 });
 
+/** Per-service masters on orders; API may return slim or full objects. */
+const orderSpecialistLiteScheme = z
+  .object({
+    id: z.number(),
+    name: z.string(),
+    photoUrl: z.string(),
+    categoryId: z.array(z.number()).optional(),
+    description: z.string().optional(),
+    gallery: z.array(z.string()).optional(),
+    qualifiedServiceIds: z.array(z.number()).optional(),
+    rating: z.string().optional(),
+    title: z.string().optional(),
+  })
+  .passthrough();
+
 const currentOrderScheme = z.object({
   canCancel: z.boolean(),
   date: z.string(),
   id: z.number(),
   services: z.array(serviceSchemeShort),
   specialist: specialistScheme,
+  specialists: z.array(orderSpecialistLiteScheme).optional(),
   status: z.string(),
   totalPrice: z.string(),
 });
@@ -79,6 +95,7 @@ const repeatOrderScheme = z.object({
   id: z.number(),
   services: z.array(serviceSchemeShort),
   specialist: specialistScheme,
+  specialists: z.array(orderSpecialistLiteScheme).optional(),
 });
 
 const mainScreenScheme = z.object({
@@ -152,6 +169,7 @@ export {
   currentOrderScheme,
   mainScreenScheme,
   masterFullScheme,
+  orderSpecialistLiteScheme,
   repeatOrderScheme,
   serviceFullScheme,
   serviceScheme,

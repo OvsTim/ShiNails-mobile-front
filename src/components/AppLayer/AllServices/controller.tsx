@@ -16,6 +16,7 @@ import {
 } from 'appRedux/thunks';
 import {RootStackParamList} from 'navigation/Navigator.tsx';
 import {sortServicesSelectedFirst} from 'utils/sortServicesSelectedFirst.ts';
+import {getOrderedSlotsForPayload} from 'appRedux/UserDataSlice.ts';
 
 const EMPTY_STATE: Array<Category> = [];
 const emptyMap: Record<number, any> = {};
@@ -110,8 +111,18 @@ const useAllServicesController = (
 
   const isNextVisible = Boolean(selectedServices?.length && appointmentDate);
 
+  const mastersChosenViaSlots = useMemo(() => {
+    const count = selectedServices?.length ?? 0;
+    if (count === 0) return false;
+    return (
+      getOrderedSlotsForPayload(selectedVisitSlots ?? []).length === count
+    );
+  }, [selectedVisitSlots, selectedServices?.length]);
+
   const isContinueVisible = Boolean(
-    selectedServices?.length && selectedSpecialist && appointmentDate,
+    selectedServices?.length &&
+      appointmentDate &&
+      (selectedSpecialist != null || mastersChosenViaSlots),
   );
 
   const onDateRowPress = useCallback(() => {

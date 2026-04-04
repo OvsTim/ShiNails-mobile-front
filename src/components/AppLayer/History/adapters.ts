@@ -1,4 +1,5 @@
 import type {CurrentOrder, HistoryOrder, RepeatOrder} from 'api/types';
+import {normalizeOrderSpecialistToSpecialist} from 'utils/bookingVisitSlots';
 
 function buildSpecialistFromHistory(
   order: HistoryOrder,
@@ -28,6 +29,11 @@ export function historyToCurrentOrder(order: HistoryOrder): CurrentOrder {
     id: order.id,
     services: buildServicesFromHistory(order),
     specialist: buildSpecialistFromHistory(order),
+    ...(order.specialists?.length
+      ? {
+          specialists: order.specialists.map(normalizeOrderSpecialistToSpecialist),
+        }
+      : {}),
     status: order.status,
     totalPrice: order.totalPrice,
   };
@@ -38,5 +44,10 @@ export function historyToRepeatOrder(order: HistoryOrder): RepeatOrder {
     id: order.id,
     services: buildServicesFromHistory(order),
     specialist: buildSpecialistFromHistory(order),
+    ...(order.specialists?.length
+      ? {
+          specialists: order.specialists.map(normalizeOrderSpecialistToSpecialist),
+        }
+      : {}),
   };
 }

@@ -37,6 +37,7 @@ const useSelectDateTimeController = () => {
   const selectedService = useAppSelector(state =>
     isEdit ? state.data.editServices : state.data.selectedServices,
   );
+  const currentOrder = useAppSelector(state => state.data.currentOrder);
   const navigation = useNavigation();
   const [selected, setSelected] = useState<Date>(new Date());
   const [slots, setSlots] = useState<string[]>([]);
@@ -125,6 +126,9 @@ const useSelectDateTimeController = () => {
           date: dayjs(selected).format('YYYY-MM-DD'),
           specialistId: specialistIdForSlots ?? undefined,
           ...(serviceIds?.length ? {serviceIds} : {}),
+          ...(isEdit && currentOrder?.id != null
+            ? {appointmentId: currentOrder.id}
+            : {}),
         }),
       )
         .then(unwrapResult)
@@ -138,7 +142,14 @@ const useSelectDateTimeController = () => {
       return () => {
         mountedRef.current = false;
       };
-    }, [dispatch, selected, selectedService, specialistIdForSlots]),
+    }, [
+      dispatch,
+      selected,
+      selectedService,
+      specialistIdForSlots,
+      isEdit,
+      currentOrder?.id,
+    ]),
   );
 
   const onContinuePressed = () => {

@@ -4,6 +4,7 @@ import {SpecialistResponse} from 'api/types';
 const postBookingSpecialists = (params?: {
   serviceIds?: number[];
   appointmentDate?: string;
+  appointmentId?: number;
 }) =>
   axiosApiInstance.post<SpecialistResponse>(
     'booking/specialists',
@@ -15,14 +16,16 @@ const getBookingSlots = (params: {
   totalDuration?: number;
   specialistId?: number;
   serviceIds?: number[];
+  appointmentId?: number;
 }) => {
-  const {date, totalDuration, specialistId, serviceIds} = params;
+  const {date, totalDuration, specialistId, serviceIds, appointmentId} = params;
   const query: Record<string, string | number | number[] | undefined> = {
     date,
   };
   if (totalDuration != null) query.totalDuration = totalDuration;
   if (specialistId != null) query.specialistId = specialistId;
   if (serviceIds != null) query.serviceIds = serviceIds;
+  if (appointmentId != null) query.appointmentId = appointmentId;
   return axiosApiInstance.get('booking/slots', {params: query});
 };
 

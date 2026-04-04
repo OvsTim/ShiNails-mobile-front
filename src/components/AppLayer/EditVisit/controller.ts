@@ -67,7 +67,12 @@ const useEditServiceController = () => {
       };
     }
 
-    dispatch(postBookingSpecialistsRequest({serviceIds: editServiceIds}))
+    dispatch(
+      postBookingSpecialistsRequest({
+        serviceIds: editServiceIds,
+        ...(currentOrder?.id != null ? {appointmentId: currentOrder.id} : {}),
+      }),
+    )
       .then(unwrapResult)
       .then(response => {
         if (!mountedRef.current) return;
@@ -81,7 +86,7 @@ const useEditServiceController = () => {
     return () => {
       mountedRef.current = false;
     };
-  }, [dispatch, editServiceIds.join(',')]);
+  }, [dispatch, editServiceIds.join(','), currentOrder?.id]);
 
   const selectedServiceIds = useMemo(
     () => new Set((editService || []).map(service => service.id)),

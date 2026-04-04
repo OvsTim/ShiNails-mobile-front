@@ -11,7 +11,9 @@ import {screenLog} from 'utils/logging';
 const postBookingSpecialistsRequest = createAsyncThunk(
   'booking/postBookingSpecialists',
   async (
-    params: {serviceIds?: number[]; appointmentDate?: string} | undefined,
+    params:
+      | {serviceIds?: number[]; appointmentDate?: string; appointmentId?: number}
+      | undefined,
     {rejectWithValue},
   ) => {
     try {
@@ -33,6 +35,7 @@ const getBookingSlotsRequest = createAsyncThunk(
       totalDuration?: number;
       specialistId?: number;
       serviceIds?: number[];
+      appointmentId?: number;
     },
     {rejectWithValue},
   ) => {

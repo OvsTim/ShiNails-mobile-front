@@ -68,6 +68,7 @@ const SelectLocation = () => {
     | undefined;
   const location = useAppSelector(state => state.data.point);
   const address = useAppSelector(state => state.data.textAddress);
+  const isEdit = useAppSelector(state => state.data.isEdit === true);
   const addresses = useAppSelector(state => state.data.addresses);
   const areas = useAppSelector(state => state.data.areas);
   const mapRef = useRef<MapView>(null);
@@ -292,6 +293,11 @@ const SelectLocation = () => {
       navigation.navigate('ConfirmOrder');
     };
 
+    if (isEdit) {
+      setLocationAndNavigate();
+      return;
+    }
+
     if (selectedAddressIdRef.current != null) {
       setLocationAndNavigate();
       return;
@@ -328,6 +334,7 @@ const SelectLocation = () => {
     dispatch,
     forGroupBooking,
     groupBookingData,
+    isEdit,
     loading,
     navigation,
     point,

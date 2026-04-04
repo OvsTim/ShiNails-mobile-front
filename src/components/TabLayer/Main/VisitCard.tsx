@@ -14,7 +14,9 @@ import {
   setEditSelectedSpecialist,
   setEditServices,
   setIsEdit,
+  setSelectedVisitSlots,
 } from 'appRedux/UserDataSlice.ts';
+import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
 import {Button, DialogView, Text} from 'common/components';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
@@ -60,6 +62,16 @@ const VisitCard = ({order}: Props) => {
       }));
       dispatch(setEditServices(services));
       dispatch(setEditAppointmentDate(order.date));
+      dispatch(
+        setSelectedVisitSlots(
+          buildVisitSlotsFromServicesAndSpecialists({
+            appointmentDate: order.date,
+            fallbackSpecialist: order.specialist,
+            services,
+            specialists: order.specialists,
+          }),
+        ),
+      );
       navigation.navigate('EditVisit');
     }
   };

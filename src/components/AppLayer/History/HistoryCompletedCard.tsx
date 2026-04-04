@@ -4,7 +4,12 @@ import type {HistoryOrder} from 'api/types';
 import type {Service} from 'api/types';
 import {historyToRepeatOrder} from 'AppLayer/History/adapters';
 import {useAppDispatch} from 'appRedux';
-import {setSelectedSpecialist, setServices} from 'appRedux/UserDataSlice.ts';
+import {
+  setSelectedSpecialist,
+  setSelectedVisitSlots,
+  setServices,
+} from 'appRedux/UserDataSlice.ts';
+import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
 import {Button, Text} from 'common/components';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
@@ -31,6 +36,16 @@ const HistoryCompletedCard = ({order}: Props) => {
       rating: undefined,
     }));
     dispatch(setServices(services));
+    dispatch(
+      setSelectedVisitSlots(
+        buildVisitSlotsFromServicesAndSpecialists({
+          appointmentDate: '',
+          fallbackSpecialist: repeatOrder.specialist,
+          services,
+          specialists: repeatOrder.specialists,
+        }),
+      ),
+    );
     navigation.navigate('AllServices', {categoryId: undefined});
   };
 

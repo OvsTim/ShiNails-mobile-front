@@ -3,7 +3,12 @@ import {useNavigation} from '@react-navigation/native';
 import {RepeatOrder, Service} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 
-import {setSelectedSpecialist, setServices} from 'appRedux/UserDataSlice.ts';
+import {
+  setSelectedSpecialist,
+  setSelectedVisitSlots,
+  setServices,
+} from 'appRedux/UserDataSlice.ts';
+import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
 import {Button, Text} from 'common/components';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
@@ -77,6 +82,16 @@ const RepeatVisitCard = ({order}: Props) => {
             rating: undefined,
           }));
           dispatch(setServices(services));
+          dispatch(
+            setSelectedVisitSlots(
+              buildVisitSlotsFromServicesAndSpecialists({
+                appointmentDate: '',
+                fallbackSpecialist: order.specialist,
+                services,
+                specialists: order.specialists,
+              }),
+            ),
+          );
           navigation.navigate('AllServices', {categoryId: undefined});
         }}
         containerStyle={[styles.btnsRepeat, styles.btnsRepeatFirst]}

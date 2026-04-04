@@ -18,6 +18,7 @@ import {
 } from 'appRedux/UserDataSlice.ts';
 import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList';
+import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
 
 function specialistQualifiedForService(
   specialist: Specialist,
@@ -128,23 +129,15 @@ const useAllMastersController = () => {
         selectedSpecialist &&
         slots.length === 0
       ) {
-        const initialSlots: VisitSlot[] =
-          editServices.length === 1
-            ? editServices.map(s => ({
-                specialistId: selectedSpecialist.id,
-                specialistName: selectedSpecialist.name,
-                appointmentDate: editAppointmentDate,
-                serviceId: s.id,
-              }))
-            : [
-                {
-                  specialistId: selectedSpecialist.id,
-                  specialistName: selectedSpecialist.name,
-                  appointmentDate: editAppointmentDate,
-                  serviceId: editServices[0].id,
-                },
-              ];
-        dispatch(setSelectedVisitSlots(initialSlots));
+        const initialSlots = buildVisitSlotsFromServicesAndSpecialists({
+          appointmentDate: editAppointmentDate,
+          fallbackSpecialist: selectedSpecialist,
+          services: editServices,
+          specialists: currentOrder?.specialists,
+        });
+        if (initialSlots.length > 0) {
+          dispatch(setSelectedVisitSlots(initialSlots));
+        }
       }
       const appointmentDateForSpecialists =
         (isEdit ? editAppointmentDate : appointmentDate)?.trim() ||
@@ -156,6 +149,9 @@ const useAllMastersController = () => {
                 serviceIds,
                 ...(appointmentDateForSpecialists
                   ? {appointmentDate: appointmentDateForSpecialists}
+                  : {}),
+                ...(isEdit && currentOrder?.id != null
+                  ? {appointmentId: currentOrder.id}
                   : {}),
               }
             : undefined,
@@ -195,6 +191,7 @@ const useAllMastersController = () => {
       editAppointmentDate,
       appointmentDate,
       selectedSpecialist,
+      currentOrder?.id,
     ]),
   );
 
@@ -336,7 +333,9 @@ const useAllMastersController = () => {
     )
       .then(unwrapResult)
       .then(() => {
-        navigation.navigate('SelectLocation');
+        navigation.navigate('SelectLocation', {
+          selectedAddress: undefined,
+        } as never);
       })
       .catch(() => {})
       .finally(() => setLoadingEditContinue(false));

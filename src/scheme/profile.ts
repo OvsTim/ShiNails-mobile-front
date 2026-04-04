@@ -1,3 +1,4 @@
+import {orderSpecialistLiteScheme} from 'scheme/main.ts';
 import {z} from 'zod';
 
 const addressScheme = z.object({
@@ -53,6 +54,7 @@ const orderHistoryScheme = z.object({
     name: z.string(),
     photoUrl: z.string(),
   }),
+  specialists: z.array(orderSpecialistLiteScheme).optional(),
   status: z.enum([
     'scheduled',
     'completed',
