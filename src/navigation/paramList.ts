@@ -24,12 +24,16 @@ export type RootStackParamList = RootStackScreenParams & {
   Auth: undefined;
   Notifications: undefined;
   NotificationList: undefined;
-  PaymentMethods: undefined;
+  PaymentMethods: {highlightPaymentMethodId?: number} | undefined;
   AddPaymentMethod:
-    | {fromConfirmOrder?: boolean; fromPurchaseGiftCard?: boolean}
+    | {
+        fromConfirmOrder?: boolean;
+        fromPaymentMethods?: boolean;
+        fromPurchaseGiftCard?: boolean;
+      }
     | undefined;
   Book: undefined;
-  ConfirmOrder: {paymentToken?: string; paymentLast4?: string} | undefined;
+  ConfirmOrder: undefined;
   PaymentConfirmationWebView: {
     url: string;
     mode?: 'order' | 'giftCard';
@@ -65,11 +69,7 @@ export type RootStackParamList = RootStackScreenParams & {
   Addresses: {fromSelectLocation?: boolean} | undefined;
   History: undefined;
   PurchaseGiftCard:
-    | {
-        preselectedVariant?: 'digital' | 'physical';
-        paymentToken?: string;
-        paymentLast4?: string;
-      }
+    | {preselectedVariant?: 'digital' | 'physical'}
     | undefined;
   PurchaseGiftCardFinish: {
     variant: 'digital' | 'physical';
@@ -98,11 +98,7 @@ export type RootStackScreenParams = {
     | {order: RepeatOrder}
     | {specialistId: number; appointmentId?: number};
   PurchaseGiftCard:
-    | {
-        preselectedVariant?: 'digital' | 'physical';
-        paymentToken?: string;
-        paymentLast4?: string;
-      }
+    | {preselectedVariant?: 'digital' | 'physical'}
     | undefined;
   PurchaseGiftCardFinish: {
     variant: 'digital' | 'physical';

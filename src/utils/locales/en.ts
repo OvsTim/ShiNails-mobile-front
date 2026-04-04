@@ -427,6 +427,7 @@ export default {
     priceWarningGotIt: 'I got it',
     priceWarningCancelOrder: 'Cancel order',
     paymentNewCard: 'New card',
+    paymentNewCardWithLast4: 'New card •••{{last4}}',
     paymentSavedCard: 'Card •••{{last4}}',
     paymentSelectMethod: 'Please select a payment method',
     paymentConfirmationTitle: 'Payment confirmation',

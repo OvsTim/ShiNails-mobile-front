@@ -18,23 +18,27 @@ import Delete from '../../../assets/svg/Delete.tsx';
 
 type Props = StaticScreenProps<RootStackParamList['PaymentMethods']>;
 
-const PaymentMethods: FC<Props> = () => {
+const PaymentMethods: FC<Props> = ({route}) => {
   const {t} = useTranslation(['paymentMethods']);
-  const dispatch = useAppDispatch();
   const navigation = useNavigation();
+  const dispatch = useAppDispatch();
   const payments = useAppSelector(state => state.data.payments);
   const data = payments ?? [];
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [paymentToDelete, setPaymentToDelete] = useState<Payment | null>(null);
+  const highlightPaymentMethodId = route.params?.highlightPaymentMethodId;
 
   useFocusEffect(
     useCallback(() => {
       dispatch(getUserProfileRequest());
-    }, [dispatch]),
+      return () => {
+        navigation?.setParams?.({highlightPaymentMethodId: undefined});
+      };
+    }, [dispatch, navigation]),
   );
 
   const onAddPaymentMethod = useCallback(() => {
-    navigation.navigate('AddPaymentMethod');
+    navigation.navigate('AddPaymentMethod', {fromPaymentMethods: true});
   }, [navigation]);
 
   const onDeletePress = useCallback((item: Payment) => {
@@ -57,7 +61,10 @@ const PaymentMethods: FC<Props> = () => {
   }, []);
 
   const renderItem = useCallback(
-    ({item}: {item: Payment}) => (
+    ({item}: {item: Payment}) => {
+      const showSelectedDot =
+        item.isDefault || item.id === highlightPaymentMethodId;
+      return (
       <View style={styles.card}>
         <View style={styles.cardContent}>
           <View style={styles.cardRow}>
@@ -65,7 +72,7 @@ const PaymentMethods: FC<Props> = () => {
               <View
                 style={[
                   styles.paymentDot,
-                  item.isDefault && styles.paymentDotSelected,
+                  showSelectedDot && styles.paymentDotSelected,
                 ]}
               />
               <PaymentIcon
@@ -98,8 +105,9 @@ const PaymentMethods: FC<Props> = () => {
           </Text>
         </View>
       </View>
-    ),
-    [onDeletePress, t],
+      );
+    },
+    [highlightPaymentMethodId, onDeletePress, t],
   );
 
   const listEmptyComponent = useCallback(

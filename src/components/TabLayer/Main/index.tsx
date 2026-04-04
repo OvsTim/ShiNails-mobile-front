@@ -11,9 +11,12 @@ import {
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
 import {useNavigation, useScrollToTop} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
+import {useAppDispatch} from 'appRedux';
+import {clearGiftCardPaymentSelection} from 'appRedux/UserDataSlice';
 import {images} from 'assets';
 import {Text, Button} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
+import {useIsAnonymous} from 'hooks';
 import {useRequestNotificationPermissionOnAuthScreen} from 'navigation/AppWithNavigationState/hooks/useRequestNotificationPermissionOnAuthScreen';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
@@ -25,9 +28,8 @@ import RepeatVisitCard from 'TabLayer/Main/RepeatVisitCard.tsx';
 import ServiceCard from 'TabLayer/Main/ServiceCard.tsx';
 import VisitCard from 'TabLayer/Main/VisitCard.tsx';
 import {getImagePath} from 'utils/images.ts';
-import Sun from '../../../assets/svg/Sun.tsx';
 import Notifications from '../../../assets/svg/Notifications.tsx';
-import {useIsAnonymous} from 'hooks';
+import Sun from '../../../assets/svg/Sun.tsx';
 
 const Main: FC<BottomTabScreenProps<{}>> = () => {
   const controller = useMainController();
@@ -35,6 +37,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
 
   const {t} = useTranslation(['main', 'allServices']);
   const navigation = useNavigation();
+  const dispatch = useAppDispatch();
   const scrollRef = useRef(null);
   useScrollToTop(scrollRef);
   useRequestNotificationPermissionOnAuthScreen();
@@ -210,11 +213,12 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         {/*  style={styles.bookBtn}*/}
         {/*/>*/}
         <TouchableOpacity
-          onPress={() =>
+          onPress={() => {
+            dispatch(clearGiftCardPaymentSelection());
             navigation.navigate('PurchaseGiftCard', {
               preselectedVariant: 'digital',
-            })
-          }
+            });
+          }}
           activeOpacity={0.9}>
           <ImageBackground
             style={styles.cardImage}
@@ -229,21 +233,23 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
               <Button
                 containerStyle={{height: 40}}
                 text={t('main:select')}
-                onPress={() =>
+                onPress={() => {
+                  dispatch(clearGiftCardPaymentSelection());
                   navigation.navigate('PurchaseGiftCard', {
                     preselectedVariant: 'digital',
-                  })
-                }
+                  });
+                }}
               />
             </BlurView>
           </ImageBackground>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() =>
+          onPress={() => {
+            dispatch(clearGiftCardPaymentSelection());
             navigation.navigate('PurchaseGiftCard', {
               preselectedVariant: 'physical',
-            })
-          }
+            });
+          }}
           activeOpacity={0.9}>
           <ImageBackground
             style={styles.cardImage}
@@ -258,25 +264,27 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
               <Button
                 containerStyle={{height: 40}}
                 text={t('main:select')}
-                onPress={() =>
+                onPress={() => {
+                  dispatch(clearGiftCardPaymentSelection());
                   navigation.navigate('PurchaseGiftCard', {
                     preselectedVariant: 'physical',
-                  })
-                }
+                  });
+                }}
               />
             </BlurView>
           </ImageBackground>
         </TouchableOpacity>
       </ScrollView>
-      {controller.selectedServices && controller.selectedServices.length > 0 && (
-        <Button
-          onPress={() =>
-            navigation.navigate('AllServices', {categoryId: undefined})
-          }
-          text={t('allServices:continue')}
-          style={styles.continueBtn}
-        />
-      )}
+      {controller.selectedServices &&
+        controller.selectedServices.length > 0 && (
+          <Button
+            onPress={() =>
+              navigation.navigate('AllServices', {categoryId: undefined})
+            }
+            text={t('allServices:continue')}
+            style={styles.continueBtn}
+          />
+        )}
       <TabHint index={0} />
     </>
   );

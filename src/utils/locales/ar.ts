@@ -439,6 +439,7 @@ export default {
     priceWarningGotIt: 'فهمت',
     priceWarningCancelOrder: 'إلغاء الطلب',
     paymentNewCard: 'بطاقة جديدة',
+    paymentNewCardWithLast4: 'بطاقة جديدة •••{{last4}}',
     paymentSavedCard: 'بطاقة •••{{last4}}',
     paymentSelectMethod: 'يرجى اختيار طريقة الدفع',
     paymentConfirmationTitle: 'تأكيد الدفع',

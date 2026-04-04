@@ -30,7 +30,10 @@ const userFullScheme = z.object({
   notifyReminders: z.boolean(),
   paymentMethods: z.array(paymentScheme),
   phoneNumber: z.string().nullable(),
-  quizAnswers: z.array(z.object()),
+  quizAnswers: z.preprocess(
+    val => (val == null ? [] : val),
+    z.array(z.object()),
+  ),
   quizFinished: z.boolean(),
 });
 

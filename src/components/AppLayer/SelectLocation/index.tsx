@@ -21,7 +21,10 @@ import {
   postUserAddressesRequest,
 } from 'appRedux/thunks';
 import {postBookingGroup} from 'appRedux/thunks/booking';
-import {setLocation} from 'appRedux/UserDataSlice.ts';
+import {
+  clearBookingPaymentSelection,
+  setLocation,
+} from 'appRedux/UserDataSlice.ts';
 import {AddressAutocomplete, Button, Text} from 'common/components';
 import {useToast} from 'context';
 import {useIsAnonymous} from 'hooks';
@@ -278,6 +281,7 @@ const SelectLocation = () => {
 
     const setLocationAndNavigate = () => {
       dispatch(setLocation({point, address: addressText}));
+      dispatch(clearBookingPaymentSelection());
       navigation.navigate('ConfirmOrder');
     };
 

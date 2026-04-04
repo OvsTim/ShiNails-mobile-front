@@ -5,6 +5,7 @@ import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import type {GiftCard} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getGiftCardsRequest} from 'appRedux/thunks';
+import {clearGiftCardPaymentSelection} from 'appRedux/UserDataSlice';
 import {Button, Text} from 'common/components';
 import {useToast} from 'context';
 import dayjs from 'dayjs';
@@ -34,8 +35,9 @@ const UserGiftCards: FC = () => {
   );
 
   const onPurchaseGiftCard = useCallback(() => {
+    dispatch(clearGiftCardPaymentSelection());
     navigation.navigate('PurchaseGiftCard');
-  }, [navigation]);
+  }, [dispatch, navigation]);
 
   const getSubtitleByValueType = (card: GiftCard): string => {
     if (card.valueType === 'amount') {

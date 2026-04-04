@@ -8,8 +8,13 @@ import {
 } from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
 import type {RootStackParamList} from 'navigation/paramList';
-import {useAppDispatch} from 'appRedux';
+import store, {useAppDispatch} from 'appRedux';
 import {getUserProfileRequest, postUserPaymentsRequest} from 'appRedux/thunks';
+import {
+  setBookingPaymentSelection,
+  setGiftCardPaymentSelection,
+  setPurchaseGiftCardDraft,
+} from 'appRedux/UserDataSlice';
 import {Button, Text} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, useUnistyles} from 'react-native-unistyles';
@@ -41,6 +46,47 @@ const formatExpiry = (raw: string) => {
 
 type Route = RouteProp<RootStackParamList, 'AddPaymentMethod'>;
 
+const last4Digits = (value: string) => String(value).replace(/\D/g, '').slice(-4);
+
+function coercePaymentId(value: unknown): number | undefined {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const n = parseInt(value, 10);
+    if (Number.isFinite(n)) return n;
+  }
+
+  return undefined;
+}
+
+function tryPaymentIdFromPostPayload(payload: unknown): number | undefined {
+  if (!payload || typeof payload !== 'object') return undefined;
+  const o = payload as Record<string, unknown>;
+  const top = coercePaymentId(o.id);
+  if (top != null) return top;
+  const data = o.data;
+  if (data && typeof data === 'object' && data !== null) {
+    return coercePaymentId((data as {id?: unknown}).id);
+  }
+
+  return undefined;
+}
+
+function resolveSavedPaymentMethodId(
+  paymentList: Array<{id: number; lastFour: string}>,
+  tokenLast4: string,
+  postPayload: unknown,
+): number | undefined {
+  const postId = tryPaymentIdFromPostPayload(postPayload);
+  if (postId != null && paymentList.some(p => p.id === postId)) {
+    return postId;
+  }
+
+  const target = last4Digits(tokenLast4);
+  const matches = paymentList.filter(p => last4Digits(p.lastFour) === target);
+  if (matches.length === 0) return undefined;
+  return Math.max(...matches.map(m => m.id));
+}
+
 const AddPaymentMethod = () => {
   const {t} = useTranslation(['addPaymentMethod']);
   const dispatch = useAppDispatch();
@@ -48,6 +94,7 @@ const AddPaymentMethod = () => {
   const route = useRoute<Route>();
   const fromConfirmOrder = route.params?.fromConfirmOrder === true;
   const fromPurchaseGiftCard = route.params?.fromPurchaseGiftCard === true;
+  const fromPaymentMethods = route.params?.fromPaymentMethods === true;
 
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
@@ -124,22 +171,7 @@ const AddPaymentMethod = () => {
         );
       }
 
-      if (fromConfirmOrder) {
-        navigation.navigate('ConfirmOrder', {
-          paymentToken: tokenData.token,
-          paymentLast4: tokenData.last4,
-        });
-        return;
-      }
-      if (fromPurchaseGiftCard) {
-        navigation.navigate('PurchaseGiftCard', {
-          paymentToken: tokenData.token,
-          paymentLast4: tokenData.last4,
-        });
-        return;
-      }
-
-      await dispatch(
+      const postPayload = await dispatch(
         postUserPaymentsRequest({
           isDefault: false,
           lastFour: tokenData.last4,
@@ -148,7 +180,85 @@ const AddPaymentMethod = () => {
         }),
       ).unwrap();
 
-      dispatch(getUserProfileRequest());
+      const profile = await dispatch(getUserProfileRequest()).unwrap();
+      const paymentList = profile.user.paymentMethods ?? [];
+      const savedId = resolveSavedPaymentMethodId(
+        paymentList,
+        tokenData.last4,
+        postPayload,
+      );
+
+      if (fromConfirmOrder) {
+        if (savedId != null) {
+          dispatch(
+            setBookingPaymentSelection({
+              savedPaymentMethodId: savedId,
+              selectedPaymentLast4: null,
+              selectedPaymentToken: null,
+              selectedPlatformPay: false,
+            }),
+          );
+        } else {
+          dispatch(
+            setBookingPaymentSelection({
+              savedPaymentMethodId: null,
+              selectedPaymentLast4: tokenData.last4 ?? null,
+              selectedPaymentToken: tokenData.token,
+              selectedPlatformPay: false,
+            }),
+          );
+        }
+
+        navigation.navigate('ConfirmOrder');
+
+        return;
+      }
+
+      if (fromPurchaseGiftCard) {
+        const d = store.getState().data.purchaseGiftCardDraft;
+        dispatch(
+          setPurchaseGiftCardDraft({
+            amount: d?.amount ?? '',
+            cardVariant: d?.cardVariant ?? 'digital',
+            contactName: d?.contactName ?? '',
+            contactPhone: d?.contactPhone ?? '',
+            giftType: d?.giftType ?? 'byAmount',
+            recipientEmail: d?.recipientEmail ?? '',
+            selectedService: d?.selectedService ?? null,
+          }),
+        );
+        if (savedId != null) {
+          dispatch(
+            setGiftCardPaymentSelection({
+              savedPaymentMethodId: savedId,
+              selectedPaymentLast4: null,
+              selectedPaymentToken: null,
+              selectedPlatformPay: false,
+            }),
+          );
+        } else {
+          dispatch(
+            setGiftCardPaymentSelection({
+              savedPaymentMethodId: null,
+              selectedPaymentLast4: tokenData.last4 ?? null,
+              selectedPaymentToken: tokenData.token,
+              selectedPlatformPay: false,
+            }),
+          );
+        }
+
+        navigation.navigate('PurchaseGiftCard');
+
+        return;
+      }
+
+      if (fromPaymentMethods && savedId != null) {
+        navigation.navigate('PaymentMethods', {
+          highlightPaymentMethodId: savedId,
+        });
+        return;
+      }
+
       navigation.goBack();
     } catch (err: unknown) {
       const msg =

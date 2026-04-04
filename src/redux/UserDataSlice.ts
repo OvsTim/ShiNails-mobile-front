@@ -51,6 +51,22 @@ import {
   reset,
 } from './thunks';
 
+export type BookingPaymentSelection = {
+  savedPaymentMethodId: number | null;
+  selectedPaymentLast4: string | null;
+  selectedPaymentToken: string | null;
+  selectedPlatformPay: boolean;
+};
+
+const emptyBookingPaymentSelection = function (): BookingPaymentSelection {
+  return {
+    savedPaymentMethodId: null,
+    selectedPaymentLast4: null,
+    selectedPaymentToken: null,
+    selectedPlatformPay: false,
+  };
+};
+
 /** One specialist–datetime slot for create flow (single or group). specialistName is for display on ConfirmOrder. serviceId = which selected service this slot is for (for replace/coverage). */
 export type VisitSlot = {
   specialistId: number;
@@ -60,11 +76,13 @@ export type VisitSlot = {
 };
 
 /** Slots ordered for API payloads so serviceIds[i], specialistIds[i], appointmentDates[i] refer to the same visit. */
-export function getOrderedSlotsForPayload(slots: VisitSlot[]): VisitSlot[] {
+export const getOrderedSlotsForPayload = function (
+  slots: VisitSlot[],
+): VisitSlot[] {
   return [...slots]
     .filter((s): s is VisitSlot & {serviceId: number} => s.serviceId != null)
     .sort((a, b) => a.serviceId - b.serviceId);
-}
+};
 
 interface dataState {
   isEdit?: boolean;
@@ -96,6 +114,10 @@ interface dataState {
   appointmentDate?: string;
   /** Create flow: specialist–date pairs for confirm. Edit flow does not use this. */
   selectedVisitSlots?: VisitSlot[];
+  /** Booking checkout: survives ConfirmOrder unmount (stack detach). Cleared with resetBookingSelectionState or clearBookingPaymentSelection. */
+  bookingPaymentSelection?: BookingPaymentSelection;
+  /** Gift card checkout payment only. Cleared with clearPurchaseGiftCardDraft / clearGiftCardPaymentSelection. */
+  giftCardPaymentSelection?: BookingPaymentSelection;
   point?: LatLng;
   textAddress?: string;
   specialistFullMap?: Record<number, MasterFull>;
@@ -106,21 +128,15 @@ interface dataState {
   /** Set when user selects a service from AllServices in selectForGiftCard mode; consumed by PurchaseGiftCard then cleared. */
   selectedServiceForGiftCard?: Service | null;
   /** Gift card purchase draft (kept only for current app session). */
-  purchaseGiftCardDraft?:
-    | {
-        cardVariant: 'physical' | 'digital';
-        giftType: 'byService' | 'byAmount';
-        amount: string;
-        recipientEmail: string;
-        contactName: string;
-        contactPhone: string;
-        selectedService: Service | null;
-        selectedPaymentToken: string | null;
-        selectedPaymentLast4: string | null;
-        selectedPlatformPay: boolean;
-        savedPaymentMethodId: number | null;
-      }
-    | null;
+  purchaseGiftCardDraft?: {
+    amount: string;
+    cardVariant: 'physical' | 'digital';
+    contactName: string;
+    contactPhone: string;
+    giftType: 'byService' | 'byAmount';
+    recipientEmail: string;
+    selectedService: Service | null;
+  } | null;
   giftCards?: GiftCard[];
   tickets?: Ticket[];
   notifications?: NotificationType[];
@@ -308,7 +324,9 @@ const dataSlice = createSlice({
     });
     builder.addCase(deleteTicketRequest.fulfilled, (state, action) => {
       if (!state.tickets) return;
-      state.tickets = state.tickets.filter(ticket => ticket.id !== action.payload);
+      state.tickets = state.tickets.filter(
+        ticket => ticket.id !== action.payload,
+      );
     });
     builder.addCase(getBookingAreaRequest.fulfilled, (state, action) => {
       if (!state.areas) state.areas = [];
@@ -325,6 +343,16 @@ const dataSlice = createSlice({
     addService(state, action: PayloadAction<Service>) {
       if (!state.selectedServices) state.selectedServices = [];
       state.selectedServices.push(action.payload);
+    },
+    clearBookingPaymentSelection(state) {
+      state.bookingPaymentSelection = undefined;
+    },
+    clearGiftCardPaymentSelection(state) {
+      state.giftCardPaymentSelection = undefined;
+    },
+    clearPurchaseGiftCardDraft(state) {
+      state.purchaseGiftCardDraft = null;
+      state.giftCardPaymentSelection = undefined;
     },
     removeEditService(state, action: PayloadAction<number>) {
       if (!state.editServices) return;
@@ -343,6 +371,7 @@ const dataSlice = createSlice({
       state.selectedSpecialist = undefined;
       state.appointmentDate = undefined;
       state.selectedServices = [];
+      state.bookingPaymentSelection = undefined;
     },
     resetEditState(state) {
       state.isEdit = false;
@@ -354,6 +383,22 @@ const dataSlice = createSlice({
     },
     setAppointmentDate(state, action: PayloadAction<string | undefined>) {
       state.appointmentDate = action.payload;
+    },
+    setBookingPaymentSelection(
+      state,
+      action: PayloadAction<Partial<BookingPaymentSelection>>,
+    ) {
+      const prev =
+        state.bookingPaymentSelection ?? emptyBookingPaymentSelection();
+      state.bookingPaymentSelection = {...prev, ...action.payload};
+    },
+    setGiftCardPaymentSelection(
+      state,
+      action: PayloadAction<Partial<BookingPaymentSelection>>,
+    ) {
+      const prev =
+        state.giftCardPaymentSelection ?? emptyBookingPaymentSelection();
+      state.giftCardPaymentSelection = {...prev, ...action.payload};
     },
     setCurrentOrder(
       state,
@@ -373,13 +418,13 @@ const dataSlice = createSlice({
     setEditServices(state, action: PayloadAction<Service[] | undefined>) {
       state.editServices = action.payload;
     },
+    setFcmToken(state, action: PayloadAction<string>) {
+      state.fcmToken = action.payload;
+    },
     setHiddenHints(state, action: PayloadAction<number>) {
       if (!state.hiddenHints) {
         state.hiddenHints = [action.payload];
       } else state.hiddenHints.push(action.payload);
-    },
-    setFcmToken(state, action: PayloadAction<string>) {
-      state.fcmToken = action.payload;
     },
     setIsEdit(state, action: PayloadAction<boolean>) {
       state.isEdit = action.payload;
@@ -397,6 +442,12 @@ const dataSlice = createSlice({
     setPassedQuiz(state, action: PayloadAction<boolean>) {
       state.isPassedQuiz = action.payload;
     },
+    setPurchaseGiftCardDraft(
+      state,
+      action: PayloadAction<dataState['purchaseGiftCardDraft']>,
+    ) {
+      state.purchaseGiftCardDraft = action.payload ?? null;
+    },
     setQuizAnswer(state, action: PayloadAction<QuizAnswerRequest>) {
       if (!state.quizAnswers) {
         state.quizAnswers = {};
@@ -413,15 +464,6 @@ const dataSlice = createSlice({
       action: PayloadAction<Service | null | undefined>,
     ) {
       state.selectedServiceForGiftCard = action.payload ?? null;
-    },
-    setPurchaseGiftCardDraft(
-      state,
-      action: PayloadAction<dataState['purchaseGiftCardDraft']>,
-    ) {
-      state.purchaseGiftCardDraft = action.payload ?? null;
-    },
-    clearPurchaseGiftCardDraft(state) {
-      state.purchaseGiftCardDraft = null;
     },
     setSelectedSpecialist(
       state,
@@ -452,30 +494,34 @@ const syncUserState = (
 };
 
 export const {
-  setQuizAnswer,
-  setPassedOnboarding,
-  setPassedQuiz,
-  setHiddenHints,
-  setQuizPage,
-  setSelectedSpecialist,
-  addService,
-  removeService,
-  setLocation,
-  setAppointmentDate,
-  setServices,
-  setIsEdit,
-  setEditSelectedSpecialist,
-  setEditServices,
-  setCurrentOrder,
-  setEditAppointmentDate,
   addEditService,
+  addService,
+  clearBookingPaymentSelection,
+  clearGiftCardPaymentSelection,
+  clearPurchaseGiftCardDraft,
   removeEditService,
+  removeService,
   resetBookingSelectionState,
   resetEditState,
-  setSelectedServiceForGiftCard,
-  setPurchaseGiftCardDraft,
-  clearPurchaseGiftCardDraft,
+  setAppointmentDate,
+  setBookingPaymentSelection,
+  setCurrentOrder,
+  setEditAppointmentDate,
+  setEditSelectedSpecialist,
+  setEditServices,
   setFcmToken,
+  setHiddenHints,
+  setIsEdit,
+  setLocation,
+  setGiftCardPaymentSelection,
+  setPassedOnboarding,
+  setPassedQuiz,
+  setPurchaseGiftCardDraft,
+  setQuizAnswer,
+  setQuizPage,
+  setSelectedServiceForGiftCard,
+  setSelectedSpecialist,
   setSelectedVisitSlots,
+  setServices,
 } = dataSlice.actions;
 export default dataSlice.reducer;

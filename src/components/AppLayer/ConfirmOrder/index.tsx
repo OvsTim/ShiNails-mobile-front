@@ -383,7 +383,7 @@ const ConfirmOrder = () => {
     const platformPayLabel = Platform.OS === 'ios' ? 'Apple Pay' : 'Google Pay';
     const PlatformPayIcon = Platform.OS === 'ios' ? ApplePay : GooglePay;
     const selectedSavedId = controller.savedPaymentMethodId;
-    const hasNewCard =
+    const hasTokenizedNewCard =
       controller.selectedPaymentToken != null && !controller.selectedPlatformPay;
     const isPlatformPaySelected = controller.selectedPlatformPay;
     // Cards use a 48x32 bounding icon; Google Pay SVG content looks shorter,
@@ -443,25 +443,54 @@ const ConfirmOrder = () => {
             </Text>
           </TouchableOpacity>
         ))}
-        <TouchableOpacity
-          onPress={controller.onSelectNewCard}
-          style={styles.paymentRow}>
-          {hasNewCard ? <RadioOn /> : <RadioOff />}
-          <View style={styles.paymentIconWrap}>
-            <PaymentIcon
-              type={getCardIconType('card') as ComponentProps<typeof PaymentIcon>['type']}
-              width={48}
-              height={32}
-            />
-          </View>
-          <Text font={'I14'}>
-            {hasNewCard && controller.selectedPaymentLast4
-              ? t('confirmOrder:paymentSavedCard', {
-                  last4: controller.selectedPaymentLast4,
-                })
-              : t('confirmOrder:paymentNewCard')}
-          </Text>
-        </TouchableOpacity>
+        {hasTokenizedNewCard ? (
+          <>
+            <View style={styles.paymentRow}>
+              <RadioOn />
+              <View style={styles.paymentIconWrap}>
+                <PaymentIcon
+                  type={getCardIconType('card') as ComponentProps<typeof PaymentIcon>['type']}
+                  width={48}
+                  height={32}
+                />
+              </View>
+              <Text font={'I14'}>
+                {controller.selectedPaymentLast4
+                  ? t('confirmOrder:paymentNewCardWithLast4', {
+                      last4: controller.selectedPaymentLast4,
+                    })
+                  : t('confirmOrder:paymentNewCard')}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={controller.onSelectNewCard}
+              style={styles.paymentRow}>
+              <RadioOff />
+              <View style={styles.paymentIconWrap}>
+                <PaymentIcon
+                  type={getCardIconType('card') as ComponentProps<typeof PaymentIcon>['type']}
+                  width={48}
+                  height={32}
+                />
+              </View>
+              <Text font={'I14'}>{t('confirmOrder:useAnotherCard')}</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <TouchableOpacity
+            onPress={controller.onSelectNewCard}
+            style={styles.paymentRow}>
+            <RadioOff />
+            <View style={styles.paymentIconWrap}>
+              <PaymentIcon
+                type={getCardIconType('card') as ComponentProps<typeof PaymentIcon>['type']}
+                width={48}
+                height={32}
+              />
+            </View>
+            <Text font={'I14'}>{t('confirmOrder:paymentNewCard')}</Text>
+          </TouchableOpacity>
+        )}
         {controller.paymentError ? (
           <Text font={'I12'} color={'red'} style={styles.paymentError}>
             {t(controller.paymentError as 'confirmOrder:paymentSelectMethod')}

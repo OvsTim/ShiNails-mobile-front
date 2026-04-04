@@ -3,19 +3,17 @@ import {
   CommonActions,
   useFocusEffect,
   useNavigation,
-  useRoute,
-  RouteProp,
 } from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {unwrapResult} from '@reduxjs/toolkit';
 import type {GiftCard} from 'api/types';
-import type {RootStackParamList} from 'navigation/paramList';
 import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {Platform} from 'react-native';
 import {
   getOrderedSlotsForPayload,
   resetBookingSelectionState,
+  setBookingPaymentSelection,
 } from 'appRedux/UserDataSlice';
 import {
   getUserProfileRequest,
@@ -30,8 +28,6 @@ import {AppError} from 'utils/handler.tsx';
 import {addBookingToCalendarFromState} from 'utils/calendarBooking';
 import {errorToast} from 'utils/toasts';
 import NativeCalendar from '../../../../specs/NativeCalendar.ts';
-
-type Route = RouteProp<RootStackParamList, 'ConfirmOrder'>;
 
 const useConfirmOrderController = () => {
   const isEdit = useAppSelector(state => state.data.isEdit);
@@ -54,11 +50,21 @@ const useConfirmOrderController = () => {
   );
   const navigation = useNavigation<StackNavigationProp<any>>();
   const dispatch = useAppDispatch();
-  const route = useRoute<Route>();
   const location = useAppSelector(state => state.data.point);
   const textAddress = useAppSelector(state => state.data.textAddress);
   const currentOrder = useAppSelector(state => state.data.currentOrder);
   const payments = useAppSelector(state => state.data.payments ?? []);
+  const bookingPaymentSelection = useAppSelector(
+    state => state.data.bookingPaymentSelection,
+  );
+  const savedPaymentMethodId =
+    bookingPaymentSelection?.savedPaymentMethodId ?? null;
+  const selectedPaymentToken =
+    bookingPaymentSelection?.selectedPaymentToken ?? null;
+  const selectedPaymentLast4 =
+    bookingPaymentSelection?.selectedPaymentLast4 ?? null;
+  const selectedPlatformPay =
+    bookingPaymentSelection?.selectedPlatformPay ?? false;
 
   const [commentary, setCommentary] = useState('');
   const [giftCode, setGiftCode] = useState('');
@@ -72,17 +78,7 @@ const useConfirmOrderController = () => {
     discountApplied?: string;
     remainingToPay?: string;
   } | null>(null);
-  const [selectedPaymentToken, setSelectedPaymentToken] = useState<
-    string | null
-  >(null);
-  const [selectedPaymentLast4, setSelectedPaymentLast4] = useState<
-    string | null
-  >(null);
   const platformPayToken = Platform.OS === 'ios' ? 'apple_pay' : 'google_pay';
-  const [selectedPlatformPay, setSelectedPlatformPay] = useState(false);
-  const [savedPaymentMethodId, setSavedPaymentMethodId] = useState<
-    number | null
-  >(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [paymentSession, setPaymentSession] = useState<{
     id: string;
@@ -107,19 +103,7 @@ const useConfirmOrderController = () => {
   useFocusEffect(
     useCallback(() => {
       dispatch(getUserProfileRequest());
-      const token = route.params?.paymentToken;
-      const last4 = route.params?.paymentLast4;
-      if (token != null && token !== '') {
-        setSelectedPlatformPay(false);
-        setSelectedPaymentToken(token);
-        setSavedPaymentMethodId(null);
-        if (last4 != null) setSelectedPaymentLast4(last4);
-        navigation.setParams({
-          paymentToken: undefined,
-          paymentLast4: undefined,
-        });
-      }
-    }, [dispatch, navigation, route.params?.paymentToken, route.params?.paymentLast4]),
+    }, [dispatch]),
   );
 
   const getCategoryIdFromServices = (): number => {
@@ -850,20 +834,28 @@ const useConfirmOrderController = () => {
     Number(remainingToPay) > 0;
 
   const onSelectNewCard = useCallback(() => {
-    setSelectedPlatformPay(false);
-    setSavedPaymentMethodId(null);
-    setSelectedPaymentToken(null);
-    setSelectedPaymentLast4(null);
+    dispatch(
+      setBookingPaymentSelection({
+        savedPaymentMethodId: null,
+        selectedPaymentLast4: null,
+        selectedPaymentToken: null,
+        selectedPlatformPay: false,
+      }),
+    );
     setPaymentSession(null);
     setPaymentSessionError(null);
     navigation.navigate('AddPaymentMethod', {fromConfirmOrder: true});
-  }, [navigation]);
+  }, [dispatch, navigation]);
 
   const onSelectPlatformPay = useCallback(() => {
-    setSelectedPlatformPay(true);
-    setSavedPaymentMethodId(null);
-    setSelectedPaymentToken(platformPayToken);
-    setSelectedPaymentLast4(null);
+    dispatch(
+      setBookingPaymentSelection({
+        savedPaymentMethodId: null,
+        selectedPaymentLast4: null,
+        selectedPaymentToken: platformPayToken,
+        selectedPlatformPay: true,
+      }),
+    );
     setPaymentSession(null);
     setPaymentSessionError(null);
     const payload = getBookingPayload();
@@ -1108,14 +1100,21 @@ const useConfirmOrderController = () => {
     setPaymentError(error?.message ?? 'confirmOrder:paymentSelectMethod');
   }, []);
 
-  const onSelectSavedCard = useCallback((id: number) => {
-    setSelectedPlatformPay(false);
-    setSavedPaymentMethodId(id);
-    setSelectedPaymentToken(null);
-    setSelectedPaymentLast4(null);
-    setPaymentSession(null);
-    setPaymentSessionError(null);
-  }, []);
+  const onSelectSavedCard = useCallback(
+    (id: number) => {
+      dispatch(
+        setBookingPaymentSelection({
+          savedPaymentMethodId: id,
+          selectedPaymentLast4: null,
+          selectedPaymentToken: null,
+          selectedPlatformPay: false,
+        }),
+      );
+      setPaymentSession(null);
+      setPaymentSessionError(null);
+    },
+    [dispatch],
+  );
 
   return {
     applePayRef,
