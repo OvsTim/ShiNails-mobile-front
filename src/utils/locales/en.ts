@@ -342,6 +342,7 @@ export default {
     noAddressesYet: "You haven't saved any addresses yet",
     addAddress: 'Add address',
     changeAddress: 'Change Address',
+    selectAddress: 'Select address',
     addressName: 'Address Name',
     groupServices: 'Group Services',
     groupVisitsSubmitRequest: 'For group visits, please submit a request',

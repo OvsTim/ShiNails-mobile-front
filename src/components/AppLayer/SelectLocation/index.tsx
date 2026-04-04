@@ -107,14 +107,21 @@ const SelectLocation = () => {
   const animateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFocused = useIsFocused();
 
+  const clearSavedAddressRouteParam = useCallback(() => {
+    selectedAddressIdRef.current = null;
+    navigation.setParams({
+      selectedAddress: undefined,
+    } as never);
+  }, [navigation]);
+
   const polygonCoordinates = useMemo(() => {
     if (!areas?.length) return [];
     return areas.map(area => ({
-      id: area.id,
       coordinates: area.points.map(p => ({
         latitude: parseFloat(p.lat),
         longitude: parseFloat(p.lng),
       })),
+      id: area.id,
     }));
   }, [areas]);
 
@@ -126,6 +133,7 @@ const SelectLocation = () => {
         clearTimeout(regionChangeTimeoutRef.current);
         regionChangeTimeoutRef.current = null;
       }
+
       if (animateTimeoutRef.current != null) {
         clearTimeout(animateTimeoutRef.current);
         animateTimeoutRef.current = null;
@@ -143,6 +151,7 @@ const SelectLocation = () => {
       if (!isAnonymous) {
         dispatch(getUserProfileRequest());
       }
+
       dispatch(getBookingAreaRequest());
       selectedAddressIdRef.current = selectedAddress?.addressId ?? null;
       if (selectedAddress) {
@@ -208,6 +217,7 @@ const SelectLocation = () => {
         if (animateTimeoutRef.current != null) {
           clearTimeout(animateTimeoutRef.current);
         }
+
         animateTimeoutRef.current = setTimeout(() => {
           animateTimeoutRef.current = null;
           if (!mountedRef.current) return;
@@ -223,6 +233,7 @@ const SelectLocation = () => {
         }, 100);
       });
     }
+
     return () => {
       if (animateTimeoutRef.current != null) {
         clearTimeout(animateTimeoutRef.current);
@@ -249,10 +260,6 @@ const SelectLocation = () => {
       placesRef.current?.setAddressText?.(defaultAddr.addressLine);
     }, 0);
   }, [addresses, isAnonymous, selectedAddress]);
-
-  if (isAnonymous && !forGroupBooking) {
-    return null;
-  }
 
   const onContinue = useCallback(() => {
     const addressText = placesRef.current?.getAddressText?.() ?? textAddress;
@@ -316,7 +323,18 @@ const SelectLocation = () => {
       .finally(() => {
         if (mountedRef.current) setLoading(false);
       });
-  }, [addresses, dispatch, forGroupBooking, groupBookingData, loading, navigation, point, showToast, t, textAddress]);
+  }, [
+    addresses,
+    dispatch,
+    forGroupBooking,
+    groupBookingData,
+    loading,
+    navigation,
+    point,
+    showToast,
+    t,
+    textAddress,
+  ]);
 
   const handleRegionChange = (
     _region: Region,
@@ -335,6 +353,7 @@ const SelectLocation = () => {
       if (regionChangeTimeoutRef.current != null) {
         clearTimeout(regionChangeTimeoutRef.current);
       }
+
       regionChangeTimeoutRef.current = setTimeout(() => {
         regionChangeTimeoutRef.current = null;
         if (mountedRef.current) setScrollEnabled(true);
@@ -344,6 +363,7 @@ const SelectLocation = () => {
 
   const onMapPress = useCallback(
     async (e: {nativeEvent: {coordinate: LatLng}}) => {
+      clearSavedAddressRouteParam();
       const coord = e.nativeEvent.coordinate;
       setPoint(coord);
       setIsOutsideArea(!isPointInAnyPolygon(coord, areas));
@@ -362,7 +382,7 @@ const SelectLocation = () => {
         // leave address empty or keep previous
       }
     },
-    [areas],
+    [areas, clearSavedAddressRouteParam],
   );
 
   const handleZoom = async (delta: number) => {
@@ -403,6 +423,10 @@ const SelectLocation = () => {
     }
   };
 
+  if (isAnonymous && !forGroupBooking) {
+    return null;
+  }
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -422,6 +446,7 @@ const SelectLocation = () => {
             value={textAddress}
             onChangeText={setTextAddress}
             onPlaceSelect={({address, point: coords}) => {
+              clearSavedAddressRouteParam();
               setTextAddress(address);
               setPoint(coords);
               setIsOutsideArea(!isPointInAnyPolygon(coords, areas));

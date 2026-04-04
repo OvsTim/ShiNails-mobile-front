@@ -8,7 +8,10 @@ import {
 } from '@react-navigation/native';
 import type {Address} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {deleteUserAddressesRequest, getUserProfileRequest} from 'appRedux/thunks';
+import {
+  deleteUserAddressesRequest,
+  getUserProfileRequest,
+} from 'appRedux/thunks';
 import {setLocation} from 'appRedux/UserDataSlice';
 import {Button, DialogView, Text} from 'common/components';
 import {RootStackParamList} from 'navigation/Navigator';
@@ -66,7 +69,15 @@ const Addresses: FC<Props> = () => {
           },
         }),
       );
-      navigation.goBack();
+      navigation.navigate('SelectLocation', {
+        selectedAddress: {
+          addressId: address.id,
+          addressLine: address.addressLine,
+          lat: address.coords.lat,
+          lng: address.coords.lng,
+          title: address.title,
+        },
+      });
     },
     [dispatch, navigation],
   );
@@ -117,7 +128,9 @@ const Addresses: FC<Props> = () => {
               onPress={() => onItemPress(item)}
               activeOpacity={0.7}>
               <Text font={'I14Semibold'} color={'green'}>
-                {t('addresses:changeAddress')}
+                {fromSelectLocation
+                  ? t('addresses:selectAddress')
+                  : t('addresses:changeAddress')}
               </Text>
               <PencilLine
                 style={I18nManager.isRTL ? styles.editIconRtl : styles.editIcon}
@@ -142,7 +155,7 @@ const Addresses: FC<Props> = () => {
         </View>
       </View>
     ),
-    [onDeletePress, onItemPress, t],
+    [fromSelectLocation, onDeletePress, onItemPress, t],
   );
 
   const listEmptyComponent = useCallback(
@@ -274,12 +287,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  deleteIcon: {
-    opacity: 0.8,
-  },
-  deleteIconRtl: {
-    transform: [{scaleX: -1}],
-  },
   content: {
     flexGrow: 1,
     paddingBottom: 100 + rt.insets.bottom,
@@ -289,6 +296,12 @@ const styles = StyleSheet.create((theme, rt) => ({
   contentEmpty: {
     flexGrow: 1,
     minHeight: rt.screen.height - 150,
+  },
+  deleteIcon: {
+    opacity: 0.8,
+  },
+  deleteIconRtl: {
+    transform: [{scaleX: -1}],
   },
   editIcon: {
     marginLeft: 0,

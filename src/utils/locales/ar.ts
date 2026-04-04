@@ -355,6 +355,7 @@ export default {
     noAddressesYet: 'لم تحفظ أي عناوين بعد',
     addAddress: 'إضافة عنوان',
     changeAddress: 'تغيير العنوان',
+    selectAddress: 'اختر العنوان',
     addressName: 'اسم العنوان',
     groupServices: 'خدمات المجموعة',
     groupVisitsSubmitRequest: 'لزيارات المجموعة، يرجى تقديم طلب',
