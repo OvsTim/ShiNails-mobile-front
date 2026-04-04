@@ -16,7 +16,11 @@ import {
 } from 'appRedux/thunks';
 import {RootStackParamList} from 'navigation/Navigator.tsx';
 import {sortServicesSelectedFirst} from 'utils/sortServicesSelectedFirst.ts';
-import {getOrderedSlotsForPayload} from 'appRedux/UserDataSlice.ts';
+import {
+  getOrderedSlotsForPayload,
+  setSelectedVisitSlots,
+} from 'appRedux/UserDataSlice.ts';
+import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots.ts';
 
 const EMPTY_STATE: Array<Category> = [];
 const emptyMap: Record<number, any> = {};
@@ -59,6 +63,7 @@ const useAllServicesController = (
 
   const returnToConfirmOrderAfterValidate =
     params?.returnToConfirmOrderAfterValidate === true;
+  const hideDateRow = params?.hideDateRow === true;
 
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
     params.categoryId,
@@ -142,6 +147,44 @@ const useAllServicesController = (
     navigation.navigate('AllMasters', {fromAllServices: true});
   }, [navigation, selectedServices]);
 
+  const completeReturnToConfirmOrderAfterValidate = useCallback(() => {
+    if (!hideDateRow && selectedServices?.length) {
+      const slots = selectedVisitSlots ?? [];
+      const resolvedDate =
+        appointmentDate?.trim() || slots[0]?.appointmentDate?.trim() || '';
+      const fallback =
+        selectedSpecialist?.id != null
+          ? {id: selectedSpecialist.id, name: selectedSpecialist.name}
+          : slots.length > 0 &&
+              slots[0]?.specialistId != null &&
+              slots.every(s => s.specialistId === slots[0]?.specialistId)
+            ? {
+                id: slots[0].specialistId,
+                name: slots[0].specialistName ?? '',
+              }
+            : null;
+      if (fallback) {
+        const rebuilt = buildVisitSlotsFromServicesAndSpecialists({
+          services: selectedServices,
+          fallbackSpecialist: fallback,
+          appointmentDate: resolvedDate,
+        });
+        if (rebuilt.length > 0) {
+          dispatch(setSelectedVisitSlots(rebuilt));
+        }
+      }
+    }
+    popBackToConfirmOrder(navigation);
+  }, [
+    hideDateRow,
+    selectedServices,
+    selectedVisitSlots,
+    appointmentDate,
+    selectedSpecialist,
+    dispatch,
+    navigation,
+  ]);
+
   const onNextPressed = useCallback(() => {
     if (!selectedServices?.length || !appointmentDate) return;
     if (loadingContinue) return;
@@ -158,7 +201,7 @@ const useAllServicesController = (
       .then(res => {
         if (res.success) {
           if (returnToConfirmOrderAfterValidate) {
-            popBackToConfirmOrder(navigation);
+            completeReturnToConfirmOrderAfterValidate();
           } else {
             navigation.navigate('AllMasters', {fromAllServices: true});
           }
@@ -174,6 +217,7 @@ const useAllServicesController = (
     loadingContinue,
     navigation,
     returnToConfirmOrderAfterValidate,
+    completeReturnToConfirmOrderAfterValidate,
   ]);
 
   const onContinuePressed = useCallback(() => {
@@ -194,7 +238,7 @@ const useAllServicesController = (
       .then(res => {
         if (res.success) {
           if (returnToConfirmOrderAfterValidate) {
-            popBackToConfirmOrder(navigation);
+            completeReturnToConfirmOrderAfterValidate();
           } else {
             navigation.navigate('AllMasters', {fromAllServices: true});
           }
@@ -210,6 +254,7 @@ const useAllServicesController = (
     loadingContinue,
     navigation,
     returnToConfirmOrderAfterValidate,
+    completeReturnToConfirmOrderAfterValidate,
   ]);
 
   const returnedServices: Service[] = useMemo(() => {

@@ -91,7 +91,7 @@ export type RootStackScreenParams = {
   AllServices: {
     categoryId?: number;
     hideDateRow?: boolean;
-    /** Confirm Order → edit services in group booking: Next/Continue validate then pop back to ConfirmOrder. */
+    /** Confirm Order → edit services: after validate, pop back to ConfirmOrder (group booking, or non-group with exactly one specialist). */
     returnToConfirmOrderAfterValidate?: boolean;
     selectForGiftCard?: boolean;
   };

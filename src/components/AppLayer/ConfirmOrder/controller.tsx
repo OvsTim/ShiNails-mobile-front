@@ -1,7 +1,9 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   CommonActions,
+  StackActions,
   useFocusEffect,
+  useIsFocused,
   useNavigation,
 } from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -26,6 +28,7 @@ import {
 import dayjs from 'dayjs';
 import {AppError} from 'utils/handler.tsx';
 import {addBookingToCalendarFromState} from 'utils/calendarBooking';
+import {getDistinctSpecialistCount} from 'utils/bookingVisitSlots';
 import {errorToast} from 'utils/toasts';
 import NativeCalendar from '../../../../specs/NativeCalendar.ts';
 
@@ -49,6 +52,7 @@ const useConfirmOrderController = () => {
     state => state.data.serviceByCategoryMap ?? {},
   );
   const navigation = useNavigation<StackNavigationProp<any>>();
+  const isFocused = useIsFocused();
   const dispatch = useAppDispatch();
   const location = useAppSelector(state => state.data.point);
   const textAddress = useAppSelector(state => state.data.textAddress);
@@ -145,15 +149,25 @@ const useConfirmOrderController = () => {
         r.name === 'GroupBookingAdditionalServices' ||
         r.name === 'GroupBookingChooseSpecialist',
     );
-    navigation.navigate('AllServices', {
-      categoryId: getCategoryIdFromServices(),
-      ...(isGroupBookingFlow
-        ? {
-            hideDateRow: true,
-            returnToConfirmOrderAfterValidate: true,
-          }
-        : {}),
-    });
+    const distinctSpecialistCount = getDistinctSpecialistCount(
+      selectedVisitSlots,
+      selectedSpecialist,
+    );
+    // Push (do not navigate) so we do not pop back to an older AllServices in the stack,
+    // which drops ConfirmOrder and often loses merged params — then Continue wrongly goes to All Masters.
+    navigation.dispatch(
+      StackActions.push('AllServices', {
+        categoryId: getCategoryIdFromServices(),
+        ...(isGroupBookingFlow
+          ? {
+              hideDateRow: true,
+              returnToConfirmOrderAfterValidate: true,
+            }
+          : distinctSpecialistCount === 1
+            ? {returnToConfirmOrderAfterValidate: true}
+            : {}),
+      }),
+    );
   };
 
   const isMultiMasterFlow =
@@ -213,6 +227,7 @@ const useConfirmOrderController = () => {
 
   useEffect(() => {
     if (!isEdit || !currentOrder || !selectedServices?.length) return;
+    if (!isFocused) return;
     const visitSlots = selectedVisitSlots ?? [];
     if (visitSlots.length === selectedServices.length) {
       const orderedSlots = getOrderedSlotsForPayload(visitSlots);
@@ -275,11 +290,13 @@ const useConfirmOrderController = () => {
     currentOrder,
     selectedServices,
     selectedVisitSlots,
+    isFocused,
   ]);
 
   // Non-edit: run validate on mount/deps to populate validateResult (and needsPayment) so payment block and Pay button state are correct.
   useEffect(() => {
     if (isEdit) return;
+    if (!isFocused) return;
     const visitSlots = selectedVisitSlots ?? [];
     const date = appointmentDate ?? '';
     let serviceIds: number[];
@@ -354,6 +371,7 @@ const useConfirmOrderController = () => {
     selectedSpecialist?.id,
     appliedGiftCard?.code,
     dispatch,
+    isFocused,
   ]);
 
   const getEffectivePriceForService = (

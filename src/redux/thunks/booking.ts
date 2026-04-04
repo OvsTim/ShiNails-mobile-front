@@ -5,6 +5,7 @@ import {
   bookingValidateRespomseScheme,
 } from 'api/types';
 import {Asset} from 'react-native-image-picker';
+import {dedupeSpecialistIdsIfSingle} from 'utils/bookingVisitSlots';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
 import {screenLog} from 'utils/logging';
 
@@ -232,7 +233,14 @@ const postBookingValidateRequest = createAsyncThunk(
     {rejectWithValue},
   ) => {
     try {
-      const response = await API.Booking.postBookingValidate(data);
+      const payload =
+        data.specialistIds != null && data.specialistIds.length > 0
+          ? {
+              ...data,
+              specialistIds: dedupeSpecialistIdsIfSingle(data.specialistIds),
+            }
+          : data;
+      const response = await API.Booking.postBookingValidate(payload);
 
       return bookingValidateRespomseScheme.parse(response.data);
     } catch (er) {

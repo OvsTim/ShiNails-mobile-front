@@ -22,6 +22,7 @@ import {PaymentIcon} from 'react-native-payment-icons';
 dayjs.extend(duration);
 import {StyleSheet} from 'react-native-unistyles';
 import {checkoutConfig} from '../../../config/checkout';
+import {collapseSlotsIfSingleSpecialist} from 'utils/bookingVisitSlots';
 import {getCardIconType} from 'utils/paymentIcons';
 import ApplePay from '../../../assets/svg/ApplePay.tsx';
 import GooglePay from '../../../assets/svg/GooglePay.tsx';
@@ -126,7 +127,7 @@ const ConfirmOrder = () => {
     const specialist = controller.selectedSpecialist;
     const rows =
       rawSlots.length > 0
-        ? rawSlots
+        ? collapseSlotsIfSingleSpecialist(rawSlots)
         : specialist
           ? [
               {
@@ -153,7 +154,9 @@ const ConfirmOrder = () => {
               const isValidDate =
                 displayD != null && displayD.isValid();
               return (
-                <View key={slot.specialistId ?? index} style={styles.slotRow}>
+                <View
+                  key={`${slot.specialistId ?? 's'}-${index}`}
+                  style={styles.slotRow}>
                   <Text font={'I14'} style={styles.slotName}>
                     {slot.specialistName ?? `Specialist #${slot.specialistId}`}
                   </Text>
