@@ -12,6 +12,7 @@ const useServiceDetailController = (
   params: RootStackParamList['ServiceDetail'],
 ) => {
   const forGroupBooking = params?.forGroupBooking === true;
+  const fromMainRecommended = params?.fromMainRecommended === true;
   const dispatch = useAppDispatch();
   const {t: tCommon} = useTranslation(['common']);
   const {showToast} = useToast();
@@ -47,6 +48,7 @@ const useServiceDetailController = (
       navigation.navigate('TabStack', {screen: 'Profile'});
       return;
     }
+
     if (!service) {
       return;
     }
@@ -63,11 +65,16 @@ const useServiceDetailController = (
 
     if (isEdit) {
       dispatch(addEditService(service));
-    } else {
-      dispatch(addService(service));
+      navigation.goBack();
+      return;
     }
 
-    navigation.goBack();
+    dispatch(addService(service));
+    if (fromMainRecommended) {
+      navigation.replace('AllServices', {categoryId: undefined});
+    } else {
+      navigation.goBack();
+    }
   };
 
   return {

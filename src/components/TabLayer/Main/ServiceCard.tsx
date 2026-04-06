@@ -37,13 +37,17 @@ const ServiceCard = ({service}: Props) => {
     showToast(tCommon('authorizationRequired'), 'warn');
     navigation.navigate('TabStack', {screen: 'Profile'});
   };
+
   return (
     <View style={styles.border}>
       <View style={styles.container}>
         <View>
           <TouchableOpacity
             onPress={() => {
-              navigation.navigate('ServiceDetail', {id: service.id});
+              navigation.navigate('ServiceDetail', {
+                fromMainRecommended: true,
+                id: service.id,
+              });
             }}>
             <NetworkImage
               style={{borderRadius: 20, height: 260, width: 232}}
@@ -73,7 +77,10 @@ const ServiceCard = ({service}: Props) => {
           <View>
             <TouchableOpacity
               onPress={() => {
-                navigation.navigate('ServiceDetail', {id: service.id});
+                navigation.navigate('ServiceDetail', {
+                  fromMainRecommended: true,
+                  id: service.id,
+                });
               }}>
               <Text style={styles.title} font={'I14'}>
                 {service.name}

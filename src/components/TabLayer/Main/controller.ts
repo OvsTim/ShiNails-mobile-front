@@ -3,9 +3,10 @@ import {useFocusEffect} from '@react-navigation/native';
 import {Category, Service, Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getMainDashboardRequest} from 'appRedux/thunks';
-import {resetEditState} from 'appRedux/UserDataSlice.ts';
-import {useTranslation} from 'react-i18next';
-
+import {
+  resetBookingSelectionState,
+  resetEditState,
+} from 'appRedux/UserDataSlice.ts';
 const EMPTY_STATE: Array<Category> = [];
 const EMPTY_STATE_RECOMMENDED: Array<Service> = [];
 const EMPTY_STATE_Masters: Array<Specialist> = [];
@@ -26,11 +27,10 @@ const useMainController = () => {
 
   const user = useAppSelector(state => state.data.user);
 
-  const {t} = useTranslation(['main']);
-
   useFocusEffect(
     useCallback(() => {
       dispatch(resetEditState());
+      dispatch(resetBookingSelectionState());
       dispatch(getMainDashboardRequest());
     }, [dispatch]),
   );

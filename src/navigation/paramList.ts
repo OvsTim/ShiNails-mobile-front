@@ -99,7 +99,11 @@ export type RootStackScreenParams = {
   ResetCode: {type: 'phone' | 'email'; value: string};
   ResetNewPassword: {resetToken: string};
   MasterDetail: {id: number; forGroupBooking?: boolean};
-  ServiceDetail: {id: number; forGroupBooking?: boolean};
+  ServiceDetail: {
+    id: number;
+    forGroupBooking?: boolean;
+    fromMainRecommended?: boolean;
+  };
   LeaveFeedback:
     | {order: RepeatOrder}
     | {specialistId: number; appointmentId?: number};
