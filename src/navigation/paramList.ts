@@ -77,7 +77,7 @@ export type RootStackParamList = RootStackScreenParams & {
     giftCardCode?: string;
   };
   UserGiftCards: undefined;
-  GroupBookingAdditionalServices: undefined;
+  GroupBookingAdditionalServices: {fromConfirmOrder?: boolean} | undefined;
   GroupBookingChooseSpecialist: undefined;
 };
 

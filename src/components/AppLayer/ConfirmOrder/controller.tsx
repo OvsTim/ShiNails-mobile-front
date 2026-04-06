@@ -124,27 +124,10 @@ const useConfirmOrderController = () => {
     return categories[0]?.id ?? 1;
   };
 
-  const onSelectServices = () => {
+  const resolveConfirmOrderGroupBookingContext = () => {
     const state = navigation.getState();
     const routes = state.routes;
-    const isGroupBookingFlow = routes.some(
-      r =>
-        r.name === 'GroupBookingAdditionalServices' ||
-        r.name === 'GroupBookingChooseSpecialist',
-    );
-    if (isGroupBookingFlow) {
-      navigation.navigate('GroupBookingAdditionalServices');
-      return;
-    }
-    navigation.navigate('AllServices', {
-      categoryId: getCategoryIdFromServices(),
-    });
-  };
-
-  const onEditSelectedServices = () => {
-    const state = navigation.getState();
-    const routes = state.routes;
-    const isGroupBookingFlow = routes.some(
+    const isGroupBookingFlowFromStack = routes.some(
       r =>
         r.name === 'GroupBookingAdditionalServices' ||
         r.name === 'GroupBookingChooseSpecialist',
@@ -153,6 +136,22 @@ const useConfirmOrderController = () => {
       selectedVisitSlots,
       selectedSpecialist,
     );
+    const isGroupBookingFlow =
+      isGroupBookingFlowFromStack || distinctSpecialistCount > 1;
+    return {isGroupBookingFlow, distinctSpecialistCount};
+  };
+
+  const onSelectServices = () => {
+    navigation.dispatch(
+      StackActions.push('GroupBookingAdditionalServices', {
+        fromConfirmOrder: true,
+      }),
+    );
+  };
+
+  const onEditSelectedServices = () => {
+    const {isGroupBookingFlow, distinctSpecialistCount} =
+      resolveConfirmOrderGroupBookingContext();
     // Push (do not navigate) so we do not pop back to an older AllServices in the stack,
     // which drops ConfirmOrder and often loses merged params — then Continue wrongly goes to All Masters.
     navigation.dispatch(
