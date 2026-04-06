@@ -14,33 +14,44 @@ import {
   getServiceByCategoryIdRequest,
   postBookingValidateRequest,
 } from 'appRedux/thunks';
-import {RootStackParamList} from 'navigation/Navigator.tsx';
-import {sortServicesSelectedFirst} from 'utils/sortServicesSelectedFirst.ts';
 import {
   getOrderedSlotsForPayload,
   setSelectedVisitSlots,
 } from 'appRedux/UserDataSlice.ts';
-import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots.ts';
+import {RootStackParamList} from 'navigation/Navigator.tsx';
+import {
+  buildVisitSlotsFromServicesAndSpecialists,
+  slotsAlignWithSelectedServices,
+} from 'utils/bookingVisitSlots.ts';
+import {sortServicesSelectedFirst} from 'utils/sortServicesSelectedFirst.ts';
 
 const EMPTY_STATE: Array<Category> = [];
 const emptyMap: Record<number, any> = {};
 
-function popBackToConfirmOrder(nav: NavigationProp<ParamListBase>): void {
+const popBackToConfirmOrder = function (
+  nav: NavigationProp<ParamListBase>,
+): void {
   let current: NavigationProp<ParamListBase> | undefined = nav;
+
   while (current) {
     const routes = current.getState()?.routes ?? [];
     const confirmIdx = routes.findIndex(r => r.name === 'ConfirmOrder');
+
     if (confirmIdx >= 0) {
       const popCount = routes.length - 1 - confirmIdx;
+
       if (popCount > 0) {
         current.dispatch(StackActions.pop(popCount));
+
         return;
       }
     }
+
     current = current.getParent() as NavigationProp<ParamListBase> | undefined;
   }
+
   nav.navigate('ConfirmOrder' as never);
-}
+};
 
 const useAllServicesController = (
   params: RootStackParamList['AllServices'],
@@ -119,9 +130,7 @@ const useAllServicesController = (
   const mastersChosenViaSlots = useMemo(() => {
     const count = selectedServices?.length ?? 0;
     if (count === 0) return false;
-    return (
-      getOrderedSlotsForPayload(selectedVisitSlots ?? []).length === count
-    );
+    return getOrderedSlotsForPayload(selectedVisitSlots ?? []).length === count;
   }, [selectedVisitSlots, selectedServices?.length]);
 
   const isContinueVisible = Boolean(
@@ -156,24 +165,25 @@ const useAllServicesController = (
         selectedSpecialist?.id != null
           ? {id: selectedSpecialist.id, name: selectedSpecialist.name}
           : slots.length > 0 &&
-              slots[0]?.specialistId != null &&
-              slots.every(s => s.specialistId === slots[0]?.specialistId)
-            ? {
-                id: slots[0].specialistId,
-                name: slots[0].specialistName ?? '',
-              }
-            : null;
+            slots[0]?.specialistId != null &&
+            slots.every(s => s.specialistId === slots[0]?.specialistId)
+          ? {
+              id: slots[0].specialistId,
+              name: slots[0].specialistName ?? '',
+            }
+          : null;
       if (fallback) {
         const rebuilt = buildVisitSlotsFromServicesAndSpecialists({
-          services: selectedServices,
-          fallbackSpecialist: fallback,
           appointmentDate: resolvedDate,
+          fallbackSpecialist: fallback,
+          services: selectedServices,
         });
         if (rebuilt.length > 0) {
           dispatch(setSelectedVisitSlots(rebuilt));
         }
       }
     }
+
     popBackToConfirmOrder(navigation);
   }, [
     hideDateRow,
@@ -201,7 +211,18 @@ const useAllServicesController = (
       .then(res => {
         if (res.success) {
           if (returnToConfirmOrderAfterValidate) {
-            completeReturnToConfirmOrderAfterValidate();
+            if (
+              slotsAlignWithSelectedServices(
+                selectedVisitSlots,
+                selectedServices,
+              )
+            ) {
+              completeReturnToConfirmOrderAfterValidate();
+            } else if (hideDateRow) {
+              navigation.navigate('GroupBookingChooseSpecialist');
+            } else {
+              navigation.navigate('AllMasters', {fromAllServices: true});
+            }
           } else {
             navigation.navigate('AllMasters', {fromAllServices: true});
           }
@@ -212,8 +233,9 @@ const useAllServicesController = (
   }, [
     dispatch,
     appointmentDate,
+    hideDateRow,
     selectedServices,
-    selectedSpecialist,
+    selectedVisitSlots,
     loadingContinue,
     navigation,
     returnToConfirmOrderAfterValidate,
@@ -238,7 +260,18 @@ const useAllServicesController = (
       .then(res => {
         if (res.success) {
           if (returnToConfirmOrderAfterValidate) {
-            completeReturnToConfirmOrderAfterValidate();
+            if (
+              slotsAlignWithSelectedServices(
+                selectedVisitSlots,
+                selectedServices,
+              )
+            ) {
+              completeReturnToConfirmOrderAfterValidate();
+            } else if (hideDateRow) {
+              navigation.navigate('GroupBookingChooseSpecialist');
+            } else {
+              navigation.navigate('AllMasters', {fromAllServices: true});
+            }
           } else {
             navigation.navigate('AllMasters', {fromAllServices: true});
           }
@@ -249,8 +282,9 @@ const useAllServicesController = (
   }, [
     dispatch,
     appointmentDate,
+    hideDateRow,
     selectedServices,
-    selectedSpecialist,
+    selectedVisitSlots,
     loadingContinue,
     navigation,
     returnToConfirmOrderAfterValidate,

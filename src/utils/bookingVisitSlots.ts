@@ -1,5 +1,8 @@
 import type {Service, Specialist} from 'api/types';
-import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
+import {
+  getOrderedSlotsForPayload,
+  type VisitSlot,
+} from 'appRedux/UserDataSlice.ts';
 
 /**
  * Distinct specialist count for the current booking selection.
@@ -127,3 +130,29 @@ export function buildVisitSlotsFromServicesAndSpecialists(params: {
 
   return [];
 }
+
+/**
+ * Whether `slots` matches `services` count for booking payloads (ordered slots with serviceId,
+ * or index-aligned slots without serviceId — same rules as ConfirmOrder).
+ */
+export const slotsAlignWithSelectedServices = function (
+  slots: VisitSlot[] | undefined | null,
+  services: Pick<Service, 'id'>[] | undefined | null,
+): boolean {
+  const n = services?.length ?? 0;
+  if (n === 0) {
+    return false;
+  }
+
+  const list = slots ?? [];
+  const ordered = getOrderedSlotsForPayload(list);
+  if (ordered.length === n) {
+    return true;
+  }
+
+  if (ordered.length === 0 && list.length === n) {
+    return true;
+  }
+
+  return false;
+};

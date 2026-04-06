@@ -3,10 +3,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import {Category, Service, Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getMainDashboardRequest} from 'appRedux/thunks';
-import {
-  resetBookingSelectionState,
-  resetEditState,
-} from 'appRedux/UserDataSlice.ts';
+import {resetEditState} from 'appRedux/UserDataSlice.ts';
 import {useTranslation} from 'react-i18next';
 
 const EMPTY_STATE: Array<Category> = [];
@@ -34,7 +31,6 @@ const useMainController = () => {
   useFocusEffect(
     useCallback(() => {
       dispatch(resetEditState());
-      dispatch(resetBookingSelectionState());
       dispatch(getMainDashboardRequest());
     }, [dispatch]),
   );
