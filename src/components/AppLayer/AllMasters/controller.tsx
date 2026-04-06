@@ -18,7 +18,11 @@ import {
 } from 'appRedux/UserDataSlice.ts';
 import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList';
-import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
+import {
+  buildVisitSlotsFromServicesAndSpecialists,
+  getDistinctSpecialistCount,
+  isNonGroupAllMastersContinueReady,
+} from 'utils/bookingVisitSlots';
 
 function specialistQualifiedForService(
   specialist: Specialist,
@@ -83,10 +87,8 @@ const useAllMastersController = () => {
   const isContinueVisible = useMemo(
     () =>
       !isEdit &&
-      selectedService != null &&
-      selectedService.length > 0 &&
-      slots.length === selectedService.length,
-    [isEdit, selectedService, slots.length],
+      isNonGroupAllMastersContinueReady(slots, selectedService, selectedSpecialist),
+    [isEdit, selectedService, slots, selectedSpecialist],
   );
 
   const isGoToServicesVisible = useMemo(
@@ -103,14 +105,14 @@ const useAllMastersController = () => {
       isEdit &&
       Boolean(currentOrder) &&
       Boolean(editAppointmentDate) &&
-      (editServices?.length ?? 0) > 0 &&
-      slots.length === (editServices?.length ?? 0),
+      isNonGroupAllMastersContinueReady(slots, editServices, selectedSpecialist),
     [
       isEdit,
       currentOrder,
       editAppointmentDate,
-      editServices?.length,
-      slots.length,
+      editServices,
+      slots,
+      selectedSpecialist,
     ],
   );
 
@@ -312,13 +314,33 @@ const useAllMastersController = () => {
       !currentOrder ||
       !editAppointmentDate ||
       !editServices?.length ||
-      slots.length !== editServices.length ||
       loadingEditContinue
     )
       return;
     const orderedSlots = getOrderedSlotsForPayload(slots);
-    const editServiceIds = orderedSlots.map(s => s.serviceId!);
-    const editSpecialistIds = orderedSlots.map(s => s.specialistId);
+    let editServiceIds: number[];
+    let editSpecialistIds: number[];
+    if (
+      editServices.length > 0 &&
+      slots.length === 1 &&
+      getDistinctSpecialistCount(slots, selectedSpecialist) === 1
+    ) {
+      const sid = slots[0]!.specialistId;
+      editServiceIds = editServices.map(s => s.id);
+      editSpecialistIds = editServiceIds.map(() => sid);
+    } else if (orderedSlots.length > 0) {
+      editServiceIds = orderedSlots.map(s => s.serviceId!);
+      editSpecialistIds = orderedSlots.map(s => s.specialistId);
+    } else if (
+      slots.length > 0 &&
+      editServices &&
+      slots.length === editServices.length
+    ) {
+      editServiceIds = editServices.map(s => s.id);
+      editSpecialistIds = slots.map(s => s.specialistId);
+    } else {
+      return;
+    }
     if (editServiceIds.length === 0 || editSpecialistIds.length === 0) {
       return;
     }
@@ -345,6 +367,7 @@ const useAllMastersController = () => {
     editAppointmentDate,
     editServices,
     slots,
+    selectedSpecialist,
     loadingEditContinue,
     dispatch,
     navigation,
@@ -361,7 +384,18 @@ const useAllMastersController = () => {
     const orderedSlots = getOrderedSlotsForPayload(slots);
     let serviceIds: number[];
     let specialistIds: number[];
-    if (orderedSlots.length > 0) {
+    let singleSlotExpanded = false;
+    if (
+      selectedService &&
+      selectedService.length > 0 &&
+      slots.length === 1 &&
+      getDistinctSpecialistCount(slots, selectedSpecialist) === 1
+    ) {
+      const sid = slots[0]!.specialistId;
+      serviceIds = selectedService.map(s => s.id);
+      specialistIds = serviceIds.map(() => sid);
+      singleSlotExpanded = selectedService.length > 1;
+    } else if (orderedSlots.length > 0) {
       serviceIds = orderedSlots.map(s => s.serviceId!);
       specialistIds = orderedSlots.map(s => s.specialistId);
     } else if (
@@ -389,9 +423,13 @@ const useAllMastersController = () => {
     const appointmentPayload: {appointmentDate?: string; appointmentDates?: string[]} = {};
     if (resolvedDate) {
       if (serviceIds.length > 1) {
-        appointmentPayload.appointmentDates = slotsForDate.map(
-          s => s.appointmentDate?.trim() || resolvedDate,
-        );
+        appointmentPayload.appointmentDates = singleSlotExpanded
+          ? serviceIds.map(
+              () => slots[0]!.appointmentDate?.trim() || resolvedDate,
+            )
+          : slotsForDate.map(
+              s => s.appointmentDate?.trim() || resolvedDate,
+            );
       } else {
         appointmentPayload.appointmentDate =
           slotsForDate[0]?.appointmentDate?.trim() || resolvedDate;
@@ -416,6 +454,7 @@ const useAllMastersController = () => {
     isContinueVisible,
     selectedService,
     slots,
+    selectedSpecialist,
     appointmentDate,
     loadingContinue,
     dispatch,

@@ -156,3 +156,24 @@ export const slotsAlignWithSelectedServices = function (
 
   return false;
 };
+
+/** Non-group AllMasters: Continue when N×N assignment is complete or one specialist covers all services (e.g. single slot after SelectDateTime). */
+export function isNonGroupAllMastersContinueReady(
+  slots: VisitSlot[] | undefined | null,
+  services: Pick<Service, 'id'>[] | undefined | null,
+  selectedSpecialist: Pick<Specialist, 'id'> | null | undefined,
+): boolean {
+  const n = services?.length ?? 0;
+  if (n === 0) {
+    return false;
+  }
+
+  const list = slots ?? [];
+  if (slotsAlignWithSelectedServices(list, services)) {
+    return true;
+  }
+
+  return (
+    list.length === 1 && getDistinctSpecialistCount(list, selectedSpecialist) === 1
+  );
+}
