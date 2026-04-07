@@ -71,7 +71,14 @@ const postBookingEdit = (
     paymentToken?: string;
     savedPaymentMethodId?: number;
   },
-) => axiosApiInstance.patch(`booking/edit/${id}`, data);
+) => {
+  const {appointmentDates, ...rest} = data;
+  const body: Record<string, unknown> = {...rest};
+  if (appointmentDates !== undefined) {
+    body.appointmentDate = appointmentDates;
+  }
+  return axiosApiInstance.patch(`booking/edit/${id}`, body);
+};
 
 const postReviewCreate = (data: {
   appointmentId?: number;

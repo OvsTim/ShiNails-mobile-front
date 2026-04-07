@@ -21,9 +21,7 @@ const History = () => {
 
   const visible = useMemo(() => {
     const filtered = list.filter(o => o.status !== 'no_show');
-    return [...filtered].sort(
-      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-    );
+    return filtered;
   }, [list]);
 
   useFocusEffect(
