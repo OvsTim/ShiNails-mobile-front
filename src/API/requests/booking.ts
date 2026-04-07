@@ -41,7 +41,7 @@ const postBookingConfirm = (data: {
   };
   giftCardCode?: string;
   paymentToken?: string;
-  savedPaymentMethodId?: number;
+  providerToken?: string;
 }) =>
   axiosApiInstance.post('booking/confirm', {
     address: data.address,
@@ -52,8 +52,8 @@ const postBookingConfirm = (data: {
     specialistIds: data.specialistIds,
     ...(data.giftCardCode != null && {giftCardCode: data.giftCardCode}),
     ...(data.paymentToken != null && {paymentToken: data.paymentToken}),
-    ...(data.savedPaymentMethodId != null && {
-      savedPaymentMethodId: data.savedPaymentMethodId,
+    ...(data.providerToken != null && {
+      providerToken: data.providerToken,
     }),
   });
 
@@ -69,7 +69,7 @@ const postBookingEdit = (
     address?: string;
     comment?: string;
     paymentToken?: string;
-    savedPaymentMethodId?: number;
+    providerToken?: string;
   },
 ) => {
   const {appointmentDates, ...rest} = data;

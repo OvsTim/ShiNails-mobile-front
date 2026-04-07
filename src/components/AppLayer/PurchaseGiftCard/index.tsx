@@ -3,7 +3,6 @@ import {
   FC,
   useCallback,
   useEffect,
-  useRef,
   useState,
 } from 'react';
 import {
@@ -13,7 +12,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {CheckoutProvider} from '@checkout.com/checkout-react-native-components';
 import {
   useFocusEffect,
   useIsFocused,
@@ -23,7 +21,10 @@ import {
 } from '@react-navigation/native';
 import type {Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {getUserProfileRequest, purchaseGiftCardRequest} from 'appRedux/thunks';
+import {
+  getUserProfileRequest,
+  purchaseGiftCardRequest,
+} from 'appRedux/thunks';
 import {
   clearPurchaseGiftCardDraft,
   setGiftCardPaymentSelection,
@@ -40,12 +41,12 @@ import {getCardIconType} from 'utils/paymentIcons';
 import Plus from '../../../assets/svg/Plus.tsx';
 import RadioOff from '../../../assets/svg/RadioOff.tsx';
 import RadioOn from '../../../assets/svg/RadioOn.tsx';
-import {checkoutConfig} from '../../../config/checkout';
 
 type CardVariant = 'physical' | 'digital';
 type GiftType = 'byService' | 'byAmount';
 
 const MIN_AMOUNT = 300;
+const NEW_CARD_SELECTION = '__new_card__';
 
 type Route = RouteProp<RootStackParamList, 'PurchaseGiftCard'>;
 
@@ -63,10 +64,9 @@ const PurchaseGiftCard: FC = () => {
   const giftPayment = useAppSelector(
     state => state.data.giftCardPaymentSelection,
   );
-  const savedPaymentMethodId = giftPayment?.savedPaymentMethodId ?? null;
+  const selectedProviderToken = giftPayment?.providerToken ?? null;
   const selectedPaymentToken = giftPayment?.selectedPaymentToken ?? null;
   const selectedPaymentLast4 = giftPayment?.selectedPaymentLast4 ?? null;
-  const selectedPlatformPay = giftPayment?.selectedPlatformPay ?? false;
 
   const [cardVariant, setCardVariant] = useState<CardVariant>(
     () => params?.preselectedVariant ?? draft?.cardVariant ?? 'digital',
@@ -93,19 +93,9 @@ const PurchaseGiftCard: FC = () => {
   const [contactNameError, setContactNameError] = useState(false);
   const [contactPhoneError, setContactPhoneError] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
-  const [paymentSession, setPaymentSession] = useState<{
-    id: string;
-    payment_session_secret: string;
-  } | null>(null);
-  const [_paymentSessionLoading, _setPaymentSessionLoading] = useState(false);
-  const [paymentSessionError, setPaymentSessionError] = useState<string | null>(
-    null,
-  );
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const applePayRef = useRef<{submit: () => void} | null>(null);
-  const googlePayRef = useRef<{submit: () => void} | null>(null);
   const isFocused = useIsFocused();
 
   useFocusEffect(
@@ -144,15 +134,23 @@ const PurchaseGiftCard: FC = () => {
     selectedService,
   ]);
 
-  const goToAddPaymentMethod = useCallback(() => {
-    setPaymentSession(null);
-    setPaymentSessionError(null);
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', event => {
+      const actionType = event.data.action.type;
+      if (actionType === 'GO_BACK' || actionType === 'POP') {
+        dispatch(clearPurchaseGiftCardDraft());
+      }
+    });
+
+    return unsubscribe;
+  }, [dispatch, navigation]);
+
+  const onSelectNewCard = useCallback(() => {
     dispatch(
       setGiftCardPaymentSelection({
-        savedPaymentMethodId: null,
+        providerToken: null,
         selectedPaymentLast4: null,
-        selectedPaymentToken: null,
-        selectedPlatformPay: false,
+        selectedPaymentToken: NEW_CARD_SELECTION,
       }),
     );
     dispatch(
@@ -166,9 +164,6 @@ const PurchaseGiftCard: FC = () => {
         selectedService,
       }),
     );
-    navigation.navigate('AddPaymentMethod', {
-      fromPurchaseGiftCard: true,
-    });
   }, [
     amount,
     cardVariant,
@@ -176,7 +171,6 @@ const PurchaseGiftCard: FC = () => {
     contactPhone,
     dispatch,
     giftType,
-    navigation,
     recipientEmail,
     selectedService,
   ]);
@@ -223,14 +217,6 @@ const PurchaseGiftCard: FC = () => {
       }
     }
 
-    const hasPaymentSelection =
-      (selectedPaymentToken != null && selectedPaymentToken !== '') ||
-      savedPaymentMethodId != null;
-    if (!hasPaymentSelection) {
-      setPaymentError('confirmOrder:paymentSelectMethod');
-      ok = false;
-    }
-
     return ok;
   }, [
     amount,
@@ -239,40 +225,30 @@ const PurchaseGiftCard: FC = () => {
     contactPhone,
     giftType,
     recipientEmail,
-    savedPaymentMethodId,
-    selectedPaymentToken,
     selectedService,
   ]);
 
   const onPay = useCallback(async () => {
     if (!validate()) return;
+    console.log(
+      '[gift-card] pay pressed',
+      JSON.stringify({
+        selectedProviderToken,
+        selectedPaymentToken,
+        giftType,
+        amount,
+      }),
+    );
     setSubmitError(null);
-    const hasPaymentSelection =
-      (selectedPaymentToken != null && selectedPaymentToken !== '') ||
-      savedPaymentMethodId != null;
-    if (!hasPaymentSelection) {
+    setPaymentError(null);
+    const isNewCardSelected = selectedPaymentToken === NEW_CARD_SELECTION;
+    if (!isNewCardSelected && selectedProviderToken == null) {
       setPaymentError('confirmOrder:paymentSelectMethod');
       return;
     }
-
-    setPaymentError(null);
-
-    if (selectedPlatformPay) {
-      if (!paymentSession) {
-        setPaymentSessionError('confirmOrder:paymentSelectMethod');
-        return;
-      }
-
-      setPaymentSessionError(null);
-      if (Platform.OS === 'ios') {
-        applePayRef.current?.submit();
-      } else {
-        googlePayRef.current?.submit();
-      }
-
-      return;
-    }
-
+    let paymentTokenForRequest: string | null = null;
+    // Backend-driven checkout: new card goes through redirectUrl flow,
+    // so we do not send paymentToken for this branch.
     setLoading(true);
     const payload = {
       recipientEmail: recipientEmail.trim(),
@@ -287,13 +263,14 @@ const PurchaseGiftCard: FC = () => {
         contactName: contactName.trim(),
         contactPhone: contactPhone.trim(),
       }),
-      ...(selectedPaymentToken != null && selectedPaymentToken !== ''
-        ? {paymentToken: selectedPaymentToken}
-        : savedPaymentMethodId != null
-        ? {savedPaymentMethodId}
+      ...(paymentTokenForRequest != null && paymentTokenForRequest !== ''
+        ? {paymentToken: paymentTokenForRequest}
+        : selectedProviderToken != null
+        ? {providerToken: selectedProviderToken}
         : {}),
     };
     try {
+      console.log('[gift-card] purchase request', JSON.stringify(payload));
       const result = (await dispatch(
         purchaseGiftCardRequest(payload),
       ).unwrap()) as {
@@ -303,6 +280,7 @@ const PurchaseGiftCard: FC = () => {
         redirectUrl?: string;
         confirmationUrl?: string;
       };
+      console.log('[gift-card] purchase response', JSON.stringify(result));
 
       const finishParams: RootStackParamList['PurchaseGiftCardFinish'] = {
         variant: cardVariant,
@@ -344,6 +322,7 @@ const PurchaseGiftCard: FC = () => {
         navigation.navigate('PurchaseGiftCardFinish', finishParams);
       }
     } catch (err: AppError | unknown) {
+      console.log('[gift-card] flow error', JSON.stringify(err));
       if (err instanceof AppError) {
         setSubmitError(err.message);
       } else if (err && typeof err === 'object' && 'message' in err) {
@@ -362,119 +341,23 @@ const PurchaseGiftCard: FC = () => {
     dispatch,
     giftType,
     navigation,
-    paymentSession,
     recipientEmail,
-    savedPaymentMethodId,
+    selectedProviderToken,
     selectedPaymentToken,
-    selectedPlatformPay,
     selectedService,
     t,
     validate,
   ]);
 
-  const onWalletTokenized = useCallback(
-    async (token: string) => {
-      setPaymentError(null);
-      setSubmitError(null);
-      setLoading(true);
-      const payload = {
-        recipientEmail: recipientEmail.trim(),
-        type: cardVariant,
-        valueType: (giftType === 'byAmount' ? 'amount' : 'service') as
-          | 'amount'
-          | 'service',
-        ...(giftType === 'byAmount' && {amount: parseInt(amount, 10)}),
-        ...(giftType === 'byService' &&
-          selectedService != null && {serviceId: selectedService.id}),
-        ...(cardVariant === 'physical' && {
-          contactName: contactName.trim(),
-          contactPhone: contactPhone.trim(),
-        }),
-        paymentToken: token,
-      };
-      try {
-        const result = (await dispatch(
-          purchaseGiftCardRequest(payload),
-        ).unwrap()) as {
-          data?: {id: number; code: string};
-          giftCardId?: number;
-          code?: string;
-          redirectUrl?: string;
-          confirmationUrl?: string;
-        };
-        const finishParams: RootStackParamList['PurchaseGiftCardFinish'] = {
-          variant: cardVariant,
-        };
-        if (result?.data != null) {
-          finishParams.giftCardId = result.data.id;
-          finishParams.giftCardCode = result.data.code;
-        } else if (result?.giftCardId != null) {
-          finishParams.giftCardId = result.giftCardId;
-          if (result.code != null) {
-            finishParams.giftCardCode = result.code;
-          }
-        }
-
-        const redirectUrl = result?.redirectUrl;
-        const confirmationUrl = result?.confirmationUrl;
-        const paymentUrl =
-          (redirectUrl != null && redirectUrl !== ''
-            ? redirectUrl
-            : confirmationUrl != null && confirmationUrl !== ''
-            ? confirmationUrl
-            : undefined) ?? undefined;
-        dispatch(clearPurchaseGiftCardDraft());
-        if (paymentUrl) {
-          navigation.navigate('PaymentConfirmationWebView', {
-            giftFinishParams: finishParams,
-            mode: 'giftCard',
-            url: paymentUrl,
-          });
-        } else {
-          navigation.navigate('PurchaseGiftCardFinish', finishParams);
-        }
-      } catch (err: AppError | unknown) {
-        if (err instanceof AppError) {
-          setSubmitError(err.message);
-        } else if (err && typeof err === 'object' && 'message' in err) {
-          setSubmitError(String((err as {message: unknown}).message));
-        } else {
-          setSubmitError(t('purchaseGiftCard:errorGeneric'));
-        }
-      } finally {
-        setLoading(false);
-      }
-    },
-    [
-      amount,
-      cardVariant,
-      contactName,
-      contactPhone,
-      dispatch,
-      giftType,
-      navigation,
-      recipientEmail,
-      selectedService,
-      t,
-    ],
-  );
-
-  const onCheckoutError = useCallback((error: {message?: string}) => {
-    setPaymentError(error?.message ?? 'confirmOrder:paymentSelectMethod');
-  }, []);
-
-  const hasPaymentSelection =
-    (selectedPaymentToken != null && selectedPaymentToken !== '') ||
-    savedPaymentMethodId != null;
   const canSubmit =
-    hasPaymentSelection &&
     (giftType !== 'byAmount' ||
       (amount.trim() && parseInt(amount, 10) >= MIN_AMOUNT)) &&
     (giftType !== 'byService' || selectedService != null) &&
     recipientEmail.trim().length > 0 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail.trim()) &&
     (cardVariant !== 'physical' ||
-      (contactName.trim().length > 0 && contactPhone.trim().length > 0));
+      (contactName.trim().length > 0 && contactPhone.trim().length > 0)) &&
+    (selectedPaymentToken === NEW_CARD_SELECTION || selectedProviderToken != null);
 
   const renderRadioRow = useCallback(
     (value: string, label: string, selected: boolean, onSelect: () => void) => (
@@ -674,106 +557,20 @@ const PurchaseGiftCard: FC = () => {
           <Text font={'I14Semibold'} color={'black'} style={styles.cardTitle}>
             {t('purchaseGiftCard:paymentMethod')}
           </Text>
-          {/* Temporarily disabled Apple Pay / Google Pay option.
-          <TouchableOpacity
-            onPress={() => {
-              setSelectedPlatformPay(true);
-              setSavedPaymentMethodId(null);
-              setSelectedPaymentToken(platformPayToken);
-              setSelectedPaymentLast4(null);
-              setPaymentSession(null);
-              setPaymentSessionError(null);
-              const valueType = giftType === 'byAmount' ? 'amount' : 'service';
-              const canFetch =
-                (valueType === 'amount' &&
-                  amount.trim() &&
-                  parseInt(amount, 10) >= MIN_AMOUNT) ||
-                (valueType === 'service' && selectedService != null);
-              if (canFetch && checkoutConfig) {
-                setPaymentSessionLoading(true);
-                dispatch(
-                  postGiftCardPaymentSessionRequest({
-                    valueType,
-                    ...(valueType === 'amount' && {
-                      amount: parseInt(amount, 10),
-                    }),
-                    ...(valueType === 'service' &&
-                      selectedService != null && {
-                        serviceId: selectedService.id,
-                      }),
-                  }),
-                )
-                  .then(result => {
-                    if (postGiftCardPaymentSessionRequest.fulfilled.match(result)) {
-                      setPaymentSession(
-                        result.payload as {
-                          id: string;
-                          payment_session_secret: string;
-                        },
-                      );
-                      setPaymentSessionError(null);
-                    } else {
-                      setPaymentSessionError('confirmOrder:paymentSelectMethod');
-                    }
-                  })
-                  .finally(() => setPaymentSessionLoading(false));
-              }
-            }}
-            style={styles.paymentRow}>
-            {selectedPlatformPay ? <RadioOn /> : <RadioOff />}
-            {Platform.OS === 'ios' ? (
-              <View style={styles.paymentIconWrap}>
-                <ApplePay width={48} height={32} />
-              </View>
-            ) : (
-              <View style={styles.paymentIconWrap}>
-                <GooglePay />
-              </View>
-            )}
-            <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
-              {Platform.OS === 'ios' ? 'Apple Pay' : 'Google Pay'}
-            </Text>
-          </TouchableOpacity>
-          {selectedPlatformPay && checkoutConfig && paymentSession ? (
-            Platform.OS === 'ios' ? (
-              <CheckoutApplePay
-                ref={applePayRef}
-                style={styles.walletButton}
-              />
-            ) : (
-              <CheckoutGooglePay
-                ref={googlePayRef}
-                style={styles.walletButton}
-              />
-            )
-          ) : selectedPlatformPay && paymentSessionLoading ? (
-            <Text font={'I14'} style={styles.paymentError}>
-              Loading…
-            </Text>
-          ) : null} */}
-          {paymentSessionError ? (
-            <Text font={'I12'} color={'red'} style={styles.paymentError}>
-              {t(paymentSessionError as 'confirmOrder:paymentSelectMethod')}
-            </Text>
-          ) : null}
-
           {payments.map(item => (
             <TouchableOpacity
               key={item.id}
               onPress={() => {
                 dispatch(
                   setGiftCardPaymentSelection({
-                    savedPaymentMethodId: item.id,
+                    providerToken: item.providerToken,
                     selectedPaymentLast4: null,
                     selectedPaymentToken: null,
-                    selectedPlatformPay: false,
                   }),
                 );
-                setPaymentSession(null);
-                setPaymentSessionError(null);
               }}
               style={styles.paymentRow}>
-              {savedPaymentMethodId === item.id ? <RadioOn /> : <RadioOff />}
+              {selectedProviderToken === item.providerToken ? <RadioOn /> : <RadioOff />}
               <View style={styles.paymentIconWrap}>
                 <PaymentIcon
                   type={
@@ -791,54 +588,17 @@ const PurchaseGiftCard: FC = () => {
             </TouchableOpacity>
           ))}
 
-          {selectedPaymentToken != null &&
-          selectedPaymentToken !== '' &&
-          !selectedPlatformPay ? (
-            <>
-              <View style={styles.paymentRow}>
-                <RadioOn />
-                <View style={styles.paymentIconWrap}>
-                  <PaymentIcon type={'generic'} width={48} height={32} />
-                </View>
-                <Text
-                  font={'I14'}
-                  color={'black'}
-                  style={styles.paymentRowText}>
-                  {selectedPaymentLast4
-                    ? t('confirmOrder:paymentNewCardWithLast4', {
-                        last4: selectedPaymentLast4,
-                      })
-                    : t('confirmOrder:paymentNewCard')}
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={goToAddPaymentMethod}
-                style={styles.paymentRow}>
-                <RadioOff />
-                <View style={styles.paymentIconWrap}>
-                  <PaymentIcon type={'generic'} width={48} height={32} />
-                </View>
-                <Text
-                  font={'I14'}
-                  color={'black'}
-                  style={styles.paymentRowText}>
-                  {t('confirmOrder:useAnotherCard')}
-                </Text>
-              </TouchableOpacity>
-            </>
-          ) : (
-            <TouchableOpacity
-              onPress={goToAddPaymentMethod}
-              style={styles.paymentRow}>
-              <RadioOff />
-              <View style={styles.paymentIconWrap}>
-                <PaymentIcon type={'generic'} width={48} height={32} />
-              </View>
-              <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
-                {t('confirmOrder:paymentNewCard')}
-              </Text>
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity
+            onPress={onSelectNewCard}
+            style={styles.paymentRow}>
+            {selectedPaymentToken === NEW_CARD_SELECTION ? <RadioOn /> : <RadioOff />}
+            <View style={styles.paymentIconWrap}>
+              <PaymentIcon type={'generic'} width={48} height={32} />
+            </View>
+            <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
+              {t('confirmOrder:paymentNewCard')}
+            </Text>
+          </TouchableOpacity>
           {paymentError ? (
             <Text font={'I12'} color={'red'} style={styles.paymentError}>
               {t(paymentError as 'confirmOrder:paymentSelectMethod')}
@@ -861,21 +621,6 @@ const PurchaseGiftCard: FC = () => {
       </ScrollView>
     </KeyboardAvoidingView>
   );
-
-  if (checkoutConfig) {
-    return (
-      <CheckoutProvider
-        config={checkoutConfig}
-        paymentSession={paymentSession ?? undefined}
-        onTokenized={async tokenizationResult => {
-          onWalletTokenized(tokenizationResult.data.token);
-          return {continue: true, error: null};
-        }}
-        onError={onCheckoutError}>
-        {content}
-      </CheckoutProvider>
-    );
-  }
 
   return content;
 };

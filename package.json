@@ -26,7 +26,6 @@
     "postinstall": "patch-package"
   },
   "dependencies": {
-    "@checkout.com/checkout-react-native-components": "^1.0.0-beta6",
     "@d11/react-native-fast-image": "^8.13.0",
     "@invertase/react-native-apple-authentication": "^2.5.1",
     "@nfsmonstr/react-native-splash-screen": "^4.1.1",

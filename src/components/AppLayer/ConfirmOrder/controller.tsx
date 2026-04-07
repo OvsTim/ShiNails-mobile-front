@@ -11,7 +11,6 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import type {GiftCard} from 'api/types';
 import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {Platform} from 'react-native';
 import {
   getOrderedSlotsForPayload,
   resetBookingSelectionState,
@@ -21,7 +20,6 @@ import {
   getUserProfileRequest,
   postBookingConfirmRequest,
   postBookingEditRequest,
-  postBookingPaymentSessionRequest,
   postBookingValidateRequest,
   postVerifyGiftCardRequest,
 } from 'appRedux/thunks';
@@ -31,6 +29,8 @@ import {addBookingToCalendarFromState} from 'utils/calendarBooking';
 import {getDistinctSpecialistCount} from 'utils/bookingVisitSlots';
 import {errorToast} from 'utils/toasts';
 import NativeCalendar from '../../../../specs/NativeCalendar.ts';
+
+const NEW_CARD_SELECTION = '__new_card__';
 
 const useConfirmOrderController = () => {
   const isEdit = useAppSelector(state => state.data.isEdit);
@@ -61,14 +61,11 @@ const useConfirmOrderController = () => {
   const bookingPaymentSelection = useAppSelector(
     state => state.data.bookingPaymentSelection,
   );
-  const savedPaymentMethodId =
-    bookingPaymentSelection?.savedPaymentMethodId ?? null;
+  const selectedProviderToken = bookingPaymentSelection?.providerToken ?? null;
   const selectedPaymentToken =
     bookingPaymentSelection?.selectedPaymentToken ?? null;
   const selectedPaymentLast4 =
     bookingPaymentSelection?.selectedPaymentLast4 ?? null;
-  const selectedPlatformPay =
-    bookingPaymentSelection?.selectedPlatformPay ?? false;
 
   const [commentary, setCommentary] = useState('');
   const [giftCode, setGiftCode] = useState('');
@@ -82,19 +79,7 @@ const useConfirmOrderController = () => {
     discountApplied?: string;
     remainingToPay?: string;
   } | null>(null);
-  const platformPayToken = Platform.OS === 'ios' ? 'apple_pay' : 'google_pay';
   const [paymentError, setPaymentError] = useState<string | null>(null);
-  const [paymentSession, setPaymentSession] = useState<{
-    id: string;
-    payment_session_secret: string;
-  } | null>(null);
-  const [paymentSessionLoading, setPaymentSessionLoading] = useState(false);
-  const [paymentSessionError, setPaymentSessionError] = useState<string | null>(
-    null,
-  );
-
-  const applePayRef = useRef<{submit: () => void} | null>(null);
-  const googlePayRef = useRef<{submit: () => void} | null>(null);
 
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -538,6 +523,14 @@ const useConfirmOrderController = () => {
 
   const onContinuePressed = () => {
     if (loading) return;
+    console.log(
+      '[booking][continue] pressed',
+      JSON.stringify({
+        isEdit,
+        selectedProviderToken,
+        selectedPaymentToken,
+      }),
+    );
     if (isEdit === true) {
       if (!currentOrder || !selectedServices?.length) return;
       const visitSlots = selectedVisitSlots ?? [];
@@ -560,6 +553,7 @@ const useConfirmOrderController = () => {
       }
 
       setLoading(true);
+      console.log('[booking][edit] validate start');
       dispatch(
         postBookingValidateRequest({
           appointmentId: currentOrder.id,
@@ -571,7 +565,8 @@ const useConfirmOrderController = () => {
         }),
       )
         .then(unwrapResult)
-        .then(validateRes => {
+        .then(async validateRes => {
+          console.log('[booking][edit] validate response', JSON.stringify(validateRes));
           if (!mountedRef.current) return Promise.reject();
           setValidateResult(validateRes.data ?? null);
           const remainingToPayEdit = validateRes.data?.remainingToPay;
@@ -580,31 +575,20 @@ const useConfirmOrderController = () => {
             remainingToPayEdit !== '' &&
             Number(remainingToPayEdit) > 0;
 
-          if (needsPaymentEdit) {
-            const hasPaymentSelection =
-              (selectedPaymentToken != null && selectedPaymentToken !== '') ||
-              savedPaymentMethodId != null;
-            if (!hasPaymentSelection) {
-              setPaymentError('confirmOrder:paymentSelectMethod');
-              setLoading(false);
-              return Promise.reject();
-            }
-            setPaymentError(null);
-            if (selectedPlatformPay) {
-              setLoading(false);
-              if (!paymentSession) {
-                setPaymentSessionError('confirmOrder:paymentSelectMethod');
-                return Promise.reject();
-              }
-              setPaymentSessionError(null);
-              if (Platform.OS === 'ios') {
-                applePayRef.current?.submit();
-              } else {
-                googlePayRef.current?.submit();
-              }
-              return Promise.reject(); // stop chain; onWalletTokenized will run edit
-            }
+          const isNewCardSelected = selectedPaymentToken === NEW_CARD_SELECTION;
+          if (
+            needsPaymentEdit &&
+            selectedProviderToken == null &&
+            !isNewCardSelected
+          ) {
+            setPaymentError('confirmOrder:paymentSelectMethod');
+            setLoading(false);
+            return Promise.reject();
           }
+          let paymentTokenForRequest: string | null = null;
+          // Backend-driven checkout: new card goes through redirectUrl flow,
+          // so we do not send paymentToken for this branch.
+          setPaymentError(null);
 
           const data: Record<string, unknown> = {
             serviceIds,
@@ -616,10 +600,10 @@ const useConfirmOrderController = () => {
             data.comment = commentary;
           }
           if (needsPaymentEdit) {
-            if (selectedPaymentToken != null && selectedPaymentToken !== '') {
-              data.paymentToken = selectedPaymentToken;
-            } else if (savedPaymentMethodId != null) {
-              data.savedPaymentMethodId = savedPaymentMethodId;
+            if (paymentTokenForRequest != null && paymentTokenForRequest !== '') {
+              data.paymentToken = paymentTokenForRequest;
+            } else if (selectedProviderToken != null) {
+              data.providerToken = selectedProviderToken;
             }
           }
 
@@ -629,6 +613,7 @@ const useConfirmOrderController = () => {
         })
         .then(unwrapResult)
         .then(async res => {
+          console.log('[booking][edit] confirm response', JSON.stringify(res));
           if (!mountedRef.current) return;
           const payload = res as {
             success?: boolean;
@@ -696,7 +681,9 @@ const useConfirmOrderController = () => {
             }),
           );
         })
-        .catch((e: AppError) => {})
+        .catch((e: AppError) => {
+          console.log('[booking][edit] flow error', JSON.stringify(e));
+        })
         .finally(() => {
           if (mountedRef.current) setLoading(false);
         });
@@ -748,30 +735,16 @@ const useConfirmOrderController = () => {
         remainingToPay != null &&
         remainingToPay !== '' &&
         Number(remainingToPay) > 0;
-      const hasPaymentSelection =
-        (selectedPaymentToken != null && selectedPaymentToken !== '') ||
-        savedPaymentMethodId != null;
+      const isNewCardSelected = selectedPaymentToken === NEW_CARD_SELECTION;
+      const hasPaymentSelection = isNewCardSelected || selectedProviderToken != null;
       if (needsPayment && !hasPaymentSelection) {
         setPaymentError('confirmOrder:paymentSelectMethod');
         return;
       }
       setPaymentError(null);
 
-      if (needsPayment && selectedPlatformPay) {
-        if (!paymentSession) {
-          setPaymentSessionError('confirmOrder:paymentSelectMethod');
-          return;
-        }
-        setPaymentSessionError(null);
-        if (Platform.OS === 'ios') {
-          applePayRef.current?.submit();
-        } else {
-          googlePayRef.current?.submit();
-        }
-        return;
-      }
-
       setLoading(true);
+      console.log('[booking] validate start');
       dispatch(
         postBookingValidateRequest({
           ...(appointmentDates.length > 0
@@ -783,7 +756,8 @@ const useConfirmOrderController = () => {
         }),
       )
         .then(unwrapResult)
-        .then(validateRes => {
+        .then(async validateRes => {
+          console.log('[booking] validate response', JSON.stringify(validateRes));
           if (!mountedRef.current) return Promise.reject();
           setValidateResult(validateRes.data ?? null);
           const remainingToPayFromRes = validateRes.data?.remainingToPay;
@@ -791,6 +765,10 @@ const useConfirmOrderController = () => {
             remainingToPayFromRes != null &&
             remainingToPayFromRes !== '' &&
             Number(remainingToPayFromRes) > 0;
+          let paymentTokenForRequest: string | null = null;
+          // Backend-driven checkout: new card goes through redirectUrl flow,
+          // so we do not send paymentToken for this branch.
+
           return dispatch(
             postBookingConfirmRequest({
               appointmentDates,
@@ -802,16 +780,17 @@ const useConfirmOrderController = () => {
                 ? {lat: location.latitude, lng: location.longitude}
                 : {lat: 0, lng: 0},
               giftCardCode: appliedGiftCard?.code,
-              ...(needsPaymentFromRes && selectedPaymentToken != null
-                ? {paymentToken: selectedPaymentToken}
-                : needsPaymentFromRes && savedPaymentMethodId != null
-                  ? {savedPaymentMethodId}
+              ...(needsPaymentFromRes && paymentTokenForRequest != null
+                ? {paymentToken: paymentTokenForRequest}
+                : needsPaymentFromRes && selectedProviderToken != null
+                  ? {providerToken: selectedProviderToken}
                   : {}),
             }),
           );
         })
         .then(unwrapResult)
         .then(async res => {
+          console.log('[booking] confirm response', JSON.stringify(res));
           if (!mountedRef.current) return;
           // Backend returns { success, requires3DS?, redirectUrl?, appointmentId? }
           const payload = res as {
@@ -856,7 +835,9 @@ const useConfirmOrderController = () => {
             );
           });
         })
-        .catch((e: AppError) => {})
+        .catch((e: AppError) => {
+          console.log('[booking] flow error', JSON.stringify(e));
+        })
         .finally(() => {
           if (mountedRef.current) setLoading(false);
         });
@@ -872,288 +853,27 @@ const useConfirmOrderController = () => {
   const onSelectNewCard = useCallback(() => {
     dispatch(
       setBookingPaymentSelection({
-        savedPaymentMethodId: null,
+        providerToken: null,
         selectedPaymentLast4: null,
-        selectedPaymentToken: null,
-        selectedPlatformPay: false,
+        selectedPaymentToken: NEW_CARD_SELECTION,
       }),
     );
-    setPaymentSession(null);
-    setPaymentSessionError(null);
-    navigation.navigate('AddPaymentMethod', {fromConfirmOrder: true});
-  }, [dispatch, navigation]);
-
-  const onSelectPlatformPay = useCallback(() => {
-    dispatch(
-      setBookingPaymentSelection({
-        savedPaymentMethodId: null,
-        selectedPaymentLast4: null,
-        selectedPaymentToken: platformPayToken,
-        selectedPlatformPay: true,
-      }),
-    );
-    setPaymentSession(null);
-    setPaymentSessionError(null);
-    const payload = getBookingPayload();
-    if (payload && payload.serviceIds.length > 0 && payload.appointmentDates.length > 0) {
-      setPaymentSessionLoading(true);
-      dispatch(
-        postBookingPaymentSessionRequest({
-          serviceIds: payload.serviceIds,
-          specialistIds: payload.specialistIds,
-          ...(payload.appointmentDates.length > 0
-            ? {appointmentDates: payload.appointmentDates}
-            : {appointmentDate: payload.appointmentDates[0]}),
-          giftCardCode: payload.giftCardCode,
-        }),
-      )
-        .then(result => {
-          if (!mountedRef.current) return;
-          if (postBookingPaymentSessionRequest.fulfilled.match(result)) {
-            setPaymentSession(result.payload as {id: string; payment_session_secret: string});
-            setPaymentSessionError(null);
-          } else if (postBookingPaymentSessionRequest.rejected.match(result)) {
-            setPaymentSessionError('confirmOrder:paymentSelectMethod');
-          }
-        })
-        .finally(() => {
-          if (mountedRef.current) setPaymentSessionLoading(false);
-        });
-    }
-  }, [platformPayToken, getBookingPayload, dispatch]);
-
-  const onWalletTokenized = useCallback(
-    (token: string) => {
-      setPaymentError(null);
-      setLoading(true);
-      if (isEdit && currentOrder?.id != null) {
-        const visitSlots = selectedVisitSlots ?? [];
-        let serviceIds: number[];
-        let specialistIds: number[];
-        let appointmentDates: string[];
-        if (visitSlots.length === selectedServices?.length) {
-          const orderedSlots = getOrderedSlotsForPayload(visitSlots);
-          if (orderedSlots.length === 0) {
-            setLoading(false);
-            return;
-          }
-          serviceIds = orderedSlots.map(s => s.serviceId!);
-          specialistIds = orderedSlots.map(s => s.specialistId);
-          appointmentDates = orderedSlots.map(s =>
-            s.appointmentDate?.trim() ? s.appointmentDate : appointmentDate ?? '',
-          );
-        } else {
-          if (!selectedSpecialist || !appointmentDate) {
-            setLoading(false);
-            return;
-          }
-          serviceIds = selectedServices?.map(s => s.id) ?? [];
-          specialistIds = [selectedSpecialist.id];
-          appointmentDates = [appointmentDate];
-        }
-        dispatch(
-          postBookingValidateRequest({
-            appointmentId: currentOrder.id,
-            serviceIds,
-            specialistIds,
-            ...(appointmentDates.length === 1 && appointmentDates[0]
-              ? {appointmentDate: appointmentDates[0]}
-              : {appointmentDates}),
-          }),
-        )
-          .then(unwrapResult)
-          .then(validateRes =>
-            dispatch(
-              postBookingEditRequest({
-                id: currentOrder.id,
-                data: {
-                  serviceIds,
-                  specialistIds,
-                  appointmentDates,
-                  address: textAddress,
-                  comment: commentary,
-                  paymentToken: token,
-                },
-              }),
-            ),
-          )
-          .then(unwrapResult)
-          .then(async res => {
-            if (!mountedRef.current) return;
-            const payload = res as {
-              success?: boolean;
-              requires3DS?: boolean;
-              redirectUrl?: string;
-            };
-            const redirectUrl = payload.redirectUrl;
-            const hasRedirectUrl =
-              redirectUrl != null &&
-              typeof redirectUrl === 'string' &&
-              redirectUrl !== '';
-
-            if (hasRedirectUrl) {
-              navigation.navigate('PaymentConfirmationWebView', {url: redirectUrl});
-              return;
-            }
-
-            const shouldShowNoConfirmation =
-              payload.requires3DS === true || payload.success === false;
-
-            if (shouldShowNoConfirmation) {
-              navigation.navigate('PaymentConfirmationWebView', {url: ''});
-              return;
-            }
-
-            {
-              try {
-                const granted =
-                  (await NativeCalendar.checkPermission()) === 'granted';
-                if (!granted) await NativeCalendar.requestPermission();
-                if ((await NativeCalendar.checkPermission()) === 'granted' && selectedServices?.length) {
-                  const newStartMs = dayjs(appointmentDate).valueOf();
-                  const newMinutes = selectedServices.reduce((a, s) => a + s.duration, 0);
-                  await NativeCalendar.addEvent(
-                    selectedServices.map(s => s.name).join(', '),
-                    newStartMs,
-                    newStartMs + newMinutes * 60 * 1000,
-                    textAddress ?? undefined,
-                    commentary || undefined,
-                  );
-                }
-              } catch (_) {}
-              navigation.dispatch(
-                CommonActions.reset({
-                  index: 0,
-                  routes: [{name: 'TabStack'}],
-                }),
-              );
-            }
-          })
-          .catch(() => {})
-          .finally(() => {
-            if (mountedRef.current) setLoading(false);
-          });
-      } else {
-        const payload = getBookingPayload();
-        if (!payload) {
-          setLoading(false);
-          return;
-        }
-        const {serviceIds, specialistIds, appointmentDates} = payload;
-        const date = appointmentDate ?? '';
-        dispatch(
-          postBookingValidateRequest({
-            ...(appointmentDates.length > 0
-              ? {appointmentDates}
-              : {appointmentDate: date}),
-            serviceIds,
-            giftCardCode: appliedGiftCard?.code,
-            specialistIds: specialistIds.length ? specialistIds : undefined,
-          }),
-        )
-          .then(unwrapResult)
-          .then(validateRes =>
-            dispatch(
-              postBookingConfirmRequest({
-                appointmentDates,
-                serviceIds,
-                specialistIds,
-                address: textAddress || '',
-                comment: commentary,
-                locationCoords: location
-                  ? {lat: location.latitude, lng: location.longitude}
-                  : {lat: 0, lng: 0},
-                giftCardCode: appliedGiftCard?.code,
-                paymentToken: token,
-              }),
-            ),
-          )
-          .then(unwrapResult)
-          .then(async res => {
-            if (!mountedRef.current) return;
-            const payload = res as {
-              success?: boolean;
-              requires3DS?: boolean;
-              redirectUrl?: string;
-            };
-            const redirectUrl = payload.redirectUrl;
-            const hasRedirectUrl =
-              redirectUrl != null &&
-              typeof redirectUrl === 'string' &&
-              redirectUrl !== '';
-
-            if (hasRedirectUrl) {
-              navigation.navigate('PaymentConfirmationWebView', {url: redirectUrl});
-              return;
-            }
-
-            const shouldShowNoConfirmation =
-              payload.requires3DS === true || payload.success === false;
-
-            if (shouldShowNoConfirmation) {
-              navigation.navigate('PaymentConfirmationWebView', {url: ''});
-              return;
-            }
-
-            addBookingToCalendarFromState(
-              store.getState(),
-              commentary || undefined,
-            ).then(() => {
-              if (!mountedRef.current) return;
-              dispatch(resetBookingSelectionState());
-              navigation.dispatch(
-                CommonActions.reset({
-                  index: 0,
-                  routes: [{name: 'TabStack'}],
-                }),
-              );
-            });
-          })
-          .catch(() => {})
-          .finally(() => {
-            if (mountedRef.current) setLoading(false);
-          });
-      }
-    },
-    [
-      isEdit,
-      currentOrder?.id,
-      selectedVisitSlots,
-      selectedServices,
-      selectedSpecialist,
-      appointmentDate,
-      textAddress,
-      commentary,
-      appliedGiftCard?.code,
-      location,
-      getBookingPayload,
-      dispatch,
-      navigation,
-    ],
-  );
-
-  const onCheckoutError = useCallback((error: {message?: string}) => {
-    setPaymentError(error?.message ?? 'confirmOrder:paymentSelectMethod');
-  }, []);
+  }, [dispatch]);
 
   const onSelectSavedCard = useCallback(
-    (id: number) => {
+    (providerToken: string) => {
       dispatch(
         setBookingPaymentSelection({
-          savedPaymentMethodId: id,
+          providerToken,
           selectedPaymentLast4: null,
           selectedPaymentToken: null,
-          selectedPlatformPay: false,
         }),
       );
-      setPaymentSession(null);
-      setPaymentSessionError(null);
     },
     [dispatch],
   );
 
   return {
-    applePayRef,
     appliedGiftCard,
     appointmentDate,
     commentary,
@@ -1162,31 +882,24 @@ const useConfirmOrderController = () => {
     giftCardError,
     giftCode,
     giftDiscount,
-    googlePayRef,
     isEdit,
     isMultiMasterFlow,
     loading,
     needsPayment,
-    onCheckoutError,
     onContinuePressed,
     onRemoveGiftCard,
     onSelectAnotherMaster,
     onSelectNewCard,
-    onSelectPlatformPay,
     onSelectSavedCard,
     onSelectServices,
     onEditSelectedServices,
     onVerifyGiftCode,
-    onWalletTokenized,
     paymentError,
-    paymentSession,
-    paymentSessionError,
-    paymentSessionLoading,
     payments,
-    savedPaymentMethodId,
+    selectedProviderToken,
     selectedPaymentLast4,
-    selectedPlatformPay,
     selectedPaymentToken,
+    isNewCardSelected: selectedPaymentToken === NEW_CARD_SELECTION,
     selectedServices,
     selectedSpecialist,
     selectedVisitSlots,

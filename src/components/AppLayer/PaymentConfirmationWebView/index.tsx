@@ -66,6 +66,20 @@ const PaymentConfirmationWebView: FC = () => {
     });
   };
 
+  const isSuccessUrl = (targetUrl: string) => {
+    return (
+      targetUrl.startsWith('shinails://payment-success') ||
+      targetUrl.startsWith('https://api.shinailconcierge.com/payment-success')
+    );
+  };
+
+  const isFailureUrl = (targetUrl: string) => {
+    return (
+      targetUrl.startsWith('shinails://payment-failure') ||
+      targetUrl.startsWith('https://api.shinailconcierge.com/payment-failure')
+    );
+  };
+
   if (!url) {
     return (
       <View style={styles.centered}>
@@ -92,11 +106,11 @@ const PaymentConfirmationWebView: FC = () => {
         onShouldStartLoadWithRequest={request => {
           console.log('request', request);
           const targetUrl = request.url ?? '';
-          if (targetUrl.startsWith('shinails://payment-success')) {
+          if (isSuccessUrl(targetUrl)) {
             onDone();
             return false;
           }
-          if (targetUrl.startsWith('shinails://payment-failure')) {
+          if (isFailureUrl(targetUrl)) {
             onPaymentFailure();
             return false;
           }
@@ -105,9 +119,9 @@ const PaymentConfirmationWebView: FC = () => {
         onNavigationStateChange={navState => {
           console.log('navState', navState);
           const navUrl = navState.url ?? '';
-          if (navUrl.startsWith('shinails://payment-success')) {
+          if (isSuccessUrl(navUrl)) {
             onDone();
-          } else if (navUrl.startsWith('shinails://payment-failure')) {
+          } else if (isFailureUrl(navUrl)) {
             onPaymentFailure();
           }
         }}

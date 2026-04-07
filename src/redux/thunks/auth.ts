@@ -17,7 +17,6 @@ import {
   AuthVerifyRequest,
   User,
 } from 'api/types';
-import store from 'appRedux/index.ts';
 import storage, {AUTH_SETTINGS} from 'appRedux/storage';
 import {
   authMeResponseScheme,
@@ -28,7 +27,7 @@ import {
 } from 'scheme/auth.ts';
 import {handleBaseError} from 'utils/handler';
 import {thunkLog} from 'utils/logging';
-import {reset} from './index';
+import {reset} from './reset';
 
 const authRegisterInitRequest = createAsyncThunk(
   'auth/authRegisterInitRequest',
@@ -208,13 +207,13 @@ const authChangePasswordRequest = createAsyncThunk(
       oldPassword: string;
       newPassword: string;
     },
-    {rejectWithValue},
+    {dispatch, rejectWithValue},
   ) => {
     try {
       const response = await API.Auth.authChangePassword(data);
       storage.remove(AUTH_SETTINGS.ACCESS_TOKEN);
       storage.remove(AUTH_SETTINGS.REFRESH_TOKEN);
-      await store.dispatch(reset());
+      await dispatch(reset());
       return response.data;
     } catch (error) {
       const appError = handleBaseError(error, false);
@@ -296,12 +295,12 @@ const authRefreshTokenRequest = createAsyncThunk(
 
 const authLogoutRequest = createAsyncThunk(
   'auth/authLogoutRequest',
-  async (_, {rejectWithValue}) => {
+  async (_, {dispatch, rejectWithValue}) => {
     try {
       const response = await API.Auth.authLogout();
       storage.remove(AUTH_SETTINGS.ACCESS_TOKEN);
       storage.remove(AUTH_SETTINGS.REFRESH_TOKEN);
-      await store.dispatch(reset());
+      await dispatch(reset());
 
       return response.data;
     } catch (error) {

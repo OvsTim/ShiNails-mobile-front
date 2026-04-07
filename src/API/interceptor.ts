@@ -2,19 +2,19 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {ErrorResponse} from 'api/types';
 import store from 'appRedux';
 import storage, {AUTH_SETTINGS} from 'appRedux/storage';
-import {authRefreshTokenRequest, reset} from 'appRedux/thunks';
-import axios, {
+import {authRefreshTokenRequest} from 'appRedux/thunks/auth';
+import {reset} from 'appRedux/thunks/reset';
+import {
   AxiosError,
+  AxiosInstance,
   AxiosResponse,
   InternalAxiosRequestConfig,
 } from 'axios';
 import i18next from 'i18next';
 import {apiLog} from 'utils/logging';
-import {axiosApiInstance} from './index';
-
-const source = axios.CancelToken.source();
 
 let isTokenRefreshing = false;
+let apiInstance: AxiosInstance;
 let failedQueue: Array<{
   resolve: (token: string) => void;
   reject: (error: AxiosError) => void;
@@ -65,7 +65,7 @@ const handleUnauthorizedError = async (error: AxiosError) => {
     })
       .then(token => {
         originalRequest.headers.Authorization = `Bearer ${token}`;
-        return axiosApiInstance(originalRequest);
+        return apiInstance(originalRequest);
       })
       .catch(Promise.reject);
   }
@@ -75,7 +75,6 @@ const handleUnauthorizedError = async (error: AxiosError) => {
 
   if (!refreshToken) {
     isTokenRefreshing = false;
-    source.cancel('Not token refresh');
     processQueue(error);
     return Promise.reject(error);
   }
@@ -93,7 +92,7 @@ const handleUnauthorizedError = async (error: AxiosError) => {
     processQueue(null, tokens?.accessToken);
 
     apiLog.info('Token refresh successful');
-    return axiosApiInstance(originalRequest);
+    return apiInstance(originalRequest);
   } catch (e) {
     apiLog.warn('Token refresh failed');
     processQueue(error);
@@ -104,9 +103,10 @@ const handleUnauthorizedError = async (error: AxiosError) => {
   }
 };
 
-const setupInterceptors = () => {
+const setupInterceptors = (instance: AxiosInstance) => {
+  apiInstance = instance;
   // Interceptor для обработки запросов
-  axiosApiInstance.interceptors.request.use(
+  apiInstance.interceptors.request.use(
     async (config: InternalAxiosRequestConfig) => {
       let lang = i18next.language;
       //Расскоментировать
@@ -115,7 +115,6 @@ const setupInterceptors = () => {
       config.headers['Content-Type'] =
         config.headers?.['Content-Type'] || 'application/json';
       config.headers['Accept-Language'] = lang;
-      config.cancelToken = source.token;
       apiLog.info(
         `${config?.method ?? ''} ${config?.url ?? ''}${
           config?.params
@@ -135,7 +134,7 @@ const setupInterceptors = () => {
   );
 
   // Interceptor для обработки ответов
-  axiosApiInstance.interceptors.response.use(
+  apiInstance.interceptors.response.use(
     (response: AxiosResponse) => response,
     async (error: AxiosError<ErrorResponse>) => {
       const errorCode = error.response?.status;

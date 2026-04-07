@@ -389,6 +389,7 @@ export default {
     invalidExpiry: 'يرجى إدخال تاريخ انتهاء صالح (شهر/سنة).',
     invalidCvv: 'يرجى إدخال رمز CVV صالح.',
     unavailable: 'حفظ البطاقات غير متاح في هذا الإصدار.',
+    back: 'رجوع',
   },
   allMasters: {
     title: 'جميع الماجستير',

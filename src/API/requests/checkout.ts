@@ -1,32 +1,35 @@
 import {axiosApiInstance} from 'api/index.ts';
 
 export type PaymentSession = {
-  id: string;
-  payment_session_secret: string;
+  SessionId: string;
+  CountryCode: string;
 };
 
-/**
- * Request a Checkout.com payment session for booking flow.
- * Backend creates the session with amount/currency for the current booking context.
- */
-const postBookingPaymentSession = (data: {
-  serviceIds: number[];
-  appointmentDates?: string[];
-  appointmentDate?: string;
-  specialistIds?: number[];
-  giftCardCode?: string;
-}) =>
-  axiosApiInstance.post<PaymentSession>('booking/payment-session', data);
+type PaymentSessionApiResponse =
+  | PaymentSession
+  | {
+      success?: boolean;
+      session?: PaymentSession;
+    };
 
-/**
- * Request a Checkout.com payment session for gift card purchase.
- * Backend creates the session with amount/currency for the gift card.
- */
-const postGiftCardPaymentSession = (data: {
-  amount?: number;
-  serviceId?: number;
-  valueType: 'amount' | 'service';
-}) =>
-  axiosApiInstance.post<PaymentSession>('gift-cards/payment-session', data);
+const extractPaymentSession = (
+  payload: PaymentSessionApiResponse,
+): PaymentSession => {
+  const session =
+    (payload as {session?: PaymentSession})?.session ??
+    (payload as PaymentSession);
+  if (
+    session?.SessionId == null ||
+    session.SessionId === '' ||
+    session?.CountryCode == null ||
+    session.CountryCode === ''
+  ) {
+    throw new Error('PAYMENT_SESSION_INVALID_RESPONSE');
+  }
+  return session;
+};
 
-export {postBookingPaymentSession, postGiftCardPaymentSession};
+const postPaymentSession = (data: {amount: number}) =>
+  axiosApiInstance.post<PaymentSessionApiResponse>('payments/session', data);
+
+export {extractPaymentSession, postPaymentSession};

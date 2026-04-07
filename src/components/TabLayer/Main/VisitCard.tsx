@@ -5,6 +5,7 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {CurrentOrder, Service} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {
+  getUserHistoryRequest,
   getMainDashboardRequest,
   postBookingCancelRequest,
 } from 'appRedux/thunks';
@@ -38,7 +39,12 @@ const VisitCard = ({order}: Props) => {
     setCancelVisible(false);
     dispatch(postBookingCancelRequest(order.id))
       .then(unwrapResult)
-      .then(() => dispatch(getMainDashboardRequest()));
+      .then(() =>
+        Promise.all([
+          dispatch(getMainDashboardRequest()),
+          dispatch(getUserHistoryRequest()),
+        ]),
+      );
   };
 
   const onSupportPressed = () => {

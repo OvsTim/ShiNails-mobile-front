@@ -34,13 +34,6 @@ const addAddressBodyScheme = z.object({
   title: z.string(),
 });
 
-const addPaymentScheme = z.object({
-  isDefault: z.boolean(),
-  lastFour: z.string(),
-  providerToken: z.string(),
-  type: z.string(),
-});
-
 const ticketResponseScheme = createResponseSchema({
   tickets: z.array(ticketScheme),
 });
@@ -59,11 +52,9 @@ type GiftCard = z.infer<typeof giftCardScheme>;
 type NotificationType = z.infer<typeof notificationScheme>;
 type Ticket = z.infer<typeof ticketScheme>;
 type AddAddressBody = z.infer<typeof addAddressBodyScheme>;
-type AddPaymentScheme = z.infer<typeof addPaymentScheme>;
 
 export type {
   AddAddressBody,
-  AddPaymentScheme,
   Address,
   FullUserResponse,
   GiftCard,

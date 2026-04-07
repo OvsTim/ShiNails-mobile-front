@@ -1,7 +1,6 @@
 import {axiosApiInstance} from 'api/index.ts';
 import {
   AddAddressBody,
-  AddPaymentScheme,
   FullUserResponse,
   HistoryResponse,
   NotificationsResponse,
@@ -18,9 +17,6 @@ const postUserAddresses = (data: AddAddressBody) =>
 
 const deleteUserAddresses = (id: number) =>
   axiosApiInstance.delete(`user/addresses/${id}`);
-
-const postUserPayments = (data: AddPaymentScheme) =>
-  axiosApiInstance.post('user/payments', data);
 
 const deleteUserPayments = (id: number) =>
   axiosApiInstance.delete(`user/payments/${id}`);
@@ -47,7 +43,7 @@ const purchaseGiftCard = (data: {
   contactPhone?: string;
   deliveryAddress?: string;
   paymentToken?: string;
-  savedPaymentMethodId?: number;
+  providerToken?: string;
   }) =>
   axiosApiInstance.post<
     {data?: {code: string; id: number}; redirectUrl?: string; confirmationUrl?: string}
@@ -112,7 +108,6 @@ export {
   getUserProfile,
   postUserAddresses,
   postUserFcmToken,
-  postUserPayments,
   postVerifyGiftCard,
   purchaseGiftCard,
   uploadImage,

@@ -52,18 +52,16 @@ import {
 } from './thunks';
 
 export type BookingPaymentSelection = {
-  savedPaymentMethodId: number | null;
+  providerToken: string | null;
   selectedPaymentLast4: string | null;
   selectedPaymentToken: string | null;
-  selectedPlatformPay: boolean;
 };
 
 const emptyBookingPaymentSelection = function (): BookingPaymentSelection {
   return {
-    savedPaymentMethodId: null,
+    providerToken: null,
     selectedPaymentLast4: null,
     selectedPaymentToken: null,
-    selectedPlatformPay: false,
   };
 };
 

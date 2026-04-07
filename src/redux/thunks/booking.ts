@@ -67,7 +67,7 @@ const postBookingConfirmRequest = createAsyncThunk(
       };
       giftCardCode?: string;
       paymentToken?: string;
-      savedPaymentMethodId?: number;
+      providerToken?: string;
     },
     {rejectWithValue},
   ) => {
@@ -112,7 +112,7 @@ const postBookingEditRequest = createAsyncThunk(
         address?: string;
         comment?: string;
         paymentToken?: string;
-        savedPaymentMethodId?: number;
+        providerToken?: string;
       };
     },
     {rejectWithValue},
@@ -267,18 +267,12 @@ const getBookingAreaRequest = createAsyncThunk(
 const postBookingPaymentSessionRequest = createAsyncThunk(
   'booking/postBookingPaymentSession',
   async (
-    data: {
-      serviceIds: number[];
-      appointmentDates?: string[];
-      appointmentDate?: string;
-      specialistIds?: number[];
-      giftCardCode?: string;
-    },
+    data: {amount: number},
     {rejectWithValue},
   ) => {
     try {
-      const response = await API.Checkout.postBookingPaymentSession(data);
-      return response.data;
+      const response = await API.Checkout.postPaymentSession(data);
+      return API.Checkout.extractPaymentSession(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);

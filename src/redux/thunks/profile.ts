@@ -2,7 +2,6 @@ import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import {
   AddAddressBody,
-  AddPaymentScheme,
   fullUserResponseScheme,
   giftCardResponseScheme,
   giftCardsResponseScheme,
@@ -12,9 +11,8 @@ import {
 } from 'api/types';
 
 // Used only for getUserHistoryRequest
-import store from 'appRedux/index.ts';
 import storage, {AUTH_SETTINGS} from 'appRedux/storage';
-import {reset} from 'appRedux/thunks/index.ts';
+import {reset} from './reset';
 import {Asset} from 'react-native-image-picker';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
 
@@ -36,19 +34,6 @@ const postUserAddressesRequest = createAsyncThunk(
   async (data: AddAddressBody, {rejectWithValue}) => {
     try {
       const response = await API.Profile.postUserAddresses(data);
-      return response.data;
-    } catch (er) {
-      const error: AppError = handleBaseError(er, true);
-      return rejectWithValue(error);
-    }
-  },
-);
-
-const postUserPaymentsRequest = createAsyncThunk(
-  'profile/postUserPayments',
-  async (data: AddPaymentScheme, {rejectWithValue}) => {
-    try {
-      const response = await API.Profile.postUserPayments(data);
       return response.data;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
@@ -111,12 +96,12 @@ const getUserNotificationsRequest = createAsyncThunk(
 
 const deleteUserProfileRequest = createAsyncThunk(
   'profile/deleteUserProfile',
-  async (_, {rejectWithValue}) => {
+  async (_, {dispatch, rejectWithValue}) => {
     try {
       const response = await API.Profile.deleteUserProfile();
       storage.remove(AUTH_SETTINGS.ACCESS_TOKEN);
       storage.remove(AUTH_SETTINGS.REFRESH_TOKEN);
-      await store.dispatch(reset());
+      await dispatch(reset());
       return response.data;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
@@ -127,17 +112,10 @@ const deleteUserProfileRequest = createAsyncThunk(
 
 const postGiftCardPaymentSessionRequest = createAsyncThunk(
   'profile/postGiftCardPaymentSession',
-  async (
-    data: {
-      amount?: number;
-      serviceId?: number;
-      valueType: 'amount' | 'service';
-    },
-    {rejectWithValue},
-  ) => {
+  async (data: {amount: number}, {rejectWithValue}) => {
     try {
-      const response = await API.Checkout.postGiftCardPaymentSession(data);
-      return response.data;
+      const response = await API.Checkout.postPaymentSession(data);
+      return API.Checkout.extractPaymentSession(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);
@@ -158,7 +136,7 @@ const purchaseGiftCardRequest = createAsyncThunk(
       contactPhone?: string;
       deliveryAddress?: string;
       paymentToken?: string;
-      savedPaymentMethodId?: number;
+      providerToken?: string;
     },
     {rejectWithValue},
   ) => {
@@ -346,7 +324,6 @@ export {
   postUserFcmTokenRequest,
   getUserProfileRequest,
   postUserAddressesRequest,
-  postUserPaymentsRequest,
   postVerifyGiftCardRequest,
   purchaseGiftCardRequest,
 };

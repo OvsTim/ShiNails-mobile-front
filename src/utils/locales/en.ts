@@ -376,6 +376,7 @@ export default {
     invalidExpiry: 'Please enter a valid expiry date (MM/YY).',
     invalidCvv: 'Please enter a valid CVV.',
     unavailable: 'Card saving is not available in this version.',
+    back: 'Back',
   },
   allMasters: {
     title: 'All masters',

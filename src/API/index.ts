@@ -8,7 +8,7 @@ export const axiosApiInstance = axios.create({
 });
 
 export const isAppDebuggerEnabled = false;
-setupInterceptors();
+setupInterceptors(axiosApiInstance);
 // axiosApiInstance.interceptors.request.use(
 //   // async function (config: AxiosRequestConfig) {
 //   //   const access_token = await AsyncStorage.getItem('@access_token');
