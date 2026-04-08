@@ -28,6 +28,12 @@ const NOTES_INITIAL_LINES = 4;
 const NOTES_MIN_HEIGHT =
   NOTES_LINE_HEIGHT * NOTES_INITIAL_LINES + NOTES_VERTICAL_PADDING;
 
+const formatMoney = (value: string | number): string => {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return String(value);
+  return n.toFixed(2);
+};
+
 function normalizeAppointmentRaw(raw: unknown): string | null {
   if (raw == null) return null;
   if (typeof raw === 'number' && Number.isFinite(raw)) {
@@ -82,9 +88,7 @@ const ConfirmOrder = () => {
                 {service.name}
               </Text>
               <Text font={'I14'}>
-                {effectivePrice === 0
-                  ? '0'
-                  : t('confirmOrder:sar') + ' ' + effectivePrice}
+                {t('confirmOrder:sar') + ' ' + formatMoney(effectivePrice)}
               </Text>
             </View>
           );
@@ -219,6 +223,12 @@ const ConfirmOrder = () => {
   };
 
   const renderTotalAmount = () => {
+    const parseMoney = (value: string | number | null | undefined): number | null => {
+      if (value == null) return null;
+      const n = Number(value);
+      return Number.isFinite(n) ? n : null;
+    };
+
     const vr = controller.validateResult;
     const useServerTotals =
       vr && (vr.totalPrice != null || vr.remainingToPay != null);
@@ -250,6 +260,19 @@ const ConfirmOrder = () => {
       : controller.selectedServices
       ? String(controller.effectiveTotal)
       : '';
+    const transportationFeeDisplay = (() => {
+      const directFee = vr?.transportationFee;
+      if (directFee != null && directFee !== '') return directFee;
+
+      if (!useServerTotals || vr?.totalPrice == null) return null;
+      const totalNum = parseMoney(vr.totalPrice);
+      const subtotalNum = parseMoney(controller.subtotal);
+      if (totalNum == null || subtotalNum == null) return null;
+
+      const inferredFee = totalNum - subtotalNum;
+      if (!Number.isFinite(inferredFee) || inferredFee <= 0) return null;
+      return inferredFee.toFixed(2);
+    })();
     const durationDisplay =
       useServerTotals && vr?.totalDuration != null
         ? formatDurationMinutes(vr.totalDuration)
@@ -258,6 +281,14 @@ const ConfirmOrder = () => {
     return (
       <View style={styles.card}>
         <Text font={'I14Semibold'}>{t('confirmOrder:totalAmount')}</Text>
+        {transportationFeeDisplay != null && transportationFeeDisplay !== '' ? (
+          <View style={styles.serviceRow}>
+            <Text font={'I14'}>{t('confirmOrder:transportationFee')}</Text>
+            <Text font={'I14'}>
+              {t('confirmOrder:sar') + ' ' + formatMoney(transportationFeeDisplay)}
+            </Text>
+          </View>
+        ) : null}
         <View style={styles.serviceRow}>
           <Text font={'I14'}>
             {t('confirmOrder:services') +
@@ -266,7 +297,7 @@ const ConfirmOrder = () => {
           </Text>
           <Text font={'I14'}>
             {subtotalDisplay
-              ? t('confirmOrder:sar') + ' ' + subtotalDisplay
+                ? t('confirmOrder:sar') + ' ' + formatMoney(subtotalDisplay)
               : ''}
           </Text>
         </View>
@@ -277,13 +308,13 @@ const ConfirmOrder = () => {
                 {t('confirmOrder:giftCardDiscount')}
               </Text>
               <Text font={'I14'} color={'green'}>
-                {'- ' + t('confirmOrder:sar') + ' ' + discountDisplay}
+                {'- ' + t('confirmOrder:sar') + ' ' + formatMoney(discountDisplay)}
               </Text>
             </View>
             <View style={styles.serviceRow}>
               <Text font={'I14Semibold'}>{t('confirmOrder:total')}</Text>
               <Text font={'I14Semibold'}>
-                {totalDisplay ? t('confirmOrder:sar') + ' ' + totalDisplay : ''}
+                {totalDisplay ? t('confirmOrder:sar') + ' ' + formatMoney(totalDisplay) : ''}
               </Text>
             </View>
           </>
@@ -292,7 +323,7 @@ const ConfirmOrder = () => {
           <View style={styles.serviceRow}>
             <Text font={'I14Semibold'}>{t('confirmOrder:remainingToPay')}</Text>
             <Text font={'I14Semibold'}>
-              {t('confirmOrder:sar') + ' ' + vr.remainingToPay}
+              {t('confirmOrder:sar') + ' ' + formatMoney(vr.remainingToPay)}
             </Text>
           </View>
         ) : null}

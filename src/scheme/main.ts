@@ -146,6 +146,7 @@ const vaildateScheme = z.object({
   discountApplied: z.string().optional(),
   message: z.string().optional(),
   remainingToPay: z.string().optional(),
+  transportationFee: z.string().optional(),
   totalDuration: z.number().optional(),
   totalPrice: z.string().optional(),
 });

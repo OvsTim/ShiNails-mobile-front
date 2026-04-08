@@ -412,6 +412,7 @@ export default {
     selectAnotherSpecialist: 'اختر معلمًا آخر',
     totalAmount: 'المبلغ الإجمالي',
     services: 'خدمتان',
+    transportationFee: 'رسوم النقل',
     sar: 'ريال',
     totalTime: 'الوقت الإجمالي',
     giftCertificate: 'شهادة هدية',

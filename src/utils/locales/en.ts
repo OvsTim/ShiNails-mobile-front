@@ -399,6 +399,7 @@ export default {
     selectAnotherSpecialist: 'Select another master',
     totalAmount: 'Total Amount',
     services: 'Services',
+    transportationFee: 'Transportation fee',
     sar: 'SAR',
     totalTime: 'Total time',
     giftCertificate: 'Gift Certificate',

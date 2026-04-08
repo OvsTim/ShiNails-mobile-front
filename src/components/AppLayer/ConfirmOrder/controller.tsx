@@ -78,10 +78,19 @@ const useConfirmOrderController = () => {
     totalDuration?: number;
     discountApplied?: string;
     remainingToPay?: string;
+    transportationFee?: string;
   } | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const mountedRef = useRef(true);
+  useEffect(() => {
+    if (validateResult == null) return;
+    console.log(
+      '[confirm-order][validateResult]',
+      JSON.stringify(validateResult),
+    );
+  }, [validateResult]);
+
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -237,6 +246,7 @@ const useConfirmOrderController = () => {
               totalDuration?: number;
               discountApplied?: string;
               remainingToPay?: string;
+              transportationFee?: string;
             };
           };
           setValidateResult(payload.data ?? null);
@@ -261,6 +271,7 @@ const useConfirmOrderController = () => {
             totalDuration?: number;
             discountApplied?: string;
             remainingToPay?: string;
+            transportationFee?: string;
           };
         };
         setValidateResult(payload.data ?? null);
@@ -342,6 +353,7 @@ const useConfirmOrderController = () => {
             totalDuration?: number;
             discountApplied?: string;
             remainingToPay?: string;
+            transportationFee?: string;
           };
         };
         setValidateResult(payload.data ?? null);
@@ -436,6 +448,7 @@ const useConfirmOrderController = () => {
                     totalDuration?: number;
                     discountApplied?: string;
                     remainingToPay?: string;
+                    transportationFee?: string;
                   };
                 };
                 setValidateResult(res.data ?? null);
