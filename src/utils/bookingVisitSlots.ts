@@ -177,3 +177,52 @@ export function isNonGroupAllMastersContinueReady(
     list.length === 1 && getDistinctSpecialistCount(list, selectedSpecialist) === 1
   );
 }
+
+/**
+ * Group booking — choose specialist: same as {@link isNonGroupAllMastersContinueReady}, plus
+ * multiple `VisitSlot` rows that all reference the same specialist (duplicates / stale state)
+ * still count as “one master, N services” for showing Continue.
+ */
+export function isGroupBookingSpecialistContinueReady(
+  slots: VisitSlot[] | undefined | null,
+  services: Pick<Service, 'id'>[] | undefined | null,
+  selectedSpecialist: Pick<Specialist, 'id'> | null | undefined,
+): boolean {
+  if (isNonGroupAllMastersContinueReady(slots, services, selectedSpecialist)) {
+    return true;
+  }
+
+  const n = services?.length ?? 0;
+  if (n === 0) {
+    return false;
+  }
+
+  const list = slots ?? [];
+  if (getDistinctSpecialistCount(list, selectedSpecialist) !== 1) {
+    return false;
+  }
+
+  if (list.length < 2) {
+    return false;
+  }
+
+  const firstSid = list[0]?.specialistId;
+  if (firstSid == null) {
+    return false;
+  }
+  const firstNum = Number(firstSid);
+  if (!Number.isFinite(firstNum)) {
+    return false;
+  }
+
+  for (const s of list) {
+    if (s.specialistId == null) {
+      return false;
+    }
+    if (Number(s.specialistId) !== firstNum) {
+      return false;
+    }
+  }
+
+  return true;
+}

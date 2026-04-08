@@ -10,7 +10,6 @@ import {
 import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
 import {
   getOrderedSlotsForPayload,
-  setAppointmentDate,
   setEditAppointmentDate,
   setEditSelectedSpecialist,
   setSelectedSpecialist,
@@ -207,7 +206,6 @@ const useAllMastersController = () => {
         if (!isEdit) {
           if (next.length === 0) {
             dispatch(setSelectedSpecialist(undefined));
-            dispatch(setAppointmentDate(undefined));
           } else if (next.length === 1) {
             const one = list.find(s => s.id === next[0].specialistId);
             dispatch(setSelectedSpecialist(one ?? undefined));

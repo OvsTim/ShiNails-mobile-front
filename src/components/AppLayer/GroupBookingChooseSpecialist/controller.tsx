@@ -14,6 +14,11 @@ import {
   setSelectedSpecialist,
   setSelectedVisitSlots,
 } from 'appRedux/UserDataSlice.ts';
+import {
+  getDistinctSpecialistCount,
+  slotsAlignWithSelectedServices,
+  isGroupBookingSpecialistContinueReady,
+} from 'utils/bookingVisitSlots';
 
 function specialistQualifiedForService(
   specialist: Specialist,
@@ -38,6 +43,9 @@ const useGroupBookingChooseSpecialistController = () => {
   const selectedServices = useAppSelector(state => state.data.selectedServices);
   const selectedVisitSlots = useAppSelector(
     state => state.data.selectedVisitSlots,
+  );
+  const selectedSpecialist = useAppSelector(
+    state => state.data.selectedSpecialist,
   );
   const [list, setList] = useState<Specialist[]>([]);
   const [loadingContinue, setLoadingContinue] = useState(false);
@@ -74,10 +82,12 @@ const useGroupBookingChooseSpecialistController = () => {
 
   const isContinueVisible = useMemo(
     () =>
-      selectedServices != null &&
-      selectedServices.length > 0 &&
-      slots.length === selectedServices.length,
-    [slots.length, selectedServices],
+      isGroupBookingSpecialistContinueReady(
+        slots,
+        selectedServices,
+        selectedSpecialist,
+      ),
+    [slots, selectedServices, selectedSpecialist],
   );
 
   const firstMissingDateIndex = useMemo(() => {
@@ -155,7 +165,9 @@ const useGroupBookingChooseSpecialistController = () => {
   );
 
   const onContinuePressed = useCallback(() => {
-    if (!selectedServices?.length || loadingContinue) return;
+    if (!isContinueVisible || !selectedServices?.length || loadingContinue) {
+      return;
+    }
     if (!allSlotsHaveDate) {
       setWarningModalVisible(true);
       return;
@@ -163,16 +175,80 @@ const useGroupBookingChooseSpecialistController = () => {
 
     setLoadingContinue(true);
     const orderedSlots = getOrderedSlotsForPayload(slots);
-    const serviceIds = orderedSlots.map(s => s.serviceId!);
-    const specialistIds = orderedSlots.map(s => s.specialistId);
-    const appointmentDates = orderedSlots.map(s => s.appointmentDate ?? '');
-    dispatch(
-      postBookingValidateRequest({
-        appointmentDates,
-        specialistIds,
-        serviceIds,
-      }),
-    )
+    let serviceIds: number[];
+    let specialistIds: number[];
+    let singleSlotExpanded = false;
+
+    const alignedWithServices = slotsAlignWithSelectedServices(
+      slots,
+      selectedServices,
+    );
+
+    const oneSpecialistCoveringAllServices =
+      selectedServices &&
+      selectedServices.length > 0 &&
+      !alignedWithServices &&
+      getDistinctSpecialistCount(slots, selectedSpecialist) === 1 &&
+      slots.length >= 1 &&
+      slots.every(
+        s =>
+          s.specialistId != null &&
+          Number(s.specialistId) === Number(slots[0]!.specialistId),
+      );
+
+    if (oneSpecialistCoveringAllServices) {
+      const anchorSlot =
+        slots.find(s => s.appointmentDate?.trim()) ?? slots[0]!;
+      const sid = anchorSlot.specialistId;
+      serviceIds = selectedServices.map(s => s.id);
+      specialistIds = serviceIds.map(() => sid);
+      singleSlotExpanded = selectedServices.length > 1;
+    } else if (orderedSlots.length > 0) {
+      serviceIds = orderedSlots.map(s => s.serviceId!);
+      specialistIds = orderedSlots.map(s => s.specialistId);
+    } else if (
+      slots.length > 0 &&
+      selectedServices &&
+      slots.length === selectedServices.length
+    ) {
+      serviceIds = selectedServices.map(s => s.id);
+      specialistIds = slots.map(s => s.specialistId);
+    } else {
+      serviceIds = [];
+      specialistIds = [];
+    }
+
+    if (serviceIds.length === 0 || specialistIds.length === 0) {
+      setLoadingContinue(false);
+      return;
+    }
+
+    const slotsForDate = orderedSlots.length > 0 ? orderedSlots : slots;
+    const resolvedDate =
+      slotsForDate.find(s => s.appointmentDate?.trim())?.appointmentDate?.trim() ||
+      '';
+
+    const validateBody: {
+      appointmentDate?: string;
+      appointmentDates?: string[];
+      serviceIds: number[];
+      specialistIds: number[];
+    } = {serviceIds, specialistIds};
+
+    if (serviceIds.length > 1) {
+      validateBody.appointmentDates = singleSlotExpanded
+        ? serviceIds.map(
+            () =>
+              (slots.find(s => s.appointmentDate?.trim()) ?? slots[0]!)
+                .appointmentDate?.trim() || resolvedDate,
+          )
+        : slotsForDate.map(s => s.appointmentDate?.trim() || resolvedDate);
+    } else {
+      validateBody.appointmentDate =
+        slotsForDate[0]?.appointmentDate?.trim() || resolvedDate;
+    }
+
+    dispatch(postBookingValidateRequest(validateBody))
       .then(unwrapResult)
       .then(() => {
         navigation.navigate('SelectLocation');
@@ -182,9 +258,11 @@ const useGroupBookingChooseSpecialistController = () => {
   }, [
     allSlotsHaveDate,
     dispatch,
+    isContinueVisible,
     loadingContinue,
     navigation,
     selectedServices,
+    selectedSpecialist,
     slots,
   ]);
 
