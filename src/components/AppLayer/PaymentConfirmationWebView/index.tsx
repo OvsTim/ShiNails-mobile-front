@@ -1,5 +1,5 @@
 import {FC, useEffect, useRef} from 'react';
-import {View} from 'react-native';
+import {Platform, View} from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
 import {Button, Text} from 'common/components';
 import type {RootStackParamList} from 'navigation/paramList';
@@ -14,6 +14,29 @@ import {addBookingToCalendarFromState} from 'utils/calendarBooking';
 import {useToast} from 'context';
 
 type Route = RouteProp<RootStackParamList, 'PaymentConfirmationWebView'>;
+
+/**
+ * iOS WebKit zooms the viewport when a focused control's font size is below 16px.
+ * Force a 16px minimum on form controls so focus zoom does not run (Android unchanged).
+ */
+const IOS_NO_INPUT_FOCUS_ZOOM_JS = `
+(function() {
+  var a = 'data-shinails-no-input-zoom';
+  function inject() {
+    if (!document.head || document.querySelector('style[' + a + ']')) return;
+    var s = document.createElement('style');
+    s.setAttribute(a, '1');
+    s.textContent =
+      'input,textarea,select,[contenteditable="true"]{font-size:16px!important;}';
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', inject);
+  } else {
+    inject();
+  }
+})();
+`;
 
 const PaymentConfirmationWebView: FC = () => {
   const {t} = useTranslation(['confirmOrder']);
@@ -103,6 +126,12 @@ const PaymentConfirmationWebView: FC = () => {
         startInLoadingState
         javaScriptEnabled
         domStorageEnabled
+        {...(Platform.OS === 'ios'
+          ? {
+              injectedJavaScriptBeforeContentLoaded: IOS_NO_INPUT_FOCUS_ZOOM_JS,
+              injectedJavaScript: IOS_NO_INPUT_FOCUS_ZOOM_JS,
+            }
+          : {})}
         onShouldStartLoadWithRequest={request => {
           console.log('request', request);
           const targetUrl = request.url ?? '';
