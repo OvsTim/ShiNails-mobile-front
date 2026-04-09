@@ -143,9 +143,11 @@ const ConfirmOrder = () => {
         {rows.length > 0 ? (
           <>
             {rows.map((slot, index) => {
-              const displayD =
-                dayjsForAppointmentDisplay(slot.appointmentDate) ??
-                dayjsForAppointmentDisplay(singleSlotDate);
+              const displayD = controller.isEdit
+                ? dayjsForAppointmentDisplay(singleSlotDate) ??
+                  dayjsForAppointmentDisplay(slot.appointmentDate)
+                : dayjsForAppointmentDisplay(slot.appointmentDate) ??
+                  dayjsForAppointmentDisplay(singleSlotDate);
               const isValidDate =
                 displayD != null && displayD.isValid();
               return (

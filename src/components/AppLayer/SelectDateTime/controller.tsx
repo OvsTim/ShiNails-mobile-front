@@ -162,6 +162,14 @@ const useSelectDateTimeController = () => {
     const dateStr = date.toISOString().replace(/\.\d{3}Z$/, 'Z');
     if (isEdit) {
       dispatch(setEditAppointmentDate(dateStr));
+      dispatch(setAppointmentDate(dateStr));
+      if (selectedVisitSlots?.length) {
+        dispatch(
+          setSelectedVisitSlots(
+            selectedVisitSlots.map(slot => ({...slot, appointmentDate: dateStr})),
+          ),
+        );
+      }
       navigation.goBack();
     } else if (isGroupBookingSlotMode && forGroupBookingSpecialistId != null) {
       const specialistIdNum = Number(forGroupBookingSpecialistId);

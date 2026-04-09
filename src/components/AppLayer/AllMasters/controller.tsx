@@ -139,6 +139,17 @@ const useAllMastersController = () => {
         if (initialSlots.length > 0) {
           dispatch(setSelectedVisitSlots(initialSlots));
         }
+      } else if (isEdit && editAppointmentDate && slots.length > 0) {
+        const nextSlots = slots.map(slot => ({
+          ...slot,
+          appointmentDate: editAppointmentDate,
+        }));
+        const hasMismatch = slots.some(
+          slot => slot.appointmentDate !== editAppointmentDate,
+        );
+        if (hasMismatch) {
+          dispatch(setSelectedVisitSlots(nextSlots));
+        }
       }
       const appointmentDateForSpecialists =
         (isEdit ? editAppointmentDate : appointmentDate)?.trim() ||

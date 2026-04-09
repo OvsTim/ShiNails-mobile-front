@@ -227,8 +227,13 @@ const useConfirmOrderController = () => {
       if (orderedSlots.length === 0) return;
       const serviceIds = orderedSlots.map(s => s.serviceId!);
       const specialistIds = orderedSlots.map(s => s.specialistId);
+      const editDate = appointmentDate?.trim();
       const appointmentDates = orderedSlots.map(s =>
-        s.appointmentDate?.trim() ? s.appointmentDate : appointmentDate ?? '',
+        editDate != null && editDate !== ''
+          ? editDate
+          : s.appointmentDate?.trim()
+            ? s.appointmentDate
+            : '',
       );
       dispatch(
         postBookingValidateRequest({
@@ -555,8 +560,13 @@ const useConfirmOrderController = () => {
         if (orderedSlots.length === 0) return;
         serviceIds = orderedSlots.map(s => s.serviceId!);
         specialistIds = orderedSlots.map(s => s.specialistId);
+        const editDate = appointmentDate?.trim();
         appointmentDates = orderedSlots.map(s =>
-          s.appointmentDate?.trim() ? s.appointmentDate : appointmentDate ?? '',
+          editDate != null && editDate !== ''
+            ? editDate
+            : s.appointmentDate?.trim()
+              ? s.appointmentDate
+              : '',
         );
       } else {
         if (!selectedSpecialist || !appointmentDate) return;
