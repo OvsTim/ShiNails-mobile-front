@@ -3,13 +3,13 @@ import {FlatList, ImageBackground, TouchableOpacity, View} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
 import {useNavigation, useScrollToTop} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
-import GroupBookingRequestModal from 'AppLayer/GroupBookingRequestModal/index.tsx';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
+import GroupBookingRequestModal from 'AppLayer/GroupBookingRequestModal/index.tsx';
 import {images} from 'assets';
 import {Button, Text} from 'common/components';
+import {ProgressDark} from 'common/components/Progress.tsx';
 import {useToast} from 'context';
 import {useIsAnonymous} from 'hooks';
-import {ProgressDark} from 'common/components/Progress.tsx';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -43,8 +43,9 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
       navigation.navigate('TabStack', {screen: 'Profile'});
       return;
     }
-    navigation.navigate('GroupBookingAdditionalServices')
-  }
+
+    navigation.navigate('GroupBookingAdditionalServices');
+  };
 
   const renderHeader = () => (
     <>

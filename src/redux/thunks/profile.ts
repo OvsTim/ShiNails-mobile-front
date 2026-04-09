@@ -12,9 +12,9 @@ import {
 
 // Used only for getUserHistoryRequest
 import storage, {AUTH_SETTINGS} from 'appRedux/storage';
-import {reset} from './reset';
 import {Asset} from 'react-native-image-picker';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
+import {reset} from './reset';
 
 const getUserProfileRequest = createAsyncThunk(
   'profile/getUserProfile',
@@ -309,21 +309,21 @@ const uploadImageRequest = createAsyncThunk(
 );
 
 export {
+  createTicketRequest,
+  createTicketWithAttachmentsRequest,
+  deleteTicketRequest,
   deleteUserAddressesRequest,
   deleteUserPaymentsRequest,
   deleteUserProfileRequest,
-  createTicketRequest,
   downloadGiftCardRequest,
-  createTicketWithAttachmentsRequest,
   getGiftCardsRequest,
-  deleteTicketRequest,
+  getTicketsRequest,
   getUserHistoryRequest,
   getUserNotificationsRequest,
-  getTicketsRequest,
-  postGiftCardPaymentSessionRequest,
-  postUserFcmTokenRequest,
   getUserProfileRequest,
+  postGiftCardPaymentSessionRequest,
   postUserAddressesRequest,
+  postUserFcmTokenRequest,
   postVerifyGiftCardRequest,
   purchaseGiftCardRequest,
 };

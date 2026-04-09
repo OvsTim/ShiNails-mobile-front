@@ -418,10 +418,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   skipText: {color: theme.text.green},
   skipTouchable: {
     backgroundColor: theme.background.white,
-    paddingHorizontal: 7,
     borderRadius: 10,
-    position: 'absolute',
+    paddingHorizontal: 7,
     paddingVertical: 4.5,
+    position: 'absolute',
     right: 16,
     top: rt.insets.top + 26,
   },

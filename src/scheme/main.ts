@@ -68,12 +68,12 @@ const specialistScheme = z.object({
 /** Per-service masters on orders; API may return slim or full objects. */
 const orderSpecialistLiteScheme = z
   .object({
-    id: z.number(),
-    name: z.string(),
-    photoUrl: z.string(),
     categoryId: z.array(z.number()).optional(),
     description: z.string().optional(),
     gallery: z.array(z.string()).optional(),
+    id: z.number(),
+    name: z.string(),
+    photoUrl: z.string(),
     qualifiedServiceIds: z.array(z.number()).optional(),
     rating: z.string().optional(),
     title: z.string().optional(),
@@ -146,9 +146,9 @@ const vaildateScheme = z.object({
   discountApplied: z.string().optional(),
   message: z.string().optional(),
   remainingToPay: z.string().optional(),
-  transportationFee: z.string().optional(),
   totalDuration: z.number().optional(),
   totalPrice: z.string().optional(),
+  transportationFee: z.string().optional(),
 });
 
 const areaScheme = z.object({

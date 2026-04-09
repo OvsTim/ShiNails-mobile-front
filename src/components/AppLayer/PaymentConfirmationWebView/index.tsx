@@ -1,17 +1,17 @@
 import {FC, useEffect, useRef} from 'react';
 import {Platform, View} from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
+import {CommonActions} from '@react-navigation/native';
+import store from 'appRedux';
+import {useAppDispatch} from 'appRedux';
+import {resetBookingSelectionState} from 'appRedux/UserDataSlice';
 import {Button, Text} from 'common/components';
+import {useToast} from 'context';
 import type {RootStackParamList} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {CommonActions} from '@react-navigation/native';
 import {WebView} from 'react-native-webview';
-import store from 'appRedux';
-import {resetBookingSelectionState} from 'appRedux/UserDataSlice';
-import {useAppDispatch} from 'appRedux';
 import {addBookingToCalendarFromState} from 'utils/calendarBooking';
-import {useToast} from 'context';
 
 type Route = RouteProp<RootStackParamList, 'PaymentConfirmationWebView'>;
 
@@ -76,6 +76,7 @@ const PaymentConfirmationWebView: FC = () => {
       navigation.navigate('PurchaseGiftCardFinish', giftFinishParams);
       return;
     }
+
     addBookingToCalendarFromState(store.getState()).then(() => {
       if (!isMountedRef.current) return;
       dispatch(resetBookingSelectionState());
@@ -128,8 +129,8 @@ const PaymentConfirmationWebView: FC = () => {
         domStorageEnabled
         {...(Platform.OS === 'ios'
           ? {
-              injectedJavaScriptBeforeContentLoaded: IOS_NO_INPUT_FOCUS_ZOOM_JS,
               injectedJavaScript: IOS_NO_INPUT_FOCUS_ZOOM_JS,
+              injectedJavaScriptBeforeContentLoaded: IOS_NO_INPUT_FOCUS_ZOOM_JS,
             }
           : {})}
         onShouldStartLoadWithRequest={request => {
@@ -139,10 +140,12 @@ const PaymentConfirmationWebView: FC = () => {
             onDone();
             return false;
           }
+
           if (isFailureUrl(targetUrl)) {
             onPaymentFailure();
             return false;
           }
+
           return true;
         }}
         onNavigationStateChange={navState => {

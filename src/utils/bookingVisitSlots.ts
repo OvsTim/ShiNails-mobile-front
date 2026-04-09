@@ -4,65 +4,7 @@ import {
   type VisitSlot,
 } from 'appRedux/UserDataSlice.ts';
 
-/**
- * Distinct specialist count for the current booking selection.
- * If slots carry no specialist ids but `selectedSpecialist` is set, returns 1.
- * Coerces ids with Number() so string/number duplicates from JSON count as one specialist.
- */
-export function getDistinctSpecialistCount(
-  slots: VisitSlot[] | undefined | null,
-  selectedSpecialist: Pick<Specialist, 'id'> | null | undefined,
-): number {
-  const ids = new Set<number>();
-  for (const s of slots ?? []) {
-    if (s.specialistId == null) continue;
-    const n = Number(s.specialistId);
-    if (Number.isFinite(n)) ids.add(n);
-  }
-  if (ids.size === 0 && selectedSpecialist?.id != null) {
-    const n = Number(selectedSpecialist.id);
-    if (Number.isFinite(n)) return 1;
-  }
-  return ids.size;
-}
-
 /** One UI row when every slot is the same specialist (e.g. one master, many services). */
-export function collapseSlotsIfSingleSpecialist(
-  slots: VisitSlot[] | undefined | null,
-): VisitSlot[] {
-  const list = slots ?? [];
-  if (list.length <= 1) {
-    return list;
-  }
-  const ids = new Set(
-    list
-      .map(s => (s.specialistId != null ? Number(s.specialistId) : NaN))
-      .filter(n => Number.isFinite(n)),
-  );
-  if (ids.size !== 1) {
-    return list;
-  }
-  return [list[0]!];
-}
-
-/** If every id is the same specialist, send one entry (booking/validate). */
-export function dedupeSpecialistIdsIfSingle(specialistIds: number[]): number[] {
-  if (specialistIds.length <= 1) {
-    return specialistIds;
-  }
-  const nums = specialistIds
-    .map(id => Number(id))
-    .filter(n => Number.isFinite(n));
-  if (nums.length !== specialistIds.length) {
-    return specialistIds.slice();
-  }
-  const distinct = new Set(nums);
-  if (distinct.size === 1) {
-    return [nums[0]!];
-  }
-  return specialistIds.slice();
-}
-
 export type OrderSpecialistInput = {
   id: number;
   name: string;
@@ -74,22 +16,6 @@ export type OrderSpecialistInput = {
   title?: string;
   categoryId?: number[];
 };
-
-export function normalizeOrderSpecialistToSpecialist(
-  lite: OrderSpecialistInput,
-): Specialist {
-  return {
-    categoryId: lite.categoryId,
-    description: lite.description ?? '',
-    gallery: lite.gallery ?? [],
-    id: lite.id,
-    name: lite.name,
-    photoUrl: lite.photoUrl,
-    qualifiedServiceIds: lite.qualifiedServiceIds,
-    rating: lite.rating ?? '',
-    title: lite.title ?? '',
-  };
-}
 
 /**
  * Builds visit slots from services and per-service specialists when lengths match,
@@ -132,50 +58,68 @@ export function buildVisitSlotsFromServicesAndSpecialists(params: {
 }
 
 /**
- * Whether `slots` matches `services` count for booking payloads (ordered slots with serviceId,
- * or index-aligned slots without serviceId — same rules as ConfirmOrder).
+ * Distinct specialist count for the current booking selection.
+ * If slots carry no specialist ids but `selectedSpecialist` is set, returns 1.
+ * Coerces ids with Number() so string/number duplicates from JSON count as one specialist.
  */
-export const slotsAlignWithSelectedServices = function (
+export function collapseSlotsIfSingleSpecialist(
   slots: VisitSlot[] | undefined | null,
-  services: Pick<Service, 'id'>[] | undefined | null,
-): boolean {
-  const n = services?.length ?? 0;
-  if (n === 0) {
-    return false;
-  }
-
+): VisitSlot[] {
   const list = slots ?? [];
-  const ordered = getOrderedSlotsForPayload(list);
-  if (ordered.length === n) {
-    return true;
+  if (list.length <= 1) {
+    return list;
   }
 
-  if (ordered.length === 0 && list.length === n) {
-    return true;
-  }
-
-  return false;
-};
-
-/** Non-group AllMasters: Continue when N×N assignment is complete or one specialist covers all services (e.g. single slot after SelectDateTime). */
-export function isNonGroupAllMastersContinueReady(
-  slots: VisitSlot[] | undefined | null,
-  services: Pick<Service, 'id'>[] | undefined | null,
-  selectedSpecialist: Pick<Specialist, 'id'> | null | undefined,
-): boolean {
-  const n = services?.length ?? 0;
-  if (n === 0) {
-    return false;
-  }
-
-  const list = slots ?? [];
-  if (slotsAlignWithSelectedServices(list, services)) {
-    return true;
-  }
-
-  return (
-    list.length === 1 && getDistinctSpecialistCount(list, selectedSpecialist) === 1
+  const ids = new Set(
+    list
+      .map(s => (s.specialistId != null ? Number(s.specialistId) : NaN))
+      .filter(n => Number.isFinite(n)),
   );
+  if (ids.size !== 1) {
+    return list;
+  }
+
+  return [list[0]!];
+}
+
+export function dedupeSpecialistIdsIfSingle(specialistIds: number[]): number[] {
+  if (specialistIds.length <= 1) {
+    return specialistIds;
+  }
+
+  const nums = specialistIds
+    .map(id => Number(id))
+    .filter(n => Number.isFinite(n));
+  if (nums.length !== specialistIds.length) {
+    return specialistIds.slice();
+  }
+
+  const distinct = new Set(nums);
+  if (distinct.size === 1) {
+    return [nums[0]!];
+  }
+
+  return specialistIds.slice();
+}
+
+/** If every id is the same specialist, send one entry (booking/validate). */
+export function getDistinctSpecialistCount(
+  slots: VisitSlot[] | undefined | null,
+  selectedSpecialist: Pick<Specialist, 'id'> | null | undefined,
+): number {
+  const ids = new Set<number>();
+  for (const s of slots ?? []) {
+    if (s.specialistId == null) continue;
+    const n = Number(s.specialistId);
+    if (Number.isFinite(n)) ids.add(n);
+  }
+
+  if (ids.size === 0 && selectedSpecialist?.id != null) {
+    const n = Number(selectedSpecialist.id);
+    if (Number.isFinite(n)) return 1;
+  }
+
+  return ids.size;
 }
 
 /**
@@ -210,6 +154,7 @@ export function isGroupBookingSpecialistContinueReady(
   if (firstSid == null) {
     return false;
   }
+
   const firstNum = Number(firstSid);
   if (!Number.isFinite(firstNum)) {
     return false;
@@ -219,6 +164,7 @@ export function isGroupBookingSpecialistContinueReady(
     if (s.specialistId == null) {
       return false;
     }
+
     if (Number(s.specialistId) !== firstNum) {
       return false;
     }
@@ -226,3 +172,67 @@ export function isGroupBookingSpecialistContinueReady(
 
   return true;
 }
+
+/** Non-group AllMasters: Continue when N×N assignment is complete or one specialist covers all services (e.g. single slot after SelectDateTime). */
+export function isNonGroupAllMastersContinueReady(
+  slots: VisitSlot[] | undefined | null,
+  services: Pick<Service, 'id'>[] | undefined | null,
+  selectedSpecialist: Pick<Specialist, 'id'> | null | undefined,
+): boolean {
+  const n = services?.length ?? 0;
+  if (n === 0) {
+    return false;
+  }
+
+  const list = slots ?? [];
+  if (slotsAlignWithSelectedServices(list, services)) {
+    return true;
+  }
+
+  return (
+    list.length === 1 &&
+    getDistinctSpecialistCount(list, selectedSpecialist) === 1
+  );
+}
+
+export function normalizeOrderSpecialistToSpecialist(
+  lite: OrderSpecialistInput,
+): Specialist {
+  return {
+    categoryId: lite.categoryId,
+    description: lite.description ?? '',
+    gallery: lite.gallery ?? [],
+    id: lite.id,
+    name: lite.name,
+    photoUrl: lite.photoUrl,
+    qualifiedServiceIds: lite.qualifiedServiceIds,
+    rating: lite.rating ?? '',
+    title: lite.title ?? '',
+  };
+}
+
+/**
+ * Whether `slots` matches `services` count for booking payloads (ordered slots with serviceId,
+ * or index-aligned slots without serviceId — same rules as ConfirmOrder).
+ */
+export const slotsAlignWithSelectedServices = function (
+  slots: VisitSlot[] | undefined | null,
+  services: Pick<Service, 'id'>[] | undefined | null,
+): boolean {
+  const n = services?.length ?? 0;
+  if (n === 0) {
+    return false;
+  }
+
+  const list = slots ?? [];
+  const ordered = getOrderedSlotsForPayload(list);
+  if (ordered.length === n) {
+    return true;
+  }
+
+  if (ordered.length === 0 && list.length === n) {
+    return true;
+  }
+
+  return false;
+};

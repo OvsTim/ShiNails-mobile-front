@@ -11,6 +11,7 @@ export const getImagePath = (imagePath?: string) => {
   ) {
     return imagePath;
   }
+
   return `${base_url}${imagePath}`;
 };
 

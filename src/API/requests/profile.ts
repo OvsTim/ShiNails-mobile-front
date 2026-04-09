@@ -44,13 +44,15 @@ const purchaseGiftCard = (data: {
   deliveryAddress?: string;
   paymentToken?: string;
   providerToken?: string;
-  }) =>
-  axiosApiInstance.post<
-    {data?: {code: string; id: number}; redirectUrl?: string; confirmationUrl?: string}
-  >('gift-cards/purchase', data);
+}) =>
+  axiosApiInstance.post<{
+    data?: {code: string; id: number};
+    redirectUrl?: string;
+    confirmationUrl?: string;
+  }>('gift-cards/purchase', data);
 
 const downloadGiftCard = (id: number, authToken: string) =>
-  ReactNativeBlobUtil.config({fileCache: true, appendExt: 'pdf'}).fetch(
+  ReactNativeBlobUtil.config({appendExt: 'pdf', fileCache: true}).fetch(
     'GET',
     `${base_url}gift-cards/download/${id}`,
     {Accept: '*/*', Authorization: `Bearer ${authToken}`},

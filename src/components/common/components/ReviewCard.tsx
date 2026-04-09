@@ -10,7 +10,11 @@ export type ReviewCardProps = {
   comment: string;
 };
 
-export const ReviewCard: FC<ReviewCardProps> = ({userName, rating, comment}) => (
+export const ReviewCard: FC<ReviewCardProps> = ({
+  userName,
+  rating,
+  comment,
+}) => (
   <View style={styles.container}>
     <View style={styles.row}>
       <Text font={'I14'}>{userName}</Text>
@@ -31,14 +35,14 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginVertical: 5,
     padding: 16,
   },
-  row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
   ratingRow: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
+  },
+  row: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
 }));

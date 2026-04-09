@@ -1,10 +1,4 @@
-import {
-  ComponentProps,
-  FC,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
+import {ComponentProps, FC, useCallback, useEffect, useState} from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -21,10 +15,7 @@ import {
 } from '@react-navigation/native';
 import type {Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {
-  getUserProfileRequest,
-  purchaseGiftCardRequest,
-} from 'appRedux/thunks';
+import {getUserProfileRequest, purchaseGiftCardRequest} from 'appRedux/thunks';
 import {
   clearPurchaseGiftCardDraft,
   setGiftCardPaymentSelection,
@@ -233,10 +224,10 @@ const PurchaseGiftCard: FC = () => {
     console.log(
       '[gift-card] pay pressed',
       JSON.stringify({
-        selectedProviderToken,
-        selectedPaymentToken,
-        giftType,
         amount,
+        giftType,
+        selectedPaymentToken,
+        selectedProviderToken,
       }),
     );
     setSubmitError(null);
@@ -246,6 +237,7 @@ const PurchaseGiftCard: FC = () => {
       setPaymentError('confirmOrder:paymentSelectMethod');
       return;
     }
+
     let paymentTokenForRequest: string | null = null;
     // Backend-driven checkout: new card goes through redirectUrl flow,
     // so we do not send paymentToken for this branch.
@@ -357,7 +349,8 @@ const PurchaseGiftCard: FC = () => {
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail.trim()) &&
     (cardVariant !== 'physical' ||
       (contactName.trim().length > 0 && contactPhone.trim().length > 0)) &&
-    (selectedPaymentToken === NEW_CARD_SELECTION || selectedProviderToken != null);
+    (selectedPaymentToken === NEW_CARD_SELECTION ||
+      selectedProviderToken != null);
 
   const renderRadioRow = useCallback(
     (value: string, label: string, selected: boolean, onSelect: () => void) => (
@@ -570,7 +563,11 @@ const PurchaseGiftCard: FC = () => {
                 );
               }}
               style={styles.paymentRow}>
-              {selectedProviderToken === item.providerToken ? <RadioOn /> : <RadioOff />}
+              {selectedProviderToken === item.providerToken ? (
+                <RadioOn />
+              ) : (
+                <RadioOff />
+              )}
               <View style={styles.paymentIconWrap}>
                 <PaymentIcon
                   type={
@@ -588,10 +585,12 @@ const PurchaseGiftCard: FC = () => {
             </TouchableOpacity>
           ))}
 
-          <TouchableOpacity
-            onPress={onSelectNewCard}
-            style={styles.paymentRow}>
-            {selectedPaymentToken === NEW_CARD_SELECTION ? <RadioOn /> : <RadioOff />}
+          <TouchableOpacity onPress={onSelectNewCard} style={styles.paymentRow}>
+            {selectedPaymentToken === NEW_CARD_SELECTION ? (
+              <RadioOn />
+            ) : (
+              <RadioOff />
+            )}
             <View style={styles.paymentIconWrap}>
               <PaymentIcon type={'generic'} width={48} height={32} />
             </View>
@@ -697,12 +696,12 @@ const styles = StyleSheet.create((theme, rt) => ({
   selectedServiceText: {
     flex: 1,
   },
-  walletButton: {
-    height: 60,
-    marginVertical: 8,
-  },
   submitError: {
     marginBottom: 8,
     marginTop: 4,
+  },
+  walletButton: {
+    height: 60,
+    marginVertical: 8,
   },
 }));

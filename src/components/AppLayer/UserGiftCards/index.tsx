@@ -150,17 +150,17 @@ const styles = StyleSheet.create((theme, rt) => ({
   copyBtn: {
     padding: 4,
   },
-  emptyText: {
-    marginBottom: 24,
-    textAlign: 'center',
-  },
   ctaButton: {
     alignSelf: 'stretch',
     marginTop: 8,
   },
+  emptyText: {
+    marginBottom: 24,
+    textAlign: 'center',
+  },
   scrollContent: {
-    paddingHorizontal: 16,
     paddingBottom: rt.insets.bottom + 24 + 52 + 24,
+    paddingHorizontal: 16,
     paddingTop: 8,
   },
   sectionTitle: {

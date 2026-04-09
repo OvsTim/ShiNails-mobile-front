@@ -13,7 +13,11 @@ const postBookingSpecialistsRequest = createAsyncThunk(
   'booking/postBookingSpecialists',
   async (
     params:
-      | {serviceIds?: number[]; appointmentDate?: string; appointmentId?: number}
+      | {
+          serviceIds?: number[];
+          appointmentDate?: string;
+          appointmentId?: number;
+        }
       | undefined,
     {rejectWithValue},
   ) => {
@@ -268,10 +272,7 @@ const getBookingAreaRequest = createAsyncThunk(
 
 const postBookingPaymentSessionRequest = createAsyncThunk(
   'booking/postBookingPaymentSession',
-  async (
-    data: {amount: number},
-    {rejectWithValue},
-  ) => {
+  async (data: {amount: number}, {rejectWithValue}) => {
     try {
       const response = await API.Checkout.postPaymentSession(data);
       return API.Checkout.extractPaymentSession(response.data);
@@ -282,20 +283,19 @@ const postBookingPaymentSessionRequest = createAsyncThunk(
   },
 );
 
-
 const postBookingGroup = createAsyncThunk(
   'booking/postBookingGroup',
   async (
     data: {
-      "name": string,
-  "phoneNumber": string,
-  "numberOfPeople": number,
-  "comment": string,
-  "address": string,
-  "locationCoords": {
-    "lat": number,
-    "lng": number
-  }
+      name: string;
+      phoneNumber: string;
+      numberOfPeople: number;
+      comment: string;
+      address: string;
+      locationCoords: {
+        lat: number;
+        lng: number;
+      };
     },
     {rejectWithValue},
   ) => {
@@ -316,10 +316,10 @@ export {
   postBookingCancelRequest,
   postBookingConfirmRequest,
   postBookingEditRequest,
+  postBookingGroup,
   postBookingPaymentSessionRequest,
   postBookingSpecialistsRequest,
   postBookingValidateRequest,
   postReviewCreateRequest,
   postReviewCreateWithAttachmentsRequest,
-  postBookingGroup,
 };

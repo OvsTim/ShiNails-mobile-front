@@ -1,5 +1,9 @@
 import {useCallback, useMemo, useRef, useState} from 'react';
-import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
@@ -10,12 +14,9 @@ import {
 import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
 import {
   getOrderedSlotsForPayload,
-  setEditAppointmentDate,
-  setEditSelectedSpecialist,
   setSelectedSpecialist,
   setSelectedVisitSlots,
 } from 'appRedux/UserDataSlice.ts';
-import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList';
 import {
   buildVisitSlotsFromServicesAndSpecialists,
@@ -69,8 +70,7 @@ const useAllMastersController = () => {
   const [loadingContinue, setLoadingContinue] = useState(false);
   const [loadingEditContinue, setLoadingEditContinue] = useState(false);
   const slotsRef = useRef<VisitSlot[]>([]);
-  const [wrongMasterModalVisible, setWrongMasterModalVisible] =
-    useState(false);
+  const [wrongMasterModalVisible, setWrongMasterModalVisible] = useState(false);
 
   const serviceIds = useMemo(
     () => selectedService?.map(it => it.id) ?? [],
@@ -86,7 +86,11 @@ const useAllMastersController = () => {
   const isContinueVisible = useMemo(
     () =>
       !isEdit &&
-      isNonGroupAllMastersContinueReady(slots, selectedService, selectedSpecialist),
+      isNonGroupAllMastersContinueReady(
+        slots,
+        selectedService,
+        selectedSpecialist,
+      ),
     [isEdit, selectedService, slots, selectedSpecialist],
   );
 
@@ -104,7 +108,11 @@ const useAllMastersController = () => {
       isEdit &&
       Boolean(currentOrder) &&
       Boolean(editAppointmentDate) &&
-      isNonGroupAllMastersContinueReady(slots, editServices, selectedSpecialist),
+      isNonGroupAllMastersContinueReady(
+        slots,
+        editServices,
+        selectedSpecialist,
+      ),
     [
       isEdit,
       currentOrder,
@@ -151,11 +159,16 @@ const useAllMastersController = () => {
           dispatch(setSelectedVisitSlots(nextSlots));
         }
       }
+
       const appointmentDateForSpecialists =
         (isEdit ? editAppointmentDate : appointmentDate)?.trim() ||
         slotsRef.current?.[0]?.appointmentDate?.trim();
       const specialistsRequestParams:
-        | {serviceIds?: number[]; appointmentDate?: string; appointmentId?: number}
+        | {
+            serviceIds?: number[];
+            appointmentDate?: string;
+            appointmentId?: number;
+          }
         | undefined =
         serviceIds.length > 0 ||
         Boolean(appointmentDateForSpecialists) ||
@@ -170,18 +183,12 @@ const useAllMastersController = () => {
                 : {}),
             }
           : undefined;
-      dispatch(
-        postBookingSpecialistsRequest(specialistsRequestParams),
-      )
+      dispatch(postBookingSpecialistsRequest(specialistsRequestParams))
         .then(unwrapResult)
         .then(response => {
           const specialists = response.specialists ?? [];
           setList(specialists);
-          if (
-            !isEdit &&
-            serviceIds.length > 0 &&
-            specialists.length > 0
-          ) {
+          if (!isEdit && serviceIds.length > 0 && specialists.length > 0) {
             const ids = new Set(specialists.map(s => s.id));
             const currentSlots = slotsRef.current;
             const filtered =
@@ -238,10 +245,10 @@ const useAllMastersController = () => {
 
       if (serviceIds.length === 0) {
         const newSlot: VisitSlot = {
-          specialistId: specialist.id,
-          specialistName: specialist.name,
           appointmentDate: dateForSlot ?? '',
           serviceId: undefined,
+          specialistId: specialist.id,
+          specialistName: specialist.name,
         };
         nextSlots = [...slots, newSlot];
       } else if (slots.length >= serviceIds.length) {
@@ -262,10 +269,10 @@ const useAllMastersController = () => {
           dateForSlot ||
           '';
         nextSlots[replaceableIndex] = {
+          serviceId,
+          appointmentDate: existingDate,
           specialistId: specialist.id,
           specialistName: specialist.name,
-          appointmentDate: existingDate,
-          serviceId,
         };
       } else {
         const qualifiedForRemaining = remainingServiceIds.filter(sid =>
@@ -278,10 +285,10 @@ const useAllMastersController = () => {
 
         const serviceId = qualifiedForRemaining[0];
         const newSlot: VisitSlot = {
+          serviceId,
+          appointmentDate: dateForSlot ?? '',
           specialistId: specialist.id,
           specialistName: specialist.name,
-          appointmentDate: dateForSlot ?? '',
-          serviceId,
         };
         nextSlots = [...slots, newSlot];
       }
@@ -289,7 +296,8 @@ const useAllMastersController = () => {
       if (nextSlots == null) return;
 
       if (!isEdit) {
-        nextSelectedSpecialist = nextSlots.length === 1 ? specialist : undefined;
+        nextSelectedSpecialist =
+          nextSlots.length === 1 ? specialist : undefined;
       }
 
       // Apply candidate state; navigation happens on the "Continue" button.
@@ -354,9 +362,11 @@ const useAllMastersController = () => {
     } else {
       return;
     }
+
     if (editServiceIds.length === 0 || editSpecialistIds.length === 0) {
       return;
     }
+
     setLoadingEditContinue(true);
     dispatch(
       postBookingValidateRequest({
@@ -391,7 +401,8 @@ const useAllMastersController = () => {
       return;
     }
 
-    if (!isContinueVisible || !selectedService?.length || loadingContinue) return;
+    if (!isContinueVisible || !selectedService?.length || loadingContinue)
+      return;
 
     setLoadingContinue(true);
     const orderedSlots = getOrderedSlotsForPayload(slots);
@@ -423,6 +434,7 @@ const useAllMastersController = () => {
       serviceIds = [];
       specialistIds = [];
     }
+
     if (serviceIds.length === 0 || specialistIds.length === 0) {
       setLoadingContinue(false);
       return;
@@ -431,18 +443,21 @@ const useAllMastersController = () => {
     const slotsForDate = orderedSlots.length > 0 ? orderedSlots : slots;
     const resolvedDate =
       appointmentDate?.trim() ||
-      slotsForDate.find(s => s.appointmentDate?.trim())?.appointmentDate?.trim();
+      slotsForDate
+        .find(s => s.appointmentDate?.trim())
+        ?.appointmentDate?.trim();
 
-    const appointmentPayload: {appointmentDate?: string; appointmentDates?: string[]} = {};
+    const appointmentPayload: {
+      appointmentDate?: string;
+      appointmentDates?: string[];
+    } = {};
     if (resolvedDate) {
       if (serviceIds.length > 1) {
         appointmentPayload.appointmentDates = singleSlotExpanded
           ? serviceIds.map(
               () => slots[0]!.appointmentDate?.trim() || resolvedDate,
             )
-          : slotsForDate.map(
-              s => s.appointmentDate?.trim() || resolvedDate,
-            );
+          : slotsForDate.map(s => s.appointmentDate?.trim() || resolvedDate);
       } else {
         appointmentPayload.appointmentDate =
           slotsForDate[0]?.appointmentDate?.trim() || resolvedDate;
@@ -487,20 +502,20 @@ const useAllMastersController = () => {
     isEdit,
     isEditContinueVisible,
     list,
+    getSlotForSpecialist,
     loadingContinue,
+    isContinueVisible,
     loadingEditContinue,
+    isGoToServicesVisible,
     onContinuePressed,
+    onDismissWrongMasterModal,
     onEditContinuePressed,
     onGoToServicesPressed,
     onMasterSelectAndReturn,
     selectedSpecialist,
-    selectedVisitSlots: slots,
     toggleMaster,
-    getSlotForSpecialist,
-    isContinueVisible,
-    isGoToServicesVisible,
     wrongMasterModalVisible,
-    onDismissWrongMasterModal,
+    selectedVisitSlots: slots,
   };
 };
 

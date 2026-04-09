@@ -390,14 +390,6 @@ const dataSlice = createSlice({
         state.bookingPaymentSelection ?? emptyBookingPaymentSelection();
       state.bookingPaymentSelection = {...prev, ...action.payload};
     },
-    setGiftCardPaymentSelection(
-      state,
-      action: PayloadAction<Partial<BookingPaymentSelection>>,
-    ) {
-      const prev =
-        state.giftCardPaymentSelection ?? emptyBookingPaymentSelection();
-      state.giftCardPaymentSelection = {...prev, ...action.payload};
-    },
     setCurrentOrder(
       state,
       action: PayloadAction<CurrentOrder | null | undefined>,
@@ -418,6 +410,14 @@ const dataSlice = createSlice({
     },
     setFcmToken(state, action: PayloadAction<string>) {
       state.fcmToken = action.payload;
+    },
+    setGiftCardPaymentSelection(
+      state,
+      action: PayloadAction<Partial<BookingPaymentSelection>>,
+    ) {
+      const prev =
+        state.giftCardPaymentSelection ?? emptyBookingPaymentSelection();
+      state.giftCardPaymentSelection = {...prev, ...action.payload};
     },
     setHiddenHints(state, action: PayloadAction<number>) {
       if (!state.hiddenHints) {

@@ -157,16 +157,14 @@ const styles = StyleSheet.create((theme, rt) => ({
     color: theme.background.white,
     paddingVertical: 16,
   },
-  skipText: {color: theme.text.green},
   input: {
     marginHorizontal: 16,
   },
-
-  skipTouchable:{position:'absolute',top:rt.insets.top+26,right:16,backgroundColor:theme.background.white,paddingVertical:4.5,paddingHorizontal:7,borderRadius:10},
   loginText: {color: theme.background.white},
 
   mt10: {marginTop: 10},
   mt16: {marginTop: 16},
+
   orRow: {alignItems: 'center', flexDirection: 'row', gap: 12},
   orText: {
     color: theme.background.white,
@@ -174,6 +172,16 @@ const styles = StyleSheet.create((theme, rt) => ({
   skip: {
     marginHorizontal: 16,
     width: rt.screen.width - 32,
+  },
+  skipText: {color: theme.text.green},
+  skipTouchable: {
+    position: 'absolute',
+    backgroundColor: theme.background.white,
+    right: 16,
+    paddingHorizontal: 7,
+    top: rt.insets.top + 26,
+    borderRadius: 10,
+    paddingVertical: 4.5,
   },
   socialsRow: {
     alignItems: 'center',

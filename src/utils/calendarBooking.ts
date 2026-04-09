@@ -1,6 +1,6 @@
 import type {RootState} from 'appRedux';
-import NativeCalendar from '../../specs/NativeCalendar';
 import dayjs from 'dayjs';
+import NativeCalendar from '../../specs/NativeCalendar';
 
 /**
  * Computes the first appointment date from booking state (same logic as ConfirmOrder).
@@ -27,7 +27,7 @@ function getFirstBookingDate(state: RootState): string | null {
     );
     const singleSlotUseGlobalDate =
       selectedVisitSlots.length === 1 &&
-      !(selectedVisitSlots[0].appointmentDate?.trim());
+      !selectedVisitSlots[0].appointmentDate?.trim();
     appointmentDates = singleSlotUseGlobalDate
       ? date
         ? [date]
@@ -36,8 +36,8 @@ function getFirstBookingDate(state: RootState): string | null {
           s.appointmentDate?.trim()
             ? s.appointmentDate
             : selectedVisitSlots.length === 1
-              ? date
-              : '',
+            ? date
+            : '',
         );
     appointmentDates = appointmentDates.filter(Boolean);
   } else {
@@ -67,18 +67,14 @@ export async function addBookingToCalendarFromState(
   if (!dateForCalendar) return;
 
   try {
-    let granted =
-      (await NativeCalendar.checkPermission()) === 'granted';
+    let granted = (await NativeCalendar.checkPermission()) === 'granted';
     if (!granted) await NativeCalendar.requestPermission();
     granted = (await NativeCalendar.checkPermission()) === 'granted';
     if (!granted) return;
 
     const title = selectedServices.map(s => s.name).join(', ');
     const startMs = dayjs(dateForCalendar).valueOf();
-    const totalMinutes = selectedServices.reduce(
-      (a, s) => a + s.duration,
-      0,
-    );
+    const totalMinutes = selectedServices.reduce((a, s) => a + s.duration, 0);
     const endMs = startMs + totalMinutes * 60 * 1000;
 
     await NativeCalendar.addEvent(

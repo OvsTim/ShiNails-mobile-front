@@ -1,5 +1,5 @@
-import {useCallback, useMemo} from 'react';
-import {FlatList, ListRenderItem, View, TouchableOpacity} from 'react-native';
+import {useCallback} from 'react';
+import {FlatList, ListRenderItem, View} from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import type {NotificationType} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';

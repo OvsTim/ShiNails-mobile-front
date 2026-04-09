@@ -96,20 +96,26 @@ export const useFirebase = (
           navigationRef.current?.navigate('TabStack', {screen: 'Main'});
           return;
         }
+
         if (type === 'review') {
           const appointmentIdRaw = data?.appointmentId;
           const specialistIdRaw = data?.specialistId;
           if (appointmentIdRaw == null || specialistIdRaw == null) {
             return;
           }
+
           const appointmentId = Number(appointmentIdRaw);
           const specialistId = Number(specialistIdRaw);
-          if (!Number.isFinite(appointmentId) || !Number.isFinite(specialistId)) {
+          if (
+            !Number.isFinite(appointmentId) ||
+            !Number.isFinite(specialistId)
+          ) {
             return;
           }
+
           navigationRef.current?.navigate('LeaveFeedback', {
-            specialistId,
             appointmentId,
+            specialistId,
           });
         }
       });
@@ -155,12 +161,12 @@ export const useFirebase = (
       const raw = remoteMessage?.data;
       if (!raw) return;
       const data: PushNotificationData = {
-        type: typeof raw.type === 'string' ? raw.type : undefined,
-        id: typeof raw.id === 'string' ? raw.id : undefined,
         appointmentId:
           typeof raw.appointmentId === 'string' ? raw.appointmentId : undefined,
+        id: typeof raw.id === 'string' ? raw.id : undefined,
         specialistId:
           typeof raw.specialistId === 'string' ? raw.specialistId : undefined,
+        type: typeof raw.type === 'string' ? raw.type : undefined,
       };
       handlePressedNotification(data);
     },

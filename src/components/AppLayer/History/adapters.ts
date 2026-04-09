@@ -31,7 +31,9 @@ export function historyToCurrentOrder(order: HistoryOrder): CurrentOrder {
     specialist: buildSpecialistFromHistory(order),
     ...(order.specialists?.length
       ? {
-          specialists: order.specialists.map(normalizeOrderSpecialistToSpecialist),
+          specialists: order.specialists.map(
+            normalizeOrderSpecialistToSpecialist,
+          ),
         }
       : {}),
     status: order.status,
@@ -46,7 +48,9 @@ export function historyToRepeatOrder(order: HistoryOrder): RepeatOrder {
     specialist: buildSpecialistFromHistory(order),
     ...(order.specialists?.length
       ? {
-          specialists: order.specialists.map(normalizeOrderSpecialistToSpecialist),
+          specialists: order.specialists.map(
+            normalizeOrderSpecialistToSpecialist,
+          ),
         }
       : {}),
   };

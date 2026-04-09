@@ -13,7 +13,10 @@ const AddPaymentMethod = () => {
       <Text font={'I14'} color={'brownGrey'} style={styles.unavailableText}>
         {t('addPaymentMethod:unavailable')}
       </Text>
-      <Button text={t('addPaymentMethod:back')} onPress={() => navigation.goBack()} />
+      <Button
+        text={t('addPaymentMethod:back')}
+        onPress={() => navigation.goBack()}
+      />
     </View>
   );
 };

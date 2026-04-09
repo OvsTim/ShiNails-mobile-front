@@ -1,20 +1,22 @@
 import {useEffect, useRef} from 'react';
 import SplashScreen from '@nfsmonstr/react-native-splash-screen';
 import {getCrashlytics} from '@react-native-firebase/crashlytics';
-import {CommonActions, useNavigationContainerRef} from '@react-navigation/native';
+import {
+  CommonActions,
+  useNavigationContainerRef,
+} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
-import {Linking} from 'react-native';
 import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {APP_SETTINGS} from 'appRedux/storage';
-import {resetBookingSelectionState} from 'appRedux/UserDataSlice';
-import {addBookingToCalendarFromState} from 'utils/calendarBooking';
 import {authMeRequestInitial} from 'appRedux/thunks';
+import {resetBookingSelectionState} from 'appRedux/UserDataSlice';
 import {useFirebase} from 'navigation/AppWithNavigationState/hooks/useFirebase.ts';
 import {RootStackParamList} from 'navigation/Navigator';
 import {SystemBarsProps} from 'react-native-edge-to-edge';
 import {useMMKVString} from 'react-native-mmkv';
 import {MMMKVString} from 'types/index';
+import {addBookingToCalendarFromState} from 'utils/calendarBooking';
 
 const crashlytics = getCrashlytics();
 
@@ -99,7 +101,7 @@ const useAppWithNavigationStateController = () => {
     // theme === 'dark' ? 'light' : 'dark'
     'dark' as SystemBarsProps['style'];
 
-  return {barColor, onReady:()=>{}, onStateChange, ref: navigationRef};
+  return {barColor, onStateChange, onReady: () => {}, ref: navigationRef};
 };
 
 export default useAppWithNavigationStateController;

@@ -8,11 +8,11 @@ import {
   setSelectedVisitSlots,
   setServices,
 } from 'appRedux/UserDataSlice.ts';
-import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
 import {Button, Text} from 'common/components';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
 
 type Props = {
   order: RepeatOrder;
@@ -85,9 +85,9 @@ const RepeatVisitCard = ({order}: Props) => {
           dispatch(
             setSelectedVisitSlots(
               buildVisitSlotsFromServicesAndSpecialists({
+                services,
                 appointmentDate: '',
                 fallbackSpecialist: order.specialist,
-                services,
                 specialists: order.specialists,
               }),
             ),

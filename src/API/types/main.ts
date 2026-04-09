@@ -59,10 +59,10 @@ type ServiceFull = z.infer<typeof serviceFullScheme>;
 type Area = z.infer<typeof areaScheme>;
 
 export type {
+  Area,
   Category,
   CategoryResponse,
   CurrentOrder,
-  Area,
   MainScreenResponse,
   MasterFull,
   MasterResponse,

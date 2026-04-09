@@ -46,6 +46,7 @@ const useMasterDetailController = (
       navigation.navigate('TabStack', {screen: 'Profile'});
       return;
     }
+
     if (!specialist) return;
     if (forGroupBooking) {
       dispatch(

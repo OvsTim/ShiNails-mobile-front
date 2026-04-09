@@ -7,7 +7,11 @@ import {
   View,
 } from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {useFocusEffect, useNavigation, useScrollToTop} from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useNavigation,
+  useScrollToTop,
+} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import storage, {APP_SETTINGS} from 'appRedux/storage';
 import {
@@ -286,8 +290,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'flex-start',
-    paddingTop: rt.insets.top + 64,
     paddingBottom: rt.insets.bottom + 16,
+    paddingTop: rt.insets.top + 64,
   },
   createAccount: {
     paddingHorizontal: 16,

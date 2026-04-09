@@ -1,4 +1,3 @@
-import {viewDocument} from '@react-native-documents/viewer';
 import {FC, useCallback, useEffect, useRef, useState} from 'react';
 import {
   BackHandler,
@@ -8,6 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import {viewDocument} from '@react-native-documents/viewer';
 import {
   type NavigationProp,
   StackActions,
@@ -15,10 +15,10 @@ import {
   useRoute,
   RouteProp,
 } from '@react-navigation/native';
-import {BackButton} from 'common/components';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch} from 'appRedux';
 import {downloadGiftCardRequest} from 'appRedux/thunks';
+import {BackButton} from 'common/components';
 import {Button, DialogView, Text} from 'common/components';
 import {useToast} from 'context';
 import type {RootStackParamList} from 'navigation/paramList';
@@ -72,10 +72,7 @@ const PurchaseGiftCardFinish: FC = () => {
   useEffect(() => {
     navigation.setOptions({
       headerLeft: () => (
-        <BackButton
-          onPress={popToTop}
-          style={{marginRight: 12}}
-        />
+        <BackButton onPress={popToTop} style={{marginRight: 12}} />
       ),
     });
   }, [navigation, popToTop]);
@@ -89,11 +86,13 @@ const PurchaseGiftCardFinish: FC = () => {
     dispatch(downloadGiftCardRequest(giftCardId))
       .then(unwrapResult)
       .then(filePath => {
-        const uri = filePath.startsWith('file://') ? filePath : `file://${filePath}`;
+        const uri = filePath.startsWith('file://')
+          ? filePath
+          : `file://${filePath}`;
         return viewDocument({
+          uri,
           grantPermissions: 'read',
           mimeType: 'application/pdf',
-          uri,
         });
       })
       .catch(() => {

@@ -38,7 +38,8 @@ const CreateTicket = () => {
   };
 
   const contactValue = user?.email || user?.phoneNumber || user?.name || '—';
-  const isEmailValid = !controller.isAnonymous || !!validateEmail(controller.email.trim());
+  const isEmailValid =
+    !controller.isAnonymous || !!validateEmail(controller.email.trim());
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -161,12 +162,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     padding: 16,
     paddingBottom: 16 + rt.insets.bottom,
   },
-  emailInput: {
-    marginTop: 8,
-  },
   emailContainer: {
     backgroundColor: theme.background.bg,
     borderRadius: 20,
+  },
+  emailInput: {
+    marginTop: 8,
   },
   notesContainer: {
     backgroundColor: theme.background.bg,

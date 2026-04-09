@@ -83,6 +83,7 @@ const postBookingEdit = (
   if (appointmentDates !== undefined) {
     body.appointmentDate = appointmentDates;
   }
+
   return axiosApiInstance.patch(`booking/edit/${id}`, body);
 };
 
@@ -132,16 +133,16 @@ const postBookingValidate = (data: {
 
 const getBookingArea = () => axiosApiInstance.get('booking/areas');
 
-const postBookingGroup = (data:{
-  "name": string,
-  "phoneNumber": string,
-  "numberOfPeople": number,
-  "comment": string,
-  "address":string
-  "locationCoords": {
-    "lat":number,
-    "lng": number
-  }
+const postBookingGroup = (data: {
+  name: string;
+  phoneNumber: string;
+  numberOfPeople: number;
+  comment: string;
+  address: string;
+  locationCoords: {
+    lat: number;
+    lng: number;
+  };
 }) => axiosApiInstance.post('booking/group', data);
 
 export {
@@ -150,8 +151,8 @@ export {
   postBookingCancel,
   postBookingConfirm,
   postBookingEdit,
+  postBookingGroup,
   postBookingSpecialists,
   postBookingValidate,
   postReviewCreate,
-  postBookingGroup,
 };

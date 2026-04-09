@@ -1,8 +1,8 @@
 import {TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Specialist} from 'api/types';
-import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
 import {useAppDispatch, useAppSelector} from 'appRedux';
+import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
 import {
   setEditSelectedSpecialist,
   setSelectedSpecialist,
@@ -61,8 +61,7 @@ const MasterCard = ({
   const navigation = useNavigation();
 
   const isInSlots =
-    getSlotForSpecialist != null &&
-    getSlotForSpecialist(specialist.id) != null;
+    getSlotForSpecialist != null && getSlotForSpecialist(specialist.id) != null;
   const isSelected =
     !disableSelectedOpacity &&
     (onToggleMasterForSlots != null
@@ -104,17 +103,17 @@ const MasterCard = ({
             </TouchableOpacity>
           ) : null}
         </View>
-        {!isEditVisit?
-
-        <View style={styles.secondRow}>
-          <Text font={'I12'} style={styles.subtitle}>
-            {specialist.title}
-          </Text>
-          <View style={styles.ratingRow}>
-            <Star style={{marginBottom: 2}} />
-            <Text font={'I12'}>{specialist.rating}</Text>
+        {!isEditVisit ? (
+          <View style={styles.secondRow}>
+            <Text font={'I12'} style={styles.subtitle}>
+              {specialist.title}
+            </Text>
+            <View style={styles.ratingRow}>
+              <Star style={{marginBottom: 2}} />
+              <Text font={'I12'}>{specialist.rating}</Text>
+            </View>
           </View>
-        </View>:null}
+        ) : null}
 
         <TouchableOpacity
           onPress={() => {
@@ -123,6 +122,7 @@ const MasterCard = ({
               navigation.navigate('TabStack', {screen: 'Profile'});
               return;
             }
+
             if (onToggleMasterForSlots != null) {
               onToggleMasterForSlots(specialist);
               return;

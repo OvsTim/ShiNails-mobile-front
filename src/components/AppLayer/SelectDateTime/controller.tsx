@@ -166,10 +166,14 @@ const useSelectDateTimeController = () => {
       if (selectedVisitSlots?.length) {
         dispatch(
           setSelectedVisitSlots(
-            selectedVisitSlots.map(slot => ({...slot, appointmentDate: dateStr})),
+            selectedVisitSlots.map(slot => ({
+              ...slot,
+              appointmentDate: dateStr,
+            })),
           ),
         );
       }
+
       navigation.goBack();
     } else if (isGroupBookingSlotMode && forGroupBookingSpecialistId != null) {
       const specialistIdNum = Number(forGroupBookingSpecialistId);

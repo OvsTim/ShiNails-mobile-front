@@ -71,11 +71,11 @@ const AddAddress = () => {
   const polygonCoordinates = useMemo(() => {
     if (!areas?.length) return [];
     return areas.map(area => ({
-      id: area.id,
       coordinates: area.points.map(p => ({
         latitude: parseFloat(p.lat),
         longitude: parseFloat(p.lng),
       })),
+      id: area.id,
     }));
   }, [areas]);
 
@@ -262,13 +262,13 @@ const AddAddress = () => {
                         longitudeDelta: 0.25,
                       }
                     : params
-                      ? {
-                          latitude: params.lat,
-                          latitudeDelta: 0.25,
-                          longitude: params.lng,
-                          longitudeDelta: 0.25,
-                        }
-                      : DEFAULT_REGION
+                    ? {
+                        latitude: params.lat,
+                        latitudeDelta: 0.25,
+                        longitude: params.lng,
+                        longitudeDelta: 0.25,
+                      }
+                    : DEFAULT_REGION
                 }
                 ref={mapRef}
                 userInterfaceStyle={'light'}

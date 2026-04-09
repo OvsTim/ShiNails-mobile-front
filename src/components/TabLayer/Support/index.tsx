@@ -1,7 +1,11 @@
 import {useCallback, useRef, useState} from 'react';
 import {I18nManager, ScrollView, TouchableOpacity, View} from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {useFocusEffect, useNavigation, useScrollToTop} from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useNavigation,
+  useScrollToTop,
+} from '@react-navigation/native';
 import {Ticket} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {deleteTicketRequest, getTicketsRequest} from 'appRedux/thunks';
@@ -101,6 +105,7 @@ const Support: React.FC<BottomTabScreenProps<{}>> = () => {
     if (status === 'in_progress' || status === 'completed') {
       return styles.mutedText;
     }
+
     return undefined;
   };
 
@@ -136,34 +141,43 @@ const Support: React.FC<BottomTabScreenProps<{}>> = () => {
         key={ticket.id}
         style={[styles.ticketCard, getCardStyle(ticket.status)]}>
         <View style={styles.cardContent}>
-          <Text font={'I14'} color={mutedColor} style={[mutedTextStyle, rtlTextStyle]}>
+          <Text
+            font={'I14'}
+            color={mutedColor}
+            style={[mutedTextStyle, rtlTextStyle]}>
             {t('yourRequest')}
           </Text>
           <View style={styles.messageRow}>
             <Text font={'I14Semibold'} color={textColor} style={rtlTextStyle}>
               "{ticket.message}"
             </Text>
-            <Text font={'I14'} color={mutedColor} style={[mutedTextStyle, rtlTextStyle]}>
+            <Text
+              font={'I14'}
+              color={mutedColor}
+              style={[mutedTextStyle, rtlTextStyle]}>
               {formatDate(ticket.createdAt)}
             </Text>
           </View>
         </View>
         <View style={[styles.divider, getDividerStyle(ticket.status)]} />
-        <Text font={'I14'} color={textColor} style={[rtlTextStyle, statusTextStyle]}>
+        <Text
+          font={'I14'}
+          color={textColor}
+          style={[rtlTextStyle, statusTextStyle]}>
           {getStatusText(ticket.status)}
         </Text>
         {isCompleted && (
           <TouchableOpacity
             style={[
               styles.deleteButton,
-              I18nManager.isRTL ? styles.deleteButtonRtl : styles.deleteButtonLtr,
+              I18nManager.isRTL
+                ? styles.deleteButtonRtl
+                : styles.deleteButtonLtr,
             ]}
             onPress={() => onDeleteTicket(ticket)}
             hitSlop={{bottom: 12, left: 12, right: 12, top: 12}}>
             <Delete
-              stroke={
-                UnistylesRuntime.getTheme()?.text.brownGrey ?? '#B1A079'
-              }
+              stroke={UnistylesRuntime.getTheme()?.text.brownGrey ?? '#B1A079'}
               strokeOpacity={1}
               style={styles.deleteIcon}
             />
@@ -302,9 +316,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   messageRow: {
     gap: 8,
   },
-  mutedText: {
-    opacity: 0.54,
-  },
   modalButton: {
     flex: 1,
   },
@@ -326,6 +337,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   modalTitle: {
     textAlign: 'center',
+  },
+  mutedText: {
+    opacity: 0.54,
   },
   primaryButton: {
     width: '100%',

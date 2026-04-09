@@ -60,8 +60,8 @@ export type {
   GiftCard,
   HistoryOrder,
   HistoryResponse,
-  NotificationType,
   NotificationsResponse,
+  NotificationType,
   Payment,
   Ticket,
 };

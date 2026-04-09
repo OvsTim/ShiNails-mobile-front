@@ -386,7 +386,7 @@ export default {
     next: 'Next',
     wrongMasterModalTitle: 'Sorry',
     wrongMasterModalCaption:
-      'Current master didn\'t provide services you currently selected',
+      "Current master didn't provide services you currently selected",
     wrongMasterModalGotIt: 'I got it',
   },
   confirmOrder: {

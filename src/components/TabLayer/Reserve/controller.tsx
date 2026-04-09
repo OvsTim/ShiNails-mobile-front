@@ -36,9 +36,7 @@ const useReserveController = () => {
       // Snapshot selected IDs for sort; ref avoids infinite loop and re-sort on selection.
       // Do not reset booking state here — resetting on every Reserve focus (or when category
       // changes while focused) cleared selectedVisitSlots / appointmentDate during group flow.
-      setSelectedIdsAtFocus(
-        selectedServicesRef.current?.map(s => s.id) ?? [],
-      );
+      setSelectedIdsAtFocus(selectedServicesRef.current?.map(s => s.id) ?? []);
       dispatch(getCategoriesRequest());
       if (selectedCategory != null) {
         dispatch(getServiceByCategoryIdRequest({id: selectedCategory}));
@@ -59,6 +57,7 @@ const useReserveController = () => {
     } else if (selectedCategory == null && fullServices) {
       base = fullServices;
     }
+
     return sortServicesSelectedFirst(base, selectedIdsAtFocus);
   }, [selectedCategory, fullServices, serviceCategoryMap, selectedIdsAtFocus]);
 

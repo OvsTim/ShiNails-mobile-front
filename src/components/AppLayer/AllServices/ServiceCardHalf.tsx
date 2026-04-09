@@ -68,6 +68,7 @@ const ServiceCardHalf = ({
         navigation.navigate('TabStack', {screen: 'Profile'});
         return;
       }
+
       onSelectService(service);
       return;
     }
@@ -90,6 +91,7 @@ const ServiceCardHalf = ({
         navigation.navigate('TabStack', {screen: 'Profile'});
         return;
       }
+
       onSelectService(service);
       return;
     }

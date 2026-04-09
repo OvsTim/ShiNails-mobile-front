@@ -118,13 +118,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     position: 'absolute',
     width: rt.screen.width - 32,
   },
-  listContent: {
-    paddingBottom: rt.insets.bottom + 100,
-  },
   header: {
     gap: 12,
     marginTop: 12,
     paddingHorizontal: 16,
+  },
+  listContent: {
+    paddingBottom: rt.insets.bottom + 100,
   },
   loader: {
     alignItems: 'center',
@@ -138,8 +138,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     backgroundColor: 'rgba(255,255,255,0.7)',
     justifyContent: 'center',
   },
-  subtitle: {
-    color: theme.text.brownGrey,
+  modalButton: {
+    marginTop: 16,
+    width: '100%',
   },
   modalContainer: {
     backgroundColor: theme.background.bg,
@@ -147,16 +148,15 @@ const styles = StyleSheet.create((theme, rt) => ({
     padding: 24,
     width: rt.screen.width - 48,
   },
-  modalTitle: {
-    textAlign: 'center',
-  },
   modalSubtitle: {
     color: theme.text.brownGrey,
     marginTop: 8,
     textAlign: 'center',
   },
-  modalButton: {
-    marginTop: 16,
-    width: '100%',
+  modalTitle: {
+    textAlign: 'center',
+  },
+  subtitle: {
+    color: theme.text.brownGrey,
   },
 }));

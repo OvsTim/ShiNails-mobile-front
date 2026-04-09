@@ -26,7 +26,8 @@ export const getCardIconType = (type?: string | null): string => {
     return 'amex';
   }
 
-  if (normalized === 'dinersclub' || normalized === 'diners-club') return 'diners';
+  if (normalized === 'dinersclub' || normalized === 'diners-club')
+    return 'diners';
 
   if (normalized === 'discover') return 'discover';
   if (normalized === 'jcb') return 'jcb';

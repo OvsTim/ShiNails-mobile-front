@@ -10,10 +10,10 @@ import {
 import {StaticScreenProps, useFocusEffect} from '@react-navigation/native';
 import {RepeatOrder} from 'api/types';
 import useLeaveFeedbackController from 'AppLayer/LeaveFeedback/controller.tsx';
-import {Button, NetworkImage, Text, TextInput} from 'common/components';
-import dayjs from 'dayjs';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getSpecialistsDetailRequest} from 'appRedux/thunks';
+import {Button, NetworkImage, Text, TextInput} from 'common/components';
+import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -48,7 +48,7 @@ const LeaveFeedback = ({route}: Props) => {
       if (controller.specialistId != null && !specialistFromStore) {
         dispatch(getSpecialistsDetailRequest(controller.specialistId));
       }
-    }, [controller.specialistId, dispatch, specialistFromStore])
+    }, [controller.specialistId, dispatch, specialistFromStore]),
   );
 
   const onNotesContentSizeChange = (
@@ -128,9 +128,7 @@ const LeaveFeedback = ({route}: Props) => {
           }}
         />
         <View style={styles.specContent}>
-          <Text font={'I14Semibold'}>
-            {specialist?.name ?? ''}
-          </Text>
+          <Text font={'I14Semibold'}>{specialist?.name ?? ''}</Text>
           <View style={styles.specDescRating}>
             <Text font={'I12'} color={'brownGrey'}>
               {specialist?.title ?? ''}

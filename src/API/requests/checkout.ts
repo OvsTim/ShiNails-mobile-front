@@ -26,6 +26,7 @@ const extractPaymentSession = (
   ) {
     throw new Error('PAYMENT_SESSION_INVALID_RESPONSE');
   }
+
   return session;
 };
 

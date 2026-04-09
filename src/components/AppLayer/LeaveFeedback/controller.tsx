@@ -39,8 +39,8 @@ const useLeaveFeedbackController = (
           comment,
           rating,
           appointmentId: params.order.id,
-          specialistId: params.order.specialist.id,
           assets: photos,
+          specialistId: params.order.specialist.id,
           ...(recommend !== null && {isRecommended: recommend}),
         }
       : {

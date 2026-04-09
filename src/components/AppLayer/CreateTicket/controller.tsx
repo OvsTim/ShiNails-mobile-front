@@ -4,10 +4,10 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch} from 'appRedux';
 import {createTicketWithAttachmentsRequest} from 'appRedux/thunks/profile';
 import {useToast} from 'context';
+import {useIsAnonymous} from 'hooks/useIsAnonymous.ts';
 import {useTranslation} from 'react-i18next';
 import {Asset, launchImageLibrary} from 'react-native-image-picker';
 import {MAX_PHOTO_SIZE_BYTES} from 'utils/images';
-import {useIsAnonymous} from 'hooks/useIsAnonymous.ts';
 import {validateEmail} from 'utils/textUtils.ts';
 
 const useCreateTicketController = () => {

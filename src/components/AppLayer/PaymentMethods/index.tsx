@@ -65,46 +65,46 @@ const PaymentMethods: FC<Props> = ({route}) => {
       const showSelectedDot =
         item.isDefault || item.id === highlightPaymentMethodId;
       return (
-      <View style={styles.card}>
-        <View style={styles.cardContent}>
-          <View style={styles.cardRow}>
-            <View style={styles.cardLeft}>
-              <View
-                style={[
-                  styles.paymentDot,
-                  showSelectedDot && styles.paymentDotSelected,
-                ]}
-              />
-              <PaymentIcon
-                type={getCardIconType(item.type)}
-                width={40}
-                height={26}
-              />
-              <Text font={'I14Semibold'} color={'black'}>
-                {item.type || t('paymentMethods:bankCard')}
-              </Text>
+        <View style={styles.card}>
+          <View style={styles.cardContent}>
+            <View style={styles.cardRow}>
+              <View style={styles.cardLeft}>
+                <View
+                  style={[
+                    styles.paymentDot,
+                    showSelectedDot && styles.paymentDotSelected,
+                  ]}
+                />
+                <PaymentIcon
+                  type={getCardIconType(item.type)}
+                  width={40}
+                  height={26}
+                />
+                <Text font={'I14Semibold'} color={'black'}>
+                  {item.type || t('paymentMethods:bankCard')}
+                </Text>
+              </View>
+              <TouchableOpacity
+                hitSlop={{bottom: 12, left: 12, right: 12, top: 12}}
+                onPress={() => onDeletePress(item)}
+                activeOpacity={0.7}>
+                <Delete
+                  stroke={
+                    UnistylesRuntime.getTheme()?.text.brownGrey ?? '#B1A079'
+                  }
+                  strokeOpacity={1}
+                  style={[
+                    styles.deleteIcon,
+                    I18nManager.isRTL && styles.deleteIconRtl,
+                  ]}
+                />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              hitSlop={{bottom: 12, left: 12, right: 12, top: 12}}
-              onPress={() => onDeletePress(item)}
-              activeOpacity={0.7}>
-              <Delete
-                stroke={
-                  UnistylesRuntime.getTheme()?.text.brownGrey ?? '#B1A079'
-                }
-                strokeOpacity={1}
-                style={[
-                  styles.deleteIcon,
-                  I18nManager.isRTL && styles.deleteIconRtl,
-                ]}
-              />
-            </TouchableOpacity>
+            <Text font={'I14'} color={'brownGrey'}>
+              *{item.lastFour}
+            </Text>
           </View>
-          <Text font={'I14'} color={'brownGrey'}>
-            *{item.lastFour}
-          </Text>
         </View>
-      </View>
       );
     },
     [highlightPaymentMethodId, onDeletePress, t],
@@ -206,8 +206,8 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   cardLeft: {
     alignItems: 'center',
-    flexDirection: 'row',
     flex: 1,
+    flexDirection: 'row',
     gap: 8,
   },
   cardRow: {

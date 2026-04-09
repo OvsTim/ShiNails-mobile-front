@@ -68,9 +68,7 @@ export type RootStackParamList = RootStackScreenParams & {
   YourAccount: undefined;
   Addresses: {fromSelectLocation?: boolean} | undefined;
   History: undefined;
-  PurchaseGiftCard:
-    | {preselectedVariant?: 'digital' | 'physical'}
-    | undefined;
+  PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
   PurchaseGiftCardFinish: {
     variant: 'digital' | 'physical';
     giftCardId?: number;
@@ -107,9 +105,7 @@ export type RootStackScreenParams = {
   LeaveFeedback:
     | {order: RepeatOrder}
     | {specialistId: number; appointmentId?: number};
-  PurchaseGiftCard:
-    | {preselectedVariant?: 'digital' | 'physical'}
-    | undefined;
+  PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
   PurchaseGiftCardFinish: {
     variant: 'digital' | 'physical';
     giftCardId?: number;

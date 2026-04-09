@@ -111,13 +111,13 @@ const styles = StyleSheet.create((theme, rt) => ({
   error: {
     backgroundColor: theme.accent.red,
   },
-  warn: {
-    backgroundColor: theme.accent.yellow,
-  },
   loading: {
     backgroundColor: theme.accent.default,
   },
   success: {
     backgroundColor: theme.text.green,
+  },
+  warn: {
+    backgroundColor: theme.accent.yellow,
   },
 }));
