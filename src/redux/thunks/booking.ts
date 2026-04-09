@@ -68,6 +68,8 @@ const postBookingConfirmRequest = createAsyncThunk(
       giftCardCode?: string;
       paymentToken?: string;
       providerToken?: string;
+      paymentMethodType?: string;
+      applePayToken?: string;
     },
     {rejectWithValue},
   ) => {

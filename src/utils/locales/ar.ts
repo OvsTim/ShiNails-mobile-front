@@ -442,6 +442,8 @@ export default {
     priceWarningGotIt: 'فهمت',
     priceWarningCancelOrder: 'إلغاء الطلب',
     paymentNewCard: 'بطاقة جديدة',
+    applePay: 'Apple Pay',
+    applePayNotAvailable: 'Apple Pay غير متاح على هذا الجهاز',
     paymentNewCardWithLast4: 'بطاقة جديدة •••{{last4}}',
     paymentSavedCard: 'بطاقة •••{{last4}}',
     paymentSelectMethod: 'يرجى اختيار طريقة الدفع',

@@ -433,7 +433,7 @@
 				);
 				GOOGLE_PLIST = GoogleServices/dev;
 				INFOPLIST_FILE = ShiNailsApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Shinail App";
+				INFOPLIST_KEY_CFBundleDisplayName = "Shinail App DEV";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "This app would like to add events to your calendar.";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "This app would like to add events to your calendar.";
@@ -485,7 +485,7 @@
 				);
 				GOOGLE_PLIST = GoogleServices/dev;
 				INFOPLIST_FILE = ShiNailsApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Shinail App";
+				INFOPLIST_KEY_CFBundleDisplayName = "Shinail App DEV";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "This app would like to add events to your calendar.";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "This app would like to add events to your calendar.";
@@ -768,7 +768,7 @@
 				);
 				GOOGLE_PLIST = GoogleServices/prod;
 				INFOPLIST_FILE = ShiNailsApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Shinail App";
+				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nail Concierge";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "This app would like to add events to your calendar.";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "This app would like to add events to your calendar.";
@@ -1031,7 +1031,7 @@
 				);
 				GOOGLE_PLIST = GoogleServices/prod;
 				INFOPLIST_FILE = ShiNailsApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Shinail App";
+				INFOPLIST_KEY_CFBundleDisplayName = "Shi Nail Concierge";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "This app would like to add events to your calendar.";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "This app would like to add events to your calendar.";

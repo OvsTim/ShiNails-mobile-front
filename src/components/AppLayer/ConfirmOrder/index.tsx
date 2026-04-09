@@ -17,6 +17,7 @@ dayjs.extend(duration);
 import {StyleSheet} from 'react-native-unistyles';
 import {collapseSlotsIfSingleSpecialist} from 'utils/bookingVisitSlots';
 import {getCardIconType} from 'utils/paymentIcons';
+// import ApplePayMark from '../../../assets/svg/ApplePay.tsx';
 import PencilLine from '../../../assets/svg/PencilLine.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
 import RadioOff from '../../../assets/svg/RadioOff.tsx';
@@ -34,17 +35,18 @@ const formatMoney = (value: string | number): string => {
   return n.toFixed(2);
 };
 
-function normalizeAppointmentRaw(raw: unknown): string | null {
+const normalizeAppointmentRaw = (raw: unknown): string | null => {
   if (raw == null) return null;
   if (typeof raw === 'number' && Number.isFinite(raw)) {
     return new Date(raw).toISOString();
   }
+
   const s = String(raw).trim();
   return s !== '' ? s : null;
-}
+};
 
 /** Parse slot/global appointment values for display (ISO strings, timestamps, edge formats). */
-function dayjsForAppointmentDisplay(raw: unknown): dayjs.Dayjs | null {
+const dayjsForAppointmentDisplay = (raw: unknown): dayjs.Dayjs | null => {
   const s = normalizeAppointmentRaw(raw);
   if (s == null) return null;
   const d = dayjs(s);
@@ -52,7 +54,7 @@ function dayjsForAppointmentDisplay(raw: unknown): dayjs.Dayjs | null {
   const ms = Date.parse(s);
   if (!Number.isNaN(ms)) return dayjs(ms);
   return null;
-}
+};
 
 const ConfirmOrder = () => {
   const {t} = useTranslation(['confirmOrder']);
@@ -124,14 +126,14 @@ const ConfirmOrder = () => {
       rawSlots.length > 0
         ? collapseSlotsIfSingleSpecialist(rawSlots)
         : specialist
-          ? [
-              {
-                appointmentDate: '',
-                specialistId: specialist.id,
-                specialistName: specialist.name,
-              },
-            ]
-          : [];
+        ? [
+            {
+              appointmentDate: '',
+              specialistId: specialist.id,
+              specialistName: specialist.name,
+            },
+          ]
+        : [];
     const singleSlotDate = controller.appointmentDate;
     return (
       <View style={styles.card}>
@@ -148,8 +150,7 @@ const ConfirmOrder = () => {
                   dayjsForAppointmentDisplay(slot.appointmentDate)
                 : dayjsForAppointmentDisplay(slot.appointmentDate) ??
                   dayjsForAppointmentDisplay(singleSlotDate);
-              const isValidDate =
-                displayD != null && displayD.isValid();
+              const isValidDate = displayD != null && displayD.isValid();
               return (
                 <View
                   key={`${slot.specialistId ?? 's'}-${index}`}
@@ -180,34 +181,36 @@ const ConfirmOrder = () => {
               </TouchableOpacity>
             ) : null}
           </>
-        ) : (() => {
-          const d = dayjsForAppointmentDisplay(controller.appointmentDate);
-          const ok = d != null && d.isValid();
-          return (
-            <>
-              <Text font={'I14'}>{controller.selectedSpecialist?.name}</Text>
-              <View style={styles.dateRow}>
-                <Text font={'I14'} style={styles.dateText}>
-                  {ok ? d!.format('MMMM DD') : '—'}
-                </Text>
-                <View style={styles.dot} />
-                <Text font={'I14'} style={styles.dateText}>
-                  {ok ? d!.format('HH:mm') : '—'}
-                </Text>
-              </View>
-              {!controller.isEdit ? (
-                <TouchableOpacity
-                  onPress={controller.onSelectAnotherMaster}
-                  style={styles.serviceRow}>
-                  <Text font={'I14Semibold'} color={'green'}>
-                    {t('confirmOrder:selectAnotherSpecialist')}
+        ) : (
+          (() => {
+            const d = dayjsForAppointmentDisplay(controller.appointmentDate);
+            const ok = d != null && d.isValid();
+            return (
+              <>
+                <Text font={'I14'}>{controller.selectedSpecialist?.name}</Text>
+                <View style={styles.dateRow}>
+                  <Text font={'I14'} style={styles.dateText}>
+                    {ok ? d!.format('MMMM DD') : '—'}
                   </Text>
-                  <PencilLine />
-                </TouchableOpacity>
-              ) : null}
-            </>
-          );
-        })()}
+                  <View style={styles.dot} />
+                  <Text font={'I14'} style={styles.dateText}>
+                    {ok ? d!.format('HH:mm') : '—'}
+                  </Text>
+                </View>
+                {!controller.isEdit ? (
+                  <TouchableOpacity
+                    onPress={controller.onSelectAnotherMaster}
+                    style={styles.serviceRow}>
+                    <Text font={'I14Semibold'} color={'green'}>
+                      {t('confirmOrder:selectAnotherSpecialist')}
+                    </Text>
+                    <PencilLine />
+                  </TouchableOpacity>
+                ) : null}
+              </>
+            );
+          })()
+        )}
       </View>
     );
   };
@@ -225,7 +228,9 @@ const ConfirmOrder = () => {
   };
 
   const renderTotalAmount = () => {
-    const parseMoney = (value: string | number | null | undefined): number | null => {
+    const parseMoney = (
+      value: string | number | null | undefined,
+    ): number | null => {
       if (value == null) return null;
       const n = Number(value);
       return Number.isFinite(n) ? n : null;
@@ -287,7 +292,9 @@ const ConfirmOrder = () => {
           <View style={styles.serviceRow}>
             <Text font={'I14'}>{t('confirmOrder:transportationFee')}</Text>
             <Text font={'I14'}>
-              {t('confirmOrder:sar') + ' ' + formatMoney(transportationFeeDisplay)}
+              {t('confirmOrder:sar') +
+                ' ' +
+                formatMoney(transportationFeeDisplay)}
             </Text>
           </View>
         ) : null}
@@ -299,7 +306,7 @@ const ConfirmOrder = () => {
           </Text>
           <Text font={'I14'}>
             {subtotalDisplay
-                ? t('confirmOrder:sar') + ' ' + formatMoney(subtotalDisplay)
+              ? t('confirmOrder:sar') + ' ' + formatMoney(subtotalDisplay)
               : ''}
           </Text>
         </View>
@@ -310,18 +317,26 @@ const ConfirmOrder = () => {
                 {t('confirmOrder:giftCardDiscount')}
               </Text>
               <Text font={'I14'} color={'green'}>
-                {'- ' + t('confirmOrder:sar') + ' ' + formatMoney(discountDisplay)}
+                {'- ' +
+                  t('confirmOrder:sar') +
+                  ' ' +
+                  formatMoney(discountDisplay)}
               </Text>
             </View>
             <View style={styles.serviceRow}>
               <Text font={'I14Semibold'}>{t('confirmOrder:total')}</Text>
               <Text font={'I14Semibold'}>
-                {totalDisplay ? t('confirmOrder:sar') + ' ' + formatMoney(totalDisplay) : ''}
+                {totalDisplay
+                  ? t('confirmOrder:sar') + ' ' + formatMoney(totalDisplay)
+                  : ''}
               </Text>
             </View>
           </>
         ) : null}
-        {controller.isEdit && controller.needsPayment && vr?.remainingToPay != null && vr.remainingToPay !== '' ? (
+        {controller.isEdit &&
+        controller.needsPayment &&
+        vr?.remainingToPay != null &&
+        vr.remainingToPay !== '' ? (
           <View style={styles.serviceRow}>
             <Text font={'I14Semibold'}>{t('confirmOrder:remainingToPay')}</Text>
             <Text font={'I14Semibold'}>
@@ -417,10 +432,18 @@ const ConfirmOrder = () => {
             key={item.id}
             onPress={() => controller.onSelectSavedCard(item.providerToken)}
             style={styles.paymentRow}>
-            {selectedProviderToken === item.providerToken ? <RadioOn /> : <RadioOff />}
+            {selectedProviderToken === item.providerToken ? (
+              <RadioOn />
+            ) : (
+              <RadioOff />
+            )}
             <View style={styles.paymentIconWrap}>
               <PaymentIcon
-                type={getCardIconType(item.type) as ComponentProps<typeof PaymentIcon>['type']}
+                type={
+                  getCardIconType(item.type) as ComponentProps<
+                    typeof PaymentIcon
+                  >['type']
+                }
                 width={48}
                 height={32}
               />
@@ -430,13 +453,32 @@ const ConfirmOrder = () => {
             </Text>
           </TouchableOpacity>
         ))}
+        {/* Apple Pay: временно скрыто — бэкенд для confirm ещё не готов
+        {Platform.OS === 'ios' &&
+        !controller.isEdit &&
+        controller.applePayCanPay ? (
+          <TouchableOpacity
+            onPress={controller.onSelectApplePay}
+            style={styles.paymentRow}>
+            {controller.isApplePaySelected ? <RadioOn /> : <RadioOff />}
+            <View style={styles.paymentIconWrap}>
+              <ApplePayMark height={32} width={48} />
+            </View>
+            <Text font={'I14'}>{t('confirmOrder:applePay')}</Text>
+          </TouchableOpacity>
+        ) : null}
+        */}
         <TouchableOpacity
           onPress={controller.onSelectNewCard}
           style={styles.paymentRow}>
           {isNewCardSelected ? <RadioOn /> : <RadioOff />}
           <View style={styles.paymentIconWrap}>
             <PaymentIcon
-              type={getCardIconType('card') as ComponentProps<typeof PaymentIcon>['type']}
+              type={
+                getCardIconType('card') as ComponentProps<
+                  typeof PaymentIcon
+                >['type']
+              }
               width={48}
               height={32}
             />

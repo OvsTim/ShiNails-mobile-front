@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {Platform} from 'react-native';
 import {
   CommonActions,
   StackActions,
@@ -8,14 +9,10 @@ import {
 } from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {unwrapResult} from '@reduxjs/toolkit';
+import {PaymentComplete} from '@rnw-community/react-native-payments';
 import type {GiftCard} from 'api/types';
 import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {
-  getOrderedSlotsForPayload,
-  resetBookingSelectionState,
-  setBookingPaymentSelection,
-} from 'appRedux/UserDataSlice';
 import {
   getUserProfileRequest,
   postBookingConfirmRequest,
@@ -23,14 +20,25 @@ import {
   postBookingValidateRequest,
   postVerifyGiftCardRequest,
 } from 'appRedux/thunks';
+import {
+  getOrderedSlotsForPayload,
+  resetBookingSelectionState,
+  setBookingPaymentSelection,
+} from 'appRedux/UserDataSlice';
 import dayjs from 'dayjs';
-import {AppError} from 'utils/handler.tsx';
-import {addBookingToCalendarFromState} from 'utils/calendarBooking';
+import {
+  buildApplePayPaymentDetails,
+  createBookingApplePayPaymentRequest,
+} from 'utils/applePayBooking';
 import {getDistinctSpecialistCount} from 'utils/bookingVisitSlots';
+import {addBookingToCalendarFromState} from 'utils/calendarBooking';
+import {AppError} from 'utils/handler.tsx';
+import i18n from 'utils/i18n';
 import {errorToast} from 'utils/toasts';
 import NativeCalendar from '../../../../specs/NativeCalendar.ts';
 
 const NEW_CARD_SELECTION = '__new_card__';
+const APPLE_PAY_SELECTION = '__apple_pay__';
 
 const useConfirmOrderController = () => {
   const isEdit = useAppSelector(state => state.data.isEdit);
@@ -66,6 +74,7 @@ const useConfirmOrderController = () => {
     bookingPaymentSelection?.selectedPaymentToken ?? null;
   const selectedPaymentLast4 =
     bookingPaymentSelection?.selectedPaymentLast4 ?? null;
+  const isApplePaySelected = selectedPaymentToken === APPLE_PAY_SELECTION;
 
   const [commentary, setCommentary] = useState('');
   const [giftCode, setGiftCode] = useState('');
@@ -132,7 +141,7 @@ const useConfirmOrderController = () => {
     );
     const isGroupBookingFlow =
       isGroupBookingFlowFromStack || distinctSpecialistCount > 1;
-    return {isGroupBookingFlow, distinctSpecialistCount};
+    return {distinctSpecialistCount, isGroupBookingFlow};
   };
 
   const onSelectServices = () => {
@@ -157,14 +166,13 @@ const useConfirmOrderController = () => {
               returnToConfirmOrderAfterValidate: true,
             }
           : distinctSpecialistCount === 1
-            ? {returnToConfirmOrderAfterValidate: true}
-            : {}),
+          ? {returnToConfirmOrderAfterValidate: true}
+          : {}),
       }),
     );
   };
 
-  const isMultiMasterFlow =
-    (selectedVisitSlots?.length ?? 0) > 1 && !isEdit;
+  const isMultiMasterFlow = (selectedVisitSlots?.length ?? 0) > 1 && !isEdit;
   const onSelectAnotherMaster = () => {
     const state = navigation.getState();
     const routes = state.routes;
@@ -177,6 +185,7 @@ const useConfirmOrderController = () => {
       navigation.navigate('GroupBookingChooseSpecialist');
       return;
     }
+
     navigation.navigate('AllMasters', {fromConfirmOrder: true});
   };
 
@@ -213,6 +222,52 @@ const useConfirmOrderController = () => {
 
   const effectiveTotal = subtotal - giftDiscount;
 
+  const [applePayCanPay, setApplePayCanPay] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS !== 'ios' || isEdit) {
+      setApplePayCanPay(false);
+      return;
+    }
+
+    const remainingToPay_ = validateResult?.remainingToPay;
+    const needsPay =
+      remainingToPay_ != null &&
+      remainingToPay_ !== '' &&
+      Number(remainingToPay_) > 0;
+    if (!isFocused || !needsPay || validateResult == null) {
+      setApplePayCanPay(false);
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const details = buildApplePayPaymentDetails(validateResult, {
+          localGiftDiscount: giftDiscount,
+          localServicesSubtotal: subtotal,
+          serviceCount: selectedServices?.length ?? 0,
+        });
+        const pr = createBookingApplePayPaymentRequest(details);
+        const ok = await pr.canMakePayment();
+        if (!cancelled) setApplePayCanPay(Boolean(ok));
+      } catch {
+        if (!cancelled) setApplePayCanPay(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    giftDiscount,
+    isEdit,
+    isFocused,
+    selectedServices?.length,
+    subtotal,
+    validateResult,
+  ]);
+
   const totalDurationMinutes = useMemo(() => {
     if (!selectedServices?.length) return 0;
     return selectedServices.reduce((a, s) => a + s.duration, 0);
@@ -232,15 +287,15 @@ const useConfirmOrderController = () => {
         editDate != null && editDate !== ''
           ? editDate
           : s.appointmentDate?.trim()
-            ? s.appointmentDate
-            : '',
+          ? s.appointmentDate
+          : '',
       );
       dispatch(
         postBookingValidateRequest({
-          appointmentId: currentOrder.id,
+          appointmentDates,
           serviceIds,
           specialistIds,
-          appointmentDates,
+          appointmentId: currentOrder.id,
         }),
       ).then(result => {
         if (!mountedRef.current) return;
@@ -259,6 +314,7 @@ const useConfirmOrderController = () => {
       });
       return;
     }
+
     if (!selectedSpecialist?.id || !appointmentDate) return;
     dispatch(
       postBookingValidateRequest({
@@ -316,20 +372,22 @@ const useConfirmOrderController = () => {
           serviceId: selectedServices[idx].id,
         }));
       }
+
       if (orderedSlots.length === 0) return;
       serviceIds = orderedSlots.map(s => s.serviceId!);
       specialistIds = orderedSlots.map(s => s.specialistId);
       const singleSlotUseGlobalDate =
-        visitSlots.length === 1 && !(visitSlots[0].appointmentDate?.trim());
-      appointmentDates = singleSlotUseGlobalDate && date
-        ? [date]
-        : orderedSlots.map(s =>
-            s.appointmentDate?.trim()
-              ? s.appointmentDate
-              : visitSlots.length === 1
-              ? date
-              : '',
-          );
+        visitSlots.length === 1 && !visitSlots[0].appointmentDate?.trim();
+      appointmentDates =
+        singleSlotUseGlobalDate && date
+          ? [date]
+          : orderedSlots.map(s =>
+              s.appointmentDate?.trim()
+                ? s.appointmentDate
+                : visitSlots.length === 1
+                ? date
+                : '',
+            );
       appointmentDates = appointmentDates.filter(Boolean);
     } else {
       serviceIds = selectedServices?.map(it => it.id) ?? [];
@@ -338,6 +396,7 @@ const useConfirmOrderController = () => {
         selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
       appointmentDates = date ? [date] : [];
     }
+
     if (appointmentDates.length === 0) return;
 
     dispatch(
@@ -412,16 +471,17 @@ const useConfirmOrderController = () => {
             specialistIds = orderedSlots.map(s => s.specialistId);
             const singleSlotNoDate =
               visitSlotsForGift.length === 1 &&
-              !(visitSlotsForGift[0].appointmentDate?.trim());
-            dates = singleSlotNoDate && appointmentDate
-              ? [appointmentDate]
-              : orderedSlots.map(s =>
-                  s.appointmentDate?.trim()
-                    ? s.appointmentDate
-                    : visitSlotsForGift.length === 1
-                    ? appointmentDate ?? ''
-                    : '',
-                );
+              !visitSlotsForGift[0].appointmentDate?.trim();
+            dates =
+              singleSlotNoDate && appointmentDate
+                ? [appointmentDate]
+                : orderedSlots.map(s =>
+                    s.appointmentDate?.trim()
+                      ? s.appointmentDate
+                      : visitSlotsForGift.length === 1
+                      ? appointmentDate ?? ''
+                      : '',
+                  );
             dates = dates.filter(Boolean);
           } else {
             serviceIds = selectedServices?.map(s => s.id) ?? [];
@@ -431,6 +491,7 @@ const useConfirmOrderController = () => {
                 : undefined;
             dates = appointmentDate ? [appointmentDate] : [];
           }
+
           if (
             specialistIds &&
             specialistIds.length > 0 &&
@@ -483,70 +544,14 @@ const useConfirmOrderController = () => {
     setValidateResult(null);
   };
 
-  /** Build booking payload for payment session and confirm. Returns null if incomplete. */
-  const getBookingPayload = useCallback(() => {
-    const date = appointmentDate ?? '';
-    const visitSlots = selectedVisitSlots ?? [];
-    let serviceIds: number[];
-    let specialistIds: number[];
-    let appointmentDates: string[];
-    if (visitSlots.length > 0) {
-      let orderedSlots = getOrderedSlotsForPayload(visitSlots);
-      if (
-        orderedSlots.length === 0 &&
-        selectedServices?.length &&
-        visitSlots.length === selectedServices.length
-      ) {
-        orderedSlots = visitSlots.map((slot, idx) => ({
-          ...slot,
-          serviceId: selectedServices[idx].id,
-        }));
-      }
-      if (orderedSlots.length === 0) return null;
-      serviceIds = orderedSlots.map(s => s.serviceId!);
-      specialistIds = orderedSlots.map(s => s.specialistId);
-      const singleSlotUseGlobalDate =
-        visitSlots.length === 1 && !(visitSlots[0].appointmentDate?.trim());
-      appointmentDates = singleSlotUseGlobalDate && date
-        ? [date]
-        : orderedSlots.map(s =>
-            s.appointmentDate?.trim()
-              ? s.appointmentDate
-              : visitSlots.length === 1
-                ? date
-                : '',
-          );
-      appointmentDates = appointmentDates.filter(Boolean);
-    } else {
-      serviceIds = selectedServices?.map(it => it.id) ?? [];
-      specialistIds =
-        selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
-      appointmentDates = date ? [date] : [];
-    }
-    if (specialistIds.length === 0 || appointmentDates.length === 0)
-      return null;
-    return {
-      serviceIds,
-      specialistIds,
-      appointmentDates,
-      giftCardCode: appliedGiftCard?.code,
-    };
-  }, [
-    appointmentDate,
-    selectedServices,
-    selectedVisitSlots,
-    selectedSpecialist?.id,
-    appliedGiftCard?.code,
-  ]);
-
   const onContinuePressed = () => {
     if (loading) return;
     console.log(
       '[booking][continue] pressed',
       JSON.stringify({
         isEdit,
-        selectedProviderToken,
         selectedPaymentToken,
+        selectedProviderToken,
       }),
     );
     if (isEdit === true) {
@@ -565,8 +570,8 @@ const useConfirmOrderController = () => {
           editDate != null && editDate !== ''
             ? editDate
             : s.appointmentDate?.trim()
-              ? s.appointmentDate
-              : '',
+            ? s.appointmentDate
+            : '',
         );
       } else {
         if (!selectedSpecialist || !appointmentDate) return;
@@ -579,9 +584,9 @@ const useConfirmOrderController = () => {
       console.log('[booking][edit] validate start');
       dispatch(
         postBookingValidateRequest({
-          appointmentId: currentOrder.id,
           serviceIds,
           specialistIds,
+          appointmentId: currentOrder.id,
           ...(appointmentDates.length === 1 && appointmentDates[0]
             ? {appointmentDate: appointmentDates[0]}
             : {appointmentDates}),
@@ -589,7 +594,10 @@ const useConfirmOrderController = () => {
       )
         .then(unwrapResult)
         .then(async validateRes => {
-          console.log('[booking][edit] validate response', JSON.stringify(validateRes));
+          console.log(
+            '[booking][edit] validate response',
+            JSON.stringify(validateRes),
+          );
           if (!mountedRef.current) return Promise.reject();
           setValidateResult(validateRes.data ?? null);
           const remainingToPayEdit = validateRes.data?.remainingToPay;
@@ -608,22 +616,27 @@ const useConfirmOrderController = () => {
             setLoading(false);
             return Promise.reject();
           }
+
           let paymentTokenForRequest: string | null = null;
           // Backend-driven checkout: new card goes through redirectUrl flow,
           // so we do not send paymentToken for this branch.
           setPaymentError(null);
 
           const data: Record<string, unknown> = {
+            appointmentDates,
             serviceIds,
             specialistIds,
-            appointmentDates,
             address: textAddress,
           };
           if (commentary) {
             data.comment = commentary;
           }
+
           if (needsPaymentEdit) {
-            if (paymentTokenForRequest != null && paymentTokenForRequest !== '') {
+            if (
+              paymentTokenForRequest != null &&
+              paymentTokenForRequest !== ''
+            ) {
               data.paymentToken = paymentTokenForRequest;
             } else if (selectedProviderToken != null) {
               data.providerToken = selectedProviderToken;
@@ -730,19 +743,21 @@ const useConfirmOrderController = () => {
             serviceId: selectedServices[idx].id,
           }));
         }
+
         serviceIds = orderedSlots.map(s => s.serviceId!);
         specialistIds = orderedSlots.map(s => s.specialistId);
         const singleSlotUseGlobalDate =
-          visitSlots.length === 1 && !(visitSlots[0].appointmentDate?.trim());
-        appointmentDates = singleSlotUseGlobalDate && date
-          ? [date]
-          : orderedSlots.map(s =>
-              s.appointmentDate?.trim()
-                ? s.appointmentDate
-                : visitSlots.length === 1
-                ? date
-                : '',
-            );
+          visitSlots.length === 1 && !visitSlots[0].appointmentDate?.trim();
+        appointmentDates =
+          singleSlotUseGlobalDate && date
+            ? [date]
+            : orderedSlots.map(s =>
+                s.appointmentDate?.trim()
+                  ? s.appointmentDate
+                  : visitSlots.length === 1
+                  ? date
+                  : '',
+              );
         appointmentDates = appointmentDates.filter(Boolean);
       } else {
         serviceIds = selectedServices?.map(it => it.id) ?? [];
@@ -759,11 +774,15 @@ const useConfirmOrderController = () => {
         remainingToPay !== '' &&
         Number(remainingToPay) > 0;
       const isNewCardSelected = selectedPaymentToken === NEW_CARD_SELECTION;
-      const hasPaymentSelection = isNewCardSelected || selectedProviderToken != null;
+      const hasPaymentSelection =
+        isNewCardSelected ||
+        selectedProviderToken != null ||
+        isApplePaySelected;
       if (needsPayment && !hasPaymentSelection) {
         setPaymentError('confirmOrder:paymentSelectMethod');
         return;
       }
+
       setPaymentError(null);
 
       setLoading(true);
@@ -780,7 +799,10 @@ const useConfirmOrderController = () => {
       )
         .then(unwrapResult)
         .then(async validateRes => {
-          console.log('[booking] validate response', JSON.stringify(validateRes));
+          console.log(
+            '[booking] validate response',
+            JSON.stringify(validateRes),
+          );
           if (!mountedRef.current) return Promise.reject();
           setValidateResult(validateRes.data ?? null);
           const remainingToPayFromRes = validateRes.data?.remainingToPay;
@@ -792,6 +814,70 @@ const useConfirmOrderController = () => {
           // Backend-driven checkout: new card goes through redirectUrl flow,
           // so we do not send paymentToken for this branch.
 
+          if (needsPaymentFromRes && isApplePaySelected) {
+            if (Platform.OS !== 'ios') {
+              return Promise.reject();
+            }
+
+            const validatePricing = validateRes.data ?? null;
+            let paymentDetails;
+            try {
+              paymentDetails = buildApplePayPaymentDetails(validatePricing, {
+                localGiftDiscount: giftDiscount,
+                localServicesSubtotal: subtotal,
+                serviceCount: selectedServices?.length ?? 0,
+              });
+            } catch {
+              return Promise.reject();
+            }
+
+            const paymentRequest =
+              createBookingApplePayPaymentRequest(paymentDetails);
+            const canPay = await paymentRequest.canMakePayment();
+            if (!canPay) {
+              errorToast(i18n.t('confirmOrder:applePayNotAvailable'));
+              return Promise.reject();
+            }
+
+            let paymentResponse;
+            try {
+              paymentResponse = await paymentRequest.show();
+            } catch {
+              return Promise.reject();
+            }
+
+            const pk = paymentResponse.details.applePayToken;
+            if (pk == null) {
+              await paymentResponse.complete(PaymentComplete.FAIL);
+              return Promise.reject();
+            }
+
+            const applePayToken = JSON.stringify(pk);
+            return dispatch(
+              postBookingConfirmRequest({
+                applePayToken,
+                appointmentDates,
+                serviceIds,
+                specialistIds,
+                address: textAddress || '',
+                comment: commentary,
+                giftCardCode: appliedGiftCard?.code,
+                locationCoords: location
+                  ? {lat: location.latitude, lng: location.longitude}
+                  : {lat: 0, lng: 0},
+                paymentMethodType: 'applepay',
+              }),
+            ).then(async action => {
+              if (postBookingConfirmRequest.fulfilled.match(action)) {
+                await paymentResponse.complete(PaymentComplete.SUCCESS);
+              } else {
+                await paymentResponse.complete(PaymentComplete.FAIL);
+              }
+
+              return action;
+            });
+          }
+
           return dispatch(
             postBookingConfirmRequest({
               appointmentDates,
@@ -799,15 +885,15 @@ const useConfirmOrderController = () => {
               specialistIds,
               address: textAddress || '',
               comment: commentary,
+              giftCardCode: appliedGiftCard?.code,
               locationCoords: location
                 ? {lat: location.latitude, lng: location.longitude}
                 : {lat: 0, lng: 0},
-              giftCardCode: appliedGiftCard?.code,
               ...(needsPaymentFromRes && paymentTokenForRequest != null
                 ? {paymentToken: paymentTokenForRequest}
                 : needsPaymentFromRes && selectedProviderToken != null
-                  ? {providerToken: selectedProviderToken}
-                  : {}),
+                ? {providerToken: selectedProviderToken}
+                : {}),
             }),
           );
         })
@@ -896,7 +982,18 @@ const useConfirmOrderController = () => {
     [dispatch],
   );
 
+  const onSelectApplePay = useCallback(() => {
+    dispatch(
+      setBookingPaymentSelection({
+        providerToken: null,
+        selectedPaymentLast4: null,
+        selectedPaymentToken: APPLE_PAY_SELECTION,
+      }),
+    );
+  }, [dispatch]);
+
   return {
+    applePayCanPay,
     appliedGiftCard,
     appointmentDate,
     commentary,
@@ -905,24 +1002,25 @@ const useConfirmOrderController = () => {
     giftCardError,
     giftCode,
     giftDiscount,
+    isApplePaySelected,
     isEdit,
     isMultiMasterFlow,
     loading,
     needsPayment,
     onContinuePressed,
+    onEditSelectedServices,
     onRemoveGiftCard,
     onSelectAnotherMaster,
+    onSelectApplePay,
     onSelectNewCard,
     onSelectSavedCard,
     onSelectServices,
-    onEditSelectedServices,
     onVerifyGiftCode,
     paymentError,
     payments,
-    selectedProviderToken,
     selectedPaymentLast4,
     selectedPaymentToken,
-    isNewCardSelected: selectedPaymentToken === NEW_CARD_SELECTION,
+    selectedProviderToken,
     selectedServices,
     selectedSpecialist,
     selectedVisitSlots,
@@ -933,6 +1031,7 @@ const useConfirmOrderController = () => {
     totalDurationMinutes,
     validateResult,
     verifyLoading,
+    isNewCardSelected: selectedPaymentToken === NEW_CARD_SELECTION,
   };
 };
 
