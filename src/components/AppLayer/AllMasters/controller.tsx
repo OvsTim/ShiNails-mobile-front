@@ -154,20 +154,24 @@ const useAllMastersController = () => {
       const appointmentDateForSpecialists =
         (isEdit ? editAppointmentDate : appointmentDate)?.trim() ||
         slotsRef.current?.[0]?.appointmentDate?.trim();
+      const specialistsRequestParams:
+        | {serviceIds?: number[]; appointmentDate?: string; appointmentId?: number}
+        | undefined =
+        serviceIds.length > 0 ||
+        Boolean(appointmentDateForSpecialists) ||
+        (isEdit && currentOrder?.id != null)
+          ? {
+              ...(serviceIds.length > 0 ? {serviceIds} : {}),
+              ...(appointmentDateForSpecialists
+                ? {appointmentDate: appointmentDateForSpecialists}
+                : {}),
+              ...(isEdit && currentOrder?.id != null
+                ? {appointmentId: currentOrder.id}
+                : {}),
+            }
+          : undefined;
       dispatch(
-        postBookingSpecialistsRequest(
-          serviceIds.length > 0
-            ? {
-                serviceIds,
-                ...(appointmentDateForSpecialists
-                  ? {appointmentDate: appointmentDateForSpecialists}
-                  : {}),
-                ...(isEdit && currentOrder?.id != null
-                  ? {appointmentId: currentOrder.id}
-                  : {}),
-              }
-            : undefined,
-        ),
+        postBookingSpecialistsRequest(specialistsRequestParams),
       )
         .then(unwrapResult)
         .then(response => {
