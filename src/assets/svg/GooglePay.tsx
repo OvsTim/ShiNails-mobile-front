@@ -8,9 +8,9 @@ const GooglePay = (props: any) => {
       y="0px"
       viewBox="0 0 1094 742"
       xmlSpace="preserve"
-      {...props}
       width={150}
-      height={50}>
+      height={50}
+      {...props}>
       <Path
         fill="#FFF"
         d="M722.7 170h-352c-110 0-200 90-200 200s90 200 200 200h352c110 0 200-90 200-200s-90-200-200-200z"

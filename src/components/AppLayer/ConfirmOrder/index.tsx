@@ -1,6 +1,7 @@
 import {ComponentProps, useState} from 'react';
 import {
   NativeSyntheticEvent,
+  Platform,
   ScrollView,
   TextInputContentSizeChangeEventData,
   TouchableOpacity,
@@ -18,6 +19,7 @@ import {StyleSheet} from 'react-native-unistyles';
 import {collapseSlotsIfSingleSpecialist} from 'utils/bookingVisitSlots';
 import {getCardIconType} from 'utils/paymentIcons';
 // import ApplePayMark from '../../../assets/svg/ApplePay.tsx';
+import GooglePayMark from '../../../assets/svg/GooglePay.tsx';
 import PencilLine from '../../../assets/svg/PencilLine.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
 import RadioOff from '../../../assets/svg/RadioOff.tsx';
@@ -468,6 +470,19 @@ const ConfirmOrder = () => {
           </TouchableOpacity>
         ) : null}
         */}
+        {Platform.OS === 'android' &&
+        !controller.isEdit &&
+        controller.googlePayCanPay ? (
+          <TouchableOpacity
+            onPress={controller.onSelectGooglePay}
+            style={styles.paymentRow}>
+            {controller.isGooglePaySelected ? <RadioOn /> : <RadioOff />}
+            <View style={styles.paymentIconWrap}>
+              <GooglePayMark width={48} height={32} />
+            </View>
+            <Text font={'I14'}>{t('confirmOrder:googlePay')}</Text>
+          </TouchableOpacity>
+        ) : null}
         <TouchableOpacity
           onPress={controller.onSelectNewCard}
           style={styles.paymentRow}>

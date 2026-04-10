@@ -432,6 +432,8 @@ export default {
     paymentNewCard: 'New card',
     applePay: 'Apple Pay',
     applePayNotAvailable: 'Apple Pay is not available on this device',
+    googlePay: 'Google Pay',
+    googlePayNotAvailable: 'Google Pay is not available on this device',
     paymentNewCardWithLast4: 'New card •••{{last4}}',
     paymentSavedCard: 'Card •••{{last4}}',
     paymentSelectMethod: 'Please select a payment method',

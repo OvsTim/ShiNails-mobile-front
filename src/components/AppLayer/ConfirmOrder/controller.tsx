@@ -21,7 +21,6 @@ import {
   postVerifyGiftCardRequest,
 } from 'appRedux/thunks';
 import {
-  getOrderedSlotsForPayload,
   resetBookingSelectionState,
   setBookingPaymentSelection,
 } from 'appRedux/UserDataSlice';
@@ -30,8 +29,15 @@ import {
   buildApplePayPaymentDetails,
   createBookingApplePayPaymentRequest,
 } from 'utils/applePayBooking';
-import {getDistinctSpecialistCount} from 'utils/bookingVisitSlots';
+import {
+  buildBookingPayloadSelection,
+  getDistinctSpecialistCount,
+} from 'utils/bookingVisitSlots';
 import {addBookingToCalendarFromState} from 'utils/calendarBooking';
+import {
+  buildGooglePayPaymentData,
+  createBookingGooglePayPaymentRequest,
+} from 'utils/googlePayBooking';
 import {AppError} from 'utils/handler.tsx';
 import i18n from 'utils/i18n';
 import {errorToast} from 'utils/toasts';
@@ -39,6 +45,7 @@ import NativeCalendar from '../../../../specs/NativeCalendar.ts';
 
 const NEW_CARD_SELECTION = '__new_card__';
 const APPLE_PAY_SELECTION = '__apple_pay__';
+const GOOGLE_PAY_SELECTION = '__google_pay__';
 
 const useConfirmOrderController = () => {
   const isEdit = useAppSelector(state => state.data.isEdit);
@@ -75,6 +82,7 @@ const useConfirmOrderController = () => {
   const selectedPaymentLast4 =
     bookingPaymentSelection?.selectedPaymentLast4 ?? null;
   const isApplePaySelected = selectedPaymentToken === APPLE_PAY_SELECTION;
+  const isGooglePaySelected = selectedPaymentToken === GOOGLE_PAY_SELECTION;
 
   const [commentary, setCommentary] = useState('');
   const [giftCode, setGiftCode] = useState('');
@@ -223,6 +231,7 @@ const useConfirmOrderController = () => {
   const effectiveTotal = subtotal - giftDiscount;
 
   const [applePayCanPay, setApplePayCanPay] = useState(false);
+  const [googlePayCanPay, setGooglePayCanPay] = useState(false);
 
   useEffect(() => {
     if (Platform.OS !== 'ios' || isEdit) {
@@ -268,6 +277,39 @@ const useConfirmOrderController = () => {
     validateResult,
   ]);
 
+  useEffect(() => {
+    if (Platform.OS !== 'android' || isEdit) {
+      setGooglePayCanPay(false);
+      return;
+    }
+
+    const remainingToPay_ = validateResult?.remainingToPay;
+    const needsPay =
+      remainingToPay_ != null &&
+      remainingToPay_ !== '' &&
+      Number(remainingToPay_) > 0;
+    if (!isFocused || !needsPay || validateResult == null) {
+      setGooglePayCanPay(false);
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const paymentData = buildGooglePayPaymentData(validateResult);
+        const pr = createBookingGooglePayPaymentRequest(paymentData);
+        const ok = await pr.canMakePayment();
+        if (!cancelled) setGooglePayCanPay(Boolean(ok));
+      } catch {
+        if (!cancelled) setGooglePayCanPay(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isEdit, isFocused, validateResult]);
+
   const totalDurationMinutes = useMemo(() => {
     if (!selectedServices?.length) return 0;
     return selectedServices.reduce((a, s) => a + s.duration, 0);
@@ -276,52 +318,20 @@ const useConfirmOrderController = () => {
   useEffect(() => {
     if (!isEdit || !currentOrder || !selectedServices?.length) return;
     if (!isFocused) return;
-    const visitSlots = selectedVisitSlots ?? [];
-    if (visitSlots.length === selectedServices.length) {
-      const orderedSlots = getOrderedSlotsForPayload(visitSlots);
-      if (orderedSlots.length === 0) return;
-      const serviceIds = orderedSlots.map(s => s.serviceId!);
-      const specialistIds = orderedSlots.map(s => s.specialistId);
-      const editDate = appointmentDate?.trim();
-      const appointmentDates = orderedSlots.map(s =>
-        editDate != null && editDate !== ''
-          ? editDate
-          : s.appointmentDate?.trim()
-          ? s.appointmentDate
-          : '',
-      );
-      dispatch(
-        postBookingValidateRequest({
-          appointmentDates,
-          serviceIds,
-          specialistIds,
-          appointmentId: currentOrder.id,
-        }),
-      ).then(result => {
-        if (!mountedRef.current) return;
-        if (postBookingValidateRequest.fulfilled.match(result)) {
-          const payload = result.payload as {
-            data?: {
-              totalPrice?: string;
-              totalDuration?: number;
-              discountApplied?: string;
-              remainingToPay?: string;
-              transportationFee?: string;
-            };
-          };
-          setValidateResult(payload.data ?? null);
-        }
-      });
-      return;
-    }
+    const payloadSelection = buildBookingPayloadSelection({
+      slots: selectedVisitSlots,
+      services: selectedServices,
+      selectedSpecialist,
+      appointmentDate,
+    });
+    if (!payloadSelection) return;
 
-    if (!selectedSpecialist?.id || !appointmentDate) return;
     dispatch(
       postBookingValidateRequest({
-        appointmentDate,
+        appointmentDates: payloadSelection.appointmentDates,
         appointmentId: currentOrder.id,
-        serviceIds: selectedServices.map(s => s.id),
-        specialistIds: [selectedSpecialist.id],
+        serviceIds: payloadSelection.serviceIds,
+        specialistIds: payloadSelection.specialistIds,
       }),
     ).then(result => {
       if (!mountedRef.current) return;
@@ -353,60 +363,20 @@ const useConfirmOrderController = () => {
   useEffect(() => {
     if (isEdit) return;
     if (!isFocused) return;
-    const visitSlots = selectedVisitSlots ?? [];
-    const date = appointmentDate ?? '';
-    let serviceIds: number[];
-    let specialistIds: number[];
-    let appointmentDates: string[];
-    if (visitSlots.length > 0) {
-      let orderedSlots = getOrderedSlotsForPayload(visitSlots);
-      // Fallback: slots were created before services were selected (master first, then services),
-      // so they lack serviceId. In that case, align by index with selectedServices.
-      if (
-        orderedSlots.length === 0 &&
-        selectedServices?.length &&
-        visitSlots.length === selectedServices.length
-      ) {
-        orderedSlots = visitSlots.map((slot, idx) => ({
-          ...slot,
-          serviceId: selectedServices[idx].id,
-        }));
-      }
-
-      if (orderedSlots.length === 0) return;
-      serviceIds = orderedSlots.map(s => s.serviceId!);
-      specialistIds = orderedSlots.map(s => s.specialistId);
-      const singleSlotUseGlobalDate =
-        visitSlots.length === 1 && !visitSlots[0].appointmentDate?.trim();
-      appointmentDates =
-        singleSlotUseGlobalDate && date
-          ? [date]
-          : orderedSlots.map(s =>
-              s.appointmentDate?.trim()
-                ? s.appointmentDate
-                : visitSlots.length === 1
-                ? date
-                : '',
-            );
-      appointmentDates = appointmentDates.filter(Boolean);
-    } else {
-      serviceIds = selectedServices?.map(it => it.id) ?? [];
-      if (serviceIds.length === 0) return;
-      specialistIds =
-        selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
-      appointmentDates = date ? [date] : [];
-    }
-
-    if (appointmentDates.length === 0) return;
+    const payloadSelection = buildBookingPayloadSelection({
+      slots: selectedVisitSlots,
+      services: selectedServices,
+      selectedSpecialist,
+      appointmentDate,
+    });
+    if (!payloadSelection) return;
 
     dispatch(
       postBookingValidateRequest({
-        ...(appointmentDates.length > 0
-          ? {appointmentDates}
-          : {appointmentDate: date}),
-        serviceIds,
+        appointmentDates: payloadSelection.appointmentDates,
+        serviceIds: payloadSelection.serviceIds,
         giftCardCode: appliedGiftCard?.code,
-        specialistIds: specialistIds.length ? specialistIds : undefined,
+        specialistIds: payloadSelection.specialistIds,
       }),
     ).then(result => {
       if (!mountedRef.current) return;
@@ -461,48 +431,18 @@ const useConfirmOrderController = () => {
           const payload = result.payload as {card: GiftCard};
           setAppliedGiftCard(payload.card);
           setGiftCardError(null);
-          let specialistIds: number[] | undefined;
-          let dates: string[];
-          let serviceIds: number[];
-          const visitSlotsForGift = selectedVisitSlots ?? [];
-          if (visitSlotsForGift.length > 0) {
-            const orderedSlots = getOrderedSlotsForPayload(visitSlotsForGift);
-            serviceIds = orderedSlots.map(s => s.serviceId!);
-            specialistIds = orderedSlots.map(s => s.specialistId);
-            const singleSlotNoDate =
-              visitSlotsForGift.length === 1 &&
-              !visitSlotsForGift[0].appointmentDate?.trim();
-            dates =
-              singleSlotNoDate && appointmentDate
-                ? [appointmentDate]
-                : orderedSlots.map(s =>
-                    s.appointmentDate?.trim()
-                      ? s.appointmentDate
-                      : visitSlotsForGift.length === 1
-                      ? appointmentDate ?? ''
-                      : '',
-                  );
-            dates = dates.filter(Boolean);
-          } else {
-            serviceIds = selectedServices?.map(s => s.id) ?? [];
-            specialistIds =
-              selectedSpecialist?.id != null
-                ? [selectedSpecialist.id]
-                : undefined;
-            dates = appointmentDate ? [appointmentDate] : [];
-          }
-
-          if (
-            specialistIds &&
-            specialistIds.length > 0 &&
-            serviceIds.length > 0 &&
-            dates.length > 0
-          ) {
+          const payloadSelection = buildBookingPayloadSelection({
+            slots: selectedVisitSlots,
+            services: selectedServices,
+            selectedSpecialist,
+            appointmentDate,
+          });
+          if (payloadSelection) {
             return dispatch(
               postBookingValidateRequest({
-                serviceIds,
-                specialistIds,
-                appointmentDates: dates,
+                serviceIds: payloadSelection.serviceIds,
+                specialistIds: payloadSelection.specialistIds,
+                appointmentDates: payloadSelection.appointmentDates,
                 giftCardCode: payload.card.code,
               }),
             ).then(validateResult_ => {
@@ -556,29 +496,14 @@ const useConfirmOrderController = () => {
     );
     if (isEdit === true) {
       if (!currentOrder || !selectedServices?.length) return;
-      const visitSlots = selectedVisitSlots ?? [];
-      let serviceIds: number[];
-      let specialistIds: number[];
-      let appointmentDates: string[];
-      if (visitSlots.length === selectedServices.length) {
-        const orderedSlots = getOrderedSlotsForPayload(visitSlots);
-        if (orderedSlots.length === 0) return;
-        serviceIds = orderedSlots.map(s => s.serviceId!);
-        specialistIds = orderedSlots.map(s => s.specialistId);
-        const editDate = appointmentDate?.trim();
-        appointmentDates = orderedSlots.map(s =>
-          editDate != null && editDate !== ''
-            ? editDate
-            : s.appointmentDate?.trim()
-            ? s.appointmentDate
-            : '',
-        );
-      } else {
-        if (!selectedSpecialist || !appointmentDate) return;
-        serviceIds = selectedServices.map(s => s.id);
-        specialistIds = [selectedSpecialist.id];
-        appointmentDates = [appointmentDate];
-      }
+      const payloadSelection = buildBookingPayloadSelection({
+        slots: selectedVisitSlots,
+        services: selectedServices,
+        selectedSpecialist,
+        appointmentDate,
+      });
+      if (!payloadSelection) return;
+      const {serviceIds, specialistIds, appointmentDates} = payloadSelection;
 
       setLoading(true);
       console.log('[booking][edit] validate start');
@@ -587,9 +512,7 @@ const useConfirmOrderController = () => {
           serviceIds,
           specialistIds,
           appointmentId: currentOrder.id,
-          ...(appointmentDates.length === 1 && appointmentDates[0]
-            ? {appointmentDate: appointmentDates[0]}
-            : {appointmentDates}),
+          appointmentDates,
         }),
       )
         .then(unwrapResult)
@@ -724,49 +647,14 @@ const useConfirmOrderController = () => {
           if (mountedRef.current) setLoading(false);
         });
     } else {
-      const date = appointmentDate ?? '';
-      let serviceIds: number[];
-      let specialistIds: number[];
-      let appointmentDates: string[];
-      const visitSlots = selectedVisitSlots ?? [];
-      if (visitSlots.length > 0) {
-        let orderedSlots = getOrderedSlotsForPayload(visitSlots);
-        // Fallback: slots were created before services were selected (master first, then services),
-        // so they lack serviceId. In that case, align by index with selectedServices.
-        if (
-          orderedSlots.length === 0 &&
-          selectedServices?.length &&
-          visitSlots.length === selectedServices.length
-        ) {
-          orderedSlots = visitSlots.map((slot, idx) => ({
-            ...slot,
-            serviceId: selectedServices[idx].id,
-          }));
-        }
-
-        serviceIds = orderedSlots.map(s => s.serviceId!);
-        specialistIds = orderedSlots.map(s => s.specialistId);
-        const singleSlotUseGlobalDate =
-          visitSlots.length === 1 && !visitSlots[0].appointmentDate?.trim();
-        appointmentDates =
-          singleSlotUseGlobalDate && date
-            ? [date]
-            : orderedSlots.map(s =>
-                s.appointmentDate?.trim()
-                  ? s.appointmentDate
-                  : visitSlots.length === 1
-                  ? date
-                  : '',
-              );
-        appointmentDates = appointmentDates.filter(Boolean);
-      } else {
-        serviceIds = selectedServices?.map(it => it.id) ?? [];
-        specialistIds =
-          selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
-        appointmentDates = date ? [date] : [];
-      }
-
-      if (specialistIds.length === 0 || appointmentDates.length === 0) return;
+      const payloadSelection = buildBookingPayloadSelection({
+        slots: selectedVisitSlots,
+        services: selectedServices,
+        selectedSpecialist,
+        appointmentDate,
+      });
+      if (!payloadSelection) return;
+      const {serviceIds, specialistIds, appointmentDates} = payloadSelection;
 
       const remainingToPay = validateResult?.remainingToPay;
       const needsPayment =
@@ -777,7 +665,8 @@ const useConfirmOrderController = () => {
       const hasPaymentSelection =
         isNewCardSelected ||
         selectedProviderToken != null ||
-        isApplePaySelected;
+        isApplePaySelected ||
+        isGooglePaySelected;
       if (needsPayment && !hasPaymentSelection) {
         setPaymentError('confirmOrder:paymentSelectMethod');
         return;
@@ -789,12 +678,10 @@ const useConfirmOrderController = () => {
       console.log('[booking] validate start');
       dispatch(
         postBookingValidateRequest({
-          ...(appointmentDates.length > 0
-            ? {appointmentDates}
-            : {appointmentDate: date}),
+          appointmentDates,
           serviceIds,
           giftCardCode: appliedGiftCard?.code,
-          specialistIds: specialistIds.length ? specialistIds : undefined,
+          specialistIds,
         }),
       )
         .then(unwrapResult)
@@ -876,6 +763,55 @@ const useConfirmOrderController = () => {
 
               return action;
             });
+          }
+
+          if (needsPaymentFromRes && isGooglePaySelected) {
+            if (Platform.OS !== 'android') {
+              return Promise.reject();
+            }
+
+            const validatePricing = validateRes.data ?? null;
+            let paymentData: Record<string, unknown>;
+            try {
+              paymentData = buildGooglePayPaymentData(validatePricing);
+            } catch {
+              return Promise.reject();
+            }
+
+            const paymentRequest =
+              createBookingGooglePayPaymentRequest(paymentData);
+            const canPay = await paymentRequest.canMakePayment();
+            if (!canPay) {
+              errorToast(i18n.t('confirmOrder:googlePayNotAvailable'));
+              return Promise.reject();
+            }
+
+            let paymentResponse: any;
+            try {
+              paymentResponse = await paymentRequest.show();
+            } catch {
+              return Promise.reject();
+            }
+
+            if (paymentResponse == null) {
+              return Promise.reject();
+            }
+
+            return dispatch(
+              postBookingConfirmRequest({
+                appointmentDates,
+                serviceIds,
+                specialistIds,
+                address: textAddress || '',
+                comment: commentary,
+                googlePayToken: paymentResponse,
+                giftCardCode: appliedGiftCard?.code,
+                locationCoords: location
+                  ? {lat: location.latitude, lng: location.longitude}
+                  : {lat: 0, lng: 0},
+                paymentMethodType: 'googlepay',
+              }),
+            );
           }
 
           return dispatch(
@@ -992,6 +928,16 @@ const useConfirmOrderController = () => {
     );
   }, [dispatch]);
 
+  const onSelectGooglePay = useCallback(() => {
+    dispatch(
+      setBookingPaymentSelection({
+        providerToken: null,
+        selectedPaymentLast4: null,
+        selectedPaymentToken: GOOGLE_PAY_SELECTION,
+      }),
+    );
+  }, [dispatch]);
+
   return {
     applePayCanPay,
     appliedGiftCard,
@@ -1002,8 +948,10 @@ const useConfirmOrderController = () => {
     giftCardError,
     giftCode,
     giftDiscount,
+    googlePayCanPay,
     isApplePaySelected,
     isEdit,
+    isGooglePaySelected,
     isMultiMasterFlow,
     loading,
     needsPayment,
@@ -1012,6 +960,7 @@ const useConfirmOrderController = () => {
     onRemoveGiftCard,
     onSelectAnotherMaster,
     onSelectApplePay,
+    onSelectGooglePay,
     onSelectNewCard,
     onSelectSavedCard,
     onSelectServices,

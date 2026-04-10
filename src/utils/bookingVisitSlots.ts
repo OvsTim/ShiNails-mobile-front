@@ -236,3 +236,87 @@ export const slotsAlignWithSelectedServices = function (
 
   return false;
 };
+
+export type BookingPayloadSelection = {
+  serviceIds: number[];
+  specialistIds: number[];
+  appointmentDates: string[];
+};
+
+/**
+ * Build booking payload arrays from selected services + visit slots.
+ * Keeps per-slot mapping for group/multi-specialist flows and expands
+ * one-slot/one-specialist selection to all selected services.
+ */
+export function buildBookingPayloadSelection(params: {
+  slots: VisitSlot[] | undefined | null;
+  services: Pick<Service, 'id'>[] | undefined | null;
+  selectedSpecialist: Pick<Specialist, 'id'> | null | undefined;
+  appointmentDate: string | undefined | null;
+}): BookingPayloadSelection | null {
+  const services = params.services ?? [];
+  const selectedServiceIds = services.map(s => s.id);
+  if (selectedServiceIds.length === 0) return null;
+
+  const slots = params.slots ?? [];
+  const globalDate = params.appointmentDate?.trim() ?? '';
+  const selectedSpecialistId =
+    params.selectedSpecialist?.id != null
+      ? Number(params.selectedSpecialist.id)
+      : null;
+
+  if (slots.length > 0) {
+    let orderedSlots = getOrderedSlotsForPayload(slots);
+    if (orderedSlots.length === 0 && slots.length === services.length) {
+      orderedSlots = slots.map((slot, idx) => ({
+        ...slot,
+        serviceId: services[idx].id,
+      }));
+    }
+    if (orderedSlots.length === 0) return null;
+
+    const slotSpecialistIds: number[] = [];
+    for (const slot of orderedSlots) {
+      const specialistId = Number(slot.specialistId);
+      if (!Number.isFinite(specialistId)) return null;
+      slotSpecialistIds.push(specialistId);
+    }
+    const distinctSpecialists = new Set(slotSpecialistIds);
+
+    if (slots.length === 1 && selectedServiceIds.length > 1 && distinctSpecialists.size === 1) {
+      const specialistId = slotSpecialistIds[0];
+      const slotDate = orderedSlots[0]?.appointmentDate?.trim() ?? '';
+      const effectiveDate = globalDate || slotDate;
+      if (!effectiveDate) return null;
+      return {
+        serviceIds: selectedServiceIds,
+        specialistIds: selectedServiceIds.map(() => specialistId),
+        appointmentDates: selectedServiceIds.map(() => effectiveDate),
+      };
+    }
+
+    const serviceIds: number[] = [];
+    const appointmentDates: string[] = [];
+    for (let idx = 0; idx < orderedSlots.length; idx += 1) {
+      const slot = orderedSlots[idx];
+      if (slot.serviceId == null) return null;
+      serviceIds.push(slot.serviceId);
+      const slotDate = slot.appointmentDate?.trim() ?? '';
+      appointmentDates.push(slotDate || (slots.length === 1 ? globalDate : ''));
+    }
+    if (appointmentDates.some(d => !d)) return null;
+
+    return {serviceIds, specialistIds: slotSpecialistIds, appointmentDates};
+  }
+
+  if (selectedSpecialistId == null || !Number.isFinite(selectedSpecialistId)) {
+    return null;
+  }
+  if (!globalDate) return null;
+
+  return {
+    serviceIds: selectedServiceIds,
+    specialistIds: [selectedSpecialistId],
+    appointmentDates: [globalDate],
+  };
+}

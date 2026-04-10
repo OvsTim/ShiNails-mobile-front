@@ -14,8 +14,8 @@ export type BookingValidatePricing = {
   discountApplied?: string;
 };
 
-const CURRENCY = 'SAR';
-const COUNTRY = 'SA';
+const CURRENCY = 'KWD';
+const COUNTRY = 'KW';
 
 export const APPLE_PAY_MERCHANT_ID = 'merchant.com.shinail.app';
 

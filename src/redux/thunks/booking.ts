@@ -74,6 +74,7 @@ const postBookingConfirmRequest = createAsyncThunk(
       providerToken?: string;
       paymentMethodType?: string;
       applePayToken?: string;
+      googlePayToken?: Record<string, unknown>;
     },
     {rejectWithValue},
   ) => {

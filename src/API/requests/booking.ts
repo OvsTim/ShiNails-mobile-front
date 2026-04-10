@@ -44,6 +44,7 @@ const postBookingConfirm = (data: {
   providerToken?: string;
   paymentMethodType?: string;
   applePayToken?: string;
+  googlePayToken?: Record<string, unknown>;
 }) =>
   axiosApiInstance.post('booking/confirm', {
     address: data.address,
@@ -61,6 +62,7 @@ const postBookingConfirm = (data: {
       paymentMethodType: data.paymentMethodType,
     }),
     ...(data.applePayToken != null && {applePayToken: data.applePayToken}),
+    ...(data.googlePayToken != null && {googlePayToken: data.googlePayToken}),
   });
 
 const postBookingCancel = (id: number) =>
