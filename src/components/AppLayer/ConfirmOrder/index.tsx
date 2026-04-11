@@ -18,7 +18,7 @@ dayjs.extend(duration);
 import {StyleSheet} from 'react-native-unistyles';
 import {collapseSlotsIfSingleSpecialist} from 'utils/bookingVisitSlots';
 import {getCardIconType} from 'utils/paymentIcons';
-// import ApplePayMark from '../../../assets/svg/ApplePay.tsx';
+import ApplePayMark from '../../../assets/svg/ApplePay.tsx';
 import GooglePayMark from '../../../assets/svg/GooglePay.tsx';
 import PencilLine from '../../../assets/svg/PencilLine.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
@@ -455,7 +455,6 @@ const ConfirmOrder = () => {
             </Text>
           </TouchableOpacity>
         ))}
-        {/* Apple Pay: временно скрыто — бэкенд для confirm ещё не готов
         {Platform.OS === 'ios' &&
         !controller.isEdit &&
         controller.applePayCanPay ? (
@@ -469,7 +468,6 @@ const ConfirmOrder = () => {
             <Text font={'I14'}>{t('confirmOrder:applePay')}</Text>
           </TouchableOpacity>
         ) : null}
-        */}
         {Platform.OS === 'android' &&
         !controller.isEdit &&
         controller.googlePayCanPay ? (
