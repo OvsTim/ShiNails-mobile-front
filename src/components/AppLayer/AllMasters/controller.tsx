@@ -5,7 +5,7 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
-import {Specialist} from 'api/types';
+import {Category, Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
   postBookingSpecialistsRequest,
@@ -42,6 +42,7 @@ function getRemainingServiceIds(
 }
 
 const EMPTY_SLOTS: VisitSlot[] = [];
+const EMPTY_CATEGORIES: Category[] = [];
 
 const useAllMastersController = () => {
   const dispatch = useAppDispatch();
@@ -57,6 +58,10 @@ const useAllMastersController = () => {
     isEdit ? state.data.editServices : state.data.selectedServices,
   );
   const [list, setList] = useState<Specialist[]>([]);
+  const categories = useAppSelector(
+    state => state.data.categories || EMPTY_CATEGORIES,
+  );
+  const [selectedCategory, setSelectedCategory] = useState<number | undefined>();
   const [editSlotsLoading, setEditSlotsLoading] = useState(false);
   const selectedVisitSlots = useAppSelector(
     state => state.data.selectedVisitSlots,
@@ -101,6 +106,11 @@ const useAllMastersController = () => {
       serviceIds.length === 0 &&
       slots.length > 0,
     [isEdit, fromConfirmOrder, serviceIds.length, slots.length],
+  );
+
+  const showCategoryPicker = useMemo(
+    () => !isEdit && (selectedService?.length ?? 0) === 0,
+    [isEdit, selectedService],
   );
 
   const isEditContinueVisible = useMemo(
@@ -163,16 +173,22 @@ const useAllMastersController = () => {
       const appointmentDateForSpecialists =
         (isEdit ? editAppointmentDate : appointmentDate)?.trim() ||
         slotsRef.current?.[0]?.appointmentDate?.trim();
+      const includeCategoryId =
+        !isEdit &&
+        serviceIds.length === 0 &&
+        selectedCategory != null;
       const specialistsRequestParams:
         | {
             serviceIds?: number[];
             appointmentDate?: string;
             appointmentId?: number;
+            categoryId?: number;
           }
         | undefined =
         serviceIds.length > 0 ||
         Boolean(appointmentDateForSpecialists) ||
-        (isEdit && currentOrder?.id != null)
+        (isEdit && currentOrder?.id != null) ||
+        includeCategoryId
           ? {
               ...(serviceIds.length > 0 ? {serviceIds} : {}),
               ...(appointmentDateForSpecialists
@@ -181,6 +197,7 @@ const useAllMastersController = () => {
               ...(isEdit && currentOrder?.id != null
                 ? {appointmentId: currentOrder.id}
                 : {}),
+              ...(includeCategoryId ? {categoryId: selectedCategory} : {}),
             }
           : undefined;
       dispatch(postBookingSpecialistsRequest(specialistsRequestParams))
@@ -215,6 +232,7 @@ const useAllMastersController = () => {
       appointmentDate,
       selectedSpecialist,
       currentOrder?.id,
+      selectedCategory,
     ]),
   );
 
@@ -498,6 +516,7 @@ const useAllMastersController = () => {
   }, [fromAllServices, navigation]);
 
   return {
+    categories,
     editSlotsLoading,
     isEdit,
     isEditContinueVisible,
@@ -512,7 +531,10 @@ const useAllMastersController = () => {
     onEditContinuePressed,
     onGoToServicesPressed,
     onMasterSelectAndReturn,
+    selectedCategory,
     selectedSpecialist,
+    setSelectedCategory,
+    showCategoryPicker,
     toggleMaster,
     wrongMasterModalVisible,
     selectedVisitSlots: slots,

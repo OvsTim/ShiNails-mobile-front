@@ -5,6 +5,7 @@ const postBookingSpecialists = (params?: {
   serviceIds?: number[];
   appointmentDate?: string;
   appointmentId?: number;
+  categoryId?: number;
 }) =>
   axiosApiInstance.post<SpecialistResponse>(
     'booking/specialists',

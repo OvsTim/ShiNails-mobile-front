@@ -1,4 +1,4 @@
-import {ActivityIndicator, FlatList, View} from 'react-native';
+import {ActivityIndicator, FlatList, TouchableOpacity, View} from 'react-native';
 import useAllMastersController from 'AppLayer/AllMasters/controller.tsx';
 import {Button, DialogView, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
@@ -19,6 +19,24 @@ const AllMasters = () => {
         <Text style={styles.caring} font={'I20'}>
           {t('allMasters:caringMasters')}
         </Text>
+        {controller.showCategoryPicker ? (
+          <View style={styles.categoryRow}>
+            {controller.categories.map(it => (
+              <TouchableOpacity
+                key={it.id}
+                onPress={() => controller.setSelectedCategory(it.id)}
+                style={
+                  controller.selectedCategory === it.id
+                    ? styles.categoryTouchableSelected
+                    : styles.categoryTouchable
+                }>
+                <Text font={'I14'} style={styles.categoryText}>
+                  {it.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
       </View>
     );
   };
@@ -158,5 +176,24 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   subtitle: {
     color: theme.text.brownGrey,
+  },
+  categoryRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: 16,
+  },
+  categoryText: {
+    color: theme.text.green,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  },
+  categoryTouchable: {
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+  },
+  categoryTouchableSelected: {
+    borderColor: theme.background.green,
+    borderRadius: 20,
+    borderWidth: 1,
   },
 }));

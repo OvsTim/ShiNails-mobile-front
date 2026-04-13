@@ -17,6 +17,7 @@ const postBookingSpecialistsRequest = createAsyncThunk(
           serviceIds?: number[];
           appointmentDate?: string;
           appointmentId?: number;
+          categoryId?: number;
         }
       | undefined,
     {rejectWithValue},
