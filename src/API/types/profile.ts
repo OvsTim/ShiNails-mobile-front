@@ -79,7 +79,9 @@ type NotificationType = z.infer<typeof notificationScheme>;
 type Ticket = z.infer<typeof ticketScheme>;
 type AddAddressBody = z.infer<typeof addAddressBodyScheme>;
 type UserPersonal = z.infer<typeof userPersonalApiScheme>;
-type UserNotificationSettings = z.infer<typeof userNotificationSettingsApiScheme>;
+type UserNotificationSettings = z.infer<
+  typeof userNotificationSettingsApiScheme
+>;
 
 export type {
   AddAddressBody,

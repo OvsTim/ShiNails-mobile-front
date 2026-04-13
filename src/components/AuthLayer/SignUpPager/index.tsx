@@ -6,8 +6,14 @@ import {BlurView} from '@sbaiahmed1/react-native-blur';
 
 import useSignUpPagerController from 'AuthLayer/SignUpPager/controller.tsx';
 import PageIndicator from 'AuthLayer/SignUpPager/PageIndicator.tsx';
-import {Button, Text, TextInput, Wrapper} from 'common/components';
-import {useKeyboard} from 'hooks';
+import {
+  AuthSkipChip,
+  Button,
+  Text,
+  TextInput,
+  Wrapper,
+} from 'common/components';
+import {useGuestEntry, useKeyboard} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import PagerView from 'react-native-pager-view';
 import {StyleSheet} from 'react-native-unistyles';
@@ -25,6 +31,7 @@ const SignUpPager: FC<Props> = () => {
   const {height: keyboardHeight} = useKeyboard();
   const navigation = useNavigation();
   const controller = useSignUpPagerController();
+  const guestAuth = useGuestEntry();
 
   return (
     <Wrapper style={styles.container}>
@@ -58,7 +65,9 @@ const SignUpPager: FC<Props> = () => {
                 />
                 <Button
                   disabled={
-                    !controller.registerName || !controller.consentApply
+                    !controller.registerName ||
+                    !controller.consentApply ||
+                    guestAuth.loading
                   }
                   onPress={controller.onCreateAccountPressed}
                   style={[styles.button, styles.mt10]}
@@ -78,9 +87,9 @@ const SignUpPager: FC<Props> = () => {
                     {t('signUp:iAgree')}
                   </Text>
                 </TouchableOpacity>
-                {controller.errorSocial ? (
+                {controller.errorSocial || guestAuth.error ? (
                   <Text font={'I12'} style={styles.errorText}>
-                    {controller.errorSocial}
+                    {controller.errorSocial || guestAuth.error}
                   </Text>
                 ) : null}
                 <View style={[styles.orRow, styles.mt16]}>
@@ -92,12 +101,16 @@ const SignUpPager: FC<Props> = () => {
                 </View>
                 <View style={[styles.socialsRow, styles.mt16]}>
                   {controller.googleSupported ? (
-                    <TouchableOpacity onPress={controller.onGooglePressed}>
+                    <TouchableOpacity
+                      disabled={guestAuth.loading}
+                      onPress={controller.onGooglePressed}>
                       <Google />
                     </TouchableOpacity>
                   ) : null}
                   {controller.appleSupported ? (
-                    <TouchableOpacity onPress={controller.onApplePressed}>
+                    <TouchableOpacity
+                      disabled={guestAuth.loading}
+                      onPress={controller.onApplePressed}>
                       <Apple />
                     </TouchableOpacity>
                   ) : null}
@@ -164,14 +177,17 @@ const SignUpPager: FC<Props> = () => {
                 />
                 <Button
                   onPress={controller.onSendCodePressed}
-                  disabled={!validateEmail(controller.registerEmail)}
+                  disabled={
+                    !validateEmail(controller.registerEmail) ||
+                    guestAuth.loading
+                  }
                   loading={controller.loadingType === 'getCode'}
                   style={[styles.button, styles.mt10]}
                   text={t('signUp:getCode')}
                 />
-                {controller.errorCredentials ? (
+                {controller.errorCredentials || guestAuth.error ? (
                   <Text font={'I12'} style={styles.errorText}>
-                    {controller.errorCredentials}
+                    {controller.errorCredentials || guestAuth.error}
                   </Text>
                 ) : null}
                 <View style={[styles.orRow, styles.mt16]}>
@@ -182,10 +198,14 @@ const SignUpPager: FC<Props> = () => {
                   <View style={styles.divider} />
                 </View>
                 <View style={[styles.socialsRow, styles.mt16]}>
-                  <TouchableOpacity onPress={controller.onGooglePressed}>
+                  <TouchableOpacity
+                    disabled={guestAuth.loading}
+                    onPress={controller.onGooglePressed}>
                     <Google />
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={controller.onApplePressed}>
+                  <TouchableOpacity
+                    disabled={guestAuth.loading}
+                    onPress={controller.onApplePressed}>
                     <Apple />
                   </TouchableOpacity>
                 </View>
@@ -308,6 +328,15 @@ const SignUpPager: FC<Props> = () => {
           size={4}
           containerStyle={styles.indicatorContainer}
         />
+        {controller.page < 2 ? (
+          <AuthSkipChip
+            disabled={guestAuth.loading || controller.loadingType !== ''}
+            label={t('signUp:skip')}
+            loading={guestAuth.loading}
+            onPress={guestAuth.signInAsGuest}
+            style={styles.skipChip}
+          />
+        ) : null}
       </ImageBackground>
     </Wrapper>
   );
@@ -388,6 +417,13 @@ const styles = StyleSheet.create((theme, rt) => ({
   rowContactSelector: {
     flexDirection: 'row',
     gap: 12,
+  },
+  skipChip: {
+    elevation: 4,
+    position: 'absolute',
+    right: 16,
+    top: rt.insets.top + 36,
+    zIndex: 4,
   },
   socialsRow: {
     alignItems: 'center',

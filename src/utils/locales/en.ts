@@ -101,6 +101,7 @@ export default {
     password: 'Password',
     forgotPassword: 'Forgot your password?',
     login: 'Log In',
+    skip: 'Skip',
     or: 'or',
     dontHaveAccount: "Don't have an account?",
     register: 'Register',

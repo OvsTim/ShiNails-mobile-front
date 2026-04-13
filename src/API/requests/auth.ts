@@ -1,6 +1,5 @@
 import {axiosApiInstance} from 'api/index.ts';
 import {
-  AuthAnonymousLoginRequest,
   AuthAppleLoginRequest,
   AuthRegisterVerifyRequest,
   AuthRegisterInitRequest,
@@ -46,7 +45,11 @@ const authRegisterComplete = async (data: AuthRegisterCompleteRequest) =>
   axiosApiInstance.post('api/v1/auth/register/complete', data);
 
 const authResendCode = async (data: AuthResendCodeRequest) =>
-  axiosApiInstance.post('auth/resend-code', data, {isUnauthorized: true});
+  axiosApiInstance.post(
+    'api/v1/auth/register/resend-code',
+    {email: data.email},
+    {isUnauthorized: true},
+  );
 
 const authLogin = async (data: AuthLoginRequest) =>
   axiosApiInstance.post<AuthLoginResponse>(
@@ -92,13 +95,6 @@ const authGoogleLogin = async (data: AuthGoogleLoginRequest) =>
     {isUnauthorized: true},
   );
 
-const authAnonymousLogin = async (data: AuthAnonymousLoginRequest) =>
-  axiosApiInstance.post<AuthRegisterVerifyCodeResponse>(
-    'api/v1/auth/firebase',
-    data,
-    {isUnauthorized: true},
-  );
-
 const authAppleLogin = async (data: AuthAppleLoginRequest) =>
   axiosApiInstance.post<AuthRegisterVerifyCodeResponse>(
     'api/v1/auth/firebase',
@@ -125,7 +121,6 @@ const signOut = async () =>
   new Promise<void>(resolve => setTimeout(resolve, 1000));
 
 export {
-  authAnonymousLogin,
   authAppleLogin,
   authChangePassword,
   authGoogleLogin,

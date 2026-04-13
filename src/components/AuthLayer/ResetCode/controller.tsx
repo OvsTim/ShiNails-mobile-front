@@ -2,11 +2,11 @@ import {useCallback, useState} from 'react';
 import {useFocusEffect} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
-import {AuthPasswordVerifyCodeRequest, AuthResendCodeRequest} from 'api/types';
+import {AuthPasswordVerifyCodeRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {
+  authPasswordForgotRequest,
   authPasswordVerifyCodeRequest,
-  authResendCodeRequest,
 } from 'appRedux/thunks';
 import {useTimeout} from 'hooks';
 import {RootStackParamList} from 'navigation/Navigator.tsx';
@@ -48,9 +48,9 @@ const useResetCodeController = (params: RootStackParamList['ResetCode']) => {
   };
 
   const onRepeat = () => {
-    const data: AuthResendCodeRequest = {email: params.value};
-
-    dispatch(authResendCodeRequest(data))
+    setError('');
+    setLoading(true);
+    dispatch(authPasswordForgotRequest({email: params.value}))
       .then(unwrapResult)
       .then(res => {
         console.log('res', res);

@@ -24,15 +24,12 @@ const getServiceByCategoryId = (
         }
       : undefined;
 
-  return axiosApiInstance.get<ServiceResponse>(
-    'api/v1/services',
-    {
-      params: {
-        ...(categoryId != null ? {categoryId} : {}),
-        ...(params ?? {}),
-      },
+  return axiosApiInstance.get<ServiceResponse>('api/v1/services', {
+    params: {
+      ...(categoryId != null ? {categoryId} : {}),
+      ...(params ?? {}),
     },
-  );
+  });
 };
 
 const getSpecialistsByServiceId = (serviceId: number) =>

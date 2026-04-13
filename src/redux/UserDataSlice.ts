@@ -402,6 +402,13 @@ const dataSlice = createSlice({
       state.purchaseGiftCardDraft = null;
       state.giftCardPaymentSelection = undefined;
     },
+    /** Browse the app without backend account (no profile id). No Firebase / tokens. */
+    enterAppWithoutProfile(state) {
+      state.isAuthenticated = true;
+      state.isPassedQuiz = true;
+      state.isInitialProfileFetched = true;
+      state.user = undefined;
+    },
     removeEditService(state, action: PayloadAction<number>) {
       if (!state.editServices) return;
       state.editServices = state.editServices.filter(
@@ -487,15 +494,18 @@ const dataSlice = createSlice({
     setPassedOnboarding(state, action: PayloadAction<boolean>) {
       state.isPassedOnboarding = action.payload;
     },
+
     setPassedQuiz(state, action: PayloadAction<boolean>) {
       state.isPassedQuiz = action.payload;
     },
+
     setPurchaseGiftCardDraft(
       state,
       action: PayloadAction<dataState['purchaseGiftCardDraft']>,
     ) {
       state.purchaseGiftCardDraft = action.payload ?? null;
     },
+
     setQuizAnswer(state, action: PayloadAction<QuizAnswerRequest>) {
       if (!state.quizAnswers) {
         state.quizAnswers = {};
@@ -504,27 +514,32 @@ const dataSlice = createSlice({
       state.quizAnswers[action.payload.questionId] =
         action.payload.selectedOptions;
     },
+
     setQuizPage(state, action: PayloadAction<number>) {
       state.quizPage = action.payload;
     },
+
     setSelectedServiceForGiftCard(
       state,
       action: PayloadAction<Service | null | undefined>,
     ) {
       state.selectedServiceForGiftCard = action.payload ?? null;
     },
+
     setSelectedSpecialist(
       state,
       action: PayloadAction<Specialist | undefined>,
     ) {
       state.selectedSpecialist = action.payload;
     },
+
     setSelectedVisitSlots(
       state,
       action: PayloadAction<VisitSlot[] | undefined>,
     ) {
       state.selectedVisitSlots = action.payload;
     },
+
     setServices(state, action: PayloadAction<Service[]>) {
       state.selectedServices = action.payload;
     },
@@ -547,6 +562,7 @@ export const {
   clearBookingPaymentSelection,
   clearGiftCardPaymentSelection,
   clearPurchaseGiftCardDraft,
+  enterAppWithoutProfile,
   removeEditService,
   removeService,
   resetBookingSelectionState,

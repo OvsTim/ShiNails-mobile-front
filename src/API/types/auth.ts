@@ -1,5 +1,4 @@
 import {
-  authAnonymousLoginRequestScheme,
   authAppleLoginRequestScheme,
   authRegisterVerifyRequestScheme,
   authRegisterInitRequestScheme,
@@ -47,9 +46,6 @@ type AuthPasswordVerifyCodeRequest = z.infer<
 
 type AuthPasswordResetRequest = z.infer<typeof authPasswordResetRequestScheme>;
 type AuthGoogleLoginRequest = z.infer<typeof authGoogleLoginRequestScheme>;
-type AuthAnonymousLoginRequest = z.infer<
-  typeof authAnonymousLoginRequestScheme
->;
 type AuthAppleLoginRequest = z.infer<typeof authAppleLoginRequestScheme>;
 
 type AuthRefreshTokenRequest = z.infer<typeof authRefreshTokenScheme>;
@@ -61,7 +57,6 @@ type User = z.infer<typeof userResponseScheme>;
 type AuthMeResponse = z.infer<typeof authMeResponseScheme>;
 
 export type {
-  AuthAnonymousLoginRequest,
   AuthAppleLoginRequest,
   AuthGoogleLoginRequest,
   AuthLoginRequest,

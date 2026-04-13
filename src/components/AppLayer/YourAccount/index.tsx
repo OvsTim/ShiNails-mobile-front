@@ -179,7 +179,8 @@ const YourAccount: FC<Props> = () => {
             style={styles.cardButton}
           />
         </View>
-        {user.authProvider === 'email' || user.authProvider === 'phone' ? (
+        {user?.id &&
+        (user.authProvider === 'email' || user.authProvider === 'phone') ? (
           <View style={styles.card}>
             <Text font={'I14Semibold'} style={styles.cardTitle}>
               {t('yourAccount:changePassword')}

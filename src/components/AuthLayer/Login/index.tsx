@@ -4,8 +4,14 @@ import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
 import useLoginController from 'AuthLayer/Login/controller.tsx';
-import {Button, Text, TextInput, Wrapper} from 'common/components';
-import {useKeyboard} from 'hooks';
+import {
+  AuthSkipChip,
+  Button,
+  Text,
+  TextInput,
+  Wrapper,
+} from 'common/components';
+import {useGuestEntry, useKeyboard} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import images from '../../../assets/images';
@@ -17,6 +23,7 @@ const Login: FC<Props> = () => {
   const navigation = useNavigation();
   const {height: keyboardHeight} = useKeyboard();
   const controller = useLoginController();
+  const guestAuth = useGuestEntry();
 
   return (
     <Wrapper style={styles.container}>
@@ -54,15 +61,17 @@ const Login: FC<Props> = () => {
               </Text>
             </TouchableOpacity>
             <Button
-              disabled={!controller.login || !controller.password}
+              disabled={
+                !controller.login || !controller.password || guestAuth.loading
+              }
               loading={controller.loading}
               style={styles.skip}
               text={t('login:login')}
               onPress={controller.onLoginPressed}
             />
-            {controller.error ? (
+            {controller.error || guestAuth.error ? (
               <Text font={'I12'} style={styles.errorText}>
-                {controller.error}
+                {controller.error || guestAuth.error}
               </Text>
             ) : null}
             <View style={[styles.orRow, styles.mt16]}>
@@ -74,12 +83,16 @@ const Login: FC<Props> = () => {
             </View>
             <View style={[styles.socialsRow, styles.mt16]}>
               {controller.googleSupported ? (
-                <TouchableOpacity onPress={controller.onGooglePressed}>
+                <TouchableOpacity
+                  disabled={guestAuth.loading}
+                  onPress={controller.onGooglePressed}>
                   <Google />
                 </TouchableOpacity>
               ) : null}
               {controller.appleSupported ? (
-                <TouchableOpacity onPress={controller.onApplePressed}>
+                <TouchableOpacity
+                  disabled={guestAuth.loading}
+                  onPress={controller.onApplePressed}>
                   <Apple />
                 </TouchableOpacity>
               ) : null}
@@ -97,6 +110,13 @@ const Login: FC<Props> = () => {
             </View>
           </View>
         </BlurView>
+        <AuthSkipChip
+          disabled={controller.loading}
+          label={t('login:skip')}
+          loading={guestAuth.loading}
+          onPress={guestAuth.signInAsGuest}
+          style={styles.skipChip}
+        />
       </ImageBackground>
     </Wrapper>
   );
@@ -165,6 +185,13 @@ const styles = StyleSheet.create((theme, rt) => ({
   skip: {
     marginHorizontal: 16,
     width: rt.screen.width - 32,
+  },
+  skipChip: {
+    elevation: 4,
+    position: 'absolute',
+    right: 16,
+    top: rt.insets.top + 36,
+    zIndex: 4,
   },
   socialsRow: {
     alignItems: 'center',

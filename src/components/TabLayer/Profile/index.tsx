@@ -13,11 +13,8 @@ import {
   useScrollToTop,
 } from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {
-  selectUser,
-  selectUserPersonal,
-} from 'appRedux/selectors/profile';
-import storage, {APP_SETTINGS} from 'appRedux/storage';
+import {selectUser, selectUserPersonal} from 'appRedux/selectors/profile';
+import storage, {APP_SETTINGS, AUTH_SETTINGS} from 'appRedux/storage';
 import {
   authLogoutRequest,
   deleteUserProfileRequest,
@@ -54,8 +51,10 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(getUserProfileRequest());
-    }, []),
+      if (storage.getString(AUTH_SETTINGS.ACCESS_TOKEN)) {
+        dispatch(getUserProfileRequest());
+      }
+    }, [dispatch]),
   );
 
   const changeLang = useCallback(() => {
@@ -65,7 +64,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
     dayjs.locale(nextLang);
     I18nManager.forceRTL(nextLang === 'ar');
 
-    if (user && user.authProvider !== 'anonymous') {
+    if (user?.id) {
       dispatch(postUserLanguageRequest(nextLang));
     }
 
@@ -88,6 +87,10 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
 
   const onRefresh = () => {
     if (refreshing) return;
+    if (!storage.getString(AUTH_SETTINGS.ACCESS_TOKEN)) {
+      return;
+    }
+
     setRefreshing(true);
     dispatch(getUserProfileRequest())
       .then(_ => {})
@@ -178,7 +181,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
 
   return (
     <>
-      {user?.authProvider === 'anonymous' ? (
+      {!user?.id ? (
         renderAnonymous()
       ) : (
         <ScrollView

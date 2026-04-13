@@ -120,6 +120,7 @@ export default {
     password: 'كلمة المرور',
     forgotPassword: 'نسيتِ كلمة المرور؟',
     login: 'دخول',
+    skip: 'تخطي',
     or: 'أو',
     dontHaveAccount: 'ليس لديك حساب؟',
     register: 'يسجل',

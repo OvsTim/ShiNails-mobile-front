@@ -8,7 +8,7 @@ import {
 import {unwrapResult} from '@reduxjs/toolkit';
 import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {APP_SETTINGS} from 'appRedux/storage';
+import storage, {APP_SETTINGS, AUTH_SETTINGS} from 'appRedux/storage';
 import {authMeRequestInitial} from 'appRedux/thunks';
 import {resetBookingSelectionState} from 'appRedux/UserDataSlice';
 import {useFirebase} from 'navigation/AppWithNavigationState/hooks/useFirebase.ts';
@@ -27,14 +27,21 @@ const useAppWithNavigationStateController = () => {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    if (isAuthenticated) {
-      dispatch(authMeRequestInitial())
-        .then(unwrapResult)
-        .then(_ => SplashScreen.hide())
-        .catch(_ => SplashScreen.hide());
-    } else SplashScreen.hide();
+    if (!isAuthenticated) {
+      SplashScreen.hide();
+      return;
+    }
 
-    // setTimeout(() => crash(crashlytics), 1000);
+    const token = storage.getString(AUTH_SETTINGS.ACCESS_TOKEN);
+    if (!token) {
+      SplashScreen.hide();
+      return;
+    }
+
+    dispatch(authMeRequestInitial())
+      .then(unwrapResult)
+      .then(_ => SplashScreen.hide())
+      .catch(_ => SplashScreen.hide());
   }, [dispatch, isAuthenticated]);
   const routeNameRef = useRef<string | undefined>('');
   const navigationRef = useNavigationContainerRef<RootStackParamList>();

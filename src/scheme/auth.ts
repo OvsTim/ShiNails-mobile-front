@@ -39,8 +39,8 @@ const authVerifyRequestScheme = z.object({
   email: z.email(),
 });
 const authRegisterCompleteRequestScheme = z.object({
-  potentialToken: z.string(),
   password: z.string().min(8),
+  potentialToken: z.string(),
 });
 const authRegisterInitRequestScheme = z.object({
   email: z.email().optional(),
@@ -55,8 +55,7 @@ const authRegisterVerifyResponseScheme = z.object({
   success: z.boolean(),
 });
 const authResendCodeRequestScheme = z.object({
-  email: z.email().optional(),
-  phoneNumber: z.string().optional(),
+  email: z.email(),
 });
 
 const authGoogleLoginRequestScheme = z.object({
@@ -64,9 +63,6 @@ const authGoogleLoginRequestScheme = z.object({
   name: z.string().min(1).optional(),
 });
 
-const authAnonymousLoginRequestScheme = z.object({
-  idToken: z.string(),
-});
 const authPasswordForgotRequestScheme = z.object({
   email: z.email().optional(),
   phoneNumber: z.string().optional(),
@@ -97,14 +93,16 @@ const authPasswordVerifyCodeRequestScheme = z.object({
 });
 
 const userResponseScheme = z.object({
+  authProvider: z.string().optional().default('email'),
+
+  email: z.email().nullable().optional(),
+
+  firebase_uid: z.string().optional(),
   // OpenAPI Auth payload contains compact user model (id, email, name, firebase_uid).
   // Keep profile-related fields optional/defaulted for app compatibility.
   id: z.number(),
-  email: z.email().nullable().optional(),
-  name: z.string().nullable().optional(),
-  firebase_uid: z.string().optional(),
-  authProvider: z.string().optional().default('email'),
   language: z.string().nullable().optional(),
+  name: z.string().nullable().optional(),
   notifyOrders: z.boolean().optional().default(false),
   notifyPromos: z.boolean().optional().default(false),
   notifyReminders: z.boolean().optional().default(false),
@@ -167,7 +165,6 @@ const authRefreshTokenSchemeResponse = z.object({
 });
 
 export {
-  authAnonymousLoginRequestScheme,
   authAppleLoginRequestScheme,
   authGoogleLoginRequestScheme,
   authLoginRequestScheme,

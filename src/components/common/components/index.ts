@@ -1,4 +1,5 @@
 export * from './AddressAutocomplete';
+export * from './AuthSkipChip';
 export * from './BlurView';
 export * from './Button';
 export * from './TextInput';

@@ -145,9 +145,7 @@ const uploadImage = (asset: Asset) => {
       headers: {'Content-Type': 'multipart/form-data'},
       onUploadProgress: function (progressEvent) {
         const total = progressEvent.total ?? progressEvent.loaded ?? 1;
-        let percentCompleted = Math.round(
-          (progressEvent.loaded * 100) / total,
-        );
+        let percentCompleted = Math.round((progressEvent.loaded * 100) / total);
         console.log('percentCompleted', percentCompleted);
       },
     },
@@ -167,10 +165,10 @@ export {
   getUserNotifications,
   getUserProfile,
   patchUserAddress,
-  postUserAddresses,
-  postUserFcmToken,
   patchUserNotificationSettings,
   patchUserProfilePersonal,
+  postUserAddresses,
+  postUserFcmToken,
   postUserLanguage,
   postVerifyGiftCard,
   purchaseGiftCard,

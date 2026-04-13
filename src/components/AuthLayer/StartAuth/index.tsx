@@ -35,7 +35,7 @@ const StartAuth: FC<Props> = () => {
           railFillBorderColor={'transparent'}
           thumbIconBorderColor={'transparent'}
           thumbIconHeight={44}
-          uniProps={(theme, rt) => ({
+          uniProps={(theme, _rt) => ({
             railBackgroundColor: theme.background.white,
             railFillBackgroundColor: theme.background.green,
             thumbIconBackgroundColor: theme.background.green,

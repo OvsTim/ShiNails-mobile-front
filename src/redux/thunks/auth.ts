@@ -272,18 +272,16 @@ const authRefreshTokenRequest = createAsyncThunk(
 
 const authLogoutRequest = createAsyncThunk(
   'auth/authLogoutRequest',
-  async (_, {dispatch, rejectWithValue}) => {
+  async (_, {dispatch}) => {
     try {
-      const response = await API.Auth.authLogout();
-      storage.remove(AUTH_SETTINGS.ACCESS_TOKEN);
-      storage.remove(AUTH_SETTINGS.REFRESH_TOKEN);
-      await dispatch(reset());
-
-      return response.data;
+      await API.Auth.authLogout();
     } catch (error) {
-      // const appError = handleBaseError(error, false);
-      // return rejectWithValue(appError);
+      thunkLog.warn('authLogout failed:', error);
     }
+
+    storage.remove(AUTH_SETTINGS.ACCESS_TOKEN);
+    storage.remove(AUTH_SETTINGS.REFRESH_TOKEN);
+    await dispatch(reset());
   },
 );
 
