@@ -22,7 +22,7 @@ const TAB_BAR_BOTTOM_OFFSET = 16;
 
 const Reserve: FC<BottomTabScreenProps<{}>> = () => {
   const controller = useReserveController();
-  const {t} = useTranslation(['groupBooking', 'tabHints']);
+  const {t} = useTranslation(['groupBooking', 'tabHints', 'allServices']);
   const {t: tCommon} = useTranslation(['common']);
   const {showToast} = useToast();
   const isAnonymous = useIsAnonymous();
@@ -96,11 +96,26 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
     </>
   );
 
-  const renderEmpty = () => (
-    <View style={styles.loader}>
-      <ProgressDark />
-    </View>
-  );
+  const renderEmpty = () => {
+    if (controller.isServicesLoading) {
+      return (
+        <View style={styles.loader}>
+          <ProgressDark />
+        </View>
+      );
+    }
+
+    return (
+      <View style={styles.emptyState}>
+        <Text font={'I16Semibold'} style={styles.emptyTitle}>
+          {t('allServices:noServicesInCategoryTitle')}
+        </Text>
+        <Text font={'I14'} style={styles.emptyCaption}>
+          {t('allServices:noServicesInCategoryCaption')}
+        </Text>
+      </View>
+    );
+  };
 
   return (
     <>
@@ -224,6 +239,23 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingBottom:
       rt.insets.bottom + TAB_BAR_BOTTOM_OFFSET + TAB_BAR_HEIGHT + 120,
     paddingHorizontal: HORIZONTAL_PADDING,
+  },
+  emptyCaption: {
+    color: theme.text.brownGrey,
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  emptyState: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    maxWidth: 320,
+    paddingHorizontal: 16,
+    paddingVertical: 24,
+    width: '100%',
+  },
+  emptyTitle: {
+    color: theme.text.green,
+    textAlign: 'center',
   },
   loader: {
     alignItems: 'center',

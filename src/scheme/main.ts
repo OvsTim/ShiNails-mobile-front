@@ -169,29 +169,91 @@ const masterFullScheme = z
     };
   });
 
-const serviceFullScheme = z.object({
-  description: z.string(),
-  gallery: z.array(z.string()).optional(),
-  id: z.number(),
-  // Backend may return `null` entries inside `images` array.
-  images: z
-    .array(z.string().nullable())
-    .transform(v => v.filter((x): x is string => x != null)),
-  name: z.string(),
-  photoUrl: z.string().optional(),
-  rating: optionalServiceRating,
-  reviews: z.array(z.object()),
-  tags: z.array(z.string()),
+const serviceReviewApiScheme = z.object({
+  createdAt: z.string().optional(),
+  id: z.number().optional(),
+  image: z.string().nullable().optional(),
+  mark: z.number(),
+  text: z.string(),
+  userName: z.string(),
 });
 
-const vaildateScheme = z.object({
-  discountApplied: z.string().optional(),
-  message: z.string().optional(),
-  remainingToPay: z.string().optional(),
-  totalDuration: z.number().optional(),
-  totalPrice: z.string().optional(),
-  transportationFee: z.string().optional(),
+const serviceReviewLegacyUiScheme = z.object({
+  comment: z.string(),
+  rating: z.number(),
+  userName: z.string(),
 });
+
+/** PublicServiceDetails (API) or legacy UI shape; normalizes to ServiceDetail screen model. */
+const serviceFullScheme = z
+  .object({
+    description: z.string().nullable().optional(),
+    gallery: z.array(z.string()).optional(),
+    id: z.number(),
+    images: z
+      .array(z.string().nullable())
+      .optional()
+      .transform(v =>
+        v == null ? [] : v.filter((x): x is string => x != null),
+      ),
+    name: z.string().optional(),
+    photoUrl: z.string().optional(),
+    rating: optionalServiceRating,
+    reviews: z
+      .array(z.union([serviceReviewApiScheme, serviceReviewLegacyUiScheme]))
+      .optional()
+      .default([]),
+    tags: z.array(z.string()).optional().default([]),
+    title: z.string().optional(),
+  })
+  .transform(data => {
+    const titleOrName = data.title ?? data.name ?? '';
+    const gallery = data.gallery ?? [];
+    const images =
+      data.images.length > 0 ? data.images : gallery.length > 0 ? gallery : [];
+    const description = data.description ?? '';
+    return {
+      description,
+      gallery,
+      id: data.id,
+      images,
+      name: titleOrName,
+      photoUrl: data.photoUrl,
+      rating: data.rating,
+      reviews: data.reviews.map(r =>
+        'mark' in r && 'text' in r
+          ? {
+              comment: r.text,
+              rating: r.mark,
+              userName: r.userName,
+            }
+          : 'comment' in r
+            ? {
+                comment: r.comment,
+                rating: r.rating,
+                userName: r.userName,
+              }
+            : r,
+      ),
+      tags: data.tags,
+    };
+  });
+
+const validateDataScheme = z
+  .object({
+    discountApplied: z.string().optional(),
+    message: z.string().optional(),
+    remainingToPay: z.string().optional(),
+    totalDuration: z.number().optional(),
+    totalPrice: z.string().optional(),
+    transportationFee: z.string().optional(),
+  })
+  .passthrough();
+
+/** @deprecated Use `validateDataScheme` */
+const vaildateScheme = validateDataScheme;
+
+const validateScheme = validateDataScheme;
 
 const areaScheme = z.object({
   id: z.number(),
@@ -213,11 +275,13 @@ const areaScheme = z.object({
 });
 
 const dashboardVisitScheme = z.object({
+  canCancel: z.boolean().optional().default(false),
   date: z.string(),
   duration: z.number(),
   id: z.number(),
   price: z.number(),
   services: z.array(z.string()),
+  status: z.string().optional().default('scheduled'),
 });
 
 const dashboardCategoryScheme = z
@@ -282,5 +346,7 @@ export {
   serviceFullScheme,
   serviceScheme,
   specialistScheme,
+  validateDataScheme,
+  validateScheme,
   vaildateScheme,
 };

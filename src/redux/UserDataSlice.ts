@@ -107,6 +107,10 @@ interface dataState {
   repeatOrder?: RepeatOrder | null;
   specialistsByServiceMap?: Record<number, Specialist[]>;
   serviceByCategoryMap?: Record<number, Service[]>;
+  /** GET /api/v1/services in flight per category id */
+  categoryServicesLoading?: Record<number, boolean>;
+  /** GET /api/v1/services without categoryId (full list) */
+  fullServicesLoading?: boolean;
   fullServices?: Service[];
   selectedSpecialist?: Specialist;
   selectedServices?: Service[];
@@ -234,21 +238,56 @@ const dataSlice = createSlice({
       state.categories = action.payload.categories;
     });
 
+    builder.addCase(getServiceByCategoryIdRequest.pending, (state, action) => {
+      const id = action.meta.arg.id;
+      if (id != null) {
+        if (!state.categoryServicesLoading) {
+          state.categoryServicesLoading = {};
+        }
+        state.categoryServicesLoading[id] = true;
+      } else {
+        state.fullServicesLoading = true;
+      }
+    });
     builder.addCase(
       getServiceByCategoryIdRequest.fulfilled,
       (state, action) => {
-        if (!state.serviceByCategoryMap) {
-          state.serviceByCategoryMap = {};
-        }
-
-        if (action.meta.arg.id)
-          state.serviceByCategoryMap[action.meta.arg.id] =
-            action.payload.services;
-        else {
+        const id = action.meta.arg.id;
+        if (id != null) {
+          if (!state.categoryServicesLoading) {
+            state.categoryServicesLoading = {};
+          }
+          state.categoryServicesLoading[id] = false;
+          if (!state.serviceByCategoryMap) {
+            state.serviceByCategoryMap = {};
+          }
+          state.serviceByCategoryMap[id] = action.payload.services;
+        } else {
+          state.fullServicesLoading = false;
           state.fullServices = action.payload.services;
         }
       },
     );
+    builder.addCase(getServiceByCategoryIdRequest.rejected, (state, action) => {
+      const id = action.meta.arg.id;
+      if (id != null) {
+        if (!state.categoryServicesLoading) {
+          state.categoryServicesLoading = {};
+        }
+        state.categoryServicesLoading[id] = false;
+        if (!state.serviceByCategoryMap) {
+          state.serviceByCategoryMap = {};
+        }
+        if (state.serviceByCategoryMap[id] === undefined) {
+          state.serviceByCategoryMap[id] = [];
+        }
+      } else {
+        state.fullServicesLoading = false;
+        if (state.fullServices === undefined) {
+          state.fullServices = [];
+        }
+      }
+    });
     builder.addCase(
       getSpecialistsByServiceIdRequest.fulfilled,
       (state, action) => {
@@ -327,7 +366,10 @@ const dataSlice = createSlice({
           isGroup: false,
           name: service.name,
           price: String(service.price),
-          rating: service.rating,
+          rating:
+            service.rating === undefined || service.rating === null
+              ? undefined
+              : String(service.rating),
         }),
       );
       state.currentOrder = undefined;

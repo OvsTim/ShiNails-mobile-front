@@ -1,4 +1,4 @@
-import {useCallback, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {Category, Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
@@ -27,9 +27,26 @@ const useReserveController = () => {
       : emptyMap,
   );
   const fullServices = useAppSelector(state => state.data.fullServices);
+  const categoryServicesLoading = useAppSelector(
+    state => state.data.categoryServicesLoading,
+  );
+  const fullServicesLoading = useAppSelector(
+    state => state.data.fullServicesLoading,
+  );
   const selectedServices = useAppSelector(state => state.data.selectedServices);
   const selectedServicesRef = useRef(selectedServices);
   selectedServicesRef.current = selectedServices;
+
+  useEffect(() => {
+    if (categories.length === 0) return;
+    const firstId = categories[0].id;
+    if (
+      selectedCategory == null ||
+      !categories.some(c => c.id === selectedCategory)
+    ) {
+      setSelectedCategory(firstId);
+    }
+  }, [categories, selectedCategory]);
 
   useFocusEffect(
     useCallback(() => {
@@ -61,6 +78,34 @@ const useReserveController = () => {
     return sortServicesSelectedFirst(base, selectedIdsAtFocus);
   }, [selectedCategory, fullServices, serviceCategoryMap, selectedIdsAtFocus]);
 
+  const isServicesLoading = useMemo(() => {
+    if (selectedCategory != null) {
+      const loading = categoryServicesLoading?.[selectedCategory];
+      const hasEntry = serviceCategoryMap?.[selectedCategory] !== undefined;
+      if (loading === true) {
+        return true;
+      }
+      if (hasEntry) {
+        return false;
+      }
+      return loading !== false;
+    }
+    const hasFull = fullServices != null;
+    if (fullServicesLoading === true) {
+      return true;
+    }
+    if (hasFull) {
+      return false;
+    }
+    return fullServicesLoading !== false;
+  }, [
+    selectedCategory,
+    serviceCategoryMap,
+    fullServices,
+    categoryServicesLoading,
+    fullServicesLoading,
+  ]);
+
   const isContinueVisible = Boolean(
     selectedServices && selectedServices.length > 0,
   );
@@ -73,6 +118,7 @@ const useReserveController = () => {
   return {
     categories,
     isContinueVisible,
+    isServicesLoading,
     onContinuePressed,
     selectedCategory,
     services,

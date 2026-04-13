@@ -7,7 +7,7 @@ import {
   repeatOrderScheme,
   masterFullScheme,
   serviceFullScheme,
-  vaildateScheme,
+  validateScheme,
   areaScheme,
   dashboardDataScheme,
 } from 'scheme/main.ts';
@@ -84,9 +84,60 @@ const bookingSpecialistsEnvelope = z.object({
   success: z.boolean(),
 });
 
-const serviceResponse = createResponseSchema({
-  services: z.array(serviceScheme),
-});
+/** GET /api/v1/services — SuccessEnvelope + data: { services: PublicServiceCard[], pagination? } */
+const publicServiceCardApi = z
+  .object({
+    duration: z.number(),
+    id: z.number(),
+    images: z.array(z.string()).nullable().optional(),
+    price: z.union([z.number(), z.string()]),
+    rating: z.union([z.number(), z.string()]).optional(),
+    title: z.string(),
+  })
+  .passthrough();
+
+const serviceResponse = z
+  .object({
+    data: z.object({
+      pagination: z
+        .object({
+          page: z.number(),
+          pageSize: z.number(),
+          total: z.number(),
+          totalPages: z.number(),
+        })
+        .optional(),
+      services: z.array(publicServiceCardApi),
+    }),
+    message: z.string().optional(),
+    success: z.boolean(),
+  })
+  .transform(r => ({
+    success: r.success,
+    services: r.data.services.map((c): z.infer<typeof serviceScheme> => {
+      const rawRating = c.rating;
+      const rating =
+        rawRating === undefined || rawRating === null
+          ? undefined
+          : (() => {
+              const s = String(rawRating).trim();
+              return s === '' ? undefined : s;
+            })();
+
+      return {
+        categoryId: undefined,
+        description: '',
+        duration: c.duration,
+        id: c.id,
+        imageUrl: c.images?.[0] ?? undefined,
+        images: c.images ?? null,
+        isGroup: false,
+        name: c.title,
+        price: String(c.price),
+        rating,
+      };
+    }),
+  }));
 const specialistResponse = createResponseSchema({
   specialists: z.array(specialistScheme),
 });
@@ -104,9 +155,14 @@ const serviceFullResponseScheme = createResponseSchema({
   data: serviceFullScheme,
 });
 
-const bookingValidateRespomseScheme = createResponseSchema({
-  data: vaildateScheme,
+/** POST /api/v1/booking/pre-order — `data` shape is backend-defined; keep passthrough fields. */
+const bookingValidateResponseScheme = createResponseSchema({
+  data: validateScheme.optional(),
+  message: z.string().optional(),
 });
+
+/** @deprecated typo — use {@link bookingValidateResponseScheme} */
+const bookingValidateRespomseScheme = bookingValidateResponseScheme;
 const bookingAreasResponseScheme = z
   .object({
     data: z.array(areaScheme),
@@ -154,6 +210,7 @@ export {
   bookingAreasResponseScheme,
   bookingSpecialistsEnvelope,
   bookingValidateRespomseScheme,
+  bookingValidateResponseScheme,
   categoriesResponse,
   mainScreenResponseScheme,
   masterResponseScheme,

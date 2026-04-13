@@ -102,9 +102,22 @@ const AllServices: FC<Props> = ({route}: Props) => {
   };
 
   const renderEmpty = () => {
+    if (controller.isServicesLoading) {
+      return (
+        <View style={styles.loader}>
+          <ProgressDark />
+        </View>
+      );
+    }
+
     return (
-      <View style={styles.loader}>
-        <ProgressDark />
+      <View style={styles.emptyState}>
+        <Text font={'I16Semibold'} style={styles.emptyTitle}>
+          {t('noServicesInCategoryTitle')}
+        </Text>
+        <Text font={'I14'} style={styles.emptyCaption}>
+          {t('noServicesInCategoryCaption')}
+        </Text>
       </View>
     );
   };
@@ -205,6 +218,23 @@ const styles = StyleSheet.create((theme, rt) => ({
     right: 0,
     top: 12,
     transform: [{rotate: '180deg'}],
+  },
+  emptyCaption: {
+    color: theme.text.brownGrey,
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  emptyState: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    maxWidth: 320,
+    paddingHorizontal: 16,
+    paddingVertical: 32,
+    width: '100%',
+  },
+  emptyTitle: {
+    color: theme.text.green,
+    textAlign: 'center',
   },
   loader: {
     alignItems: 'center',

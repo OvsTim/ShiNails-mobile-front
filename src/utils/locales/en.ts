@@ -315,6 +315,9 @@ export default {
     noServicesTitle: 'No services are available at your selected date and time',
     noServicesCaption:
       'Try adjusting your preferences — we’ll help you find the perfect match for your moment',
+    noServicesInCategoryTitle: 'No services in this category',
+    noServicesInCategoryCaption:
+      'Try another category or reach out — we’ll help you find the right care',
     changeDateTime: 'Change date/time',
     selectMaster: 'Select Master',
   },

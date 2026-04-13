@@ -203,13 +203,54 @@ const getGiftCardsRequest = createAsyncThunk(
   },
 );
 
+export type PostVerifyGiftCardArg =
+  | string
+  | {code: string; serviceIds: number[]};
+
 const postVerifyGiftCardRequest = createAsyncThunk(
   'profile/postVerifyGiftCard',
-  async (code: string, {rejectWithValue}) => {
+  async (arg: PostVerifyGiftCardArg, {rejectWithValue}) => {
     try {
-      const response = await API.Profile.postVerifyGiftCard(code);
+      const code = typeof arg === 'string' ? arg : arg.code;
+      const serviceIds = typeof arg === 'string' ? [] : arg.serviceIds;
+      if (serviceIds.length === 0) {
+        return rejectWithValue(
+          new AppError('GiftCard', 'NO_SERVICES_FOR_GIFT'),
+        );
+      }
 
-      return giftCardResponseScheme.parse(response.data);
+      const response = await API.Booking.postBookingGiftUse({
+        giftCode: code,
+        serviceIds,
+      });
+
+      const envelope = response.data as {
+        data?: {
+          currentPrice?: number;
+          discountServiceId?: number | null;
+          giftCardId?: number;
+          giftcard_type?: 'balance' | 'service';
+          previousPrice?: number;
+          service_id?: number | null;
+        };
+        success?: boolean;
+      };
+      const d = envelope.data ?? {};
+      const card = {
+        balance:
+          d.currentPrice != null ? String(d.currentPrice) : undefined,
+        code,
+        expiresAt: '',
+        serviceId: d.discountServiceId ?? d.service_id ?? null,
+        serviceName: null,
+        valueType:
+          d.giftcard_type === 'service' ? ('service' as const) : ('amount' as const),
+      };
+
+      return giftCardResponseScheme.parse({
+        card,
+        success: envelope.success ?? true,
+      });
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);

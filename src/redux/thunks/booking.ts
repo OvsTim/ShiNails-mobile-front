@@ -1,9 +1,13 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
+import type {BookingAddressBody} from 'api/requests/booking.ts';
+import {
+  buildPairsFromLegacyPayload,
+} from 'api/requests/booking.ts';
 import {
   bookingAreasResponseScheme,
   bookingSpecialistsEnvelope,
-  bookingValidateRespomseScheme,
+  bookingValidateResponseScheme,
 } from 'api/types';
 import type {Specialist} from 'api/types';
 import {Asset} from 'react-native-image-picker';
@@ -11,6 +15,7 @@ import {dedupeSpecialistIdsIfSingle} from 'utils/bookingVisitSlots';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
 import {screenLog} from 'utils/logging';
 import {z} from 'zod';
+import type {RootState} from 'appRedux';
 
 function mapBookingSpecialistsPayload(raw: unknown): {specialists: Specialist[]} {
   const parsed = bookingSpecialistsEnvelope.parse(raw);
@@ -74,6 +79,66 @@ function normalizeBookingSlotsPayload(raw: unknown): {slots: string[]} {
   }
 
   return {slots: []};
+}
+
+/** Riyadh — used only when pre-order runs before the user picked a map point. */
+const FALLBACK_PRE_ORDER_ADDRESS: BookingAddressBody = {
+  lat: 24.7136,
+  lng: 46.6753,
+  name: '',
+};
+
+function resolvePreOrderAddress(
+  explicit: BookingAddressBody | undefined,
+  state: RootState,
+): BookingAddressBody {
+  if (explicit != null) {
+    return explicit;
+  }
+  const p = state.data.point;
+  if (
+    p != null &&
+    typeof p.latitude === 'number' &&
+    typeof p.longitude === 'number'
+  ) {
+    return {
+      lat: p.latitude,
+      lng: p.longitude,
+      name: state.data.textAddress ?? '',
+    };
+  }
+  return FALLBACK_PRE_ORDER_ADDRESS;
+}
+
+function normalizeBookingOrderResponse(raw: unknown): Record<string, unknown> {
+  if (raw == null || typeof raw !== 'object') {
+    return {};
+  }
+  const envelope = raw as {
+    data?: Record<string, unknown>;
+    message?: string;
+    success?: boolean;
+  };
+  const data = envelope.data ?? {};
+  const paymentURL = data.paymentURL ?? data.paymentUrl;
+  const redirectUrl =
+    typeof paymentURL === 'string' && paymentURL !== ''
+      ? paymentURL
+      : typeof data.redirectUrl === 'string'
+        ? data.redirectUrl
+        : undefined;
+
+  return {
+    ...data,
+    appointmentId: data.booking_id ?? data.appointmentId ?? data.bookingId,
+    confirmationUrl: data.confirmationUrl,
+    message: envelope.message,
+    payment_invoice_id: data.payment_invoice_id,
+    payment_required: data.payment_required,
+    redirectUrl,
+    requires3DS: data.requires3DS,
+    success: envelope.success ?? true,
+  };
 }
 
 const postBookingSpecialistsRequest = createAsyncThunk(
@@ -142,6 +207,7 @@ const postBookingConfirmRequest = createAsyncThunk(
       paymentMethodType?: string;
       applePayToken?: string;
       googlePayToken?: Record<string, unknown>;
+      savedPaymentMethodId?: number | null;
     },
     {rejectWithValue},
   ) => {
@@ -149,10 +215,7 @@ const postBookingConfirmRequest = createAsyncThunk(
       const response = await API.Booking.postBookingConfirm(data);
 
       console.log('response', JSON.stringify(response.data));
-      return response.data as Record<string, unknown> & {
-        confirmationUrl?: string;
-        redirectUrl?: string;
-      };
+      return normalizeBookingOrderResponse(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);
@@ -187,6 +250,10 @@ const postBookingEditRequest = createAsyncThunk(
         comment?: string;
         paymentToken?: string;
         providerToken?: string;
+        locationCoords?: {lat: number; lng: number};
+        giftCardCode?: string;
+        savedPaymentMethodId?: number | null;
+        paymentMethodType?: string;
       };
     },
     {rejectWithValue},
@@ -194,10 +261,7 @@ const postBookingEditRequest = createAsyncThunk(
     try {
       const response = await API.Booking.postBookingEdit(data.id, data.data);
 
-      return response.data as Record<string, unknown> & {
-        confirmationUrl?: string;
-        redirectUrl?: string;
-      };
+      return normalizeBookingOrderResponse(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);
@@ -293,18 +357,22 @@ const postReviewCreateWithAttachmentsRequest = createAsyncThunk(
   },
 );
 
+export type PostBookingValidateRequestPayload = {
+  appointmentDate?: string;
+  appointmentDates?: string[];
+  serviceIds: number[];
+  specialistIds?: number[];
+  giftCardCode?: string;
+  appointmentId?: number;
+  /** When omitted, uses map point or a fallback anchor (pre–SelectLocation flows). */
+  address?: BookingAddressBody;
+};
+
 const postBookingValidateRequest = createAsyncThunk(
   'booking/postBookingValidate',
   async (
-    data: {
-      appointmentDate?: string;
-      appointmentDates?: string[];
-      serviceIds: number[];
-      specialistIds?: number[];
-      giftCardCode?: string;
-      appointmentId?: number;
-    },
-    {rejectWithValue},
+    data: PostBookingValidateRequestPayload,
+    {getState, rejectWithValue},
   ) => {
     try {
       const payload =
@@ -314,9 +382,36 @@ const postBookingValidateRequest = createAsyncThunk(
               specialistIds: dedupeSpecialistIdsIfSingle(data.specialistIds),
             }
           : data;
-      const response = await API.Booking.postBookingValidate(payload);
 
-      return bookingValidateRespomseScheme.parse(response.data);
+      const built = buildPairsFromLegacyPayload({
+        appointmentDate: payload.appointmentDate,
+        appointmentDates: payload.appointmentDates,
+        serviceIds: payload.serviceIds,
+        specialistIds: payload.specialistIds,
+      });
+
+      if (built == null) {
+        return bookingValidateResponseScheme.parse({
+          data: {},
+          message: '',
+          success: true,
+        });
+      }
+
+      const state = getState() as RootState;
+      const address = resolvePreOrderAddress(payload.address, state);
+
+      const response = await API.Booking.postBookingValidate({
+        address,
+        appointmentDate: payload.appointmentDate,
+        appointmentDates: payload.appointmentDates,
+        appointmentId: payload.appointmentId,
+        giftCardCode: payload.giftCardCode,
+        serviceIds: payload.serviceIds,
+        specialistIds: payload.specialistIds,
+      });
+
+      return bookingValidateResponseScheme.parse(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);

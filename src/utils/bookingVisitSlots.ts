@@ -320,3 +320,47 @@ export function buildBookingPayloadSelection(params: {
     appointmentDates: [globalDate],
   };
 }
+
+/** OpenAPI `masterId` maps from UI `specialistId`. */
+export type OpenApiBookingPair = {serviceId: number; masterId: number};
+
+/**
+ * Builds `date` + `pairs` for `POST /api/v1/booking/pre-order` and `.../order`.
+ * Returns null if selection is incomplete. Uses a single ISO `date`; all slot dates must match.
+ */
+export function buildOpenApiBookingCore(
+  selection: BookingPayloadSelection | null,
+): {date: string; pairs: OpenApiBookingPair[]} | null {
+  if (!selection) {
+    return null;
+  }
+  const {serviceIds, specialistIds, appointmentDates} = selection;
+  if (
+    serviceIds.length === 0 ||
+    specialistIds.length !== serviceIds.length ||
+    appointmentDates.length !== serviceIds.length
+  ) {
+    return null;
+  }
+
+  const pairs: OpenApiBookingPair[] = serviceIds.map((serviceId, i) => ({
+    masterId: Number(specialistIds[i]),
+    serviceId,
+  }));
+  if (pairs.some(p => !Number.isFinite(p.masterId))) {
+    return null;
+  }
+
+  const trimmedDates = appointmentDates.map(d => d.trim()).filter(Boolean);
+  if (trimmedDates.length !== appointmentDates.length) {
+    return null;
+  }
+
+  const first = trimmedDates[0]!;
+  const allEqual = trimmedDates.every(d => d === first);
+  if (!allEqual) {
+    return null;
+  }
+
+  return {date: first, pairs};
+}

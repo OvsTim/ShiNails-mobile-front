@@ -1,4 +1,4 @@
-import {useCallback, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Alert} from 'react-native';
 import {
   StackActions,
@@ -109,6 +109,51 @@ const useAllServicesController = (
       : emptyMap,
   );
   const fullServices = useAppSelector(state => state.data.fullServices);
+  const categoryServicesLoading = useAppSelector(
+    state => state.data.categoryServicesLoading,
+  );
+  const fullServicesLoading = useAppSelector(
+    state => state.data.fullServicesLoading,
+  );
+
+  const isServicesLoading = useMemo(() => {
+    if (selectedCategory != null) {
+      const loading = categoryServicesLoading?.[selectedCategory];
+      const hasEntry = serviceCategoryMap?.[selectedCategory] !== undefined;
+      if (loading === true) {
+        return true;
+      }
+      if (hasEntry) {
+        return false;
+      }
+      return loading !== false;
+    }
+    const hasFull = fullServices != null;
+    if (fullServicesLoading === true) {
+      return true;
+    }
+    if (hasFull) {
+      return false;
+    }
+    return fullServicesLoading !== false;
+  }, [
+    selectedCategory,
+    serviceCategoryMap,
+    fullServices,
+    categoryServicesLoading,
+    fullServicesLoading,
+  ]);
+
+  useEffect(() => {
+    if (categories.length === 0) return;
+    const firstId = categories[0].id;
+    if (
+      selectedCategory == null ||
+      !categories.some(c => c.id === selectedCategory)
+    ) {
+      setSelectedCategory(firstId);
+    }
+  }, [categories, selectedCategory]);
 
   // If user already selected a specialist (or multiple specialists in group flow),
   // filter services accordingly on the AllServices screen.
@@ -350,6 +395,7 @@ const useAllServicesController = (
     categories,
     isContinueVisible,
     isNextVisible,
+    isServicesLoading,
     loadingContinue,
     onContinuePressed,
     onDateRowPress,

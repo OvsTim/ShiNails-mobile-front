@@ -424,7 +424,12 @@ const useConfirmOrderController = () => {
     if (!code) return;
     setGiftCardError(null);
     setVerifyLoading(true);
-    dispatch(postVerifyGiftCardRequest(code))
+    dispatch(
+      postVerifyGiftCardRequest({
+        code,
+        serviceIds: (selectedServices ?? []).map(s => s.id),
+      }),
+    )
       .then(result => {
         if (!mountedRef.current) return;
         if (postVerifyGiftCardRequest.fulfilled.match(result)) {
@@ -545,11 +550,27 @@ const useConfirmOrderController = () => {
           // so we do not send paymentToken for this branch.
           setPaymentError(null);
 
+          const savedPaymentMethodIdForEdit = (() => {
+            if (selectedProviderToken == null) {
+              return undefined;
+            }
+            const pm = payments.find(
+              p => p.providerToken === selectedProviderToken,
+            );
+            return pm?.id;
+          })();
+
           const data: Record<string, unknown> = {
             appointmentDates,
+            locationCoords: location
+              ? {lat: location.latitude, lng: location.longitude}
+              : {lat: 0, lng: 0},
             serviceIds,
             specialistIds,
             address: textAddress,
+            ...(savedPaymentMethodIdForEdit != null
+              ? {savedPaymentMethodId: savedPaymentMethodIdForEdit}
+              : {}),
           };
           if (commentary) {
             data.comment = commentary;
@@ -656,6 +677,11 @@ const useConfirmOrderController = () => {
       if (!payloadSelection) return;
       const {serviceIds, specialistIds, appointmentDates} = payloadSelection;
 
+      const savedPaymentMethodIdForOrder =
+        selectedProviderToken != null
+          ? payments.find(p => p.providerToken === selectedProviderToken)?.id
+          : undefined;
+
       const remainingToPay = validateResult?.remainingToPay;
       const needsPayment =
         remainingToPay != null &&
@@ -753,6 +779,7 @@ const useConfirmOrderController = () => {
                   ? {lat: location.latitude, lng: location.longitude}
                   : {lat: 0, lng: 0},
                 paymentMethodType: 'applepay',
+                savedPaymentMethodId: savedPaymentMethodIdForOrder,
               }),
             ).then(async action => {
               if (postBookingConfirmRequest.fulfilled.match(action)) {
@@ -810,6 +837,7 @@ const useConfirmOrderController = () => {
                   ? {lat: location.latitude, lng: location.longitude}
                   : {lat: 0, lng: 0},
                 paymentMethodType: 'googlepay',
+                savedPaymentMethodId: savedPaymentMethodIdForOrder,
               }),
             );
           }
@@ -825,6 +853,7 @@ const useConfirmOrderController = () => {
               locationCoords: location
                 ? {lat: location.latitude, lng: location.longitude}
                 : {lat: 0, lng: 0},
+              savedPaymentMethodId: savedPaymentMethodIdForOrder,
               ...(needsPaymentFromRes && paymentTokenForRequest != null
                 ? {paymentToken: paymentTokenForRequest}
                 : needsPaymentFromRes && selectedProviderToken != null
