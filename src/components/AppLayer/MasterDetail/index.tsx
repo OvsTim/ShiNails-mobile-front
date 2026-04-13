@@ -21,7 +21,6 @@ import {useTranslation} from 'react-i18next';
 import Carousel, {ICarouselInstance} from 'react-native-reanimated-carousel';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {StyleSheet} from 'react-native-unistyles';
-import {getImagePath} from 'utils/images.ts';
 import Star from '../../../assets/svg/Star.tsx';
 
 const SCROLL_RANGE = 300;
@@ -90,7 +89,7 @@ const MasterDetail = ({route}: Props) => {
         <AnimatedNetworkImage
           resizeMode="cover"
           style={[styles.avatar, {opacity: imageOpacity}]}
-          source={{uri: getImagePath(controller.specialist.photoUrl)}}
+          source={{uri: controller.specialist.photoUrl ?? ''}}
         />
         <View style={styles.content}>
           <Animated.View style={{opacity: imageOpacity}}>
@@ -137,14 +136,14 @@ const MasterDetail = ({route}: Props) => {
                   renderItem={({index}) => (
                     <NetworkImage
                       style={styles.image}
-                      source={{uri: getImagePath(gallery[index])}}
+                      source={{uri: gallery[index] ?? ''}}
                     />
                   )}
                 />
               ) : (
                 <NetworkImage
                   style={styles.image}
-                  source={{uri: getImagePath(gallery[0])}}
+                  source={{uri: gallery[0] ?? ''}}
                 />
               )}
             </View>

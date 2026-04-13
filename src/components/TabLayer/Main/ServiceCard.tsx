@@ -9,7 +9,6 @@ import {useToast} from 'context';
 import {useIsAnonymous} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {getImagePath} from 'utils/images.ts';
 import {displayServiceRating} from 'utils/serviceRating.ts';
 import CheckWhiteOn from '../../../assets/svg/CheckWhiteOn.tsx';
 import StarWhite from '../../../assets/svg/StawWhite.tsx';
@@ -28,9 +27,8 @@ const ServiceCard = ({service}: Props) => {
   const {showToast} = useToast();
   const isAnonymous = useIsAnonymous();
   const navigation = useNavigation();
-  const serviceImageUri = getImagePath(
-    service.imageUrl || service.images?.[0] || '',
-  );
+  const serviceImageUri =
+    service.imageUrl || service.images?.[0] || '';
 
   const requireAuth = () => {
     showToast(tCommon('authorizationRequired'), 'warn');

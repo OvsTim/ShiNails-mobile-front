@@ -13,11 +13,10 @@ import {
   AuthRegisterVerifyRequest,
   AuthResendCodeRequest,
   AuthVerifyRequest,
-  User,
+  fullUserResponseScheme,
 } from 'api/types';
 import storage, {AUTH_SETTINGS} from 'appRedux/storage';
 import {
-  authMeResponseScheme,
   authPasswordVerifyCodeResponseScheme,
   authRefreshTokenSchemeResponse,
   authRegisterVerifyCodeResponseScheme,
@@ -158,39 +157,12 @@ const authPasswordResetRequest = createAsyncThunk(
   },
 );
 
-const authMeRequest = createAsyncThunk(
-  'auth/authMeRequest',
-  async (_, {rejectWithValue}) => {
-    try {
-      const response = await API.Auth.authMe();
-      console.log('AUTHME', response.data);
-      return authMeResponseScheme.parse(response.data);
-    } catch (error) {
-      const appError = handleBaseError(error, false);
-      return rejectWithValue(appError);
-    }
-  },
-);
-
-const authMePatchRequest = createAsyncThunk(
-  'auth/authMePatch',
-  async (data: Partial<User>, {rejectWithValue}) => {
-    try {
-      const response = await API.Auth.authMePatch(data);
-
-      return authMeResponseScheme.parse(response.data);
-    } catch (error) {
-      const appError = handleBaseError(error, false);
-      return rejectWithValue(appError);
-    }
-  },
-);
 const authMeRequestInitial = createAsyncThunk(
   'auth/authMeRequestInitial',
   async (_, {rejectWithValue}) => {
     try {
-      const response = await API.Auth.authMe();
-      return authMeResponseScheme.parse(response.data);
+      const response = await API.Profile.getUserProfile();
+      return fullUserResponseScheme.parse(response.data);
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);
@@ -362,8 +334,6 @@ export {
   authGoogleLoginRequest,
   authLoginRequest,
   authLogoutRequest,
-  authMePatchRequest,
-  authMeRequest,
   authMeRequestInitial,
   authPasswordForgotRequest,
   authPasswordResetRequest,

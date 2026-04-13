@@ -22,7 +22,6 @@ import {useSharedValue} from 'react-native-reanimated';
 import Carousel, {ICarouselInstance} from 'react-native-reanimated-carousel';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {StyleSheet} from 'react-native-unistyles';
-import {getImagePath} from 'utils/images.ts';
 import {displayServiceRating} from 'utils/serviceRating.ts';
 import Star from '../../../assets/svg/Star.tsx';
 
@@ -137,7 +136,7 @@ const ServiceDetail = ({route}: Props) => {
                 return (
                   <NetworkImage
                     style={styles.image}
-                    source={{uri: getImagePath(images[index])}}
+                    source={{uri: images[index] ?? ''}}
                   />
                 );
               }}
@@ -145,12 +144,12 @@ const ServiceDetail = ({route}: Props) => {
           ) : (
             <NetworkImage
               style={styles.image}
-              source={{uri: getImagePath(heroImage)}}
+              source={{uri: heroImage}}
             />
           )}
           {/*<Image*/}
           {/*  style={styles.image}*/}
-          {/*  source={{uri: getImagePath(controller.service.photoUrl||'')}}*/}
+          {/*  source={{uri: controller.service.photoUrl ?? ''}}*/}
           {/*/>*/}
         </Animated.View>
         <View style={styles.content}>

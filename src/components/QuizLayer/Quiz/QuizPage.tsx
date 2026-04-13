@@ -3,7 +3,6 @@ import {QuizAnswerRequest, QuizQuestion} from 'api/types';
 import {NetworkImage, Text} from 'common/components';
 import CheckItem from 'QuizLayer/Quiz/CheckItem.tsx';
 import {StyleSheet} from 'react-native-unistyles';
-import {getImagePath} from 'utils/images.ts';
 
 type Props = {
   data: QuizQuestion;
@@ -17,7 +16,7 @@ const QuizPage = ({index, data, answers, onAnswerChange}: Props) => {
     <View style={styles.containerPage} key={index}>
       <NetworkImage
         style={styles.headerImage}
-        source={{uri: getImagePath(data.imageUrl)}}
+        source={{uri: data.imageUrl}}
       />
       <Text style={styles.txtTitle} font={'I20'}>
         {data.title}

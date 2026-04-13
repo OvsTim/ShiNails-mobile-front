@@ -13,7 +13,6 @@ import {useToast} from 'context';
 import {useIsAnonymous} from 'hooks';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {getImagePath} from 'utils/images.ts';
 import Images from '../../../assets/images';
 import Info from '../../../assets/svg/Info.tsx';
 import Star from '../../../assets/svg/Star.tsx';
@@ -80,7 +79,7 @@ const MasterCard = ({
       }>
       <NetworkImage
         style={styles.avatar}
-        source={{uri: getImagePath(specialist.photoUrl)}}
+        source={{uri: specialist.photoUrl ?? ''}}
         priority={isAllMasters ? 'low' : 'normal'}
         defaultSource={Images.master_ph}
         fallback={isAllMasters}

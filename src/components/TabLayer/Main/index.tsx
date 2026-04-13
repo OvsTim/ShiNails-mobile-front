@@ -25,7 +25,6 @@ import {StyleSheet} from 'react-native-unistyles';
 import useMainController from 'TabLayer/Main/controller.ts';
 import MasterCard from 'TabLayer/Main/MasterCard.tsx';
 import ServiceCard from 'TabLayer/Main/ServiceCard.tsx';
-import {getImagePath} from 'utils/images.ts';
 import Notifications from '../../../assets/svg/Notifications.tsx';
 import Sun from '../../../assets/svg/Sun.tsx';
 
@@ -98,7 +97,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
               source={images.category_card}>
               {/*<Image*/}
               {/*  style={styles.categoryIcon}*/}
-              {/*  source={{uri: getImagePath(it.imageUrl)}}*/}
+              {/*  source={{uri: it.imageUrl}}*/}
               {/*/>*/}
               <View style={styles.categoryRow}>
                 <Text style={styles.categoryTitle} font={'I20'}>
@@ -113,7 +112,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
                   style={styles.categoryIcon}
                   width={56}
                   height={56}
-                  uri={getImagePath(it.imageUrl)}
+                  uri={it.imageUrl}
                 />
               ) : null}
             </ImageBackground>

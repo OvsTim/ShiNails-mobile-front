@@ -17,7 +17,6 @@ import {useTranslation} from 'react-i18next';
 import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import Carousel from 'react-native-reanimated-carousel/src/components/Carousel.tsx';
 import {StyleSheet} from 'react-native-unistyles';
-import {getImagePath} from 'utils/images.ts';
 import {displayServiceRating} from 'utils/serviceRating.ts';
 import CheckWhiteOn from '../../../assets/svg/CheckWhiteOn.tsx';
 import StarWhite from '../../../assets/svg/StawWhite.tsx';
@@ -139,7 +138,7 @@ const ServiceCardHalf = ({
         <TouchableOpacity onPress={handlePress}>
           {/*<Image*/}
           {/*  style={{borderRadius: 20, height: 260, width: cardWidth}}*/}
-          {/*  source={{uri: getImagePath(service.images[0])}}*/}
+          {/*  source={{uri: service.images[0]}}*/}
           {/*/>*/}
           <Carousel
             ref={ref}
@@ -155,7 +154,7 @@ const ServiceCardHalf = ({
             renderItem={({index}) => (
               <NetworkImage
                 style={styles.image}
-                source={{uri: getImagePath(service.images[index])}}
+                source={{uri: service.images[index] ?? ''}}
               />
             )}
           />

@@ -20,7 +20,6 @@ import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {getImagePath} from 'utils/images.ts';
 import AddPhoto from '../../../assets/svg/AddPhoto.tsx';
 import Close from '../../../assets/svg/Close.tsx';
 import Star from '../../../assets/svg/Star.tsx';
@@ -117,7 +116,7 @@ const LeaveFeedback = ({route}: Props) => {
         <View style={styles.specRow}>
           <NetworkImage
             style={styles.specAvatar}
-            source={{uri: getImagePath(order.specialist.photoUrl)}}
+            source={{uri: order.specialist.photoUrl ?? ''}}
           />
           <View style={styles.specContent}>
             <Text font={'I14Semibold'}>{order.specialist.name}</Text>
@@ -142,7 +141,7 @@ const LeaveFeedback = ({route}: Props) => {
         <NetworkImage
           style={styles.specAvatar}
           source={{
-            uri: specialist ? getImagePath(specialist.photoUrl) : '',
+            uri: specialist ? specialist.photoUrl ?? '' : '',
           }}
         />
         <View style={styles.specContent}>

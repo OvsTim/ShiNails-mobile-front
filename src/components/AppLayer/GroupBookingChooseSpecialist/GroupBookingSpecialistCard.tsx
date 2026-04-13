@@ -8,7 +8,6 @@ import {hitSlop} from 'common/constants.ts';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {getImagePath} from 'utils/images.ts';
 import CheckOff from '../../../assets/svg/CheckOff.tsx';
 import CheckOn from '../../../assets/svg/CheckOn.tsx';
 import Info from '../../../assets/svg/Info.tsx';
@@ -45,7 +44,7 @@ const GroupBookingSpecialistCard: FC<Props> = ({
     <View style={styles.card}>
       <NetworkImage
         style={styles.avatar}
-        source={{uri: getImagePath(specialist.photoUrl)}}
+        source={{uri: specialist.photoUrl ?? ''}}
       />
       <View style={styles.content}>
         <View style={styles.topRow}>

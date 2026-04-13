@@ -5,6 +5,7 @@ import {
   AuthRegisterVerifyCodeResponse,
   Category,
   CurrentOrder,
+  FullUserResponse,
   GiftCard,
   HistoryOrder,
   MasterFull,
@@ -25,8 +26,6 @@ import {
   authAppleLoginRequest,
   authGoogleLoginRequest,
   authLogoutRequest,
-  authMePatchRequest,
-  authMeRequest,
   authMeRequestInitial,
   authRegisterCompleteRequest,
   authVerifyRequest,
@@ -142,6 +141,36 @@ interface dataState {
   areas?: Area[];
 }
 
+const mergeUserFromFullProfile = function (
+  full: FullUserResponse['user'],
+  existing?: User,
+): User {
+  const id = full.id ?? existing?.id ?? 0;
+  return {
+    id,
+    authProvider: full.authProvider,
+    email: full.email ?? null,
+    firebase_uid: existing?.firebase_uid,
+    language: existing?.language ?? null,
+    name: full.name ?? null,
+    notifyOrders: full.notifyOrders,
+    notifyPromos: full.notifyPromos,
+    notifyReminders: full.notifyReminders,
+    phoneNumber: full.phoneNumber ?? null,
+    quizFinished: full.quizFinished ?? existing?.quizFinished ?? null,
+  };
+};
+
+const applyFullUserProfileState = function (
+  state: dataState,
+  payload: FullUserResponse,
+) {
+  const u = payload.user;
+  state.user = mergeUserFromFullProfile(u, state.user);
+  state.addresses = u.addresses ?? [];
+  state.payments = u.paymentMethods ?? [];
+};
+
 const initialState = {
   editAppointmentDate: undefined,
   editSelectedSpecialist: undefined,
@@ -186,23 +215,10 @@ const dataSlice = createSlice({
     });
 
     builder.addCase(authLogoutRequest.fulfilled, () => initialStateLogout);
-    builder.addCase(authMeRequest.fulfilled, (state, action) => {
-      state.user = action.payload.user;
-    });
-
-    builder.addCase(authMePatchRequest.fulfilled, (state, action) => {
-      if (!state.user) return;
-      state.user.name = action.payload.user.name;
-      state.user.phoneNumber = action.payload.user.phoneNumber;
-      state.user.email = action.payload.user.email;
-      state.user.notifyOrders = action.payload.user.notifyOrders;
-      state.user.notifyReminders = action.payload.user.notifyReminders;
-      state.user.notifyPromos = action.payload.user.notifyPromos;
-    });
     builder.addCase(authMeRequestInitial.fulfilled, (state, action) => {
       state.isInitialProfileFetched = true;
       state.isPassedQuiz = true;
-      state.user = action.payload.user;
+      applyFullUserProfileState(state, action.payload);
     });
     builder.addCase(authMeRequestInitial.rejected, state => {
       state.isInitialProfileFetched = true;
@@ -324,16 +340,7 @@ const dataSlice = createSlice({
       state.serviceFullMap[action.meta.arg] = action.payload.data;
     });
     builder.addCase(getUserProfileRequest.fulfilled, (state, action) => {
-      if (state.user) {
-        state.user = {
-          ...state.user,
-          ...action.payload.user,
-          id: action.payload.user.id ?? state.user.id,
-        };
-      }
-
-      state.addresses = action.payload.user.addresses || [];
-      state.payments = action.payload.user.paymentMethods || [];
+      applyFullUserProfileState(state, action.payload);
     });
     builder.addCase(getUserHistoryRequest.fulfilled, (state, action) => {
       if (!state.orderHistory) state.orderHistory = [];
