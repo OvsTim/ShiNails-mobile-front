@@ -51,7 +51,7 @@ const authResendCode = async (data: AuthResendCodeRequest) =>
 const authLogin = async (data: AuthLoginRequest) =>
   axiosApiInstance.post<AuthLoginResponse>(
     'api/v1/auth/login',
-    {email: data.email},
+    {email: data.email, password: data.password},
     {
       isUnauthorized: true,
     },

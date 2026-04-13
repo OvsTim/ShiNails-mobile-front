@@ -17,10 +17,8 @@ const refreshRequestScheme = z.object({
 const refreshResponseScheme = signInResponseScheme;
 
 const authAppleLoginRequestScheme = z.object({
-  authorizationCode: z.string(),
   idToken: z.string(),
   name: z.string().min(1).optional(),
-  nonce: z.string(),
 });
 
 const authRegisterVerifyRequestScheme = z.object({
@@ -31,6 +29,7 @@ const authRegisterVerifyRequestScheme = z.object({
 
 const authLoginRequestScheme = z.object({
   email: z.email(),
+  password: z.string().min(1),
 });
 
 const authLoginResponseScheme = z.object({success: z.boolean()}).passthrough();

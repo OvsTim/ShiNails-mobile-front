@@ -131,7 +131,19 @@ const handleAxiosError = (
     return new ServerError('Server Error', tooLargeMessage, er);
   }
 
-  let message = er?.response?.data?.message || 'Server Error';
+  const responseData = er?.response?.data as
+    | {
+        message?: string;
+        data?: {
+          fields?: Record<string, string>;
+        };
+      }
+    | undefined;
+  const fieldErrors = responseData?.data?.fields;
+  const firstFieldError = fieldErrors
+    ? Object.values(fieldErrors).find(Boolean)
+    : undefined;
+  let message = firstFieldError ?? responseData?.message ?? 'Server Error';
 
   // const serverError = er?.response?.data?.errorCode as ServerErrors | undefined;
   //

@@ -271,14 +271,14 @@ const SignUpPager: FC<Props> = () => {
                 </Text>
                 <TextInput
                   value={controller.password}
-                  onChangeText={controller.setPassword}
+                  onChangeText={controller.onPasswordChange}
                   type={'password'}
                   containerStyle={[styles.input, styles.mt16]}
                   placeholder={t('signUp:createPassword')}
                 />
                 <TextInput
                   value={controller.repeatPassword}
-                  onChangeText={controller.setRepeatPassword}
+                  onChangeText={controller.onRepeatPasswordChange}
                   type={'password'}
                   containerStyle={[styles.input, styles.mt10]}
                   placeholder={t('signUp:repeatPassword')}
@@ -294,6 +294,11 @@ const SignUpPager: FC<Props> = () => {
                   style={[styles.button, styles.mt10]}
                   text={t('completeRegistration')}
                 />
+                {controller.errorPassword ? (
+                  <Text font={'I12'} style={styles.errorText}>
+                    {controller.errorPassword}
+                  </Text>
+                ) : null}
               </View>
             </BlurView>
           </View>

@@ -40,6 +40,13 @@ const Login: FC<Props> = () => {
               containerStyle={[styles.input, styles.mt16]}
               placeholder={t('login:phoneOrEmail')}
             />
+            <TextInput
+              value={controller.password}
+              onChangeText={controller.setPassword}
+              containerStyle={[styles.input, styles.mt10]}
+              placeholder={t('login:password')}
+              type={'password'}
+            />
             <TouchableOpacity
               onPress={() => navigation.navigate('ResetPassword')}>
               <Text style={styles.forgotText} font={'I14Semibold'}>
@@ -47,7 +54,7 @@ const Login: FC<Props> = () => {
               </Text>
             </TouchableOpacity>
             <Button
-              disabled={!controller.login}
+              disabled={!controller.login || !controller.password}
               loading={controller.loading}
               style={styles.skip}
               text={t('login:login')}

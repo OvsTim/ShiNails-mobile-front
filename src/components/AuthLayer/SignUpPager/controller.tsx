@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {Platform} from 'react-native';
 import {appleAuthAndroid} from '@invertase/react-native-apple-authentication';
 import GoogleSignin from '@novastera-oss/rn-google-signin';
+import auth, {type FirebaseAuthTypes} from '@react-native-firebase/auth';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {AuthRegisterInitRequest, AuthRegisterVerifyRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
@@ -46,12 +47,18 @@ const useSignUpPagerController = () => {
   const [consentApply, setConsentApply] = useState<boolean>(true);
   const [errorCredentials, setErrorCredentials] = useState<string>('');
   const [errorCode, setErrorCode] = useState<string>('');
+  const [errorPassword, setErrorPassword] = useState<string>('');
   const [errorSocial, setErrorSocial] = useState<string>('');
   const [appleSupported, setAppleSupported] = useState<boolean>(false);
   const [googleSupported, setGoogleSupported] = useState<boolean>(false);
   const pagerRef = useRef<PagerView>(null);
 
   const {timeString, reset, start, isRunning} = useTimeout();
+
+  const getFirebaseIdToken = (credential: FirebaseAuthTypes.AuthCredential) =>
+    auth()
+      .signInWithCredential(credential)
+      .then(userCredential => userCredential.user.getIdToken(true));
 
   useEffect(() => {
     GoogleSignin.hasPlayServices({showPlayServicesUpdateDialog: false}).then(
@@ -71,6 +78,22 @@ const useSignUpPagerController = () => {
     pagerRef.current?.setPage(page + 1);
   };
 
+  const onPasswordChange = (value: string) => {
+    if (errorPassword) {
+      setErrorPassword('');
+    }
+
+    setPassword(value);
+  };
+
+  const onRepeatPasswordChange = (value: string) => {
+    if (errorPassword) {
+      setErrorPassword('');
+    }
+
+    setRepeatPassword(value);
+  };
+
   const onGooglePressed = () => {
     setErrorSocial('');
     googleInit();
@@ -82,12 +105,16 @@ const useSignUpPagerController = () => {
           googleAuthDebugPayload(res, name),
         );
         if (res.idToken) {
-          dispatch(
-            authGoogleLoginRequest({
-              idToken: res.idToken,
-              ...(name && {name}),
-            }),
-          )
+          const credential = auth.GoogleAuthProvider.credential(res.idToken);
+          getFirebaseIdToken(credential)
+            .then(firebaseIdToken =>
+              dispatch(
+                authGoogleLoginRequest({
+                  idToken: firebaseIdToken,
+                  ...(name && {name}),
+                }),
+              ),
+            )
             .then(unwrapResult)
             .then(_result => {
               console.log('res', _result);
@@ -115,15 +142,20 @@ const useSignUpPagerController = () => {
             'Apple auth provider data',
             appleAndroidAuthDebugPayload(res, name),
           );
-          if (res.id_token && res.code) {
-            dispatch(
-              authAppleLoginRequest({
-                authorizationCode: res.code,
-                idToken: res.id_token,
-                nonce: res.nonce || '',
-                ...(name && {name}),
-              }),
-            )
+          if (res.id_token) {
+            const credential = auth.AppleAuthProvider.credential(
+              res.id_token,
+              res.nonce || undefined,
+            );
+            getFirebaseIdToken(credential)
+              .then(firebaseIdToken =>
+                dispatch(
+                  authAppleLoginRequest({
+                    idToken: firebaseIdToken,
+                    ...(name && {name}),
+                  }),
+                ),
+              )
               .then(unwrapResult)
               .then(_result => {
                 console.log('res', _result);
@@ -147,15 +179,20 @@ const useSignUpPagerController = () => {
             'Apple auth provider data',
             appleIOSAuthDebugPayload(res, name),
           );
-          if (res.identityToken && res.authorizationCode) {
-            dispatch(
-              authAppleLoginRequest({
-                authorizationCode: res.authorizationCode,
-                idToken: res.identityToken,
-                nonce: res.nonce,
-                ...(name && {name}),
-              }),
-            )
+          if (res.identityToken) {
+            const credential = auth.AppleAuthProvider.credential(
+              res.identityToken,
+              res.nonce || undefined,
+            );
+            getFirebaseIdToken(credential)
+              .then(firebaseIdToken =>
+                dispatch(
+                  authAppleLoginRequest({
+                    idToken: firebaseIdToken,
+                    ...(name && {name}),
+                  }),
+                ),
+              )
               .then(unwrapResult)
               .then(_result => {
                 console.log('res', _result);
@@ -233,6 +270,7 @@ const useSignUpPagerController = () => {
   };
 
   const onPasswordSet = () => {
+    setErrorPassword('');
     setLoadingType('setPassword');
     screenLog.warn('data', password, registerEmail);
     dispatch(
@@ -245,8 +283,8 @@ const useSignUpPagerController = () => {
       .then(res => {
         console.log('res', res);
       })
-      .catch(err => {
-        console.log(err);
+      .catch((err: AppError) => {
+        setErrorPassword(err.message);
       })
       .finally(() => setLoadingType(''));
   };
@@ -256,6 +294,7 @@ const useSignUpPagerController = () => {
     consentApply,
     errorCode,
     errorCredentials,
+    errorPassword,
     errorSocial,
     googleSupported,
     isRunning,
@@ -264,7 +303,9 @@ const useSignUpPagerController = () => {
     onConfirmCodePressed,
     onCreateAccountPressed,
     onGooglePressed,
+    onPasswordChange,
     onPasswordSet,
+    onRepeatPasswordChange,
     onResendCodePressed,
     onSendCodePressed,
     page,
@@ -276,10 +317,8 @@ const useSignUpPagerController = () => {
     setConsentApply,
     setErrorSocial,
     setPage,
-    setPassword,
     setRegisterEmail,
     setRegisterName,
-    setRepeatPassword,
     setVerificationCode,
     timeString,
     verificationCode,
