@@ -7,13 +7,23 @@ import {useToast} from 'context';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
 import {Asset, launchImageLibrary} from 'react-native-image-picker';
-import {MAX_PHOTO_SIZE_BYTES} from 'utils/images';
+import {MAX_PHOTO_DIMENSION, MAX_PHOTO_SIZE_BYTES} from 'utils/images';
 
-function isOrderParams(
+const isOrderParams = (
   params: RootStackParamList['LeaveFeedback'],
-): params is {order: import('api/types').RepeatOrder} {
+): params is {order: import('api/types').RepeatOrder} => {
   return 'order' in params && params.order != null;
-}
+};
+
+const isServiceParams = (
+  params: RootStackParamList['LeaveFeedback'],
+): params is {
+  serviceId: number;
+  appointmentId?: number;
+  specialistId?: number;
+} => {
+  return 'serviceId' in params && params.serviceId != null;
+};
 
 const useLeaveFeedbackController = (
   params: RootStackParamList['LeaveFeedback'],
@@ -34,24 +44,35 @@ const useLeaveFeedbackController = (
     }
 
     setLoading(true);
+    const baseData = {
+      comment,
+      rating,
+      assets: photos,
+      ...(recommend !== null && {isRecommended: recommend}),
+    };
     const data = isOrderParams(params)
       ? {
-          comment,
-          rating,
+          ...baseData,
           appointmentId: params.order.id,
-          assets: photos,
           specialistId: params.order.specialist.id,
-          ...(recommend !== null && {isRecommended: recommend}),
+        }
+      : isServiceParams(params)
+      ? {
+          ...baseData,
+          serviceId: params.serviceId,
+          ...(params.appointmentId != null && {
+            appointmentId: params.appointmentId,
+          }),
+          ...(params.specialistId != null && {
+            specialistId: params.specialistId,
+          }),
         }
       : {
-          comment,
-          rating,
+          ...baseData,
           specialistId: params.specialistId,
           ...(params.appointmentId != null && {
             appointmentId: params.appointmentId,
           }),
-          assets: photos,
-          ...(recommend !== null && {isRecommended: recommend}),
         };
 
     dispatch(postReviewCreateWithAttachmentsRequest(data))
@@ -59,34 +80,47 @@ const useLeaveFeedbackController = (
       .then(_ => {
         navigation.goBack();
       })
-      .catch(err => {
+      .catch(() => {
         setLoading(false);
       });
   };
 
   const isOrderMode = isOrderParams(params);
+  const isServiceMode = !isOrderMode && isServiceParams(params);
   const order = isOrderMode ? params.order : undefined;
-  const specialistId = !isOrderMode ? params.specialistId : undefined;
+  const specialistId =
+    !isOrderMode && !isServiceMode
+      ? params.specialistId
+      : isServiceMode
+      ? params.specialistId
+      : undefined;
+  const serviceId = isServiceMode ? params.serviceId : undefined;
 
   const onPhotoAdd = () => {
-    launchImageLibrary({mediaType: 'photo', selectionLimit: 10}).then(
-      result => {
-        if (result.assets) {
-          const valid = result.assets.filter(
-            asset =>
-              asset.fileSize == null || asset.fileSize <= MAX_PHOTO_SIZE_BYTES,
-          );
-          const skipped = result.assets.length - valid.length;
-          if (skipped > 0) {
-            showToast(t('photoTooLarge'), 'error');
-          }
-
-          if (valid.length > 0) {
-            setPhotos(prevState => [...prevState, ...valid]);
-          }
+    launchImageLibrary({
+      assetRepresentationMode: 'compatible',
+      maxHeight: MAX_PHOTO_DIMENSION,
+      maxWidth: MAX_PHOTO_DIMENSION,
+      mediaType: 'photo',
+      quality: 0.8,
+      selectionLimit: 10,
+    }).then(result => {
+      if (result.assets) {
+        const valid = result.assets.filter(
+          asset =>
+            typeof asset.fileSize === 'number' &&
+            asset.fileSize <= MAX_PHOTO_SIZE_BYTES,
+        );
+        const skipped = result.assets.length - valid.length;
+        if (skipped > 0) {
+          showToast(t('photoTooLarge'), 'error');
         }
-      },
-    );
+
+        if (valid.length > 0) {
+          setPhotos(prevState => [...prevState, ...valid]);
+        }
+      }
+    });
   };
 
   const onPhotoDelete = (index: number) => {
@@ -105,6 +139,7 @@ const useLeaveFeedbackController = (
     photos,
     rating,
     recommend,
+    serviceId,
     setComment,
     setRating,
     setRecommend,

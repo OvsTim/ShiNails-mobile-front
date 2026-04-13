@@ -4,6 +4,8 @@ import {BasicError} from 'utils/errors';
 export default {
   common: {
     authorizationRequired: 'تحتاجين إلى تسجيل الدخول للمتابعة',
+    photoPayloadTooLarge:
+      'تعذر رفع الصورة لأن حجم الملف كبير جدًا. يرجى اختيار صورة أصغر.',
     socialAuthFailed: 'فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.',
   },
   auth: {

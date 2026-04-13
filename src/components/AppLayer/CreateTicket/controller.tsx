@@ -7,7 +7,7 @@ import {useToast} from 'context';
 import {useIsAnonymous} from 'hooks/useIsAnonymous.ts';
 import {useTranslation} from 'react-i18next';
 import {Asset, launchImageLibrary} from 'react-native-image-picker';
-import {MAX_PHOTO_SIZE_BYTES} from 'utils/images';
+import {MAX_PHOTO_DIMENSION, MAX_PHOTO_SIZE_BYTES} from 'utils/images';
 import {validateEmail} from 'utils/textUtils.ts';
 
 const useCreateTicketController = () => {
@@ -50,12 +50,20 @@ const useCreateTicketController = () => {
   };
 
   const onPhotoAdd = () => {
-    launchImageLibrary({mediaType: 'photo', selectionLimit: 10}).then(
+    launchImageLibrary({
+      assetRepresentationMode: 'compatible',
+      maxHeight: MAX_PHOTO_DIMENSION,
+      maxWidth: MAX_PHOTO_DIMENSION,
+      mediaType: 'photo',
+      quality: 0.8,
+      selectionLimit: 10,
+    }).then(
       result => {
         if (result.assets) {
           const valid = result.assets.filter(
             asset =>
-              asset.fileSize == null || asset.fileSize <= MAX_PHOTO_SIZE_BYTES,
+              typeof asset.fileSize === 'number' &&
+              asset.fileSize <= MAX_PHOTO_SIZE_BYTES,
           );
           const skipped = result.assets.length - valid.length;
           if (skipped > 0) {

@@ -1,5 +1,6 @@
 import {ErrorResponse} from 'api/types';
 import {AxiosError} from 'axios';
+import i18n from 'utils/i18n';
 import {handlerLog} from 'utils/logging';
 import {ZodError} from 'zod';
 import {
@@ -117,9 +118,17 @@ const handleAxiosError = (
   er: AxiosError<ErrorResponse>,
   canShow?: boolean,
 ): AppError => {
-  if (er.message === 'Network Error' || !er.status) {
+  const status = er.response?.status ?? er.status;
+
+  if (er.message === 'Network Error' || !status) {
     canShow && errorToast('Network Error');
     return new NetworkError('Network Error', 'Network Error');
+  }
+
+  if (status === 413) {
+    const tooLargeMessage = i18n.t('common.photoPayloadTooLarge');
+    canShow && errorToast(tooLargeMessage);
+    return new ServerError('Server Error', tooLargeMessage, er);
   }
 
   let message = er?.response?.data?.message || 'Server Error';
@@ -130,7 +139,7 @@ const handleAxiosError = (
   //   message = i18n.t(`serverErrors:${serverError}`);
   // }
 
-  if (er.status !== 401 || er?.config?.isRefresh) {
+  if (status !== 401 || er?.config?.isRefresh) {
     canShow && errorToast(message);
   }
 

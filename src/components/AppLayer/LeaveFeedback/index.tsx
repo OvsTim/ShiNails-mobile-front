@@ -11,7 +11,10 @@ import {StaticScreenProps, useFocusEffect} from '@react-navigation/native';
 import {RepeatOrder} from 'api/types';
 import useLeaveFeedbackController from 'AppLayer/LeaveFeedback/controller.tsx';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {getSpecialistsDetailRequest} from 'appRedux/thunks';
+import {
+  getServiceDetailRequest,
+  getSpecialistsDetailRequest,
+} from 'appRedux/thunks';
 import {Button, NetworkImage, Text, TextInput} from 'common/components';
 import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList.ts';
@@ -42,13 +45,28 @@ const LeaveFeedback = ({route}: Props) => {
   );
   const specialist =
     controller.specialistId != null ? specialistFromStore : undefined;
+  const serviceFromStore = useAppSelector(state =>
+    controller.serviceId != null && state.data.serviceFullMap
+      ? state.data.serviceFullMap[controller.serviceId]
+      : undefined,
+  );
 
   useFocusEffect(
     useCallback(() => {
       if (controller.specialistId != null && !specialistFromStore) {
         dispatch(getSpecialistsDetailRequest(controller.specialistId));
       }
-    }, [controller.specialistId, dispatch, specialistFromStore]),
+
+      if (controller.serviceId != null && !serviceFromStore) {
+        dispatch(getServiceDetailRequest(controller.serviceId));
+      }
+    }, [
+      controller.serviceId,
+      controller.specialistId,
+      dispatch,
+      serviceFromStore,
+      specialistFromStore,
+    ]),
   );
 
   const onNotesContentSizeChange = (
@@ -142,6 +160,23 @@ const LeaveFeedback = ({route}: Props) => {
           </View>
         </View>
       </View>
+    </View>
+  );
+
+  const renderServiceCard = () => (
+    <View style={styles.orderCard}>
+      <Text font={'I14Semibold'}>{serviceFromStore?.name ?? ''}</Text>
+      {serviceFromStore?.description ? (
+        <Text font={'I12'} color={'brownGrey'}>
+          {serviceFromStore.description}
+        </Text>
+      ) : null}
+      {serviceFromStore?.rating != null ? (
+        <View style={styles.specRating}>
+          <Text>{serviceFromStore.rating}</Text>
+          <Star />
+        </View>
+      ) : null}
     </View>
   );
 
@@ -252,6 +287,8 @@ const LeaveFeedback = ({route}: Props) => {
     <ScrollView contentContainerStyle={styles.container}>
       {controller.order != null
         ? renderOrder(controller.order)
+        : controller.serviceId != null
+        ? renderServiceCard()
         : renderMasterCard()}
       {renderRating()}
       {renderReviewCommentary()}

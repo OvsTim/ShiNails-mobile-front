@@ -2,6 +2,8 @@
 export default {
   common: {
     authorizationRequired: 'You need to authorize to continue',
+    photoPayloadTooLarge:
+      'Could not upload photo because file size is too large. Please choose a smaller image.',
     socialAuthFailed: 'Sign-in failed. Please try again.',
   },
   screen_title: {

@@ -1,5 +1,11 @@
 import {useRef} from 'react';
-import {Animated, ScrollView, useWindowDimensions, View} from 'react-native';
+import {
+  Animated,
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import useMasterDetailController from 'AppLayer/MasterDetail/controller.tsx';
 import {
@@ -161,21 +167,27 @@ const MasterDetail = ({route}: Props) => {
             </View>
           </View>
 
-          {/*<Pressable*/}
-          {/*  style={styles.leaveFeedbackCard}*/}
-          {/*  onPress={controller.onLeaveFeedbackPress}>*/}
-          {/*  <Text font={'I14Semibold'} color={'green'} style={styles.leaveFeedbackTitle}>*/}
-          {/*    {t('masterDetail:shareExperienceTitle')}*/}
-          {/*  </Text>*/}
-          {/*  <Text font={'I12'} color={'brownGrey'} style={styles.leaveFeedbackSubtitle}>*/}
-          {/*    {t('masterDetail:shareExperienceSubtitle')}*/}
-          {/*  </Text>*/}
-          {/*  <View style={styles.leaveFeedbackStarsRow}>*/}
-          {/*    {[1, 2, 3, 4, 5].map(i => (*/}
-          {/*      <Star key={i} width={28} height={28} />*/}
-          {/*    ))}*/}
-          {/*  </View>*/}
-          {/*</Pressable>*/}
+          <Pressable
+            style={styles.leaveFeedbackCard}
+            onPress={controller.onLeaveFeedbackPress}>
+            <Text
+              font={'I14Semibold'}
+              color={'green'}
+              style={styles.leaveFeedbackTitle}>
+              {t('masterDetail:shareExperienceTitle')}
+            </Text>
+            <Text
+              font={'I12'}
+              color={'brownGrey'}
+              style={styles.leaveFeedbackSubtitle}>
+              {t('masterDetail:shareExperienceSubtitle')}
+            </Text>
+            <View style={styles.leaveFeedbackStarsRow}>
+              {[1, 2, 3, 4, 5].map(i => (
+                <Star key={i} width={28} height={28} />
+              ))}
+            </View>
+          </Pressable>
           {controller.specialist.reviews.map((review, index) => (
             <ReviewCard
               key={index}

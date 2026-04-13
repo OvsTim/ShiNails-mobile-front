@@ -104,7 +104,8 @@ export type RootStackScreenParams = {
   };
   LeaveFeedback:
     | {order: RepeatOrder}
-    | {specialistId: number; appointmentId?: number};
+    | {specialistId: number; appointmentId?: number}
+    | {serviceId: number; appointmentId?: number; specialistId?: number};
   PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
   PurchaseGiftCardFinish: {
     variant: 'digital' | 'physical';

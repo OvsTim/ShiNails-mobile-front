@@ -77,9 +77,14 @@ const useServiceDetailController = (
     }
   };
 
+  const onLeaveFeedbackPress = () => {
+    navigation.navigate('LeaveFeedback', {serviceId: params.id});
+  };
+
   return {
     isAlreadyAdded,
     onBookPressed,
+    onLeaveFeedbackPress,
     service,
   };
 };
