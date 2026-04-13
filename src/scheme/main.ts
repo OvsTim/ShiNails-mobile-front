@@ -106,26 +106,68 @@ const mainScreenScheme = z.object({
   repeatOrder: repeatOrderScheme.nullable(),
 });
 
-const masterFullScheme = z.object({
-  age: z.number().optional().nullable(),
-  description: z.string(),
-  gallery: z.array(z.string()),
-  id: z.number(),
-  name: z.string(),
-  photoUrl: z.string(),
-  rating: z.string(),
-  reviews: z.array(
-    z.object({
-      comment: z.string(),
-      images: z.array(z.string()),
-      isRecommended: z.boolean(),
-      rating: z.number(),
-      userName: z.string(),
-    }),
-  ),
-  tags: z.array(z.string()),
-  title: z.string(),
+const masterReviewLegacyScheme = z.object({
+  comment: z.string(),
+  images: z.array(z.string()),
+  isRecommended: z.boolean(),
+  rating: z.number(),
+  userName: z.string(),
 });
+
+const masterReviewApiScheme = z.object({
+  id: z.number().optional(),
+  mark: z.number(),
+  text: z.string(),
+  userName: z.string(),
+  image: z.string().nullable().optional(),
+  createdAt: z.string().optional(),
+});
+
+/** PublicMasterDetails (API) or legacy shape; normalizes to UI MasterFull.reviews. */
+const masterFullScheme = z
+  .object({
+    age: z.number().optional().nullable(),
+    description: z.string().nullable().optional(),
+    experience: z.string().nullable().optional(),
+    gallery: z.array(z.string()).optional().default([]),
+    id: z.number(),
+    name: z.string(),
+    photoUrl: z.string().nullable().optional(),
+    rating: z.union([z.number(), z.string()]),
+    reviews: z
+      .array(z.union([masterReviewApiScheme, masterReviewLegacyScheme]))
+      .optional()
+      .default([]),
+    tags: z.array(z.string()).optional().default([]),
+    title: z.string(),
+  })
+  .transform(data => {
+    const descriptionParts = [data.description, data.experience].filter(
+      (s): s is string => typeof s === 'string' && s.trim().length > 0,
+    );
+    return {
+      age: data.age,
+      description: descriptionParts.join('\n\n'),
+      gallery: data.gallery,
+      id: data.id,
+      name: data.name,
+      photoUrl: data.photoUrl ?? '',
+      rating: String(data.rating),
+      reviews: data.reviews.map(r =>
+        'mark' in r
+          ? {
+              comment: r.text,
+              images: r.image ? [r.image] : [],
+              isRecommended: false,
+              rating: r.mark,
+              userName: r.userName,
+            }
+          : r,
+      ),
+      tags: data.tags,
+      title: data.title,
+    };
+  });
 
 const serviceFullScheme = z.object({
   description: z.string(),
@@ -178,11 +220,18 @@ const dashboardVisitScheme = z.object({
   services: z.array(z.string()),
 });
 
-const dashboardCategoryScheme = z.object({
-  icon: z.string().nullable(),
-  id: z.number(),
-  name: z.string(),
-});
+const dashboardCategoryScheme = z
+  .object({
+    icon: z.string().nullable(),
+    id: z.number(),
+    name: z.string().optional(),
+    title: z.string().optional(),
+  })
+  .transform(c => ({
+    icon: c.icon,
+    id: c.id,
+    name: c.name ?? c.title ?? '',
+  }));
 
 const dashboardRecommendationScheme = z.object({
   duration: z.number(),

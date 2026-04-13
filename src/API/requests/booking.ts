@@ -5,7 +5,6 @@ const postBookingSpecialists = (params?: {
   serviceIds?: number[];
   appointmentDate?: string;
   appointmentId?: number;
-  categoryId?: number;
 }) =>
   axiosApiInstance.post<SpecialistResponse>('api/v1/booking/specialists', {
     appointmentDate: params?.appointmentDate,
@@ -24,10 +23,10 @@ const getBookingSlots = (params: {
     date,
   };
   if (totalDuration != null) query.totalDuration = totalDuration;
-  if (specialistId != null) query.master = specialistId;
+  if (specialistId != null) query.masterId = specialistId;
   if (serviceIds != null) query.serviceIds = serviceIds;
   if (appointmentId != null) query.appointmentId = appointmentId;
-  return axiosApiInstance.get('api/v1/master/get-slots-by-date', {
+  return axiosApiInstance.get('api/v1/booking/master/slots', {
     params: query,
   });
 };

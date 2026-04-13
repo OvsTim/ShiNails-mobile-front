@@ -2,12 +2,79 @@ import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import {
   bookingAreasResponseScheme,
+  bookingSpecialistsEnvelope,
   bookingValidateRespomseScheme,
 } from 'api/types';
+import type {Specialist} from 'api/types';
 import {Asset} from 'react-native-image-picker';
 import {dedupeSpecialistIdsIfSingle} from 'utils/bookingVisitSlots';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
 import {screenLog} from 'utils/logging';
+import {z} from 'zod';
+
+function mapBookingSpecialistsPayload(raw: unknown): {specialists: Specialist[]} {
+  const parsed = bookingSpecialistsEnvelope.parse(raw);
+  return {
+    specialists: parsed.data.map(item => {
+      const extra = item as typeof item & {qualifiedServiceIds?: number[]};
+      return {
+        description: '',
+        id: item.id,
+        name: item.name,
+        photoUrl: item.photoUrl ?? '',
+        rating: String(item.rating),
+        title: item.title,
+        ...(extra.qualifiedServiceIds != null &&
+        extra.qualifiedServiceIds.length > 0
+          ? {qualifiedServiceIds: extra.qualifiedServiceIds}
+          : {}),
+      };
+    }),
+  };
+}
+
+const slotsEnvelope = z.object({
+  data: z.array(z.number()),
+  message: z.string().optional(),
+  success: z.boolean(),
+});
+
+function numberToSlotLabel(n: number): string {
+  if (!Number.isFinite(n)) {
+    return '00:00';
+  }
+
+  if (Number.isInteger(n) && n >= 0 && n < 24) {
+    return `${String(n).padStart(2, '0')}:00`;
+  }
+
+  const h = Math.floor(n / 60) % 24;
+  const m = Math.round(n % 60);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function normalizeBookingSlotsPayload(raw: unknown): {slots: string[]} {
+  if (
+    raw &&
+    typeof raw === 'object' &&
+    'slots' in raw &&
+    Array.isArray((raw as {slots: unknown}).slots)
+  ) {
+    const rawSlots = (raw as {slots: unknown[]}).slots;
+    return {
+      slots: rawSlots.map(v =>
+        typeof v === 'string' ? v : numberToSlotLabel(Number(v)),
+      ),
+    };
+  }
+
+  const env = slotsEnvelope.safeParse(raw);
+  if (env.success) {
+    return {slots: env.data.data.map(numberToSlotLabel)};
+  }
+
+  return {slots: []};
+}
 
 const postBookingSpecialistsRequest = createAsyncThunk(
   'booking/postBookingSpecialists',
@@ -17,7 +84,6 @@ const postBookingSpecialistsRequest = createAsyncThunk(
           serviceIds?: number[];
           appointmentDate?: string;
           appointmentId?: number;
-          categoryId?: number;
         }
       | undefined,
     {rejectWithValue},
@@ -25,7 +91,7 @@ const postBookingSpecialistsRequest = createAsyncThunk(
     try {
       const response = await API.Booking.postBookingSpecialists(params);
 
-      return response.data;
+      return mapBookingSpecialistsPayload(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);
@@ -49,7 +115,7 @@ const getBookingSlotsRequest = createAsyncThunk(
       const response = await API.Booking.getBookingSlots(data);
 
       screenLog.info('response', JSON.stringify(response.data));
-      return response.data;
+      return normalizeBookingSlotsPayload(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);

@@ -1,4 +1,4 @@
-import {useCallback, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   useFocusEffect,
   useNavigation,
@@ -8,6 +8,7 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {Category, Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
+  getMastersByCategoryRequest,
   postBookingSpecialistsRequest,
   postBookingValidateRequest,
 } from 'appRedux/thunks';
@@ -108,10 +109,29 @@ const useAllMastersController = () => {
     [isEdit, fromConfirmOrder, serviceIds.length, slots.length],
   );
 
+  /** Чипы категорий: только когда нет выбранных услуг в create-flow. */
   const showCategoryPicker = useMemo(
     () => !isEdit && (selectedService?.length ?? 0) === 0,
     [isEdit, selectedService],
   );
+
+  /**
+   * «Просто список мастеров» с главной / карточки мастера: без услуг в бронировании.
+   * Здесь только GET по категории. Иначе в Redux могли остаться selectedServices — нельзя
+   * ориентироваться только на их длину.
+   */
+  const browseMastersCatalogOnly = useMemo(
+    () =>
+      !isEdit && fromAllServices !== true && fromConfirmOrder !== true,
+    [isEdit, fromAllServices, fromConfirmOrder],
+  );
+
+  useEffect(() => {
+    if (!browseMastersCatalogOnly) return;
+    if (selectedCategory != null) return;
+    const firstId = categories[0]?.id;
+    if (firstId != null) setSelectedCategory(firstId);
+  }, [browseMastersCatalogOnly, categories, selectedCategory]);
 
   const isEditContinueVisible = useMemo(
     () =>
@@ -173,33 +193,37 @@ const useAllMastersController = () => {
       const appointmentDateForSpecialists =
         (isEdit ? editAppointmentDate : appointmentDate)?.trim() ||
         slotsRef.current?.[0]?.appointmentDate?.trim();
-      const includeCategoryId =
-        !isEdit &&
-        serviceIds.length === 0 &&
-        selectedCategory != null;
-      const specialistsRequestParams:
-        | {
-            serviceIds?: number[];
-            appointmentDate?: string;
-            appointmentId?: number;
-            categoryId?: number;
-          }
-        | undefined =
-        serviceIds.length > 0 ||
-        Boolean(appointmentDateForSpecialists) ||
-        (isEdit && currentOrder?.id != null) ||
-        includeCategoryId
-          ? {
-              ...(serviceIds.length > 0 ? {serviceIds} : {}),
-              ...(appointmentDateForSpecialists
-                ? {appointmentDate: appointmentDateForSpecialists}
-                : {}),
-              ...(isEdit && currentOrder?.id != null
-                ? {appointmentId: currentOrder.id}
-                : {}),
-              ...(includeCategoryId ? {categoryId: selectedCategory} : {}),
-            }
-          : undefined;
+
+      if (browseMastersCatalogOnly) {
+        const categoryId = selectedCategory ?? categories[0]?.id;
+        if (categoryId != null) {
+          dispatch(getMastersByCategoryRequest(categoryId))
+            .then(unwrapResult)
+            .then(response => {
+              setList(response.specialists ?? []);
+            })
+            .catch(() => setList([]));
+        } else {
+          setList([]);
+        }
+        return;
+      }
+
+      if (serviceIds.length === 0) {
+        setList([]);
+        return;
+      }
+
+      const specialistsRequestParams = {
+        serviceIds,
+        ...(appointmentDateForSpecialists
+          ? {appointmentDate: appointmentDateForSpecialists}
+          : {}),
+        ...(isEdit && currentOrder?.id != null
+          ? {appointmentId: currentOrder.id}
+          : {}),
+      };
+
       dispatch(postBookingSpecialistsRequest(specialistsRequestParams))
         .then(unwrapResult)
         .then(response => {
@@ -233,6 +257,8 @@ const useAllMastersController = () => {
       selectedSpecialist,
       currentOrder?.id,
       selectedCategory,
+      browseMastersCatalogOnly,
+      categories,
     ]),
   );
 

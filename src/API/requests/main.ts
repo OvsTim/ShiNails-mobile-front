@@ -36,7 +36,10 @@ const getSpecialistsByServiceId = (serviceId: number) =>
   axiosApiInstance.get<CategoryResponse>(`catalog/specialists/${serviceId}`);
 
 const getSpecialistsDetail = (id: number) =>
-  axiosApiInstance.get<MasterResponse>(`api/v1/masters/get-details/${id}`);
+  axiosApiInstance.get<MasterResponse>(`api/v1/masters/${id}`);
+
+const getMastersByCategory = (categoryId: number) =>
+  axiosApiInstance.get(`api/v1/masters/category/${categoryId}`);
 
 const getServiceDetail = (id: number) =>
   axiosApiInstance.get<ServiceResponse>(`api/v1/services/detail/${id}`);
@@ -44,6 +47,7 @@ const getServiceDetail = (id: number) =>
 export {
   getCategories,
   getMainDashboard,
+  getMastersByCategory,
   getServiceByCategoryId,
   getServiceDetail,
   getSpecialistsByServiceId,

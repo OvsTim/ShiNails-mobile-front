@@ -99,10 +99,14 @@ const MasterDetail = ({route}: Props) => {
           </Animated.View>
 
           <View style={styles.ageSpecRow}>
-            <Text font={'I12'} color={'brownGrey'}>
-              {t('masterDetail:age', {age: controller.specialist.age})}
-            </Text>
-            <View style={styles.dot} />
+            {controller.specialist.age != null ? (
+              <>
+                <Text font={'I12'} color={'brownGrey'}>
+                  {t('masterDetail:age', {age: controller.specialist.age})}
+                </Text>
+                <View style={styles.dot} />
+              </>
+            ) : null}
             <Text font={'I12'} color={'brownGrey'}>
               {controller.specialist.title}
             </Text>

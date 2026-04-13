@@ -13,8 +13,75 @@ import {
 } from 'scheme/main.ts';
 import {z} from 'zod';
 
-const categoriesResponse = createResponseSchema({
-  categories: z.array(categoryScheme),
+const publicCategoryApiItem = z.object({
+  icon: z.string().nullable().optional(),
+  id: z.number(),
+  title: z.string(),
+});
+
+/** GET /api/v1/services/categories — SuccessEnvelope + data[] */
+const categoriesResponse = z
+  .object({
+    data: z.array(publicCategoryApiItem),
+    message: z.string().optional(),
+    success: z.boolean(),
+  })
+  .transform(r => ({
+    categories: r.data.map(
+      (c): z.infer<typeof categoryScheme> => ({
+        id: c.id,
+        imageUrl: c.icon ?? '',
+        name: c.title,
+      }),
+    ),
+    success: r.success,
+  }));
+
+const publicMasterCardApi = z.object({
+  id: z.number(),
+  name: z.string(),
+  photo: z.string().nullable().optional(),
+  rating: z.number(),
+  title: z.string(),
+});
+
+/** GET /api/v1/masters/category/:id */
+const mastersByCategoryResponse = z
+  .object({
+    data: z.array(publicMasterCardApi),
+    message: z.string().optional(),
+    success: z.boolean(),
+  })
+  .transform(r => ({
+    specialists: r.data.map(
+      (m): z.infer<typeof specialistScheme> => ({
+        description: '',
+        id: m.id,
+        name: m.name,
+        photoUrl: m.photo ?? '',
+        qualifiedServiceIds: undefined,
+        rating: String(m.rating),
+        title: m.title,
+      }),
+    ),
+    success: r.success,
+  }));
+
+const bookingSpecialistApiItem = z
+  .object({
+    id: z.number(),
+    name: z.string(),
+    photoUrl: z.string().nullable().optional(),
+    rating: z.number(),
+    title: z.string(),
+  })
+  .passthrough();
+
+/** POST /api/v1/booking/specialists — data: SpecialistsResponseItem[] */
+const bookingSpecialistsEnvelope = z.object({
+  data: z.array(bookingSpecialistApiItem),
+  message: z.string().optional(),
+  success: z.boolean(),
 });
 
 const serviceResponse = createResponseSchema({
@@ -30,6 +97,7 @@ const mainScreenResponseScheme = createResponseSchema({
 
 const masterResponseScheme = createResponseSchema({
   data: masterFullScheme,
+  message: z.string().optional(),
 });
 
 const serviceFullResponseScheme = createResponseSchema({
@@ -84,10 +152,12 @@ export type {
 
 export {
   bookingAreasResponseScheme,
+  bookingSpecialistsEnvelope,
   bookingValidateRespomseScheme,
   categoriesResponse,
   mainScreenResponseScheme,
   masterResponseScheme,
+  mastersByCategoryResponse,
   serviceFullResponseScheme,
   serviceResponse,
   specialistResponse,
