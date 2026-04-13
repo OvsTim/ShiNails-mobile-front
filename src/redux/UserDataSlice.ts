@@ -27,6 +27,7 @@ import {
   authGoogleLoginRequest,
   authLogoutRequest,
   authMeRequestInitial,
+  authPasswordResetRequest,
   authRegisterCompleteRequest,
   authVerifyRequest,
   fetchPostsList,
@@ -202,6 +203,9 @@ const dataSlice = createSlice({
     //   state.isAuthenticated = true;
     // });
     builder.addCase(authRegisterCompleteRequest.fulfilled, (state, action) => {
+      syncUserState(state, action);
+    });
+    builder.addCase(authPasswordResetRequest.fulfilled, (state, action) => {
       syncUserState(state, action);
     });
     builder.addCase(authVerifyRequest.fulfilled, (state, action) => {

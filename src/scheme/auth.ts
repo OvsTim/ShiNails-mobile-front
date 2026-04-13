@@ -68,8 +68,8 @@ const authPasswordForgotRequestScheme = z.object({
   phoneNumber: z.string().optional(),
 });
 const authPasswordResetRequestScheme = z.object({
-  firebaseUid: z.string(),
-  newPassword: z.string(),
+  resetToken: z.string(),
+  newPassword: z.string().min(8),
 });
 
 const authPasswordVerifyCodeResponseScheme = z
@@ -77,12 +77,14 @@ const authPasswordVerifyCodeResponseScheme = z
     data: z.object({
       email: z.email(),
       firebaseUid: z.string(),
+      resetToken: z.string(),
     }),
     success: z.boolean(),
   })
   .transform(payload => ({
     email: payload.data.email,
     firebaseUid: payload.data.firebaseUid,
+    resetToken: payload.data.resetToken,
     success: payload.success,
   }));
 

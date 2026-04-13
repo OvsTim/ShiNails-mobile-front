@@ -148,8 +148,10 @@ const authPasswordResetRequest = createAsyncThunk(
   async (data: AuthPasswordResetRequest, {rejectWithValue}) => {
     try {
       const response = await API.Auth.authPasswordReset(data);
-
-      return response.data;
+      const result = authRegisterVerifyCodeResponseScheme.parse(response.data);
+      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens!.accessToken);
+      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens!.refreshToken);
+      return result;
     } catch (error) {
       const appError = handleBaseError(error, false);
       return rejectWithValue(appError);

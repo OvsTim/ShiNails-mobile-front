@@ -1,5 +1,4 @@
 import {useState} from 'react';
-import {StackActions, useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch} from 'appRedux';
 import {authPasswordResetRequest} from 'appRedux/thunks';
@@ -14,7 +13,6 @@ const useResetNewPasswordController = (
   const [repeatPassword, setRepeatPassword] = useState('');
   const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState(false);
-  const navigation = useNavigation();
 
   const onConfirm = () => {
     setError('');
@@ -24,16 +22,13 @@ const useResetNewPasswordController = (
 
     setLoading(true);
     dispatch(
-      authPasswordResetRequest({firebaseUid: params.firebaseUid, newPassword}),
+      authPasswordResetRequest({resetToken: params.resetToken, newPassword}),
     )
       .then(unwrapResult)
-      .then(() => {
-        navigation.dispatch(StackActions.popToTop());
-      })
       .catch((err: AppError) => {
         setError(err.message);
-        setLoading(false);
-      });
+      })
+      .finally(() => setLoading(false));
   };
 
   return {

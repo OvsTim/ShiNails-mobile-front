@@ -38,7 +38,7 @@ const useResetCodeController = (params: RootStackParamList['ResetCode']) => {
       .then(unwrapResult)
       .then(res => {
         console.log('res', res);
-        navigation.navigate('ResetNewPassword', {firebaseUid: res.firebaseUid});
+        navigation.navigate('ResetNewPassword', {resetToken: res.resetToken});
       })
       .catch((err: AppError) => {
         setError(err.message);

@@ -40,19 +40,18 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
   useRequestNotificationPermissionOnAuthScreen();
 
   const renderRecommended = () => {
+    if (!controller.recommended?.length) {
+      return null;
+    }
     return (
       <>
         {/*<Button text={t('main:bookVisit')} style={styles.bookBtn} />*/}
-        {controller.recommended && controller.recommended.length > 0 ? (
-          <>
-            <Text font={'I20'} style={[styles.defaultTitle, styles.mt16]}>
-              {t('main:recommendedHeader')}
-            </Text>
-            <Text font={'I14'} style={styles.defaultCaption}>
-              {t('main:recommendedCaption')}
-            </Text>
-          </>
-        ) : null}
+        <Text font={'I20'} style={[styles.defaultTitle, styles.mt16]}>
+          {t('main:recommendedHeader')}
+        </Text>
+        <Text font={'I14'} style={styles.defaultCaption}>
+          {t('main:recommendedCaption')}
+        </Text>
         <FlatList
           contentContainerStyle={styles.serviceList}
           data={controller.recommended}

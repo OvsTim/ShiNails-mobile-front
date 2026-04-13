@@ -95,7 +95,7 @@ export type RootStackScreenParams = {
   };
   ConfirmContact: {cred: 'email'; value: string};
   ResetCode: {type: 'email'; value: string};
-  ResetNewPassword: {firebaseUid: string};
+  ResetNewPassword: {resetToken: string};
   MasterDetail: {id: number; forGroupBooking?: boolean};
   ServiceDetail: {
     id: number;

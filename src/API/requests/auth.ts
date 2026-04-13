@@ -84,7 +84,11 @@ const authPasswordVerifyCode = async (data: AuthPasswordVerifyCodeRequest) =>
   );
 
 const authPasswordReset = async (data: AuthPasswordResetRequest) =>
-  axiosApiInstance.post('auth/password/reset', data, {isUnauthorized: true});
+  axiosApiInstance.post(
+    'api/v1/auth/reset-password/complete',
+    {resetToken: data.resetToken, newPassword: data.newPassword},
+    {isUnauthorized: true},
+  );
 
 const authGoogleLogin = async (data: AuthGoogleLoginRequest) =>
   axiosApiInstance.post<AuthRegisterVerifyCodeResponse>(
