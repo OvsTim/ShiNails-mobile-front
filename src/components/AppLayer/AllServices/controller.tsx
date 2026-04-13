@@ -10,6 +10,8 @@ import {
 import {unwrapResult} from '@reduxjs/toolkit';
 import {Category, Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
+import {useToast} from 'context';
+import {useIsAnonymous} from 'hooks';
 import {
   getServiceByCategoryIdRequest,
   postBookingValidateRequest,
@@ -24,6 +26,7 @@ import {
   slotsAlignWithSelectedServices,
 } from 'utils/bookingVisitSlots.ts';
 import {sortServicesSelectedFirst} from 'utils/sortServicesSelectedFirst.ts';
+import {useTranslation} from 'react-i18next';
 
 const EMPTY_STATE: Array<Category> = [];
 const emptyMap: Record<number, any> = {};
@@ -57,10 +60,28 @@ const useAllServicesController = (
   params: RootStackParamList['AllServices'],
 ) => {
   const dispatch = useAppDispatch();
+  const {showToast} = useToast();
+  const {t: tCommon} = useTranslation(['common']);
+  const isAnonymous = useIsAnonymous();
+  const selectForGiftCard = params?.selectForGiftCard === true;
   const categories = useAppSelector(
     state => state.data.categories || EMPTY_STATE,
   );
   const navigation = useNavigation();
+
+  const redirectAnonymousBookingFlow = useCallback(() => {
+    if (selectForGiftCard) {
+      return false;
+    }
+
+    if (!isAnonymous) {
+      return false;
+    }
+
+    showToast(tCommon('authorizationRequired'), 'warn');
+    navigation.navigate('TabStack', {screen: 'Profile'});
+    return true;
+  }, [isAnonymous, navigation, selectForGiftCard, showToast, tCommon]);
   const selectedServices = useAppSelector(state => state.data.selectedServices);
   const selectedServicesRef = useRef(selectedServices);
   selectedServicesRef.current = selectedServices;
@@ -140,10 +161,18 @@ const useAllServicesController = (
   );
 
   const onDateRowPress = useCallback(() => {
+    if (redirectAnonymousBookingFlow()) {
+      return;
+    }
+
     navigation.navigate('SelectDateTime');
-  }, [navigation]);
+  }, [navigation, redirectAnonymousBookingFlow]);
 
   const onMasterRowPress = useCallback(() => {
+    if (redirectAnonymousBookingFlow()) {
+      return;
+    }
+
     if (!selectedServices?.length) {
       Alert.alert(
         '', // title can be from i18n if needed
@@ -154,7 +183,7 @@ const useAllServicesController = (
     }
 
     navigation.navigate('AllMasters', {fromAllServices: true});
-  }, [navigation, selectedServices]);
+  }, [navigation, redirectAnonymousBookingFlow, selectedServices]);
 
   const completeReturnToConfirmOrderAfterValidate = useCallback(() => {
     if (!hideDateRow && selectedServices?.length) {
@@ -196,6 +225,10 @@ const useAllServicesController = (
   ]);
 
   const onNextPressed = useCallback(() => {
+    if (redirectAnonymousBookingFlow()) {
+      return;
+    }
+
     if (!selectedServices?.length || !appointmentDate) return;
     if (loadingContinue) return;
 
@@ -238,11 +271,16 @@ const useAllServicesController = (
     selectedVisitSlots,
     loadingContinue,
     navigation,
+    redirectAnonymousBookingFlow,
     returnToConfirmOrderAfterValidate,
     completeReturnToConfirmOrderAfterValidate,
   ]);
 
   const onContinuePressed = useCallback(() => {
+    if (redirectAnonymousBookingFlow()) {
+      return;
+    }
+
     if (!selectedServices?.length || !appointmentDate) return;
 
     if (loadingContinue) {
@@ -287,6 +325,7 @@ const useAllServicesController = (
     selectedVisitSlots,
     loadingContinue,
     navigation,
+    redirectAnonymousBookingFlow,
     returnToConfirmOrderAfterValidate,
     completeReturnToConfirmOrderAfterValidate,
   ]);

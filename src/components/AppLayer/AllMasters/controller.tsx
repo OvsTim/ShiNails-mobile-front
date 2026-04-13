@@ -18,7 +18,10 @@ import {
   setSelectedSpecialist,
   setSelectedVisitSlots,
 } from 'appRedux/UserDataSlice.ts';
+import {useToast} from 'context';
+import {useIsAnonymous} from 'hooks';
 import {RootStackParamList} from 'navigation/paramList';
+import {useTranslation} from 'react-i18next';
 import {
   buildVisitSlotsFromServicesAndSpecialists,
   getDistinctSpecialistCount,
@@ -47,6 +50,9 @@ const EMPTY_CATEGORIES: Category[] = [];
 
 const useAllMastersController = () => {
   const dispatch = useAppDispatch();
+  const {showToast} = useToast();
+  const {t: tCommon} = useTranslation(['common']);
+  const isAnonymous = useIsAnonymous();
   const isEdit = useAppSelector(state => state.data.isEdit);
   const route = useRoute<{params?: RootStackParamList['AllMasters']}>();
   const fromAllServices = route.params?.fromAllServices;
@@ -155,8 +161,20 @@ const useAllMastersController = () => {
 
   const onGoToServicesPressed = useCallback(() => {
     if (!isGoToServicesVisible) return;
+    if (isAnonymous) {
+      showToast(tCommon('authorizationRequired'), 'warn');
+      navigation.navigate('TabStack', {screen: 'Profile'});
+      return;
+    }
+
     navigation.navigate('AllServices', {categoryId: undefined});
-  }, [isGoToServicesVisible, navigation]);
+  }, [
+    isAnonymous,
+    isGoToServicesVisible,
+    navigation,
+    showToast,
+    tCommon,
+  ]);
 
   useFocusEffect(
     useCallback(() => {
@@ -264,6 +282,12 @@ const useAllMastersController = () => {
 
   const toggleMaster = useCallback(
     (specialist: Specialist) => {
+      if (!isEdit && isAnonymous) {
+        showToast(tCommon('authorizationRequired'), 'warn');
+        navigation.navigate('TabStack', {screen: 'Profile'});
+        return;
+      }
+
       const dateForSlot = isEdit ? editAppointmentDate : appointmentDate;
       const existingSlot = slots.find(s => s.specialistId === specialist.id);
       if (existingSlot) {
@@ -351,6 +375,7 @@ const useAllMastersController = () => {
       }
     },
     [
+      isAnonymous,
       isEdit,
       dispatch,
       slots,
@@ -361,6 +386,8 @@ const useAllMastersController = () => {
       editAppointmentDate,
       navigation,
       selectedService,
+      showToast,
+      tCommon,
     ],
   );
 
@@ -445,6 +472,12 @@ const useAllMastersController = () => {
       return;
     }
 
+    if (isAnonymous) {
+      showToast(tCommon('authorizationRequired'), 'warn');
+      navigation.navigate('TabStack', {screen: 'Profile'});
+      return;
+    }
+
     if (!isContinueVisible || !selectedService?.length || loadingContinue)
       return;
 
@@ -522,6 +555,7 @@ const useAllMastersController = () => {
       .catch(() => {})
       .finally(() => setLoadingContinue(false));
   }, [
+    isAnonymous,
     isEdit,
     isContinueVisible,
     selectedService,
@@ -531,6 +565,8 @@ const useAllMastersController = () => {
     loadingContinue,
     dispatch,
     navigation,
+    showToast,
+    tCommon,
   ]);
 
   const onMasterSelectAndReturn = useCallback(() => {
