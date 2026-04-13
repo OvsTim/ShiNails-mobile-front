@@ -60,41 +60,16 @@ const ResetPassword: FC<Props> = () => {
             {/*  </TouchableOpacity>*/}
             {/*</View>*/}
             <TextInput
-              textContentType={
-                controller.creditalType === 'phone'
-                  ? 'telephoneNumber'
-                  : 'emailAddress'
-              }
-              keyboardType={
-                controller.creditalType === 'phone'
-                  ? 'phone-pad'
-                  : 'email-address'
-              }
-              value={
-                controller.creditalType === 'phone'
-                  ? controller.resetPhone
-                  : controller.resetEmail
-              }
-              onChangeText={
-                controller.creditalType === 'phone'
-                  ? controller.setResetPhone
-                  : controller.setResetEmail
-              }
+              textContentType={'emailAddress'}
+              keyboardType={'email-address'}
+              value={controller.resetEmail}
+              onChangeText={controller.setResetEmail}
               containerStyle={[styles.input, styles.mt16]}
-              placeholder={
-                controller.creditalType === 'phone'
-                  ? t('resetPassword:confirmPhone')
-                  : t('resetPassword:confirmEmail')
-              }
+              placeholder={t('resetPassword:confirmEmail')}
             />
             <Button
               onPress={controller.onResetPressed}
-              disabled={
-                (controller.creditalType === 'phone' &&
-                  !controller.resetPhone) ||
-                (controller.creditalType === 'email' &&
-                  !validateEmail(controller.resetEmail))
-              }
+              disabled={!validateEmail(controller.resetEmail)}
               loading={controller.loading}
               style={[styles.skip, styles.mt10]}
               text={t('resetPassword:resetPassword')}

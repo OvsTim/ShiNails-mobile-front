@@ -15,8 +15,8 @@ import {
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
-  deleteUserAddressesRequest,
   getBookingAreaRequest,
+  patchUserAddressRequest,
   postUserAddressesRequest,
 } from 'appRedux/thunks';
 import {AddressAutocomplete, Button, Text} from 'common/components';
@@ -72,8 +72,8 @@ const AddAddress = () => {
     if (!areas?.length) return [];
     return areas.map(area => ({
       coordinates: area.points.map(p => ({
-        latitude: parseFloat(p.lat),
-        longitude: parseFloat(p.lng),
+        latitude: p.lat,
+        longitude: p.lng,
       })),
       id: area.id,
     }));
@@ -117,9 +117,12 @@ const AddAddress = () => {
     };
 
     if (params?.addressId) {
-      dispatch(deleteUserAddressesRequest(params.addressId))
-        .then(unwrapResult)
-        .then(() => dispatch(postUserAddressesRequest(addPayload)))
+      dispatch(
+        patchUserAddressRequest({
+          data: addPayload,
+          id: params.addressId,
+        }),
+      )
         .then(unwrapResult)
         .then(() => navigation.goBack())
         .catch(() => {})

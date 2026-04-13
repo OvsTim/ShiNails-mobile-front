@@ -4,18 +4,13 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {AuthPasswordForgotRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {authPasswordForgotRequest} from 'appRedux/thunks';
-import {useTranslation} from 'react-i18next';
 import {AppError} from 'utils/handler.tsx';
 
-type CreditalType = 'phone' | 'email';
 const useResetPasswordController = () => {
   const dispatch = useAppDispatch();
-  const [creditalType, setCreditalType] = useState<CreditalType>('email');
-  const [resetPhone, setResetPhone] = useState<string>('');
   const [resetEmail, setResetEmail] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
-  const {t} = useTranslation(['signUp']);
   const navigation = useNavigation();
 
   const onResetPressed = () => {
@@ -25,21 +20,13 @@ const useResetPasswordController = () => {
 
     setError('');
     setLoading(true);
-    const data: AuthPasswordForgotRequest =
-      creditalType === 'phone'
-        ? {phoneNumber: resetPhone}
-        : {email: resetEmail};
+    const data: AuthPasswordForgotRequest = {email: resetEmail};
 
     dispatch(authPasswordForgotRequest(data))
       .then(unwrapResult)
       .then(res => {
         console.log('res', res);
-        if (creditalType) {
-          navigation.navigate('ResetCode', {
-            type: creditalType,
-            value: creditalType === 'email' ? resetEmail : resetPhone,
-          });
-        }
+        navigation.navigate('ResetCode', {type: 'email', value: resetEmail});
       })
       .catch((err: AppError) => {
         console.log(err);
@@ -49,15 +36,11 @@ const useResetPasswordController = () => {
   };
 
   return {
-    creditalType,
     error,
     loading,
     onResetPressed,
     resetEmail,
-    resetPhone,
-    setCreditalType,
     setResetEmail,
-    setResetPhone,
   };
 };
 

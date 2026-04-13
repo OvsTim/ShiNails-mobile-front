@@ -1,4 +1,3 @@
-import {useRef, useState} from 'react';
 import {TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Service} from 'api/types';
@@ -9,7 +8,6 @@ import {BlurView, NetworkImage, Text} from 'common/components';
 import {useToast} from 'context';
 import {useIsAnonymous} from 'hooks';
 import {useTranslation} from 'react-i18next';
-import {ICarouselInstance} from 'react-native-reanimated-carousel';
 import {StyleSheet} from 'react-native-unistyles';
 import {getImagePath} from 'utils/images.ts';
 import {displayServiceRating} from 'utils/serviceRating.ts';
@@ -21,7 +19,6 @@ type Props = {
 };
 const EMPTY_STATE: Service[] = [];
 const ServiceCard = ({service}: Props) => {
-  const [imageData] = useState([images.service_2, images.service]);
   const dispatch = useAppDispatch();
   const selectedServices = useAppSelector(
     state => state.data.selectedServices || EMPTY_STATE,
@@ -30,8 +27,10 @@ const ServiceCard = ({service}: Props) => {
   const {t: tCommon} = useTranslation(['common']);
   const {showToast} = useToast();
   const isAnonymous = useIsAnonymous();
-  const ref = useRef<ICarouselInstance>(null);
   const navigation = useNavigation();
+  const serviceImageUri = getImagePath(
+    service.imageUrl || service.images?.[0] || '',
+  );
 
   const requireAuth = () => {
     showToast(tCommon('authorizationRequired'), 'warn');
@@ -50,8 +49,10 @@ const ServiceCard = ({service}: Props) => {
               });
             }}>
             <NetworkImage
-              style={{borderRadius: 20, height: 260, width: 232}}
-              source={{uri: getImagePath(service.imageUrl)}}
+              style={styles.image}
+              source={{uri: serviceImageUri}}
+              defaultSource={images.service}
+              fallback
             />
           </TouchableOpacity>
           {/*<Carousel*/}
@@ -92,7 +93,7 @@ const ServiceCard = ({service}: Props) => {
               </Text>
               <View style={styles.dot} />
               <Text font={'I12'} style={styles.timeDurationText}>
-                {service.price + ' ' + t('main:sar')}
+                {String(service.price) + ' ' + t('main:sar')}
               </Text>
               <View style={styles.dot} />
               <Text font={'I12'} style={styles.timeDurationText}>
@@ -130,7 +131,7 @@ const ServiceCard = ({service}: Props) => {
 
 export default ServiceCard;
 
-const styles = StyleSheet.create((theme, rt) => ({
+const styles = StyleSheet.create(theme => ({
   blurView: {
     borderRadius: 20,
     bottom: 0,

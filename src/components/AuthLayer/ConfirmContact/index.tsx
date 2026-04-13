@@ -1,9 +1,7 @@
 import {FC} from 'react';
 import {ImageBackground, Platform, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
-import {useNavigation} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
-import {useAppDispatch} from 'appRedux';
 import useConfirmContactController from 'AuthLayer/ConfirmContact/controller.tsx';
 import {Button, Text, TextInput, Wrapper} from 'common/components';
 import {useKeyboard} from 'hooks';
@@ -15,10 +13,7 @@ import images from '../../../assets/images';
 type Props = StaticScreenProps<RootStackParamList['ConfirmContact']>;
 const ConfirmContact: FC<Props> = ({route}: Props) => {
   const {t} = useTranslation(['confirmContact', 'signUp']);
-  const navigation = useNavigation();
-  const {cred} = route.params;
   const {height: keyboardHeight} = useKeyboard();
-  const dispatch = useAppDispatch();
   const controller = useConfirmContactController(route.params);
 
   return (
@@ -32,18 +27,15 @@ const ConfirmContact: FC<Props> = ({route}: Props) => {
           style={styles.blurView}>
           <View style={[styles.blurInnerView, {paddingBottom: keyboardHeight}]}>
             <Text style={styles.title} font={'I22Semibold'}>
-              {cred === 'phone'
-                ? t('confirmContact:phoneTitle')
-                : t('confirmContact:emailTitle')}
+              {t('confirmContact:emailTitle')}
             </Text>
             <Text style={styles.subtitle} font={'I14'}>
-              {cred === 'phone'
-                ? t('confirmContact:phoneSubtitle')
-                : t('confirmContact:emailSubtitle')}
+              {t('confirmContact:emailSubtitle')}
             </Text>
             <TextInput
               textContentType={'oneTimeCode'}
               keyboardType={'numeric'}
+              maxLength={8}
               value={controller.code}
               onChangeText={controller.setCode}
               containerStyle={[styles.input, styles.mt16]}
@@ -51,7 +43,7 @@ const ConfirmContact: FC<Props> = ({route}: Props) => {
             />
 
             <Button
-              disabled={controller.code.length < 6}
+              disabled={controller.code.length < 8}
               loading={controller.loading}
               onPress={controller.onConfirm}
               style={[styles.skip, styles.mt16]}

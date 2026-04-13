@@ -3,6 +3,7 @@ import * as API from 'api/requests';
 import {
   categoriesResponse,
   masterResponseScheme,
+  mainScreenResponseScheme,
   serviceFullResponseScheme,
   serviceResponse,
   specialistResponse,
@@ -27,10 +28,7 @@ const getMainDashboardRequest = createAsyncThunk(
   async (_, {rejectWithValue}) => {
     try {
       const response = await API.Main.getMainDashboard();
-
-      console.log('response', JSON.stringify(response.data));
-      // return mainScreenResponseScheme.parse(response.data);
-      return response.data;
+      return mainScreenResponseScheme.parse(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);

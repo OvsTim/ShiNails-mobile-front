@@ -7,10 +7,10 @@ import {
 } from 'api/types';
 
 const getCategories = () =>
-  axiosApiInstance.get<CategoryResponse>('catalog/categories');
+  axiosApiInstance.get<CategoryResponse>('api/v1/services/categories');
 
 const getMainDashboard = () =>
-  axiosApiInstance.get<MainScreenResponse>('main/dashboard');
+  axiosApiInstance.get<MainScreenResponse>('api/v1/dashboard');
 
 const getServiceByCategoryId = (
   categoryId?: number,
@@ -25,8 +25,13 @@ const getServiceByCategoryId = (
       : undefined;
 
   return axiosApiInstance.get<ServiceResponse>(
-    categoryId ? `catalog/services/${categoryId}` : 'catalog/services',
-    params != null ? {params} : undefined,
+    'api/v1/services',
+    {
+      params: {
+        ...(categoryId != null ? {categoryId} : {}),
+        ...(params ?? {}),
+      },
+    },
   );
 };
 
@@ -34,10 +39,10 @@ const getSpecialistsByServiceId = (serviceId: number) =>
   axiosApiInstance.get<CategoryResponse>(`catalog/specialists/${serviceId}`);
 
 const getSpecialistsDetail = (id: number) =>
-  axiosApiInstance.get<MasterResponse>(`catalog/specialist/${id}`);
+  axiosApiInstance.get<MasterResponse>(`api/v1/masters/get-details/${id}`);
 
 const getServiceDetail = (id: number) =>
-  axiosApiInstance.get<ServiceResponse>(`catalog/service/${id}`);
+  axiosApiInstance.get<ServiceResponse>(`api/v1/services/detail/${id}`);
 
 export {
   getCategories,

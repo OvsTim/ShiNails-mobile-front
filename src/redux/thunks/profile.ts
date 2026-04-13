@@ -8,6 +8,8 @@ import {
   historyResponseScheme,
   notificationsResponseScheme,
   ticketResponseScheme,
+  userNotificationSettingsResponseScheme,
+  userProfilePersonalResponseScheme,
 } from 'api/types';
 
 // Used only for getUserHistoryRequest
@@ -34,6 +36,22 @@ const postUserAddressesRequest = createAsyncThunk(
   async (data: AddAddressBody, {rejectWithValue}) => {
     try {
       const response = await API.Profile.postUserAddresses(data);
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const patchUserAddressRequest = createAsyncThunk(
+  'profile/patchUserAddress',
+  async (payload: {id: number; data: AddAddressBody}, {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.patchUserAddress(
+        payload.id,
+        payload.data,
+      );
       return response.data;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
@@ -294,6 +312,59 @@ const postUserFcmTokenRequest = createAsyncThunk(
   },
 );
 
+const patchUserProfilePersonalRequest = createAsyncThunk(
+  'profile/patchUserProfilePersonal',
+  async (
+    data: {
+      name?: string;
+      email?: string;
+      phone?: string;
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Profile.patchUserProfilePersonal(data);
+      return userProfilePersonalResponseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const patchUserNotificationSettingsRequest = createAsyncThunk(
+  'profile/patchUserNotificationSettings',
+  async (
+    data: {
+      orders?: boolean;
+      promos?: boolean;
+      reminders?: boolean;
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Profile.patchUserNotificationSettings(data);
+      return userNotificationSettingsResponseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const postUserLanguageRequest = createAsyncThunk(
+  'profile/postUserLanguage',
+  async (select: 'en' | 'ar', {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.postUserLanguage(select);
+      return response.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 const uploadImageRequest = createAsyncThunk(
   'profile/uploadImage',
   async (asset: Asset, {rejectWithValue}) => {
@@ -321,9 +392,13 @@ export {
   getUserHistoryRequest,
   getUserNotificationsRequest,
   getUserProfileRequest,
+  patchUserAddressRequest,
   postGiftCardPaymentSessionRequest,
   postUserAddressesRequest,
   postUserFcmTokenRequest,
+  patchUserNotificationSettingsRequest,
+  patchUserProfilePersonalRequest,
+  postUserLanguageRequest,
   postVerifyGiftCardRequest,
   purchaseGiftCardRequest,
 };

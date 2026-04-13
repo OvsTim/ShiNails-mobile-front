@@ -70,9 +70,9 @@ const HistoryCompletedCard = ({order}: Props) => {
             {order.services.map(s => s.name).join(', ')}
           </Text>
           <View style={styles.timeDurationRow}>
-            <Text font={'I14'} style={styles.timeDurationText}>
-              {order.specialist.name}
-            </Text>
+          <Text font={'I14'} style={styles.timeDurationText}>
+            {order.specialist?.name ?? '-'}
+          </Text>
             <View style={styles.dot} />
             <Text font={'I14'} style={styles.timeDurationText}>
               {t('main:sar') + ' ' + order.totalPrice}

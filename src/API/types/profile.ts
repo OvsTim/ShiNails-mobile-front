@@ -6,17 +6,26 @@ import {
   orderHistoryScheme,
   paymentScheme,
   ticketScheme,
+  userNotificationSettingsApiScheme,
+  userPersonalApiScheme,
   userFullScheme,
 } from 'scheme/profile.ts';
 import {z} from 'zod';
 
-const fullUserResponseScheme = createResponseSchema({
+const fullUserResponseScheme = z.object({
+  success: z.boolean(),
   user: userFullScheme,
 });
 
-const historyResponseScheme = createResponseSchema({
-  history: z.array(orderHistoryScheme),
-});
+const historyResponseScheme = z
+  .object({
+    data: z.array(orderHistoryScheme),
+    success: z.boolean(),
+  })
+  .transform(payload => ({
+    history: payload.data,
+    success: payload.success,
+  }));
 const giftCardsResponseScheme = createResponseSchema({
   cards: z.array(giftCardScheme),
 });
@@ -34,12 +43,29 @@ const addAddressBodyScheme = z.object({
   title: z.string(),
 });
 
-const ticketResponseScheme = createResponseSchema({
+const ticketResponseScheme = z.object({
+  success: z.boolean(),
   tickets: z.array(ticketScheme),
 });
 
-const notificationsResponseScheme = createResponseSchema({
-  notifications: z.array(notificationScheme),
+const notificationsResponseScheme = z
+  .object({
+    data: z.array(notificationScheme),
+    success: z.boolean(),
+  })
+  .transform(payload => ({
+    notifications: payload.data,
+    success: payload.success,
+  }));
+
+const userProfilePersonalResponseScheme = z.object({
+  data: userPersonalApiScheme,
+  success: z.boolean(),
+});
+
+const userNotificationSettingsResponseScheme = z.object({
+  data: userNotificationSettingsApiScheme,
+  success: z.boolean(),
 });
 
 type FullUserResponse = z.infer<typeof fullUserResponseScheme>;
@@ -52,6 +78,8 @@ type GiftCard = z.infer<typeof giftCardScheme>;
 type NotificationType = z.infer<typeof notificationScheme>;
 type Ticket = z.infer<typeof ticketScheme>;
 type AddAddressBody = z.infer<typeof addAddressBodyScheme>;
+type UserPersonal = z.infer<typeof userPersonalApiScheme>;
+type UserNotificationSettings = z.infer<typeof userNotificationSettingsApiScheme>;
 
 export type {
   AddAddressBody,
@@ -64,6 +92,8 @@ export type {
   NotificationType,
   Payment,
   Ticket,
+  UserNotificationSettings,
+  UserPersonal,
 };
 
 export {
@@ -73,4 +103,6 @@ export {
   historyResponseScheme,
   notificationsResponseScheme,
   ticketResponseScheme,
+  userNotificationSettingsResponseScheme,
+  userProfilePersonalResponseScheme,
 };

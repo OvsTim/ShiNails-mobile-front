@@ -22,33 +22,63 @@ import {
 } from 'api/types';
 
 const authRegisterInit = async (data: AuthRegisterInitRequest) =>
-  axiosApiInstance.post('auth/register/init', data, {isUnauthorized: true});
+  axiosApiInstance.post(
+    'api/v1/auth/register',
+    {
+      email: data.email,
+      name: data.fullName,
+      phone: data.phoneNumber,
+    },
+    {isUnauthorized: true},
+  );
 
 const authRegisterVerify = async (data: AuthRegisterVerifyRequest) =>
-  axiosApiInstance.post('auth/register/verify', data, {isUnauthorized: true});
+  axiosApiInstance.post(
+    'api/v1/auth/register/verify',
+    {
+      code: data.code,
+      email: data.email,
+    },
+    {isUnauthorized: true},
+  );
 
 const authRegisterComplete = async (data: AuthRegisterCompleteRequest) =>
-  axiosApiInstance.post('auth/register/complete', data);
+  axiosApiInstance.post('api/v1/auth/register/complete', data);
 
 const authResendCode = async (data: AuthResendCodeRequest) =>
   axiosApiInstance.post('auth/resend-code', data, {isUnauthorized: true});
 
 const authLogin = async (data: AuthLoginRequest) =>
-  axiosApiInstance.post<AuthLoginResponse>('auth/login', data, {
-    isUnauthorized: true,
-  });
+  axiosApiInstance.post<AuthLoginResponse>(
+    'api/v1/auth/login',
+    {email: data.email},
+    {
+      isUnauthorized: true,
+    },
+  );
 const authVerify = async (data: AuthVerifyRequest) =>
-  axiosApiInstance.post<AuthRegisterVerifyResponse>('auth/verify-2fa', data, {
-    isUnauthorized: true,
-  });
+  axiosApiInstance.post<AuthRegisterVerifyResponse>(
+    'api/v1/auth/login/verify',
+    {
+      code: data.code,
+      email: data.email,
+    },
+    {
+      isUnauthorized: true,
+    },
+  );
 
 const authPasswordForgot = async (data: AuthPasswordForgotRequest) =>
-  axiosApiInstance.post('auth/password/forgot', data, {isUnauthorized: true});
+  axiosApiInstance.post(
+    'api/v1/auth/forgot-password',
+    {email: data.email ?? data.phoneNumber},
+    {isUnauthorized: true},
+  );
 
 const authPasswordVerifyCode = async (data: AuthPasswordVerifyCodeRequest) =>
   axiosApiInstance.post<AuthPasswordVerifyCodeResponse>(
-    'auth/password/verify-code',
-    data,
+    'api/v1/auth/reset-password',
+    {code: data.code, email: data.email ?? data.phoneNumber},
     {isUnauthorized: true},
   );
 
@@ -57,22 +87,22 @@ const authPasswordReset = async (data: AuthPasswordResetRequest) =>
 
 const authGoogleLogin = async (data: AuthGoogleLoginRequest) =>
   axiosApiInstance.post<AuthRegisterVerifyCodeResponse>(
-    'auth/google/login',
-    data,
+    'api/v1/auth/firebase',
+    {idToken: data.idToken},
     {isUnauthorized: true},
   );
 
 const authAnonymousLogin = async (data: AuthAnonymousLoginRequest) =>
   axiosApiInstance.post<AuthRegisterVerifyCodeResponse>(
-    'auth/anonymous/login',
+    'api/v1/auth/firebase',
     data,
     {isUnauthorized: true},
   );
 
 const authAppleLogin = async (data: AuthAppleLoginRequest) =>
   axiosApiInstance.post<AuthRegisterVerifyCodeResponse>(
-    'auth/apple/login',
-    data,
+    'api/v1/auth/firebase',
+    {idToken: data.idToken},
     {isUnauthorized: true},
   );
 

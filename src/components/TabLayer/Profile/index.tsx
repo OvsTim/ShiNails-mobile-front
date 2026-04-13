@@ -13,12 +13,16 @@ import {
   useScrollToTop,
 } from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
+import {
+  selectUser,
+  selectUserPersonal,
+} from 'appRedux/selectors/profile';
 import storage, {APP_SETTINGS} from 'appRedux/storage';
 import {
   authLogoutRequest,
-  authMePatchRequest,
   deleteUserProfileRequest,
   getUserProfileRequest,
+  postUserLanguageRequest,
 } from 'appRedux/thunks';
 import {Button, DialogView, Text} from 'common/components';
 import dayjs from 'dayjs';
@@ -45,7 +49,8 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [deleteAccountModalVisible, setDeleteAccountModalVisible] =
     useState(false);
-  const user = useAppSelector(state => state.data.user);
+  const user = useAppSelector(selectUser);
+  const userPersonal = useAppSelector(selectUserPersonal);
 
   useFocusEffect(
     useCallback(() => {
@@ -61,7 +66,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
     I18nManager.forceRTL(nextLang === 'ar');
 
     if (user && user.authProvider !== 'anonymous') {
-      dispatch(authMePatchRequest({language: nextLang}));
+      dispatch(postUserLanguageRequest(nextLang));
     }
 
     // Delay restart so MMKV has time to persist before process exit (avoids first reload showing previous lang)
@@ -94,7 +99,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
     return (
       <View style={styles.header}>
         <Text style={styles.welcome} font={'I14'}>
-          {t('profile:welcome') + ', ' + (user?.name || '') + '!'}
+          {t('profile:welcome') + ', ' + userPersonal.name + '!'}
         </Text>
         <Sun />
         <TouchableOpacity onPress={changeLang} style={styles.langTouchable}>
@@ -131,7 +136,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
         onPress={() => navigation.navigate('YourAccount')}>
         <View style={styles.usernameRow}>
           <Text style={styles.userTitle} font={'I14Semibold'}>
-            {user?.name || ''}
+            {userPersonal.name}
           </Text>
           <ChewroneLeftWhite
             style={
@@ -139,14 +144,14 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
             }
           />
         </View>
-        {user?.email ? (
+        {userPersonal.email ? (
           <Text style={styles.userSubtitle} font={'I12'}>
-            {user.email || ''}
+            {userPersonal.email}
           </Text>
         ) : null}
-        {user?.phoneNumber ? (
+        {userPersonal.phone ? (
           <Text style={styles.userSubtitle} font={'I12'}>
-            {user.phoneNumber || ''}
+            {userPersonal.phone}
           </Text>
         ) : null}
       </TouchableOpacity>
@@ -187,7 +192,7 @@ const Profile: FC<BottomTabScreenProps<{}>> = () => {
           }
           contentContainerStyle={styles.container}>
           {renderHeader()}
-          {user && user.id ? renderUserCard() : null}
+          {userPersonal.id ? renderUserCard() : null}
           {renderMenuItem(<Time />, t('profile:visitHistory'), () =>
             navigation.navigate('History'),
           )}

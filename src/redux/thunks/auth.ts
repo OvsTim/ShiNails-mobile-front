@@ -1,8 +1,6 @@
-import {getAuth, signInAnonymously} from '@react-native-firebase/auth';
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import {
-  AuthAnonymousLoginRequest,
   AuthAppleLoginRequest,
   AuthGoogleLoginRequest,
   AuthLoginRequest,
@@ -63,8 +61,8 @@ const authRegisterCompleteRequest = createAsyncThunk(
     try {
       const response = await API.Auth.authRegisterComplete(data);
       const result = authRegisterVerifyCodeResponseScheme.parse(response.data);
-      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
-      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
+      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens!.accessToken);
+      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens!.refreshToken);
       return result;
     } catch (error) {
       const appError = handleBaseError(error, false);
@@ -108,8 +106,8 @@ const authVerifyRequest = createAsyncThunk(
       const response = await API.Auth.authVerify(data);
 
       const result = authRegisterVerifyCodeResponseScheme.parse(response.data);
-      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
-      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
+      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens!.accessToken);
+      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens!.refreshToken);
       return result;
     } catch (error) {
       const appError = handleBaseError(error, false);
@@ -229,29 +227,8 @@ const authGoogleLoginRequest = createAsyncThunk(
       const response = await API.Auth.authGoogleLogin(data);
 
       const result = authRegisterVerifyCodeResponseScheme.parse(response.data);
-      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
-      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
-      return result;
-    } catch (error) {
-      const appError = handleBaseError(error, false);
-      return rejectWithValue(appError);
-    }
-  },
-);
-
-const authAnonymousLoginRequest = createAsyncThunk(
-  'auth/anonymousLoginRequest',
-  async (_, {rejectWithValue}) => {
-    try {
-      const firebaseResult = await signInAnonymously(getAuth());
-      const idToken = await firebaseResult.user.getIdToken();
-      const data: AuthAnonymousLoginRequest = {idToken};
-      const response = await API.Auth.authAnonymousLogin(data);
-
-      const result = authRegisterVerifyCodeResponseScheme.parse(response.data);
-      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
-      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
-
+      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens!.accessToken);
+      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens!.refreshToken);
       return result;
     } catch (error) {
       const appError = handleBaseError(error, false);
@@ -266,8 +243,8 @@ const authAppleLoginRequest = createAsyncThunk(
     try {
       const response = await API.Auth.authAppleLogin(data);
       const result = authRegisterVerifyCodeResponseScheme.parse(response.data);
-      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens.accessToken);
-      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens.refreshToken);
+      storage.set(AUTH_SETTINGS.ACCESS_TOKEN, result.tokens!.accessToken);
+      storage.set(AUTH_SETTINGS.REFRESH_TOKEN, result.tokens!.refreshToken);
       return result;
     } catch (error) {
       const appError = handleBaseError(error, false);
@@ -382,7 +359,6 @@ const logout = createAsyncThunk('auth/logout', async (_, {dispatch}) => {
 });
 
 export {
-  authAnonymousLoginRequest,
   authAppleLoginRequest,
   authChangePasswordRequest,
   authGoogleLoginRequest,

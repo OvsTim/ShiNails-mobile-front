@@ -155,12 +155,64 @@ const areaScheme = z.object({
   id: z.number(),
   name: z.string(),
   points: z.array(
-    z.object({
-      lat: z.string(),
-      lng: z.string(),
-      orderIndex: z.number(),
-    }),
+    z
+      .object({
+        lat: z.union([z.number(), z.string()]),
+        lng: z.union([z.number(), z.string()]),
+        order: z.number().optional(),
+        orderIndex: z.number().optional(),
+      })
+      .transform((point, index) => ({
+        lat: Number(point.lat),
+        lng: Number(point.lng),
+        orderIndex: point.orderIndex ?? point.order ?? index,
+      })),
   ),
+});
+
+const dashboardVisitScheme = z.object({
+  date: z.string(),
+  duration: z.number(),
+  id: z.number(),
+  price: z.number(),
+  services: z.array(z.string()),
+});
+
+const dashboardCategoryScheme = z.object({
+  icon: z.string().nullable(),
+  id: z.number(),
+  name: z.string(),
+});
+
+const dashboardRecommendationScheme = z.object({
+  duration: z.number(),
+  id: z.number(),
+  images: z.array(z.string()),
+  name: z.string(),
+  price: z.number(),
+  rating: z.number(),
+});
+
+const dashboardTopMasterScheme = z.object({
+  id: z.number(),
+  name: z.string(),
+  photo: z.string().nullable(),
+  rating: z.number(),
+  title: z.string(),
+});
+
+const dashboardUserInfoScheme = z.object({
+  lang: z.enum(['en', 'ar']),
+  name: z.string().nullable(),
+});
+
+const dashboardDataScheme = z.object({
+  categories: z.array(dashboardCategoryScheme),
+  futureVisit: dashboardVisitScheme.nullable(),
+  lastVisit: dashboardVisitScheme.nullable(),
+  recommendations: z.array(dashboardRecommendationScheme),
+  topMasters: z.array(dashboardTopMasterScheme),
+  userInfo: dashboardUserInfoScheme,
 });
 
 export {
@@ -168,6 +220,12 @@ export {
   categoryScheme,
   createResponseSchema,
   currentOrderScheme,
+  dashboardCategoryScheme,
+  dashboardDataScheme,
+  dashboardRecommendationScheme,
+  dashboardTopMasterScheme,
+  dashboardUserInfoScheme,
+  dashboardVisitScheme,
   mainScreenScheme,
   masterFullScheme,
   orderSpecialistLiteScheme,

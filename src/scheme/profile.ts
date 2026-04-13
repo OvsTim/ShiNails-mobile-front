@@ -1,74 +1,118 @@
 import {orderSpecialistLiteScheme} from 'scheme/main.ts';
 import {z} from 'zod';
 
-const addressScheme = z.object({
-  addressLine: z.string(),
-  coords: z.object({
-    lat: z.number(),
-    lng: z.number(),
-  }),
+const userAddressApiScheme = z.object({
   id: z.number(),
-  isDefault: z.boolean(),
-  title: z.string(),
+  name: z.string(),
+  lat: z.number(),
+  lng: z.number(),
 });
 
-const paymentScheme = z.object({
+const addressScheme = userAddressApiScheme.transform(address => ({
+  addressLine: address.name,
+  coords: {
+    lat: address.lat,
+    lng: address.lng,
+  },
+  id: address.id,
+  isDefault: false,
+  title: address.name,
+}));
+
+const userPaymentMethodApiScheme = z.object({
   id: z.number(),
-  isDefault: z.boolean(),
-  lastFour: z.string(),
-  providerToken: z.string(),
-  type: z.string(),
+  last_four: z.string().nullable().optional(),
+  name: z.string().nullable().optional(),
+});
+
+const paymentScheme = userPaymentMethodApiScheme.transform(payment => ({
+  id: payment.id,
+  isDefault: false,
+  lastFour: payment.last_four ?? '',
+  providerToken: '',
+  type: payment.name ?? 'Card',
+}));
+
+const userPersonalApiScheme = z.object({
+  email: z.string().nullable().optional(),
+  name: z.string().nullable().optional(),
+  phone: z.string().nullable().optional(),
+});
+
+const userNotificationSettingsApiScheme = z.object({
+  orders: z.boolean().optional().default(false),
+  promos: z.boolean().optional().default(false),
+  reminders: z.boolean().optional().default(false),
 });
 
 const userFullScheme = z.object({
   addresses: z.array(addressScheme),
-  authProvider: z.string(),
-  email: z.string().nullable(),
-  id: z.number(),
-  name: z.string(),
-  notifyOrders: z.boolean(),
-  notifyPromos: z.boolean(),
-  notifyReminders: z.boolean(),
-  paymentMethods: z.preprocess(
-    val => (val == null ? [] : val),
-    z.array(paymentScheme),
-  ),
-  phoneNumber: z.string().nullable(),
+  authProvider: z.string().default('email'),
+  email: z.string().nullable().optional(),
+  id: z.number().optional(),
+  name: z.string().nullable().optional(),
+  notifyOrders: z.boolean().default(false),
+  notifyPromos: z.boolean().default(false),
+  notifyReminders: z.boolean().default(false),
+  paymentMethods: z.array(paymentScheme).default([]),
+  phoneNumber: z.string().nullable().optional(),
   quizAnswers: z.preprocess(
     val => (val == null ? [] : val),
     z.array(z.object()),
   ),
-  quizFinished: z.boolean(),
+  quizFinished: z.boolean().nullable().default(null),
 });
 
-const orderHistoryScheme = z.object({
+const visitHistoryItemApiScheme = z.object({
+  canCancel: z.boolean().optional().default(false),
   date: z.string(),
+  duration: z.number().optional().default(0),
   id: z.number(),
-  services: z.array(
-    z.object({
-      duration: z.number(),
-      id: z.number(),
-      name: z.string(),
-      price: z.string(),
-    }),
-  ),
-  specialist: z.object({
+  price: z.union([z.number(), z.string()]).optional().default(0),
+  services: z.array(z.string()).default([]),
+  status: z.string(),
+});
+
+const historyServiceScheme = z.object({
+  duration: z.number(),
+  id: z.number().optional(),
+  name: z.string(),
+  price: z.string(),
+});
+
+const historySpecialistScheme = z
+  .object({
     id: z.number(),
     name: z.string(),
     photoUrl: z.string(),
-  }),
-  specialists: z.array(orderSpecialistLiteScheme).optional(),
-  status: z.enum([
-    'scheduled',
-    'completed',
-    'cancelled',
-    'in_progress',
-    'no_show',
-    'pending',
-    'failed',
-  ]),
-  totalPrice: z.string(),
-});
+  })
+  .optional();
+
+const orderHistoryScheme = visitHistoryItemApiScheme.transform(item => ({
+  date: item.date,
+  specialist: undefined as z.infer<typeof historySpecialistScheme>,
+  services: item.services.map(name => ({
+    duration: item.duration,
+    id: undefined,
+    name,
+    price: String(item.price),
+  })),
+  id: item.id,
+  specialists: undefined as z.infer<typeof orderSpecialistLiteScheme>[] | undefined,
+  status: z
+    .enum([
+      'scheduled',
+      'completed',
+      'cancelled',
+      'in_progress',
+      'no_show',
+      'pending',
+      'failed',
+    ])
+    .catch('scheduled')
+    .parse(item.status),
+  totalPrice: String(item.price),
+}));
 
 const giftCardScheme = z.object({
   balance: z.string().optional(),
@@ -94,14 +138,22 @@ const ticketScheme = z.object({
   userId: z.number(),
 });
 
-const notificationScheme = z.object({
-  appointmentId: z.number().optional().nullable(),
-  body: z.string(),
-  id: z.string(),
-  specialistId: z.number().optional().nullable(),
+const userNotificationItemApiScheme = z.object({
+  createdAt: z.string().optional(),
+  id: z.number(),
+  text: z.string(),
   title: z.string(),
-  type: z.enum(['upcoming', 'review', 'promo']),
+  type: z.enum(['promo', 'order', 'reminder']),
 });
+
+const notificationScheme = userNotificationItemApiScheme.transform(item => ({
+  appointmentId: null,
+  body: item.text,
+  id: String(item.id),
+  specialistId: null,
+  title: item.title,
+  type: item.type === 'promo' ? 'promo' : 'upcoming',
+}));
 
 export {
   addressScheme,
@@ -110,5 +162,11 @@ export {
   orderHistoryScheme,
   paymentScheme,
   ticketScheme,
+  userAddressApiScheme,
   userFullScheme,
+  userNotificationItemApiScheme,
+  userNotificationSettingsApiScheme,
+  userPaymentMethodApiScheme,
+  userPersonalApiScheme,
+  visitHistoryItemApiScheme,
 };

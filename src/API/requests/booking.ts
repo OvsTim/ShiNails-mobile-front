@@ -8,8 +8,11 @@ const postBookingSpecialists = (params?: {
   categoryId?: number;
 }) =>
   axiosApiInstance.post<SpecialistResponse>(
-    'booking/specialists',
-    params ?? {},
+    'api/v1/booking/specialists',
+    {
+      appointmentDate: params?.appointmentDate,
+      serviceIds: params?.serviceIds ?? [],
+    },
   );
 
 const getBookingSlots = (params: {
@@ -24,10 +27,10 @@ const getBookingSlots = (params: {
     date,
   };
   if (totalDuration != null) query.totalDuration = totalDuration;
-  if (specialistId != null) query.specialistId = specialistId;
+  if (specialistId != null) query.master = specialistId;
   if (serviceIds != null) query.serviceIds = serviceIds;
   if (appointmentId != null) query.appointmentId = appointmentId;
-  return axiosApiInstance.get('booking/slots', {params: query});
+  return axiosApiInstance.get('api/v1/master/get-slots-by-date', {params: query});
 };
 
 const postBookingConfirm = (data: {
@@ -134,7 +137,7 @@ const postBookingValidate = (data: {
   return axiosApiInstance.post<SpecialistResponse>('booking/validate', body);
 };
 
-const getBookingArea = () => axiosApiInstance.get('booking/areas');
+const getBookingArea = () => axiosApiInstance.get('api/v1/booking/areas');
 
 const postBookingGroup = (data: {
   name: string;

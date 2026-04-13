@@ -10,28 +10,85 @@ import {Asset} from 'react-native-image-picker';
 import {base_url} from 'utils/enviroment.ts';
 
 const getUserProfile = () =>
-  axiosApiInstance.get<FullUserResponse>('user/profile');
+  Promise.all([
+    axiosApiInstance.get('api/v1/user/profile/personal'),
+    axiosApiInstance.get('api/v1/user/addresses'),
+    axiosApiInstance.get('api/v1/user/profile/payment-methods'),
+    axiosApiInstance.get('api/v1/user/notification-settings'),
+  ]).then(([personalRes, addressesRes, paymentMethodsRes, settingsRes]) => {
+    const addressesData = Array.isArray(addressesRes.data?.data)
+      ? addressesRes.data.data
+      : [];
+
+    return {
+      data: {
+        success: true,
+        user: {
+          // Keep raw API address shape for zod transform in addressScheme.
+          addresses: addressesData,
+          authProvider: 'email',
+          email: personalRes.data?.data?.email ?? null,
+          id: personalRes.data?.data?.id,
+          name: personalRes.data?.data?.name ?? '',
+          notifyOrders: settingsRes.data?.data?.orders ?? false,
+          notifyPromos: settingsRes.data?.data?.promos ?? false,
+          notifyReminders: settingsRes.data?.data?.reminders ?? false,
+          // Keep raw API payment shape for zod transform in paymentScheme.
+          paymentMethods: paymentMethodsRes.data?.data ?? [],
+          phoneNumber: personalRes.data?.data?.phone ?? null,
+          quizAnswers: [],
+          quizFinished: null,
+        },
+      },
+    } as {data: FullUserResponse};
+  });
 
 const postUserAddresses = (data: AddAddressBody) =>
-  axiosApiInstance.post('user/addresses', data);
+  axiosApiInstance.post('api/v1/user/address', {
+    lat: data.coords.lat,
+    lng: data.coords.lng,
+    name: data.title || data.addressLine,
+  });
+
+const patchUserAddress = (id: number, data: AddAddressBody) =>
+  axiosApiInstance.patch(`api/v1/user/address/${id}`, {
+    lat: data.coords.lat,
+    lng: data.coords.lng,
+    name: data.title || data.addressLine,
+  });
 
 const deleteUserAddresses = (id: number) =>
-  axiosApiInstance.delete(`user/addresses/${id}`);
+  axiosApiInstance.delete(`api/v1/user/address/${id}`);
 
 const deleteUserPayments = (id: number) =>
-  axiosApiInstance.delete(`user/payments/${id}`);
+  axiosApiInstance.delete(`api/v1/user/profile/payment-method/${id}`);
 
 const getUserHistory = () =>
-  axiosApiInstance.get<HistoryResponse>('user/history');
+  axiosApiInstance.get<HistoryResponse>('api/v1/user/profile/visit-history');
 
 const getUserNotifications = () =>
-  axiosApiInstance.get<NotificationsResponse>('user/notifications');
+  axiosApiInstance.get<NotificationsResponse>('api/v1/user/notifications');
 
 const deleteUserProfile = () =>
   axiosApiInstance.delete('user/account', {isLogout: true});
 
 const postUserFcmToken = (token: string) =>
-  axiosApiInstance.post('user/fcm-token', {token});
+  axiosApiInstance.post('api/v1/users/notification-allow', {token});
+
+const patchUserProfilePersonal = (data: {
+  name?: string;
+  email?: string;
+  phone?: string;
+}) => axiosApiInstance.patch('api/v1/user/profile/personal', data);
+
+const patchUserNotificationSettings = (data: {
+  orders?: boolean;
+  promos?: boolean;
+  reminders?: boolean;
+}) => axiosApiInstance.patch('api/v1/user/notification-settings', data);
+
+const postUserLanguage = (select: 'en' | 'ar') =>
+  axiosApiInstance.post('api/v1/user/language', {select});
 
 const purchaseGiftCard = (data: {
   type: 'physical' | 'digital';
@@ -87,8 +144,9 @@ const uploadImage = (asset: Asset) => {
     {
       headers: {'Content-Type': 'multipart/form-data'},
       onUploadProgress: function (progressEvent) {
+        const total = progressEvent.total ?? progressEvent.loaded ?? 1;
         let percentCompleted = Math.round(
-          (progressEvent.loaded * 100) / progressEvent?.total,
+          (progressEvent.loaded * 100) / total,
         );
         console.log('percentCompleted', percentCompleted);
       },
@@ -108,8 +166,12 @@ export {
   getUserHistory,
   getUserNotifications,
   getUserProfile,
+  patchUserAddress,
   postUserAddresses,
   postUserFcmToken,
+  patchUserNotificationSettings,
+  patchUserProfilePersonal,
+  postUserLanguage,
   postVerifyGiftCard,
   purchaseGiftCard,
   uploadImage,

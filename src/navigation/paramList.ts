@@ -93,9 +93,9 @@ export type RootStackScreenParams = {
     returnToConfirmOrderAfterValidate?: boolean;
     selectForGiftCard?: boolean;
   };
-  ConfirmContact: {cred: 'phone' | 'email'; value: string; uid: string};
-  ResetCode: {type: 'phone' | 'email'; value: string};
-  ResetNewPassword: {resetToken: string};
+  ConfirmContact: {cred: 'email'; value: string};
+  ResetCode: {type: 'email'; value: string};
+  ResetNewPassword: {firebaseUid: string};
   MasterDetail: {id: number; forGroupBooking?: boolean};
   ServiceDetail: {
     id: number;

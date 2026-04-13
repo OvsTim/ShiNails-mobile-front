@@ -22,7 +22,6 @@ import {
 } from 'api/types';
 import {LatLng} from 'react-native-maps';
 import {
-  authAnonymousLoginRequest,
   authAppleLoginRequest,
   authGoogleLoginRequest,
   authLogoutRequest,
@@ -46,6 +45,8 @@ import {
   getUserNotificationsRequest,
   getUserProfileRequest,
   postBookingConfirmRequest,
+  patchUserNotificationSettingsRequest,
+  patchUserProfilePersonalRequest,
   quizAnswerRequest,
   quizQuestionsRequest,
   reset,
@@ -180,9 +181,6 @@ const dataSlice = createSlice({
     builder.addCase(authGoogleLoginRequest.fulfilled, (state, action) => {
       syncUserState(state, action);
     });
-    builder.addCase(authAnonymousLoginRequest.fulfilled, (state, action) => {
-      syncUserState(state, action);
-    });
     builder.addCase(authAppleLoginRequest.fulfilled, (state, action) => {
       syncUserState(state, action);
     });
@@ -203,10 +201,7 @@ const dataSlice = createSlice({
     });
     builder.addCase(authMeRequestInitial.fulfilled, (state, action) => {
       state.isInitialProfileFetched = true;
-      state.isPassedQuiz =
-        action.payload.user.authProvider === 'anonymous'
-          ? true
-          : action.payload.user.quizFinished || false;
+      state.isPassedQuiz = true;
       state.user = action.payload.user;
     });
     builder.addCase(authMeRequestInitial.rejected, state => {
@@ -264,7 +259,7 @@ const dataSlice = createSlice({
         }
       }
     });
-    builder.addCase(quizAnswerRequest.fulfilled, (state, action) => {
+    builder.addCase(quizAnswerRequest.fulfilled, (_state, _action) => {
       // if (!state.quizAnswers) state.quizAnswers = {};
       //
       // state.quizAnswers[action.meta.arg.questionId] =
@@ -285,12 +280,41 @@ const dataSlice = createSlice({
       state.selectedVisitSlots = undefined;
     });
     builder.addCase(getMainDashboardRequest.fulfilled, (state, action) => {
-      state.categories = action.payload.data.categories;
-      state.specialists = action.payload.data.masters;
-      state.recommendedServices = action.payload.data.recommendations;
-      state.currentOrder = action.payload.data.currentOrder;
-      state.repeatOrder = action.payload.data.repeatOrder;
-      if (state.user) state.user.name = action.payload.userName;
+      state.categories = action.payload.data.categories.map(category => ({
+        id: category.id,
+        imageUrl: category.icon ?? '',
+        name: category.name,
+      }));
+      state.specialists = action.payload.data.topMasters.map(master => ({
+        categoryId: [],
+        description: '',
+        gallery: [],
+        id: master.id,
+        name: master.name,
+        photoUrl: master.photo ?? '',
+        qualifiedServiceIds: [],
+        rating: String(master.rating),
+        title: master.title,
+      }));
+      state.recommendedServices = action.payload.data.recommendations.map(
+        service => ({
+          categoryId: undefined,
+          description: '',
+          duration: service.duration,
+          id: service.id,
+          imageUrl: service.images[0] ?? null,
+          images: service.images,
+          isGroup: false,
+          name: service.name,
+          price: String(service.price),
+          rating: service.rating,
+        }),
+      );
+      state.currentOrder = undefined;
+      state.repeatOrder = undefined;
+      if (state.user && action.payload.data.userInfo.name != null) {
+        state.user.name = action.payload.data.userInfo.name;
+      }
     });
     builder.addCase(getServiceDetailRequest.fulfilled, (state, action) => {
       if (!state.serviceFullMap) {
@@ -300,7 +324,14 @@ const dataSlice = createSlice({
       state.serviceFullMap[action.meta.arg] = action.payload.data;
     });
     builder.addCase(getUserProfileRequest.fulfilled, (state, action) => {
-      state.user = action.payload.user;
+      if (state.user) {
+        state.user = {
+          ...state.user,
+          ...action.payload.user,
+          id: action.payload.user.id ?? state.user.id,
+        };
+      }
+
       state.addresses = action.payload.user.addresses || [];
       state.payments = action.payload.user.paymentMethods || [];
     });
@@ -312,6 +343,25 @@ const dataSlice = createSlice({
       if (!state.notifications) state.notifications = [];
       state.notifications = action.payload.notifications;
     });
+    builder.addCase(
+      patchUserProfilePersonalRequest.fulfilled,
+      (state, action) => {
+        if (!state.user) return;
+        state.user.name = action.payload.data.name ?? state.user.name;
+        state.user.email = action.payload.data.email ?? state.user.email;
+        state.user.phoneNumber =
+          action.payload.data.phone ?? state.user.phoneNumber;
+      },
+    );
+    builder.addCase(
+      patchUserNotificationSettingsRequest.fulfilled,
+      (state, action) => {
+        if (!state.user) return;
+        state.user.notifyOrders = action.payload.data.orders;
+        state.user.notifyPromos = action.payload.data.promos;
+        state.user.notifyReminders = action.payload.data.reminders;
+      },
+    );
     builder.addCase(getGiftCardsRequest.fulfilled, (state, action) => {
       if (!state.giftCards) state.giftCards = [];
       state.giftCards = action.payload.cards;
@@ -487,7 +537,7 @@ const syncUserState = (
 ) => {
   state.user = action.payload.user;
   state.isAuthenticated = true;
-  state.isPassedQuiz = action.payload.user.quizFinished || false;
+  state.isPassedQuiz = true;
   state.isInitialProfileFetched = true;
 };
 

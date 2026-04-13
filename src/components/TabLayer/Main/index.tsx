@@ -24,9 +24,7 @@ import {SvgUri} from 'react-native-svg';
 import {StyleSheet} from 'react-native-unistyles';
 import useMainController from 'TabLayer/Main/controller.ts';
 import MasterCard from 'TabLayer/Main/MasterCard.tsx';
-import RepeatVisitCard from 'TabLayer/Main/RepeatVisitCard.tsx';
 import ServiceCard from 'TabLayer/Main/ServiceCard.tsx';
-import VisitCard from 'TabLayer/Main/VisitCard.tsx';
 import {getImagePath} from 'utils/images.ts';
 import Notifications from '../../../assets/svg/Notifications.tsx';
 import Sun from '../../../assets/svg/Sun.tsx';
@@ -41,18 +39,6 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
   const scrollRef = useRef(null);
   useScrollToTop(scrollRef);
   useRequestNotificationPermissionOnAuthScreen();
-
-  const renderVisits = () => {
-    if (controller.currentOrder)
-      return <VisitCard order={controller.currentOrder} />;
-    else return null;
-  };
-
-  const renderRepeatVisits = () => {
-    if (controller.repeatOrder)
-      return <RepeatVisitCard order={controller.repeatOrder} />;
-    else return null;
-  };
 
   const renderRecommended = () => {
     return (
@@ -73,8 +59,8 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
           data={controller.recommended}
           horizontal
           keyExtractor={item => String(item.id)}
-          ListHeaderComponent={<View style={{width: 8}} />}
-          ListFooterComponent={<View style={{width: 8}} />}
+          ListHeaderComponent={<View style={styles.serviceListSideInset} />}
+          ListFooterComponent={<View style={styles.serviceListSideInset} />}
           nestedScrollEnabled
           showsHorizontalScrollIndicator={false}
           style={styles.serviceListFlatList}
@@ -122,12 +108,14 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
                   {t('main:viewServices')}
                 </Text>
               </View>
-              <SvgUri
-                style={styles.categoryIcon}
-                width={56}
-                height={56}
-                uri={getImagePath(it.imageUrl)}
-              />
+              {it.imageUrl ? (
+                <SvgUri
+                  style={styles.categoryIcon}
+                  width={56}
+                  height={56}
+                  uri={getImagePath(it.imageUrl)}
+                />
+              ) : null}
             </ImageBackground>
           </TouchableOpacity>
         ))}
@@ -193,14 +181,14 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         <Text style={styles.headerCaption} font={'I14'}>
           {t('main:header')}
         </Text>
-        {!controller.categories ? (
+        {!controller.isDashboardLoaded ? (
           <View style={styles.loader}>
             <ProgressDark />
           </View>
-        ) : (
+        ) : controller.categories.length === 0 &&
+          controller.recommended.length === 0 &&
+          controller.masters.length === 0 ? null : (
           <>
-            {renderVisits()}
-            {renderRepeatVisits()}
             {renderRecommended()}
             {renderCategories()}
             {renderMasters()}
@@ -231,7 +219,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
                 {t('main:onlineCard')}
               </Text>
               <Button
-                containerStyle={{height: 40}}
+                containerStyle={styles.giftSelectButton}
                 text={t('main:select')}
                 onPress={() => {
                   dispatch(clearGiftCardPaymentSelection());
@@ -262,7 +250,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
                 {t('main:vipCard')}
               </Text>
               <Button
-                containerStyle={{height: 40}}
+                containerStyle={styles.giftSelectButton}
                 text={t('main:select')}
                 onPress={() => {
                   dispatch(clearGiftCardPaymentSelection());
@@ -367,6 +355,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingHorizontal: 16,
     width: '70%',
   },
+  giftSelectButton: {height: 40},
   header: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -411,6 +400,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   serviceListFlatList: {
     height: 280,
   },
+  serviceListSideInset: {width: 8},
   status: {
     marginTop: 8,
     textAlign: 'center',

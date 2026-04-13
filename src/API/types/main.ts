@@ -5,11 +5,11 @@ import {
   createResponseSchema,
   currentOrderScheme,
   repeatOrderScheme,
-  mainScreenScheme,
   masterFullScheme,
   serviceFullScheme,
   vaildateScheme,
   areaScheme,
+  dashboardDataScheme,
 } from 'scheme/main.ts';
 import {z} from 'zod';
 
@@ -24,8 +24,8 @@ const specialistResponse = createResponseSchema({
   specialists: z.array(specialistScheme),
 });
 const mainScreenResponseScheme = createResponseSchema({
-  data: mainScreenScheme,
-  userName: z.string(),
+  data: dashboardDataScheme,
+  message: z.string(),
 });
 
 const masterResponseScheme = createResponseSchema({
@@ -39,9 +39,16 @@ const serviceFullResponseScheme = createResponseSchema({
 const bookingValidateRespomseScheme = createResponseSchema({
   data: vaildateScheme,
 });
-const bookingAreasResponseScheme = createResponseSchema({
-  areas: z.array(areaScheme),
-});
+const bookingAreasResponseScheme = z
+  .object({
+    data: z.array(areaScheme),
+    message: z.string().optional(),
+    success: z.boolean(),
+  })
+  .transform(payload => ({
+    areas: payload.data,
+    success: payload.success,
+  }));
 
 type Category = z.infer<typeof categoryScheme>;
 type Specialist = z.infer<typeof specialistScheme>;

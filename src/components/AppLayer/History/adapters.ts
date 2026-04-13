@@ -4,13 +4,13 @@ import {normalizeOrderSpecialistToSpecialist} from 'utils/bookingVisitSlots';
 function buildSpecialistFromHistory(
   order: HistoryOrder,
 ): CurrentOrder['specialist'] {
-  const {specialist} = order;
+  const specialist = order.specialist;
   return {
     description: '',
     gallery: [],
-    id: specialist.id,
-    name: specialist.name,
-    photoUrl: specialist.photoUrl,
+    id: specialist?.id ?? 0,
+    name: specialist?.name ?? '',
+    photoUrl: specialist?.photoUrl ?? '',
     rating: '',
     title: '',
   };
@@ -19,7 +19,14 @@ function buildSpecialistFromHistory(
 function buildServicesFromHistory(
   order: HistoryOrder,
 ): CurrentOrder['services'] {
-  return order.services;
+  return order.services
+    .filter(service => service.id != null)
+    .map(service => ({
+      duration: service.duration,
+      id: service.id!,
+      name: service.name,
+      price: service.price,
+    }));
 }
 
 export function historyToCurrentOrder(order: HistoryOrder): CurrentOrder {

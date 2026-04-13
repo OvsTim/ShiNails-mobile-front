@@ -32,16 +32,13 @@ const useResetCodeController = (params: RootStackParamList['ResetCode']) => {
   const onConfirm = () => {
     setError('');
     setLoading(true);
-    const data: AuthPasswordVerifyCodeRequest =
-      params.type === 'phone'
-        ? {code, phoneNumber: params.value}
-        : {code, email: params.value};
+    const data: AuthPasswordVerifyCodeRequest = {code, email: params.value};
 
     dispatch(authPasswordVerifyCodeRequest(data))
       .then(unwrapResult)
       .then(res => {
         console.log('res', res);
-        navigation.navigate('ResetNewPassword', {resetToken: res.resetToken});
+        navigation.navigate('ResetNewPassword', {firebaseUid: res.firebaseUid});
       })
       .catch((err: AppError) => {
         setError(err.message);
@@ -51,10 +48,7 @@ const useResetCodeController = (params: RootStackParamList['ResetCode']) => {
   };
 
   const onRepeat = () => {
-    const data: AuthResendCodeRequest =
-      params.type === 'phone'
-        ? {phoneNumber: params.value}
-        : {email: params.value};
+    const data: AuthResendCodeRequest = {email: params.value};
 
     dispatch(authResendCodeRequest(data))
       .then(unwrapResult)

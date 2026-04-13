@@ -24,7 +24,7 @@ const useResetNewPasswordController = (
 
     setLoading(true);
     dispatch(
-      authPasswordResetRequest({newPassword, resetToken: params.resetToken}),
+      authPasswordResetRequest({firebaseUid: params.firebaseUid, newPassword}),
     )
       .then(unwrapResult)
       .then(() => {

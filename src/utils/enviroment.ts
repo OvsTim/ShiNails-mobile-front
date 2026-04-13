@@ -15,13 +15,14 @@ dayjs.extend(calendar);
 dayjs.locale('en');
 
 const env = NativeRNConfig.getENV();
+const DEV_BACKEND_URL = 'http://45.135.234.73:3010/';
 
 const getUrl = () => {
   switch (env) {
     case 'dev':
-      return 'https://api.shinailconcierge.com/';
+      return DEV_BACKEND_URL;
     case 'stg':
-      return 'stg';
+      return DEV_BACKEND_URL;
     case 'prod':
       return 'https://api.shinailconcierge.com/';
   }
@@ -48,7 +49,8 @@ const updateTheme = (theme: 'light' | 'dark') => {
 };
 
 const base_url = getUrl();
+const isDevApiRefactorEnabled = env === 'dev';
 
 initTheme();
 
-export {base_url, env, updateTheme};
+export {base_url, env, isDevApiRefactorEnabled, updateTheme};

@@ -4,7 +4,11 @@ import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {authChangePasswordRequest, authMePatchRequest} from 'appRedux/thunks';
+import {selectUserPersonal} from 'appRedux/selectors/profile';
+import {
+  authChangePasswordRequest,
+  patchUserProfilePersonalRequest,
+} from 'appRedux/thunks';
 import {Button, Text, TextInput} from 'common/components';
 import {RootStackParamList} from 'navigation/Navigator';
 import {useTranslation} from 'react-i18next';
@@ -17,11 +21,11 @@ type Props = StaticScreenProps<RootStackParamList['YourAccount']>;
 const YourAccount: FC<Props> = () => {
   const {t} = useTranslation(['yourAccount']);
   const dispatch = useAppDispatch();
-  const user = useAppSelector(state => state.data.user);
+  const user = useAppSelector(selectUserPersonal);
 
   const [name, setName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
-  const [phone, setPhone] = useState(user?.phoneNumber ?? '');
+  const [phone, setPhone] = useState(user.phone ?? '');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [reEnterPassword, setReEnterPassword] = useState('');
@@ -37,7 +41,7 @@ const YourAccount: FC<Props> = () => {
 
     setLoadingAccount(true);
 
-    dispatch(authMePatchRequest({email: email, name: name, phoneNumber: phone}))
+    dispatch(patchUserProfilePersonalRequest({email, name, phone}))
       .then(unwrapResult)
       .then(_ => {
         navigation.goBack();
@@ -76,7 +80,7 @@ const YourAccount: FC<Props> = () => {
       .catch((er: AppError) => {
         setErrorPassword(er.message);
       })
-      .finally(_ => {
+      .finally(() => {
         setLoadingPassword(false);
       });
   };
@@ -175,7 +179,7 @@ const YourAccount: FC<Props> = () => {
             style={styles.cardButton}
           />
         </View>
-        {user?.authProvider === 'email' || user?.authProvider === 'phone' ? (
+        {user.authProvider === 'email' || user.authProvider === 'phone' ? (
           <View style={styles.card}>
             <Text font={'I14Semibold'} style={styles.cardTitle}>
               {t('yourAccount:changePassword')}

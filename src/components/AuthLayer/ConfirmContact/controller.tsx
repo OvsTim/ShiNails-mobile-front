@@ -32,7 +32,7 @@ const useConfirmContactController = (
     }
 
     setLoading(true);
-    dispatch(authVerifyRequest({code, uid: params.uid}))
+    dispatch(authVerifyRequest({code, email: params.value}))
       .then(unwrapResult)
       .then(res => {
         console.log('res', res);
@@ -46,10 +46,7 @@ const useConfirmContactController = (
 
   const onResend = () => {
     reset();
-    const data: AuthResendCodeRequest =
-      params.cred === 'phone'
-        ? {phoneNumber: params.value}
-        : {email: params.value};
+    const data: AuthResendCodeRequest = {email: params.value};
     dispatch(authResendCodeRequest(data))
       .then(unwrapResult)
       .then(res => {

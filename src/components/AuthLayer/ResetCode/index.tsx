@@ -39,12 +39,13 @@ const ResetCode: FC<Props> = ({route}: Props) => {
               onChangeText={controller.setCode}
               keyboardType={'numeric'}
               textContentType={'oneTimeCode'}
+              maxLength={8}
               containerStyle={[styles.input, styles.mt16]}
               placeholder={t('signUp:enterVerificationCode')}
             />
             <Button
               onPress={controller.onConfirm}
-              disabled={controller.code.length < 6}
+              disabled={controller.code.length < 8}
               loading={controller.loading}
               style={[styles.button, styles.mt10]}
               text={t('signUp:confirm')}

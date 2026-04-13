@@ -8,7 +8,6 @@ import {
   View,
 } from 'react-native';
 import useCreateTicketController from 'AppLayer/CreateTicket/controller.tsx';
-import {useAppSelector} from 'appRedux';
 import {Button, Text, TextInput} from 'common/components';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -25,7 +24,6 @@ const NOTES_MIN_HEIGHT =
 const CreateTicket = () => {
   const controller = useCreateTicketController();
   const {t} = useTranslation(['support']);
-  const user = useAppSelector(state => state.data.user);
   const [notesHeight, setNotesHeight] = useState(NOTES_MIN_HEIGHT);
 
   const onNotesContentSizeChange = (
@@ -37,7 +35,6 @@ const CreateTicket = () => {
     );
   };
 
-  const contactValue = user?.email || user?.phoneNumber || user?.name || '—';
   const isEmailValid =
     !controller.isAnonymous || !!validateEmail(controller.email.trim());
 

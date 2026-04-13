@@ -1,4 +1,4 @@
-import type {Area} from 'API/types/main.ts';
+import type {Area} from 'api/types';
 
 /**
  * Ray-casting algorithm to determine if a point lies inside a polygon.
@@ -38,8 +38,8 @@ export function isPointInAnyPolygon(
 
   return areas.some(area => {
     const polygon = area.points.map(p => ({
-      latitude: parseFloat(p.lat),
-      longitude: parseFloat(p.lng),
+      latitude: p.lat,
+      longitude: p.lng,
     }));
     return isPointInPolygon(point, polygon);
   });

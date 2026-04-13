@@ -2,6 +2,7 @@ import {useCallback, useState} from 'react';
 import {useFocusEffect} from '@react-navigation/native';
 import {Category, Service, Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
+import {selectUserPersonal} from 'appRedux/selectors/profile';
 import {getMainDashboardRequest} from 'appRedux/thunks';
 import {
   resetBookingSelectionState,
@@ -25,13 +26,16 @@ const useMainController = () => {
   const repeatOrder = useAppSelector(state => state.data.repeatOrder);
   const selectedServices = useAppSelector(state => state.data.selectedServices);
 
-  const user = useAppSelector(state => state.data.user);
+  const user = useAppSelector(selectUserPersonal);
+  const [isDashboardLoaded, setIsDashboardLoaded] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       dispatch(resetEditState());
       dispatch(resetBookingSelectionState());
-      dispatch(getMainDashboardRequest());
+      dispatch(getMainDashboardRequest()).finally(() => {
+        setIsDashboardLoaded(true);
+      });
     }, [dispatch]),
   );
 
@@ -49,6 +53,7 @@ const useMainController = () => {
   return {
     categories,
     currentOrder,
+    isDashboardLoaded,
     masters,
     onRefresh,
     recommended,

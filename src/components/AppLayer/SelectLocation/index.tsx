@@ -119,8 +119,8 @@ const SelectLocation = () => {
     if (!areas?.length) return [];
     return areas.map(area => ({
       coordinates: area.points.map(p => ({
-        latitude: parseFloat(p.lat),
-        longitude: parseFloat(p.lng),
+        latitude: p.lat,
+        longitude: p.lng,
       })),
       id: area.id,
     }));

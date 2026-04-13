@@ -1,8 +1,9 @@
-import {FC, useCallback, useState} from 'react';
+import {FC, useCallback, useEffect, useState} from 'react';
 import {ScrollView, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {authMePatchRequest, authMeRequest} from 'appRedux/thunks';
+import {selectUserNotificationSettings} from 'appRedux/selectors/profile';
+import {patchUserNotificationSettingsRequest} from 'appRedux/thunks';
 import {Text} from 'common/components';
 import {RootStackParamList} from 'navigation/Navigator';
 import {useTranslation} from 'react-i18next';
@@ -24,12 +25,16 @@ const Notifications: FC<Props> = () => {
   const {t} = useTranslation(['notifications']);
   const {theme} = useUnistyles();
   const dispatch = useAppDispatch();
-  const user = useAppSelector(state => state.data.user);
-  const [orderUpdates, setOrderUpdates] = useState(user?.notifyOrders);
-  const [promotionalOffers, setPromotionalOffers] = useState(
-    user?.notifyPromos,
-  );
-  const [visitReminders, setVisitReminders] = useState(user?.notifyReminders);
+  const settings = useAppSelector(selectUserNotificationSettings);
+  const [orderUpdates, setOrderUpdates] = useState(settings.orders);
+  const [promotionalOffers, setPromotionalOffers] = useState(settings.promos);
+  const [visitReminders, setVisitReminders] = useState(settings.reminders);
+
+  useEffect(() => {
+    setOrderUpdates(settings.orders);
+    setPromotionalOffers(settings.promos);
+    setVisitReminders(settings.reminders);
+  }, [settings.orders, settings.promos, settings.reminders]);
 
   const values = {orderUpdates, promotionalOffers, visitReminders};
   const setters: Record<NotificationKey, (value: boolean) => void> = {
@@ -47,13 +52,12 @@ const Notifications: FC<Props> = () => {
       const nextVisitReminders =
         key === 'visitReminders' ? value : visitReminders;
       dispatch(
-        authMePatchRequest({
-          notifyOrders: Boolean(nextOrderUpdates),
-          notifyPromos: Boolean(nextPromotionalOffers),
-          notifyReminders: Boolean(nextVisitReminders),
+        patchUserNotificationSettingsRequest({
+          orders: Boolean(nextOrderUpdates),
+          promos: Boolean(nextPromotionalOffers),
+          reminders: Boolean(nextVisitReminders),
         }),
       );
-      dispatch(authMeRequest());
     },
     [dispatch, orderUpdates, promotionalOffers, visitReminders],
   );

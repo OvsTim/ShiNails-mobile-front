@@ -40,13 +40,6 @@ const Login: FC<Props> = () => {
               containerStyle={[styles.input, styles.mt16]}
               placeholder={t('login:phoneOrEmail')}
             />
-            <TextInput
-              value={controller.password}
-              onChangeText={controller.setPassword}
-              type={'password'}
-              containerStyle={[styles.input, styles.mt16]}
-              placeholder={t('login:password')}
-            />
             <TouchableOpacity
               onPress={() => navigation.navigate('ResetPassword')}>
               <Text style={styles.forgotText} font={'I14Semibold'}>
@@ -54,7 +47,7 @@ const Login: FC<Props> = () => {
               </Text>
             </TouchableOpacity>
             <Button
-              disabled={!controller.login || !controller.password}
+              disabled={!controller.login}
               loading={controller.loading}
               style={styles.skip}
               text={t('login:login')}
@@ -98,13 +91,6 @@ const Login: FC<Props> = () => {
           </View>
         </BlurView>
       </ImageBackground>
-      <TouchableOpacity
-        style={styles.skipTouchable}
-        onPress={controller.signInAnon}>
-        <Text font={'I12'} style={styles.skipText}>
-          {t('signUp:skip')}
-        </Text>
-      </TouchableOpacity>
     </Wrapper>
   );
 };
@@ -172,16 +158,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   skip: {
     marginHorizontal: 16,
     width: rt.screen.width - 32,
-  },
-  skipText: {color: theme.text.green},
-  skipTouchable: {
-    position: 'absolute',
-    backgroundColor: theme.background.white,
-    right: 16,
-    paddingHorizontal: 7,
-    top: rt.insets.top + 26,
-    borderRadius: 10,
-    paddingVertical: 4.5,
   },
   socialsRow: {
     alignItems: 'center',

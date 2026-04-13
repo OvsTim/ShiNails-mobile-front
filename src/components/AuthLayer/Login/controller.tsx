@@ -7,12 +7,10 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {AuthLoginRequest} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {
-  authAnonymousLoginRequest,
   authAppleLoginRequest,
   authGoogleLoginRequest,
   authLoginRequest,
 } from 'appRedux/thunks';
-import {setPassedQuiz} from 'appRedux/UserDataSlice.ts';
 import {useTranslation} from 'react-i18next';
 import {AppError} from 'utils/handler.tsx';
 import {screenLog} from 'utils/logging';
@@ -28,13 +26,11 @@ import {
   googleInit,
   googleLogin,
 } from 'utils/socials.ts';
-import {validateEmail} from 'utils/textUtils.ts';
 
 const useLoginController = () => {
   const dispatch = useAppDispatch();
   const {t} = useTranslation(['login', 'signUp', 'common']);
   const [login, setLogin] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
   const [appleSupported, setAppleSupported] = useState<boolean>(false);
@@ -63,18 +59,15 @@ const useLoginController = () => {
 
     setError('');
 
-    const data: AuthLoginRequest = validateEmail(login)
-      ? {password, email: login}
-      : {password, phoneNumber: login};
+    const data: AuthLoginRequest = {email: login};
 
     setLoading(true);
 
     dispatch(authLoginRequest(data))
       .then(unwrapResult)
-      .then(res => {
+      .then(() => {
         navigation.navigate('ConfirmContact', {
-          cred: validateEmail(login) ? 'email' : 'phone',
-          uid: res.uid,
+          cred: 'email',
           value: login,
         });
       })
@@ -184,14 +177,6 @@ const useLoginController = () => {
     }
   };
 
-  const signInAnon = () => {
-    dispatch(authAnonymousLoginRequest())
-      .then(unwrapResult)
-      .then(() => {
-        dispatch(setPassedQuiz(true));
-      });
-  };
-
   return {
     appleSupported,
     error,
@@ -201,10 +186,7 @@ const useLoginController = () => {
     onApplePressed,
     onGooglePressed,
     onLoginPressed,
-    password,
     setLogin,
-    setPassword,
-    signInAnon,
   };
 };
 
