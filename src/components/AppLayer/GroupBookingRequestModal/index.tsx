@@ -1,9 +1,10 @@
 import {FC, useState} from 'react';
-import {KeyboardAvoidingView, Platform, ScrollView, View} from 'react-native';
+import {View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Button, DialogView, Text} from 'common/components';
 import TextInput from 'common/components/TextInput.tsx';
 import {useTranslation} from 'react-i18next';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {StyleSheet} from 'react-native-unistyles';
 
 type Props = {
@@ -56,71 +57,72 @@ const GroupBookingRequestModal: FC<Props> = ({isVisible, onClose}) => {
       swipeDirection={['down']}
       animationIn="slideInUp"
       animationOut="slideOutDown"
-      avoidKeyboard>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.keyboardView}>
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
-          <View style={styles.cardWrap}>
-            <View style={styles.card}>
-              <View style={styles.header}>
-                <Text font={'I22Semibold'} style={styles.title}>
-                  {t('groupBooking:requestGroupBooking')}
-                </Text>
-                <Text font={'I14'} style={styles.subtitle}>
-                  {t('groupBooking:modalSubtitle')}
-                </Text>
-              </View>
-              <View style={styles.form}>
-                <TextInput
-                  type="textBrown"
-                  placeholder={t('groupBooking:namePlaceholder')}
-                  value={name}
-                  onChangeText={setName}
-                  containerStyle={styles.input}
-                  autoCapitalize="words"
-                  returnKeyType="next"
-                />
-                <TextInput
-                  type="textBrown"
-                  placeholder={t('groupBooking:phoneNumberPlaceholder')}
-                  value={phoneNumber}
-                  onChangeText={setPhoneNumber}
-                  containerStyle={styles.input}
-                  keyboardType="phone-pad"
-                  returnKeyType="next"
-                />
-                <TextInput
-                  type="textBrown"
-                  placeholder={t('groupBooking:numberOfPeoplePlaceholder')}
-                  value={numberOfPeople}
-                  onChangeText={setNumberOfPeople}
-                  containerStyle={styles.input}
-                  keyboardType="number-pad"
-                  returnKeyType="next"
-                />
-                <TextInput
-                  type="textBrown"
-                  placeholder={t('groupBooking:commentPlaceholder')}
-                  value={comment}
-                  onChangeText={setComment}
-                  multiline
-                  containerStyle={styles.commentInput}
-                  returnKeyType="done"
-                />
-              </View>
-              <Button
-                text={t('groupBooking:selectLocation')}
-                onPress={onSelectLocation}
-                disabled={!isValid}
+      avoidKeyboard={false}>
+      <KeyboardAwareScrollView
+        style={styles.keyboardView}
+        contentContainerStyle={styles.scrollContent}
+        enableAutomaticScroll
+        enableOnAndroid
+        extraScrollHeight={24}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
+        <View style={styles.cardWrap}>
+          <View style={styles.card}>
+            <View style={styles.header}>
+              <Text font={'I22Semibold'} style={styles.title}>
+                {t('groupBooking:requestGroupBooking')}
+              </Text>
+              <Text font={'I14'} style={styles.subtitle}>
+                {t('groupBooking:modalSubtitle')}
+              </Text>
+            </View>
+            <View style={styles.form}>
+              <TextInput
+                type="textBrown"
+                placeholder={t('groupBooking:namePlaceholder')}
+                value={name}
+                onChangeText={setName}
+                containerStyle={styles.input}
+                autoCapitalize="words"
+                returnKeyType="next"
+              />
+              <TextInput
+                type="textBrown"
+                placeholder={t('groupBooking:phoneNumberPlaceholder')}
+                value={phoneNumber}
+                onChangeText={setPhoneNumber}
+                containerStyle={styles.input}
+                keyboardType="phone-pad"
+                returnKeyType="next"
+              />
+              <TextInput
+                type="textBrown"
+                placeholder={t('groupBooking:numberOfPeoplePlaceholder')}
+                value={numberOfPeople}
+                onChangeText={setNumberOfPeople}
+                containerStyle={styles.input}
+                keyboardType="number-pad"
+                returnKeyType="next"
+              />
+              <TextInput
+                type="textBrown"
+                placeholder={t('groupBooking:commentPlaceholder')}
+                value={comment}
+                onChangeText={setComment}
+                multiline
+                containerStyle={styles.commentInput}
+                returnKeyType="done"
               />
             </View>
+            <Button
+              text={t('groupBooking:selectLocation')}
+              onPress={onSelectLocation}
+              disabled={!isValid}
+            />
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </View>
+      </KeyboardAwareScrollView>
     </DialogView>
   );
 };

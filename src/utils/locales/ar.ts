@@ -559,7 +559,6 @@ export default {
     downloadPdf: 'تحميل PDF',
     pdfSentToRecipient: 'تم إرسال PDF بنجاح إلى بريد المستلم',
     share: 'مشاركة',
-    shareMessage: 'رمز بطاقة الهدية الشخصية من Shi Nail Spa : {{code}}',
     giftCard: 'بطاقة الهدية',
     giftCardId: 'معرف البطاقة',
     giftCardCode: 'الرمز',

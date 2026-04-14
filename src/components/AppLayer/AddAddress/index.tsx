@@ -1,11 +1,5 @@
 import {useCallback, useMemo, useRef, useState} from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {Platform, TouchableOpacity, View} from 'react-native';
 import {
   useFocusEffect,
   useIsFocused,
@@ -25,6 +19,7 @@ import type {AddAddressParams} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import MapView, {Marker, Polygon} from 'react-native-maps';
 import {LatLng, Region} from 'react-native-maps';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {StyleSheet} from 'react-native-unistyles';
 import i18n from 'utils/i18n';
 import Location from '../../../assets/svg/Location.tsx';
@@ -218,14 +213,16 @@ const AddAddress = () => {
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={styles.keyboardView}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        scrollEnabled={scrollEnabled}
-        showsVerticalScrollIndicator={false}>
+    <KeyboardAwareScrollView
+      style={styles.keyboardView}
+      contentContainerStyle={styles.scrollContent}
+      enableAutomaticScroll
+      enableOnAndroid
+      extraScrollHeight={24}
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
+      scrollEnabled={scrollEnabled}
+      showsVerticalScrollIndicator={false}>
         <View style={styles.container}>
           <Text style={styles.title} font={'I14Semibold'}>
             {t('selectLocation:enterAddress')}
@@ -332,8 +329,7 @@ const AddAddress = () => {
             />
           ) : null}
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScrollView>
   );
 };
 

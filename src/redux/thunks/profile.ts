@@ -1,5 +1,6 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
+import type {GiftCardPurchaseApiBody} from 'api/requests/profile';
 import {
   AddAddressBody,
   fullUserResponseScheme,
@@ -16,6 +17,7 @@ import {
 import storage, {AUTH_SETTINGS} from 'appRedux/storage';
 import {Asset} from 'react-native-image-picker';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
+import {thunkLog} from 'utils/logging';
 import {reset} from './reset';
 
 const getUserProfileRequest = createAsyncThunk(
@@ -141,32 +143,61 @@ const postGiftCardPaymentSessionRequest = createAsyncThunk(
   },
 );
 
+export type PurchaseGiftCardThunkArg = {
+  type: 'physical' | 'digital';
+  valueType: 'amount' | 'service';
+  recipientEmail: string;
+  amount?: number;
+  serviceId?: number;
+  contactPhone?: string;
+  /** Saved card row id when user picks a stored card (not new card). */
+  savedPaymentMethod?: number | null;
+};
+
 const purchaseGiftCardRequest = createAsyncThunk(
   'profile/purchaseGiftCard',
-  async (
-    data: {
-      type: 'physical' | 'digital';
-      valueType: 'amount' | 'service';
-      recipientEmail: string;
-      amount?: number;
-      serviceId?: number;
-      contactName?: string;
-      contactPhone?: string;
-      deliveryAddress?: string;
-      paymentToken?: string;
-      providerToken?: string;
-    },
-    {rejectWithValue},
-  ) => {
+  async (data: PurchaseGiftCardThunkArg, {rejectWithValue}) => {
     try {
-      const response = await API.Profile.purchaseGiftCard(data);
+      const body: GiftCardPurchaseApiBody = {
+        cardType: data.type,
+        email: data.recipientEmail.trim(),
+        paymentMethod: 'CARD',
+      };
+      if (data.valueType === 'amount' && data.amount != null) {
+        body.balance = data.amount;
+      } else if (data.valueType === 'service' && data.serviceId != null) {
+        body.serviceId = data.serviceId;
+      }
+      if (
+        data.savedPaymentMethod != null &&
+        Number.isFinite(data.savedPaymentMethod)
+      ) {
+        body.savedPaymentMethod = data.savedPaymentMethod;
+      }
+      if (data.type === 'physical') {
+        const phone = data.contactPhone?.trim();
+        if (phone) {
+          body.phone = phone;
+        }
+      }
 
-      return response.data as Record<string, unknown> & {
-        data?: {id: number; code: string};
-        giftCardId?: number;
-        code?: string;
-        redirectUrl?: string;
-        confirmationUrl?: string;
+      const response = await API.Profile.purchaseGiftCard(body);
+      const envelope = response.data;
+      const d = envelope?.data;
+      const paymentURL =
+        d?.paymentURL != null && d.paymentURL !== '' ? d.paymentURL : undefined;
+
+      return {
+        confirmationUrl: paymentURL,
+        data: d,
+        externalInvoiceId: d?.externalInvoiceId,
+        giftCardId: d?.giftCardId,
+        invoiceId: d?.invoiceId,
+        payment_required: d?.payment_required,
+        payment_status: d?.payment_status,
+        paymentURL,
+        redirectUrl: paymentURL,
+        success: envelope?.success,
       };
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
@@ -177,13 +208,19 @@ const purchaseGiftCardRequest = createAsyncThunk(
 
 const downloadGiftCardRequest = createAsyncThunk(
   'profile/downloadGiftCard',
-  async (id: number, {rejectWithValue}) => {
+  async (externalInvoiceId: string, {rejectWithValue}) => {
+    thunkLog.info(`[gift-card PDF] thunk start id=${externalInvoiceId}`);
     try {
       const token = storage.getString(AUTH_SETTINGS.ACCESS_TOKEN) ?? '';
-      const res = await API.Profile.downloadGiftCard(id, token);
-      return res.path();
+      const res = await API.Profile.downloadGiftCard(externalInvoiceId, token);
+      const path = res.path();
+      thunkLog.info(`[gift-card PDF] thunk ok path=${path}`);
+      return path;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
+      thunkLog.error(
+        `[gift-card PDF] thunk failed name=${error.name} message=${error.message}`,
+      );
       return rejectWithValue(error);
     }
   },

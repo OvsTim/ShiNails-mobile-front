@@ -147,7 +147,6 @@ interface dataState {
   purchaseGiftCardDraft?: {
     amount: string;
     cardVariant: 'physical' | 'digital';
-    contactName: string;
     contactPhone: string;
     giftType: 'byService' | 'byAmount';
     recipientEmail: string;

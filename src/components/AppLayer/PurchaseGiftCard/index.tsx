@@ -1,11 +1,5 @@
 import {ComponentProps, FC, useCallback, useEffect, useState} from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {TouchableOpacity, View} from 'react-native';
 import {
   useFocusEffect,
   useIsFocused,
@@ -26,6 +20,7 @@ import {Button, Text, TextInput} from 'common/components';
 import type {RootStackParamList} from 'navigation/paramList';
 import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {PaymentIcon} from 'react-native-payment-icons';
 import {StyleSheet} from 'react-native-unistyles';
 import {AppError} from 'utils/handler.tsx';
@@ -70,9 +65,6 @@ const PurchaseGiftCard: FC = () => {
   const [recipientEmail, setRecipientEmail] = useState(
     () => draft?.recipientEmail ?? '',
   );
-  const [contactName, setContactName] = useState(
-    () => draft?.contactName ?? '',
-  );
   const [contactPhone, setContactPhone] = useState(
     () => draft?.contactPhone ?? '',
   );
@@ -82,7 +74,6 @@ const PurchaseGiftCard: FC = () => {
 
   const [amountError, setAmountError] = useState(false);
   const [emailError, setEmailError] = useState(false);
-  const [contactNameError, setContactNameError] = useState(false);
   const [contactPhoneError, setContactPhoneError] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -107,7 +98,6 @@ const PurchaseGiftCard: FC = () => {
       setPurchaseGiftCardDraft({
         amount,
         cardVariant,
-        contactName,
         contactPhone,
         giftType,
         recipientEmail,
@@ -117,7 +107,6 @@ const PurchaseGiftCard: FC = () => {
   }, [
     amount,
     cardVariant,
-    contactName,
     contactPhone,
     dispatch,
     giftType,
@@ -149,7 +138,6 @@ const PurchaseGiftCard: FC = () => {
       setPurchaseGiftCardDraft({
         amount,
         cardVariant,
-        contactName,
         contactPhone,
         giftType,
         recipientEmail,
@@ -159,7 +147,6 @@ const PurchaseGiftCard: FC = () => {
   }, [
     amount,
     cardVariant,
-    contactName,
     contactPhone,
     dispatch,
     giftType,
@@ -171,7 +158,6 @@ const PurchaseGiftCard: FC = () => {
     let ok = true;
     setAmountError(false);
     setEmailError(false);
-    setContactNameError(false);
     setContactPhoneError(false);
     setPaymentError(null);
 
@@ -197,23 +183,15 @@ const PurchaseGiftCard: FC = () => {
       }
     }
 
-    if (cardVariant === 'physical') {
-      if (!contactName.trim()) {
-        setContactNameError(true);
-        ok = false;
-      }
-
-      if (!contactPhone.trim()) {
-        setContactPhoneError(true);
-        ok = false;
-      }
+    if (cardVariant === 'physical' && !contactPhone.trim()) {
+      setContactPhoneError(true);
+      ok = false;
     }
 
     return ok;
   }, [
     amount,
     cardVariant,
-    contactName,
     contactPhone,
     giftType,
     recipientEmail,
@@ -239,9 +217,14 @@ const PurchaseGiftCard: FC = () => {
       return;
     }
 
-    let paymentTokenForRequest: string | null = null;
-    // Backend-driven checkout: new card goes through redirectUrl flow,
-    // so we do not send paymentToken for this branch.
+    const savedPaymentMethod = (() => {
+      if (isNewCardSelected || selectedProviderToken == null) {
+        return null;
+      }
+      const n = Number(selectedProviderToken);
+      return Number.isFinite(n) ? n : null;
+    })();
+
     setLoading(true);
     const payload = {
       recipientEmail: recipientEmail.trim(),
@@ -253,56 +236,34 @@ const PurchaseGiftCard: FC = () => {
       ...(giftType === 'byService' &&
         selectedService != null && {serviceId: selectedService.id}),
       ...(cardVariant === 'physical' && {
-        contactName: contactName.trim(),
         contactPhone: contactPhone.trim(),
       }),
-      ...(paymentTokenForRequest != null && paymentTokenForRequest !== ''
-        ? {paymentToken: paymentTokenForRequest}
-        : selectedProviderToken != null
-        ? {providerToken: selectedProviderToken}
-        : {}),
+      ...(savedPaymentMethod != null ? {savedPaymentMethod} : {}),
     };
     try {
       console.log('[gift-card] purchase request', JSON.stringify(payload));
-      const result = (await dispatch(
-        purchaseGiftCardRequest(payload),
-      ).unwrap()) as {
-        data?: {id: number; code: string};
-        giftCardId?: number;
-        code?: string;
-        redirectUrl?: string;
-        confirmationUrl?: string;
-      };
+      const result = await dispatch(purchaseGiftCardRequest(payload)).unwrap();
+
       console.log('[gift-card] purchase response', JSON.stringify(result));
 
       const finishParams: RootStackParamList['PurchaseGiftCardFinish'] = {
         variant: cardVariant,
+        ...(result.externalInvoiceId != null && result.externalInvoiceId !== ''
+          ? {externalInvoiceId: result.externalInvoiceId}
+          : {}),
+        ...(result.giftCardId != null ? {giftCardId: result.giftCardId} : {}),
       };
-      if (result?.data != null) {
-        finishParams.giftCardId = result.data.id;
-        finishParams.giftCardCode = result.data.code;
-      } else if (result?.giftCardId != null) {
-        finishParams.giftCardId = result.giftCardId;
-        if (result.code != null) {
-          finishParams.giftCardCode = result.code;
-        }
-      }
 
-      const redirectUrl = result?.redirectUrl;
-      const confirmationUrl = result?.confirmationUrl;
-      const hasRedirectUrl =
-        redirectUrl != null &&
-        typeof redirectUrl === 'string' &&
-        redirectUrl !== '';
-      const hasConfirmationUrl =
-        confirmationUrl != null &&
-        typeof confirmationUrl === 'string' &&
-        confirmationUrl !== '';
-      const paymentUrl = hasRedirectUrl
-        ? redirectUrl
-        : hasConfirmationUrl
-        ? confirmationUrl
-        : undefined;
+      const paymentUrl =
+        result.paymentURL != null &&
+        typeof result.paymentURL === 'string' &&
+        result.paymentURL !== ''
+          ? result.paymentURL
+          : result.redirectUrl != null &&
+              typeof result.redirectUrl === 'string' &&
+              result.redirectUrl !== ''
+            ? result.redirectUrl
+            : undefined;
 
       dispatch(clearPurchaseGiftCardDraft());
       if (paymentUrl) {
@@ -329,7 +290,6 @@ const PurchaseGiftCard: FC = () => {
   }, [
     amount,
     cardVariant,
-    contactName,
     contactPhone,
     dispatch,
     giftType,
@@ -348,8 +308,7 @@ const PurchaseGiftCard: FC = () => {
     (giftType !== 'byService' || selectedService != null) &&
     recipientEmail.trim().length > 0 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail.trim()) &&
-    (cardVariant !== 'physical' ||
-      (contactName.trim().length > 0 && contactPhone.trim().length > 0)) &&
+    (cardVariant !== 'physical' || contactPhone.trim().length > 0) &&
     (selectedPaymentToken === NEW_CARD_SELECTION ||
       selectedProviderToken != null);
 
@@ -372,13 +331,15 @@ const PurchaseGiftCard: FC = () => {
   );
 
   const content = (
-    <KeyboardAvoidingView
+    <KeyboardAwareScrollView
       style={styles.keyboard}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
+      contentContainerStyle={styles.scrollContent}
+      enableAutomaticScroll
+      enableOnAndroid
+      extraScrollHeight={24}
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}>
         {/* Gift Card Options */}
         <View style={styles.card}>
           <Text font={'I14Semibold'} color={'black'} style={styles.cardTitle}>
@@ -499,32 +460,9 @@ const PurchaseGiftCard: FC = () => {
           )}
         </View>
 
-        {/* Contact Name & Phone (required for physical card) */}
         {cardVariant === 'physical' && (
           <View style={styles.card}>
             <Text font={'I14Semibold'} color={'black'} style={styles.cardTitle}>
-              {t('purchaseGiftCard:contactName')}
-            </Text>
-            <TextInput
-              type="textBrown"
-              value={contactName}
-              onChangeText={text => {
-                setContactName(text);
-                setContactNameError(false);
-              }}
-              placeholder={t('purchaseGiftCard:contactNamePlaceholder')}
-              error={contactNameError}
-              containerStyle={styles.input}
-            />
-            {contactNameError && (
-              <Text font={'I14'} color={'red'} style={styles.errorText}>
-                {t('purchaseGiftCard:enterContactName')}
-              </Text>
-            )}
-            <Text
-              font={'I14Semibold'}
-              color={'black'}
-              style={[styles.cardTitle, styles.contactFieldLabel]}>
               {t('purchaseGiftCard:contactPhone')}
             </Text>
             <TextInput
@@ -558,14 +496,14 @@ const PurchaseGiftCard: FC = () => {
               onPress={() => {
                 dispatch(
                   setGiftCardPaymentSelection({
-                    providerToken: item.providerToken,
+                    providerToken: String(item.id),
                     selectedPaymentLast4: null,
                     selectedPaymentToken: null,
                   }),
                 );
               }}
               style={styles.paymentRow}>
-              {selectedProviderToken === item.providerToken ? (
+              {selectedProviderToken === String(item.id) ? (
                 <RadioOn />
               ) : (
                 <RadioOff />
@@ -619,8 +557,7 @@ const PurchaseGiftCard: FC = () => {
           disabled={!canSubmit || loading}
           loading={loading}
         />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScrollView>
   );
 
   return content;
@@ -638,9 +575,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   cardTitle: {
     marginBottom: 0,
-  },
-  contactFieldLabel: {
-    marginTop: 8,
   },
   errorText: {
     marginTop: 4,

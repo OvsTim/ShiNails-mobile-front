@@ -2,11 +2,12 @@ import {FC, useCallback, useEffect, useRef, useState} from 'react';
 import {
   BackHandler,
   I18nManager,
-  Share,
+  Platform,
   ScrollView,
   TouchableOpacity,
   View,
 } from 'react-native';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {viewDocument} from '@react-native-documents/viewer';
 import {
   type NavigationProp,
@@ -23,11 +24,17 @@ import {Button, DialogView, Text} from 'common/components';
 import {useToast} from 'context';
 import type {RootStackParamList} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
+import Share from 'react-native-share';
 import {StyleSheet} from 'react-native-unistyles';
+import {screenLog} from 'utils/logging';
 
 type InfoModal = 'terms' | 'policy' | null;
 
 type Route = RouteProp<RootStackParamList, 'PurchaseGiftCardFinish'>;
+
+/** Plain filesystem path (react-native-share Android FileProvider only covers cache/external paths). */
+const stripFileScheme = (p: string) =>
+  p.startsWith('file://') ? p.slice('file://'.length) : p;
 
 const PurchaseGiftCardFinish: FC = () => {
   const {t} = useTranslation(['purchaseGiftCard']);
@@ -35,9 +42,9 @@ const PurchaseGiftCardFinish: FC = () => {
   const route = useRoute<Route>();
   const dispatch = useAppDispatch();
   const variant = route.params?.variant ?? 'digital';
-  const giftCardId = route.params?.giftCardId;
-  const giftCardCode = route.params?.giftCardCode;
+  const externalInvoiceId = route.params?.externalInvoiceId;
   const [infoModal, setInfoModal] = useState<InfoModal>(null);
+  const [shareLoading, setShareLoading] = useState(false);
   const {showToast} = useToast();
   const isPoppingToTopRef = useRef(false);
 
@@ -82,10 +89,14 @@ const PurchaseGiftCardFinish: FC = () => {
   };
 
   const onDownloadPdf = () => {
-    if (giftCardId == null) return;
-    dispatch(downloadGiftCardRequest(giftCardId))
+    if (externalInvoiceId == null || externalInvoiceId === '') return;
+    screenLog.info(
+      `[gift-card PDF] onDownloadPdf externalInvoiceId=${externalInvoiceId}`,
+    );
+    dispatch(downloadGiftCardRequest(externalInvoiceId))
       .then(unwrapResult)
       .then(filePath => {
+        screenLog.info(`[gift-card PDF] local file path=${filePath}`);
         const uri = filePath.startsWith('file://')
           ? filePath
           : `file://${filePath}`;
@@ -95,23 +106,53 @@ const PurchaseGiftCardFinish: FC = () => {
           mimeType: 'application/pdf',
         });
       })
-      .catch(() => {
+      .then(() => {
+        screenLog.info('[gift-card PDF] viewDocument finished');
+      })
+      .catch(err => {
+        screenLog.error(
+          `[gift-card PDF] download or view failed: ${err instanceof Error ? err.message : String(err)}`,
+          err,
+        );
         showToast(t('purchaseGiftCard:downloadError'), 'error');
       });
   };
 
   const onShare = async () => {
-    const message = t('purchaseGiftCard:shareMessage', {
-      code: giftCardCode ?? '',
-    });
+    if (externalInvoiceId == null || externalInvoiceId === '') return;
+    setShareLoading(true);
+    screenLog.info(
+      `[gift-card PDF] onShare externalInvoiceId=${externalInvoiceId}`,
+    );
     try {
-      await Share.share({
-        message,
+      const filePath = await dispatch(
+        downloadGiftCardRequest(externalInvoiceId),
+      ).then(unwrapResult);
+      screenLog.info(`[gift-card PDF] share local path=${filePath}`);
+      let pathForShare = stripFileScheme(filePath);
+      if (Platform.OS === 'android') {
+        const cacheCopy = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/ShiNails-Gift-Certificate-${externalInvoiceId}.pdf`;
+        await ReactNativeBlobUtil.fs.cp(pathForShare, cacheCopy);
+        pathForShare = cacheCopy;
+        screenLog.info(`[gift-card PDF] share cache copy path=${cacheCopy}`);
+      }
+      const url = `file://${pathForShare}`;
+      await Share.open({
+        failOnCancel: false,
+        filename: 'ShiNails-Gift-Certificate.pdf',
         title: t('purchaseGiftCard:giftCard'),
+        type: 'application/pdf',
+        url,
       });
-    } catch (e) {
-      console.log('error', e);
-      // User cancelled or share failed
+      screenLog.info('[gift-card PDF] Share.open finished');
+    } catch (err) {
+      screenLog.error(
+        `[gift-card PDF] share flow failed: ${err instanceof Error ? err.message : String(err)}`,
+        err,
+      );
+      showToast(t('purchaseGiftCard:downloadError'), 'error');
+    } finally {
+      setShareLoading(false);
     }
   };
 
@@ -130,12 +171,21 @@ const PurchaseGiftCardFinish: FC = () => {
               text={t('purchaseGiftCard:downloadPdf')}
               onPress={onDownloadPdf}
               style={styles.primaryButton}
+              disabled={
+                externalInvoiceId == null || externalInvoiceId === ''
+              }
             />
             <Button
               text={t('purchaseGiftCard:share')}
               variant="outline"
               onPress={onShare}
               style={styles.secondaryButton}
+              disabled={
+                externalInvoiceId == null ||
+                externalInvoiceId === '' ||
+                shareLoading
+              }
+              loading={shareLoading}
             />
           </View>
         </View>

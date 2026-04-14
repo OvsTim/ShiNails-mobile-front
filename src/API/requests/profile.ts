@@ -8,6 +8,7 @@ import {
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {Asset} from 'react-native-image-picker';
 import {base_url} from 'utils/enviroment.ts';
+import {apiLog} from 'utils/logging';
 
 const getUserProfile = () =>
   Promise.all([
@@ -90,35 +91,100 @@ const patchUserNotificationSettings = (data: {
 const postUserLanguage = (select: 'en' | 'ar') =>
   axiosApiInstance.post('api/v1/user/language', {select});
 
-const purchaseGiftCard = (data: {
-  type: 'physical' | 'digital';
-  valueType: 'amount' | 'service';
-  recipientEmail: string;
-  amount?: number;
-  serviceId?: number;
-  contactName?: string;
-  contactPhone?: string;
-  deliveryAddress?: string;
-  paymentToken?: string;
-  providerToken?: string;
-}) =>
-  axiosApiInstance.post<{
-    data?: {code: string; id: number};
-    redirectUrl?: string;
-    confirmationUrl?: string;
-  }>('gift-cards/purchase', data);
+/** POST /api/v1/gift-card/purchase — OpenAPI GiftCardPurchaseRequest */
+export type GiftCardPurchaseApiBody = {
+  email: string;
+  paymentMethod: 'CARD' | 'GOOGLE_PAY' | 'APPLE_PAY';
+  balance?: number | null;
+  serviceId?: number | null;
+  savedPaymentMethod?: number | null;
+  walletToken?: string | null;
+  phone?: string | null;
+  cardType?: 'physical' | 'digital' | null;
+};
 
-const downloadGiftCard = (id: number, authToken: string) =>
-  ReactNativeBlobUtil.config({appendExt: 'pdf', fileCache: true}).fetch(
-    'GET',
-    `${base_url}gift-cards/download/${id}`,
-    {Accept: '*/*', Authorization: `Bearer ${authToken}`},
+/** POST /api/v1/gift-card/purchase — SuccessEnvelope.data GiftCardPurchaseResponse */
+export type GiftCardPurchaseApiData = {
+  paymentURL?: string | null;
+  invoiceId?: number;
+  externalInvoiceId?: string;
+  giftCardId?: number;
+  cardType?: 'balance' | 'service';
+  payment_required?: boolean | null;
+  payment_status?: 'pending' | 'paid' | 'failed' | null;
+};
+
+const purchaseGiftCard = (body: GiftCardPurchaseApiBody) => {
+  const payload: Record<string, unknown> = {
+    email: body.email,
+    paymentMethod: body.paymentMethod,
+  };
+  if (body.balance != null) {
+    payload.balance = body.balance;
+  }
+  if (body.serviceId != null) {
+    payload.serviceId = body.serviceId;
+  }
+  if (body.savedPaymentMethod != null) {
+    payload.savedPaymentMethod = body.savedPaymentMethod;
+  }
+  if (body.walletToken != null && body.walletToken !== '') {
+    payload.walletToken = body.walletToken;
+  }
+  if (body.phone != null && body.phone !== '') {
+    payload.phone = body.phone;
+  }
+  if (body.cardType != null) {
+    payload.cardType = body.cardType;
+  }
+
+  return axiosApiInstance.post<{
+    data?: GiftCardPurchaseApiData;
+    message?: string;
+    success?: boolean;
+  }>('api/v1/gift-card/purchase', payload);
+};
+
+const downloadGiftCard = (externalInvoiceId: string, authToken: string) => {
+  const url = `${base_url}api/v1/gift-card/download/${encodeURIComponent(
+    externalInvoiceId,
+  )}`;
+  apiLog.info(
+    `[gift-card PDF] GET url=${url} externalInvoiceId=${externalInvoiceId} hasAuthToken=${Boolean(
+      authToken?.length,
+    )}`,
   );
+  return ReactNativeBlobUtil.config({appendExt: 'pdf', fileCache: true})
+    .fetch('GET', url, {
+      Accept: '*/*',
+      Authorization: `Bearer ${authToken}`,
+    })
+    .then(res => {
+      let status: number | undefined;
+      try {
+        status = res.info().status;
+      } catch {
+        apiLog.warn('[gift-card PDF] res.info() failed');
+      }
+      const filePath = res.path();
+      apiLog.info(
+        `[gift-card PDF] response status=${String(status)} path=${filePath}`,
+      );
+      if (status != null && (status < 200 || status >= 300)) {
+        apiLog.error(`[gift-card PDF] non-success HTTP status=${status}`);
+      }
+      return res;
+    })
+    .catch(err => {
+      apiLog.error(
+        `[gift-card PDF] fetch error: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      throw err;
+    });
+};
 
-const getGiftCards = () => axiosApiInstance.get(`gift-cards/my`);
-
-const postVerifyGiftCard = (code: string) =>
-  axiosApiInstance.post(`gift-cards/verify`, {code});
+const getGiftCards = () =>
+  axiosApiInstance.get('api/v1/users/my-gift-cards');
 
 const buildSupportCreateFormData = (
   text: string,
@@ -200,7 +266,6 @@ export {
   postUserAddresses,
   postUserFcmToken,
   postUserLanguage,
-  postVerifyGiftCard,
   purchaseGiftCard,
   uploadImage,
 };

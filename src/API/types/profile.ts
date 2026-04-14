@@ -27,9 +27,44 @@ const historyResponseScheme = z
     history: payload.data,
     success: payload.success,
   }));
-const giftCardsResponseScheme = createResponseSchema({
-  cards: z.array(giftCardScheme),
+/** GET /api/v1/users/my-gift-cards — `data` is UserGiftCardItem[] */
+const userGiftCardItemApiScheme = z.object({
+  activating_code: z.string().optional(),
+  balance: z.number().nullable().optional(),
+  date: z.string(),
+  id: z.number(),
+  service: z
+    .object({
+      id: z.number(),
+      name: z.string(),
+      price: z.number(),
+    })
+    .nullable()
+    .optional(),
+  status: z.enum(['pending', 'paid', 'expired']),
+  type: z.enum(['physical', 'digital']),
 });
+
+const giftCardsResponseScheme = z
+  .object({
+    data: z.array(userGiftCardItemApiScheme),
+    message: z.string().optional(),
+    success: z.boolean(),
+  })
+  .transform(payload => ({
+    cards: payload.data.map(item =>
+      giftCardScheme.parse({
+        balance:
+          item.balance != null ? String(item.balance) : undefined,
+        code: item.activating_code ?? '',
+        expiresAt: item.date,
+        serviceId: item.service?.id ?? null,
+        serviceName: item.service?.name ?? null,
+        valueType: item.service != null ? 'service' : 'amount',
+      }),
+    ),
+    success: payload.success,
+  }));
 const giftCardResponseScheme = createResponseSchema({
   card: giftCardScheme,
 });

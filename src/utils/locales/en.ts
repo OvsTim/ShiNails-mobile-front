@@ -552,7 +552,6 @@ export default {
     downloadPdf: 'Download PDF',
     pdfSentToRecipient: 'PDF successfully sent to recipient email',
     share: 'Share',
-    shareMessage: 'Your personal gift card code from Shi Nail Spa : {{code}}',
     giftCard: 'Gift Card',
     giftCardId: 'Card ID',
     giftCardCode: 'Code',

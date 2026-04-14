@@ -72,6 +72,7 @@ export type RootStackParamList = RootStackScreenParams & {
   PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
   PurchaseGiftCardFinish: {
     variant: 'digital' | 'physical';
+    externalInvoiceId?: string;
     giftCardId?: number;
     giftCardCode?: string;
   };
@@ -125,6 +126,7 @@ export type RootStackScreenParams = {
   PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
   PurchaseGiftCardFinish: {
     variant: 'digital' | 'physical';
+    externalInvoiceId?: string;
     giftCardId?: number;
     giftCardCode?: string;
   };
