@@ -29,6 +29,8 @@ const GroupBookingSpecialistCard: FC<Props> = ({
   const slot = getSlotForSpecialist(specialist.id);
   const isSelected = slot != null;
   const hasDate = isSelected && slot.appointmentDate?.trim() !== '';
+  const hasTitle = specialist.title?.trim().length > 0;
+  const hasRating = Number.isFinite(specialist.rating);
 
   const onToggleSelect = useCallback(() => {
     toggleSpecialist(specialist);
@@ -72,13 +74,17 @@ const GroupBookingSpecialistCard: FC<Props> = ({
           </TouchableOpacity>
         </View>
         <View style={styles.subtitleRow}>
-          <Text font={'I12'} style={styles.subtitle} numberOfLines={1}>
-            {specialist.title}
-          </Text>
-          <View style={styles.ratingRow}>
-            <Star style={styles.star} />
-            <Text font={'I12'}>{specialist.rating}</Text>
-          </View>
+          {hasTitle ? (
+            <Text font={'I12'} style={styles.subtitle} numberOfLines={1}>
+              {specialist.title}
+            </Text>
+          ) : null}
+          {hasRating ? (
+            <View style={styles.ratingRow}>
+              <Star style={styles.star} />
+              <Text font={'I12'}>{specialist.rating}</Text>
+            </View>
+          ) : null}
         </View>
         {isSelected && (
           <>

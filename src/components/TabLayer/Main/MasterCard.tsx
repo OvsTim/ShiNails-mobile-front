@@ -69,6 +69,9 @@ const MasterCard = ({
       ? selectedSpecialist?.id === specialist.id
       : selectedSpecialist !== undefined &&
         selectedSpecialist.id === specialist.id);
+  const hasTitle = specialist.title?.trim().length > 0;
+  const hasRating = Number.isFinite(specialist.rating);
+
   return (
     <View
       key={specialist.id}
@@ -104,13 +107,17 @@ const MasterCard = ({
         </View>
         {!isEditVisit ? (
           <View style={styles.secondRow}>
-            <Text font={'I12'} style={styles.subtitle}>
-              {specialist.title}
-            </Text>
-            <View style={styles.ratingRow}>
-              <Star style={{marginBottom: 2}} />
-              <Text font={'I12'}>{specialist.rating}</Text>
-            </View>
+            {hasTitle ? (
+              <Text font={'I12'} style={styles.subtitle} numberOfLines={1}>
+                {specialist.title}
+              </Text>
+            ) : null}
+            {hasRating ? (
+              <View style={styles.ratingRow}>
+                <Star style={{marginBottom: 2}} />
+                <Text font={'I12'}>{specialist.rating}</Text>
+              </View>
+            ) : null}
           </View>
         ) : null}
 
