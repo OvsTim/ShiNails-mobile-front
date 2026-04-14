@@ -15,7 +15,7 @@ dayjs.extend(calendar);
 dayjs.locale('en');
 
 const env = NativeRNConfig.getENV();
-const DEV_BACKEND_URL = 'http://45.135.234.73:3010/';
+const DEV_BACKEND_URL = 'http://45.135.234.73:3001/';
 
 const getUrl = () => {
   switch (env) {

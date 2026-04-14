@@ -463,6 +463,8 @@ export default {
       'Specialists who can provide your selected services',
     selectTime: 'Select time',
     changeTime: 'Change time',
+    nearestTime: 'The nearest time: {{date}}',
+    otherTime: 'Other time',
     caption: 'Premium care that comes to your home',
     continue: 'Continue',
     alreadySelectedAllMasters:

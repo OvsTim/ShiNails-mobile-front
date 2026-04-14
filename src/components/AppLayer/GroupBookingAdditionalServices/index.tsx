@@ -1,7 +1,7 @@
 import {FC} from 'react';
 import {FlatList, TouchableOpacity, View} from 'react-native';
-import {useNavigation} from '@react-navigation/native';
 import {Service} from 'api/types';
+import {useNavigation} from '@react-navigation/native';
 import useGroupBookingAdditionalServicesController from 'AppLayer/GroupBookingAdditionalServices/controller.tsx';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {addService, removeService} from 'appRedux/UserDataSlice.ts';
@@ -94,23 +94,75 @@ const ServiceRow: FC<{
 
 const GroupBookingAdditionalServices: FC = () => {
   const controller = useGroupBookingAdditionalServicesController();
-  const {t} = useTranslation(['groupBooking']);
+  const {t} = useTranslation(['groupBooking', 'allServices']);
 
-  const renderEmpty = () => (
-    <View style={styles.loader}>
-      <ProgressDark />
+  const renderCategoryHeader = () => (
+    <View style={styles.categoryRow}>
+      {controller.categories.map(it => (
+        <TouchableOpacity
+          key={it.id}
+          onPress={() => controller.setSelectedCategory(it.id)}
+          style={
+            controller.selectedCategory === it.id
+              ? styles.categoryTouchableSelected
+              : styles.categoryTouchable
+          }>
+          <Text font={'I14'} style={styles.categoryText}>
+            {it.name}
+          </Text>
+        </TouchableOpacity>
+      ))}
     </View>
   );
+
+  const renderEmpty = () => {
+    if (controller.isServicesLoading) {
+      return (
+        <View style={styles.loader}>
+          <ProgressDark />
+        </View>
+      );
+    }
+
+    return (
+      <View style={styles.emptyState}>
+        <Text font={'I14Semibold'} style={styles.emptyTitle}>
+          {t('allServices:noServicesInCategoryTitle')}
+        </Text>
+        <Text font={'I14'} style={styles.emptyCaption}>
+          {t('allServices:noServicesInCategoryCaption')}
+        </Text>
+      </View>
+    );
+  };
+
+  const renderListFooter = () => {
+    if (!controller.isServicesLoadingMore || !controller.hasNextPage) {
+      return null;
+    }
+
+    return (
+      <View style={styles.footerLoader}>
+        <ProgressDark />
+      </View>
+    );
+  };
 
   return (
     <View style={styles.topContainer}>
       <FlatList
         ListEmptyComponent={renderEmpty}
+        ListFooterComponent={renderListFooter}
+        ListHeaderComponent={
+          controller.categories.length > 0 ? renderCategoryHeader : null
+        }
         contentContainerStyle={styles.container}
         data={controller.services}
-        keyExtractor={item => String(item.id)}
+        keyExtractor={(item: Service) => String(item.id)}
         renderItem={({item}) => <ServiceRow service={item} />}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
+        onEndReached={controller.loadMoreServices}
+        onEndReachedThreshold={0.3}
       />
       {controller.isContinueVisible ? (
         <Button
@@ -131,10 +183,54 @@ const styles = StyleSheet.create((theme, rt) => ({
   checkWrap: {
     marginLeft: INFO_CHECK_GAP,
   },
+  categoryRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: 16,
+  },
+  categoryText: {
+    color: theme.text.green,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  },
+  categoryTouchable: {
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+  },
+  categoryTouchableSelected: {
+    borderColor: theme.background.green,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
   container: {
+    flexGrow: 1,
     paddingBottom: rt.insets.bottom + 100,
     paddingHorizontal: HORIZONTAL_PADDING,
     width: rt.screen.width,
+  },
+  emptyCaption: {
+    color: theme.text.brownGrey,
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  emptyState: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    maxWidth: 320,
+    paddingHorizontal: 16,
+    paddingVertical: 24,
+    width: '100%',
+  },
+  emptyTitle: {
+    color: theme.text.green,
+    textAlign: 'center',
+  },
+  footerLoader: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 12,
+    paddingTop: 8,
+    width: '100%',
   },
   continueBtn: {
     bottom: rt.insets.bottom + 16,

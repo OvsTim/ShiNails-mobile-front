@@ -473,6 +473,8 @@ export default {
     chooseSpecialistSubtitle: 'أخصائيون يمكنهم تقديم الخدمات المختارة',
     selectTime: 'حدد الوقت',
     changeTime: 'تغيير الوقت',
+    nearestTime: 'أقرب وقت: {{date}}',
+    otherTime: 'وقت آخر',
     caption: 'عناية فاخرة تُقدَّم في منزلك',
     continue: 'متابعة',
     alreadySelectedAllMasters:

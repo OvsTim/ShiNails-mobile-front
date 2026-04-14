@@ -1,8 +1,14 @@
-import {FC, useCallback} from 'react';
-import {TouchableOpacity, View} from 'react-native';
+import {FC, useCallback, useMemo} from 'react';
+import {
+  ActivityIndicator,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Specialist} from 'api/types';
 import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
+import type {SpecialistSlotState} from 'AppLayer/GroupBookingChooseSpecialist/controller.tsx';
 import {NetworkImage, Text} from 'common/components';
 import {hitSlop} from 'common/constants.ts';
 import dayjs from 'dayjs';
@@ -17,30 +23,53 @@ type Props = {
   specialist: Specialist;
   toggleSpecialist: (specialist: Specialist) => void;
   getSlotForSpecialist: (specialistId: number) => VisitSlot | undefined;
+  slotState: SpecialistSlotState | undefined;
+  onSelectSlotTime: (
+    specialistId: number,
+    timeHHmm: string,
+    dateYmd: string,
+  ) => void;
+  onOtherTime: (specialistId: number) => void;
 };
 
 const GroupBookingSpecialistCard: FC<Props> = ({
   specialist,
   toggleSpecialist,
   getSlotForSpecialist,
+  slotState,
+  onSelectSlotTime,
+  onOtherTime,
 }) => {
   const {t} = useTranslation('groupBooking');
   const navigation = useNavigation();
   const slot = getSlotForSpecialist(specialist.id);
   const isSelected = slot != null;
-  const hasDate = isSelected && slot.appointmentDate?.trim() !== '';
   const hasTitle = specialist.title?.trim().length > 0;
   const hasRating = Number.isFinite(specialist.rating);
+
+  const selectedTimeHHmm = useMemo(() => {
+    const raw = slot?.appointmentDate?.trim();
+    if (!raw) return undefined;
+    const d = dayjs(raw);
+    return d.isValid() ? d.format('HH:mm') : undefined;
+  }, [slot?.appointmentDate]);
+
+  const nearestLabelDate = useMemo(() => {
+    if (!slotState?.displayDateYmd) return '';
+    return dayjs(slotState.displayDateYmd).format('MMMM D');
+  }, [slotState?.displayDateYmd]);
 
   const onToggleSelect = useCallback(() => {
     toggleSpecialist(specialist);
   }, [specialist, toggleSpecialist]);
 
-  const onSelectTimePress = useCallback(() => {
-    navigation.navigate('SelectDateTime', {
-      forGroupBookingSpecialistId: specialist.id,
-    });
-  }, [navigation, specialist.id]);
+  const handleChipPress = useCallback(
+    (timeHHmm: string) => {
+      if (!slotState?.displayDateYmd) return;
+      onSelectSlotTime(specialist.id, timeHHmm, slotState.displayDateYmd);
+    },
+    [onSelectSlotTime, slotState?.displayDateYmd, specialist.id],
+  );
 
   return (
     <View style={styles.card}>
@@ -88,14 +117,48 @@ const GroupBookingSpecialistCard: FC<Props> = ({
         </View>
         {isSelected && (
           <>
-            {hasDate ? (
-              <Text font={'I14'} style={styles.dateText}>
-                {dayjs(slot.appointmentDate).format('MMM D, HH:mm')}
+            {slotState && nearestLabelDate.length > 0 ? (
+              <Text font={'I14'} style={styles.nearestTimeCaption}>
+                {t('nearestTime', {date: nearestLabelDate})}
               </Text>
             ) : null}
-            <TouchableOpacity onPress={onSelectTimePress} hitSlop={hitSlop}>
-              <Text font={'I14Semibold'} style={styles.selectTime}>
-                {hasDate ? t('changeTime') : t('selectTime')}
+            {!slotState || slotState.loading ? (
+              <View style={styles.slotsLoading}>
+                <ActivityIndicator />
+              </View>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.chipsRow}>
+                {(slotState?.slots ?? []).map(timeHHmm => {
+                  const isActive = selectedTimeHHmm === timeHHmm;
+                  return (
+                    <TouchableOpacity
+                      key={timeHHmm}
+                      onPress={() => handleChipPress(timeHHmm)}
+                      style={
+                        isActive ? styles.chipActive : styles.chipDefault
+                      }
+                      activeOpacity={0.85}>
+                      <Text
+                        font={'I14'}
+                        style={
+                          isActive ? styles.chipTextActive : styles.chipText
+                        }>
+                        {timeHHmm}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            )}
+            <TouchableOpacity
+              onPress={() => onOtherTime(specialist.id)}
+              hitSlop={hitSlop}
+              disabled={!slotState || slotState.loading}>
+              <Text font={'I14Semibold'} style={styles.otherTime}>
+                {t('otherTime')}
               </Text>
             </TouchableOpacity>
           </>
@@ -107,7 +170,7 @@ const GroupBookingSpecialistCard: FC<Props> = ({
 
 export default GroupBookingSpecialistCard;
 
-const styles = StyleSheet.create((theme, rt) => ({
+const styles = StyleSheet.create(theme => ({
   avatar: {
     borderRadius: 31,
     height: 62,
@@ -120,13 +183,38 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginHorizontal: 16,
     paddingVertical: 16,
   },
+  chipActive: {
+    backgroundColor: theme.background.green,
+    borderRadius: 8,
+    marginRight: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  chipDefault: {
+    backgroundColor: theme.background.white,
+    borderColor: '#F1EBDE',
+    borderRadius: 8,
+    borderWidth: 1,
+    marginRight: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  chipText: {
+    color: theme.text.green,
+  },
+  chipTextActive: {
+    color: theme.text.white,
+  },
+  chipsRow: {
+    flexDirection: 'row',
+    flexGrow: 0,
+    gap: 0,
+    paddingVertical: 4,
+  },
   content: {
     flex: 1,
-    gap: 12,
+    gap: 10,
     marginLeft: 16,
-  },
-  dateText: {
-    color: theme.text.brownGrey,
   },
   name: {
     color: theme.text.green,
@@ -136,13 +224,19 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: 'row',
     gap: 8,
   },
+  nearestTimeCaption: {
+    color: theme.text.brownGrey,
+  },
+  otherTime: {
+    color: theme.text.green,
+  },
   ratingRow: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 5,
   },
-  selectTime: {
-    color: theme.text.green,
+  slotsLoading: {
+    paddingVertical: 8,
   },
   star: {
     marginBottom: 2,

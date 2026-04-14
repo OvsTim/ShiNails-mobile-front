@@ -43,6 +43,9 @@ const GroupBookingChooseSpecialist: FC = () => {
         renderItem={({item}) => (
           <GroupBookingSpecialistCard
             getSlotForSpecialist={controller.getSlotForSpecialist}
+            onOtherTime={controller.onOtherTime}
+            onSelectSlotTime={controller.selectSlotTime}
+            slotState={controller.getSlotStateForSpecialist(item.id)}
             specialist={item}
             toggleSpecialist={controller.toggleSpecialist}
           />
