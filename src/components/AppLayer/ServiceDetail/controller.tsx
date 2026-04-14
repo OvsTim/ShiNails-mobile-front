@@ -1,7 +1,8 @@
-import {useCallback} from 'react';
+import {useCallback, useState} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {getServiceDetailRequest} from 'appRedux/thunks';
+import {ReviewListItem} from 'api/types';
+import {getServiceDetailRequest, getServiceReviewsRequest} from 'appRedux/thunks';
 import {addEditService, addService} from 'appRedux/UserDataSlice.ts';
 import {useToast} from 'context';
 import {useIsAnonymous} from 'hooks';
@@ -26,6 +27,8 @@ const useServiceDetailController = (
       : undefined,
   );
   const isEdit = useAppSelector(state => state.data.isEdit);
+  const [reviews, setReviews] = useState<ReviewListItem[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
   const selectedServices = useAppSelector(state =>
     forGroupBooking
       ? state.data.selectedServices
@@ -38,6 +41,30 @@ const useServiceDetailController = (
   useFocusEffect(
     useCallback(() => {
       dispatch(getServiceDetailRequest(params.id));
+
+      let cancelled = false;
+      setReviewsLoading(true);
+      dispatch(getServiceReviewsRequest(params.id))
+        .unwrap()
+        .then(data => {
+          if (!cancelled) {
+            setReviews(data);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setReviews([]);
+          }
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setReviewsLoading(false);
+          }
+        });
+
+      return () => {
+        cancelled = true;
+      };
     }, [dispatch, params.id]),
   );
 
@@ -83,14 +110,11 @@ const useServiceDetailController = (
     }
   };
 
-  const onLeaveFeedbackPress = () => {
-    navigation.navigate('LeaveFeedback', {serviceId: params.id});
-  };
-
   return {
     isAlreadyAdded,
     onBookPressed,
-    onLeaveFeedbackPress,
+    reviews,
+    reviewsLoading,
     service,
   };
 };

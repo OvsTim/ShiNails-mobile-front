@@ -172,6 +172,33 @@ const serviceFullResponseScheme = createResponseSchema({
   data: serviceFullScheme,
 });
 
+/** GET /api/v1/reviews/master/:id | /api/v1/reviews/service/:id — ReviewItem → ReviewCard fields */
+const reviewListItemScheme = z
+  .object({
+    booking_id: z.number().nullable().optional(),
+    createdAt: z.string().optional(),
+    id: z.number(),
+    image: z.string().nullable().optional(),
+    mark: z.number(),
+    master_id: z.number().nullable().optional(),
+    service_id: z.number().nullable().optional(),
+    text: z.string(),
+    user_id: z.number().nullable().optional(),
+    user_name: z.string(),
+    willRecomend: z.boolean().optional(),
+  })
+  .transform(r => ({
+    comment: r.text,
+    id: r.id,
+    rating: r.mark,
+    userName: r.user_name,
+  }));
+
+const reviewsListResponseScheme = createResponseSchema({
+  data: z.array(reviewListItemScheme),
+  message: z.string().optional(),
+});
+
 /** POST /api/v1/booking/pre-order — `data` shape is backend-defined; keep passthrough fields. */
 const bookingValidateResponseScheme = createResponseSchema({
   data: validateScheme.optional(),
@@ -205,6 +232,7 @@ type MasterResponse = z.infer<typeof masterResponseScheme>;
 type ServiceFullResponse = z.infer<typeof serviceFullResponseScheme>;
 type ServiceFull = z.infer<typeof serviceFullScheme>;
 type Area = z.infer<typeof areaScheme>;
+type ReviewListItem = z.infer<typeof reviewListItemScheme>;
 
 export type {
   Area,
@@ -215,6 +243,7 @@ export type {
   MasterFull,
   MasterResponse,
   RepeatOrder,
+  ReviewListItem,
   Service,
   ServiceFull,
   ServiceFullResponse,
@@ -233,6 +262,7 @@ export {
   mainScreenResponseScheme,
   masterResponseScheme,
   mastersByCategoryResponse,
+  reviewsListResponseScheme,
   serviceFullResponseScheme,
   serviceResponse,
   specialistResponse,

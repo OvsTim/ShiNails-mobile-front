@@ -116,10 +116,10 @@ export type RootStackScreenParams = {
     forGroupBooking?: boolean;
     fromMainRecommended?: boolean;
   };
+  /** Reviews require a completed booking id (`order.id` or `appointmentId`). */
   LeaveFeedback:
     | {order: RepeatOrder}
-    | {specialistId: number; appointmentId?: number}
-    | {serviceId: number; appointmentId?: number; specialistId?: number};
+    | {appointmentId: number; specialistId: number};
   PurchaseGiftCard: {preselectedVariant?: 'digital' | 'physical'} | undefined;
   PurchaseGiftCardFinish: {
     variant: 'digital' | 'physical';

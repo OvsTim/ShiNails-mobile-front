@@ -278,7 +278,8 @@ const createTicketRequest = createAsyncThunk(
     try {
       const response = await API.Profile.createTicket(
         data.message,
-        data.images,
+        [],
+        undefined,
       );
 
       return response.data;
@@ -296,26 +297,9 @@ const createTicketWithAttachmentsRequest = createAsyncThunk(
     {rejectWithValue},
   ) => {
     try {
-      if (data.assets.length === 0) {
-        const response = await API.Profile.createTicket(
-          data.message,
-          [],
-          data.email,
-        );
-        return response.data;
-      }
-
-      const imageUrls: string[] = [];
-      for (const asset of data.assets) {
-        const response = await API.Profile.uploadImage(asset);
-        if (response.data?.imageUrl) {
-          imageUrls.push(response.data.imageUrl);
-        }
-      }
-
       const response = await API.Profile.createTicket(
         data.message,
-        imageUrls,
+        data.assets,
         data.email,
       );
       return response.data;

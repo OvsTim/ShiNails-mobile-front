@@ -123,19 +123,20 @@ const giftCardScheme = z.object({
   valueType: z.enum(['service', 'amount']),
 });
 
-const ticketScheme = z.object({
-  address: z.string().nullable(),
-  created_at: z.string(),
-  email: z.string().nullable(),
-  fullName: z.string(),
-  giftCardId: z.number().nullable(),
+/** Raw item from `POST /api/v1/support/my` (`data` array). */
+const supportRequestItemApiScheme = z.object({
+  date: z.string(),
   id: z.number(),
-  images: z.array(z.string()),
+  status: z.enum(['sent', 'resolved']),
+  text: z.string(),
+});
+
+/** Normalized support ticket for UI (maps API `sent` → `in_progress`, `resolved` → `completed`). */
+const ticketScheme = z.object({
+  createdAt: z.string(),
+  id: z.number(),
   message: z.string(),
-  phone: z.string().nullable(),
   status: z.enum(['new', 'in_progress', 'completed']),
-  type: z.string(),
-  userId: z.number(),
 });
 
 const userNotificationItemApiScheme = z.object({
@@ -161,6 +162,7 @@ export {
   notificationScheme,
   orderHistoryScheme,
   paymentScheme,
+  supportRequestItemApiScheme,
   ticketScheme,
   userAddressApiScheme,
   userFullScheme,

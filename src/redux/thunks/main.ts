@@ -5,6 +5,7 @@ import {
   masterResponseScheme,
   mainScreenResponseScheme,
   mastersByCategoryResponse,
+  reviewsListResponseScheme,
   serviceFullResponseScheme,
   serviceResponse,
   specialistResponse,
@@ -110,12 +111,42 @@ const getServiceDetailRequest = createAsyncThunk(
   },
 );
 
+const getMasterReviewsRequest = createAsyncThunk(
+  'main/getMasterReviews',
+  async (masterId: number, {rejectWithValue}) => {
+    try {
+      const response = await API.Main.getMasterReviews(masterId);
+      const parsed = reviewsListResponseScheme.parse(response.data);
+      return parsed.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const getServiceReviewsRequest = createAsyncThunk(
+  'main/getServiceReviews',
+  async (serviceId: number, {rejectWithValue}) => {
+    try {
+      const response = await API.Main.getServiceReviews(serviceId);
+      const parsed = reviewsListResponseScheme.parse(response.data);
+      return parsed.data;
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
   getCategoriesRequest,
   getMainDashboardRequest,
+  getMasterReviewsRequest,
   getMastersByCategoryRequest,
   getServiceByCategoryIdRequest,
   getServiceDetailRequest,
+  getServiceReviewsRequest,
   getSpecialistsByServiceIdRequest,
   getSpecialistsDetailRequest,
 };

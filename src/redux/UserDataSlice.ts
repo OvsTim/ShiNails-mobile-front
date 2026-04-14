@@ -425,8 +425,9 @@ const dataSlice = createSlice({
     });
     builder.addCase(deleteTicketRequest.fulfilled, (state, action) => {
       if (!state.tickets) return;
-      state.tickets = state.tickets.filter(
-        ticket => ticket.id !== action.payload,
+      const id = action.payload;
+      state.tickets = state.tickets.map(ticket =>
+        ticket.id === id ? {...ticket, status: 'completed' as const} : ticket,
       );
     });
     builder.addCase(getBookingAreaRequest.fulfilled, (state, action) => {

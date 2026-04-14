@@ -311,16 +311,20 @@ const postReviewCreateRequest = createAsyncThunk(
   'booking/postReviewCreate',
   async (
     data: {
-      appointmentId: number;
-      rating: number;
+      bookingId: number;
       comment: string;
-      images: string[];
-      isRecommended?: boolean;
+      rating: number;
+      willRecomend: boolean;
     },
     {rejectWithValue},
   ) => {
     try {
-      const response = await API.Booking.postReviewCreate(data);
+      const response = await API.Booking.postReviewCreate({
+        bookingId: data.bookingId,
+        mark: data.rating,
+        text: data.comment,
+        willRecomend: data.willRecomend,
+      });
 
       return response.data;
     } catch (er) {
@@ -330,63 +334,26 @@ const postReviewCreateRequest = createAsyncThunk(
   },
 );
 
-const postReviewCreatePayload = (data: {
-  appointmentId?: number;
-  specialistId?: number;
-  serviceId?: number;
-  rating: number;
-  comment: string;
-  images: string[];
-  isRecommended?: boolean;
-}) => ({
-  ...(data.appointmentId != null && {appointmentId: data.appointmentId}),
-  ...(data.specialistId != null && {specialistId: data.specialistId}),
-  ...(data.serviceId != null && {serviceId: data.serviceId}),
-  comment: data.comment,
-  images: data.images,
-  isRecommended: data.isRecommended,
-  rating: data.rating,
-});
-
 const postReviewCreateWithAttachmentsRequest = createAsyncThunk(
   'booking/postReviewCreateWithAttachments',
   async (
     data: {
-      appointmentId?: number;
-      specialistId?: number;
-      serviceId?: number;
-      rating: number;
-      comment: string;
-      isRecommended?: boolean;
       assets: Asset[];
+      bookingId: number;
+      comment: string;
+      rating: number;
+      willRecomend: boolean;
     },
     {rejectWithValue},
   ) => {
     try {
-      if (data.assets.length === 0) {
-        const response = await API.Booking.postReviewCreate(
-          postReviewCreatePayload({
-            ...data,
-            images: [],
-          }),
-        );
-        return response.data;
-      }
-
-      const imageUrls: string[] = [];
-      for (const asset of data.assets) {
-        const response = await API.Profile.uploadImage(asset);
-        if (response.data?.imageUrl) {
-          imageUrls.push(response.data.imageUrl);
-        }
-      }
-
-      const response = await API.Booking.postReviewCreate(
-        postReviewCreatePayload({
-          ...data,
-          images: imageUrls,
-        }),
-      );
+      const response = await API.Booking.postReviewCreate({
+        assets: data.assets.length > 0 ? data.assets : undefined,
+        bookingId: data.bookingId,
+        mark: data.rating,
+        text: data.comment,
+        willRecomend: data.willRecomend,
+      });
       return response.data;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);

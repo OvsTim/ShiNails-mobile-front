@@ -5,6 +5,7 @@ import {
   notificationScheme,
   orderHistoryScheme,
   paymentScheme,
+  supportRequestItemApiScheme,
   ticketScheme,
   userNotificationSettingsApiScheme,
   userPersonalApiScheme,
@@ -43,10 +44,23 @@ const addAddressBodyScheme = z.object({
   title: z.string(),
 });
 
-const ticketResponseScheme = z.object({
-  success: z.boolean(),
-  tickets: z.array(ticketScheme),
-});
+const ticketResponseScheme = z
+  .object({
+    data: z.array(supportRequestItemApiScheme),
+    message: z.string().optional(),
+    success: z.boolean(),
+  })
+  .transform(payload => ({
+    success: payload.success,
+    tickets: payload.data.map(item =>
+      ticketScheme.parse({
+        createdAt: item.date,
+        id: item.id,
+        message: item.text,
+        status: item.status === 'resolved' ? 'completed' : 'in_progress',
+      }),
+    ),
+  }));
 
 const notificationsResponseScheme = z
   .object({

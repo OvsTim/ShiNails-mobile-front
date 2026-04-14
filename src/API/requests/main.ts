@@ -32,12 +32,20 @@ const getMastersByCategory = (categoryId: number) =>
 const getServiceDetail = (id: number) =>
   axiosApiInstance.get<ServiceResponse>(`api/v1/services/detail/${id}`);
 
+const getMasterReviews = (masterId: number) =>
+  axiosApiInstance.get(`api/v1/reviews/master/${masterId}`);
+
+const getServiceReviews = (serviceId: number) =>
+  axiosApiInstance.get(`api/v1/reviews/service/${serviceId}`);
+
 export {
   getCategories,
   getMainDashboard,
+  getMasterReviews,
   getMastersByCategory,
   getServiceByCategoryId,
   getServiceDetail,
+  getServiceReviews,
   getSpecialistsByServiceId,
   getSpecialistsDetail,
 };

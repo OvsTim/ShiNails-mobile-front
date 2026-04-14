@@ -1,11 +1,12 @@
-import {useCallback} from 'react';
+import {useCallback, useState} from 'react';
 import {
   StackActions,
   useFocusEffect,
   useNavigation,
 } from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {getSpecialistsDetailRequest} from 'appRedux/thunks';
+import {ReviewListItem} from 'api/types';
+import {getMasterReviewsRequest, getSpecialistsDetailRequest} from 'appRedux/thunks';
 import {
   setEditSelectedSpecialist,
   setSelectedSpecialist,
@@ -33,6 +34,8 @@ const useMasterDetailController = (
       : undefined,
   );
   const isEdit = useAppSelector(state => state.data.isEdit);
+  const [reviews, setReviews] = useState<ReviewListItem[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
   const selectedSpecialist = useAppSelector(state =>
     forGroupBooking
       ? state.data.selectedSpecialist
@@ -44,7 +47,31 @@ const useMasterDetailController = (
   useFocusEffect(
     useCallback(() => {
       dispatch(getSpecialistsDetailRequest(params.id));
-    }, [params.id]),
+
+      let cancelled = false;
+      setReviewsLoading(true);
+      dispatch(getMasterReviewsRequest(params.id))
+        .unwrap()
+        .then(data => {
+          if (!cancelled) {
+            setReviews(data);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setReviews([]);
+          }
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setReviewsLoading(false);
+          }
+        });
+
+      return () => {
+        cancelled = true;
+      };
+    }, [dispatch, params.id]),
   );
 
   const onBookPressed = () => {
@@ -90,13 +117,10 @@ const useMasterDetailController = (
   const isHiddenInGroupBooking =
     forGroupBooking && selectedSpecialist?.id === params.id;
 
-  const onLeaveFeedbackPress = () => {
-    navigation.navigate('LeaveFeedback', {specialistId: params.id});
-  };
-
   return {
     onBookPressed,
-    onLeaveFeedbackPress,
+    reviews,
+    reviewsLoading,
     specialist,
     isHidden: forGroupBooking
       ? isHiddenInGroupBooking

@@ -1,5 +1,6 @@
 import {axiosApiInstance} from 'api/index.ts';
 import {SpecialistResponse} from 'api/types';
+import {Asset} from 'react-native-image-picker';
 
 export type BookingAddressBody = {
   lat: number;
@@ -29,7 +30,7 @@ const getBookingSlots = (params: {
   pairs: OpenApiBookingPair[];
 }) => {
   const payload: Record<string, unknown> = {
-    date,
+    date: params.date,
     pairs: params.pairs,
   };
   return axiosApiInstance.post(
@@ -401,24 +402,38 @@ const postBookingEdit = (
 };
 
 const postReviewCreate = (data: {
-  appointmentId?: number;
-  specialistId?: number;
-  serviceId?: number;
-  rating: number;
-  comment: string;
-  images: string[];
-  isRecommended?: boolean;
+  bookingId: number;
+  mark: number;
+  text: string;
+  willRecomend: boolean;
+  assets?: Asset[];
 }) => {
-  const body: Record<string, unknown> = {
-    comment: data.comment,
-    images: data.images,
-    rating: data.rating,
-  };
-  if (data.appointmentId != null) body.appointmentId = data.appointmentId;
-  if (data.specialistId != null) body.specialistId = data.specialistId;
-  if (data.serviceId != null) body.serviceId = data.serviceId;
-  if (data.isRecommended != null) body.isRecommended = data.isRecommended;
-  return axiosApiInstance.post(`reviews/create/`, body);
+  const {assets, bookingId, mark, text, willRecomend} = data;
+  if (assets != null && assets.length > 0) {
+    const formData = new FormData();
+    formData.append('bookingId', String(bookingId));
+    formData.append('mark', String(mark));
+    formData.append('text', text);
+    formData.append('willRecomend', willRecomend ? 'true' : 'false');
+    for (const asset of assets) {
+      formData.append('file', {
+        name: asset.fileName ?? 'image.jpg',
+        type: asset.type ?? 'image/jpeg',
+        uri: asset.uri,
+      });
+    }
+
+    return axiosApiInstance.post('api/v1/reviews/create', formData, {
+      headers: {'Content-Type': 'multipart/form-data'},
+    });
+  }
+
+  return axiosApiInstance.post('api/v1/reviews/create', {
+    bookingId,
+    mark,
+    text,
+    willRecomend,
+  });
 };
 
 const postBookingValidate = (data: {

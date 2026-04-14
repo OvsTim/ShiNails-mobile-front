@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
+import {RepeatOrder} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {postReviewCreateWithAttachmentsRequest} from 'appRedux/thunks';
 import {useToast} from 'context';
@@ -11,18 +12,8 @@ import {MAX_PHOTO_DIMENSION, MAX_PHOTO_SIZE_BYTES} from 'utils/images';
 
 const isOrderParams = (
   params: RootStackParamList['LeaveFeedback'],
-): params is {order: import('api/types').RepeatOrder} => {
+): params is {order: RepeatOrder} => {
   return 'order' in params && params.order != null;
-};
-
-const isServiceParams = (
-  params: RootStackParamList['LeaveFeedback'],
-): params is {
-  serviceId: number;
-  appointmentId?: number;
-  specialistId?: number;
-} => {
-  return 'serviceId' in params && params.serviceId != null;
 };
 
 const useLeaveFeedbackController = (
@@ -38,44 +29,27 @@ const useLeaveFeedbackController = (
   const [loading, setLoading] = useState<boolean>(false);
   const navigation = useNavigation();
 
+  const bookingId = isOrderParams(params)
+    ? params.order.id
+    : params.appointmentId;
+
   const onSubmit = () => {
     if (loading) {
       return;
     }
 
     setLoading(true);
-    const baseData = {
-      comment,
-      rating,
-      assets: photos,
-      ...(recommend !== null && {isRecommended: recommend}),
-    };
-    const data = isOrderParams(params)
-      ? {
-          ...baseData,
-          appointmentId: params.order.id,
-          specialistId: params.order.specialist.id,
-        }
-      : isServiceParams(params)
-      ? {
-          ...baseData,
-          serviceId: params.serviceId,
-          ...(params.appointmentId != null && {
-            appointmentId: params.appointmentId,
-          }),
-          ...(params.specialistId != null && {
-            specialistId: params.specialistId,
-          }),
-        }
-      : {
-          ...baseData,
-          specialistId: params.specialistId,
-          ...(params.appointmentId != null && {
-            appointmentId: params.appointmentId,
-          }),
-        };
+    const willRecomend = recommend ?? false;
 
-    dispatch(postReviewCreateWithAttachmentsRequest(data))
+    dispatch(
+      postReviewCreateWithAttachmentsRequest({
+        bookingId,
+        comment,
+        rating,
+        willRecomend,
+        assets: photos,
+      }),
+    )
       .then(unwrapResult)
       .then(_ => {
         navigation.goBack();
@@ -85,16 +59,10 @@ const useLeaveFeedbackController = (
       });
   };
 
-  const isOrderMode = isOrderParams(params);
-  const isServiceMode = !isOrderMode && isServiceParams(params);
-  const order = isOrderMode ? params.order : undefined;
-  const specialistId =
-    !isOrderMode && !isServiceMode
-      ? params.specialistId
-      : isServiceMode
-      ? params.specialistId
-      : undefined;
-  const serviceId = isServiceMode ? params.serviceId : undefined;
+  const order = isOrderParams(params) ? params.order : undefined;
+  const specialistId = isOrderParams(params)
+    ? params.order.specialist.id
+    : params.specialistId;
 
   const onPhotoAdd = () => {
     launchImageLibrary({
@@ -139,7 +107,6 @@ const useLeaveFeedbackController = (
     photos,
     rating,
     recommend,
-    serviceId,
     setComment,
     setRating,
     setRecommend,

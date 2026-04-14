@@ -1,7 +1,7 @@
 import {useRef} from 'react';
 import {
+  ActivityIndicator,
   Animated,
-  Pressable,
   ScrollView,
   useWindowDimensions,
   View,
@@ -170,35 +170,18 @@ const MasterDetail = ({route}: Props) => {
             </View>
           </View>
 
-          <Pressable
-            style={styles.leaveFeedbackCard}
-            onPress={controller.onLeaveFeedbackPress}>
-            <Text
-              font={'I14Semibold'}
-              color={'green'}
-              style={styles.leaveFeedbackTitle}>
-              {t('masterDetail:shareExperienceTitle')}
-            </Text>
-            <Text
-              font={'I12'}
-              color={'brownGrey'}
-              style={styles.leaveFeedbackSubtitle}>
-              {t('masterDetail:shareExperienceSubtitle')}
-            </Text>
-            <View style={styles.leaveFeedbackStarsRow}>
-              {[1, 2, 3, 4, 5].map(i => (
-                <Star key={i} width={28} height={28} />
-              ))}
-            </View>
-          </Pressable>
-          {controller.specialist.reviews.map((review, index) => (
-            <ReviewCard
-              key={index}
-              userName={review.userName}
-              rating={review.rating}
-              comment={review.comment}
-            />
-          ))}
+          {controller.reviewsLoading ? (
+            <ActivityIndicator />
+          ) : (
+            controller.reviews.map(review => (
+              <ReviewCard
+                key={review.id}
+                userName={review.userName}
+                rating={review.rating}
+                comment={review.comment}
+              />
+            ))
+          )}
         </View>
       </AnimatedScrollView>
     </View>
@@ -239,25 +222,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderRadius: 20,
     height: rt.screen.width - 2 * 16,
     width: rt.screen.width - 2 * 16,
-  },
-  leaveFeedbackCard: {
-    alignItems: 'center',
-    backgroundColor: theme.background.white,
-    borderRadius: 20,
-    gap: 8,
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 12,
-  },
-  leaveFeedbackStarsRow: {
-    flexDirection: 'row',
-    gap: 4,
-  },
-  leaveFeedbackSubtitle: {
-    textAlign: 'center',
-  },
-  leaveFeedbackTitle: {
-    textAlign: 'center',
   },
   loaderView: {
     alignItems: 'center',

@@ -120,16 +120,46 @@ const getGiftCards = () => axiosApiInstance.get(`gift-cards/my`);
 const postVerifyGiftCard = (code: string) =>
   axiosApiInstance.post(`gift-cards/verify`, {code});
 
-const createTicket = (message: string, images: string[], email?: string) =>
-  axiosApiInstance.post(`support/create`, {
-    images,
-    message,
-    ...(email ? {email} : {}),
+const buildSupportCreateFormData = (
+  text: string,
+  assets: Asset[],
+  email?: string,
+) => {
+  const formData = new FormData();
+  formData.append('text', text);
+  if (email != null && email !== '') {
+    formData.append('email', email);
+  }
+
+  for (const asset of assets) {
+    formData.append('image', {
+      name: asset.fileName ?? 'image.jpg',
+      type: asset.type ?? 'image/jpeg',
+      uri: asset.uri,
+    });
+  }
+
+  return formData;
+};
+
+const createTicket = (text: string, assets: Asset[], email?: string) =>
+  axiosApiInstance.post(
+    'api/v1/support/create',
+    buildSupportCreateFormData(text, assets, email),
+    {
+      headers: {'Content-Type': 'multipart/form-data'},
+    },
+  );
+
+const deleteTicket = (id: number, email?: string) =>
+  axiosApiInstance.delete(`api/v1/support/${id}`, {
+    ...(email != null && email !== '' ? {data: {email}} : {}),
   });
 
-const deleteTicket = (id: number) => axiosApiInstance.delete(`support/${id}`);
-
-const getTickets = () => axiosApiInstance.get('support/my');
+const getTickets = (email?: string) =>
+  axiosApiInstance.post('api/v1/support/my', {
+    ...(email != null && email !== '' ? {email} : {}),
+  });
 
 const uploadImage = (asset: Asset) => {
   const formData = new FormData();
