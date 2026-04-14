@@ -1,24 +1,14 @@
 import {useEffect, useRef} from 'react';
 import SplashScreen from '@nfsmonstr/react-native-splash-screen';
-import {getCrashlytics} from '@react-native-firebase/crashlytics';
-import {
-  CommonActions,
-  useNavigationContainerRef,
-} from '@react-navigation/native';
+import {useNavigationContainerRef} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
-import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import storage, {APP_SETTINGS, AUTH_SETTINGS} from 'appRedux/storage';
-import {authMeRequestInitial} from 'appRedux/thunks';
-import {resetBookingSelectionState} from 'appRedux/UserDataSlice';
+import storage, {AUTH_SETTINGS} from 'appRedux/storage';
+import {authMeRequestInitial, quizPositionRequest} from 'appRedux/thunks';
+import {setPassedQuiz} from 'appRedux/UserDataSlice';
 import {useFirebase} from 'navigation/AppWithNavigationState/hooks/useFirebase.ts';
 import {RootStackParamList} from 'navigation/Navigator';
 import {SystemBarsProps} from 'react-native-edge-to-edge';
-import {useMMKVString} from 'react-native-mmkv';
-import {MMMKVString} from 'types/index';
-import {addBookingToCalendarFromState} from 'utils/calendarBooking';
-
-const crashlytics = getCrashlytics();
 
 const useAppWithNavigationStateController = () => {
   const isAuthenticated = useAppSelector(
@@ -28,43 +18,28 @@ const useAppWithNavigationStateController = () => {
 
   useEffect(() => {
     if (!isAuthenticated) {
+      dispatch(setPassedQuiz(false));
       SplashScreen.hide();
       return;
     }
 
     const token = storage.getString(AUTH_SETTINGS.ACCESS_TOKEN);
     if (!token) {
+      dispatch(setPassedQuiz(false));
       SplashScreen.hide();
       return;
     }
 
-    dispatch(authMeRequestInitial())
-      .then(unwrapResult)
+    Promise.all([
+      dispatch(authMeRequestInitial()).then(unwrapResult),
+      dispatch(quizPositionRequest()).then(unwrapResult),
+    ])
       .then(_ => SplashScreen.hide())
       .catch(_ => SplashScreen.hide());
   }, [dispatch, isAuthenticated]);
   const routeNameRef = useRef<string | undefined>('');
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   useFirebase(navigationRef);
-  const [theme] = useMMKVString(APP_SETTINGS.theme) as MMMKVString<
-    'dark' | 'light'
-  >;
-
-  const resetToTabStack = () => {
-    navigationRef.current?.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{name: 'TabStack'}],
-      }),
-    );
-  };
-
-  const handlePaymentReturn = () => {
-    addBookingToCalendarFromState(store.getState()).then(() => {
-      dispatch(resetBookingSelectionState());
-      // resetToTabStack();
-    });
-  };
 
   // useEffect(() => {
   //   const handleUrl = (event: {url: string}) => {

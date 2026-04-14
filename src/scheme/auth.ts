@@ -109,7 +109,6 @@ const userResponseScheme = z.object({
   notifyPromos: z.boolean().optional().default(false),
   notifyReminders: z.boolean().optional().default(false),
   phoneNumber: z.string().nullable().optional().default(null),
-  quizFinished: z.boolean().nullable().optional().default(null),
 });
 
 const authRegisterVerifyCodeResponseScheme = z

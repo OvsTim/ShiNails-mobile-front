@@ -135,7 +135,19 @@ const setupInterceptors = (instance: AxiosInstance) => {
 
   // Interceptor для обработки ответов
   apiInstance.interceptors.response.use(
-    (response: AxiosResponse) => response,
+    (response: AxiosResponse) => {
+      const url = response.config?.url ?? '';
+      if (url.includes('quiz/position') || url.includes('quiz/answer')) {
+        const method = (response.config?.method ?? 'get').toUpperCase();
+        apiLog.info(
+          `[quiz] HTTP ${method} ${url} ← ${String(
+            response.status,
+          )} ${JSON.stringify(response.data)}`,
+        );
+      }
+
+      return response;
+    },
     async (error: AxiosError<ErrorResponse>) => {
       const errorCode = error.response?.status;
 

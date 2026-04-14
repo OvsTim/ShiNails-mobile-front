@@ -1,10 +1,10 @@
 import {axiosApiInstance} from 'api/index.ts';
-import {QuizAnswerRequest, QuizResponse} from 'api/types';
+import type {QuizAnswerBody} from 'api/types';
 
-const quizQuestions = () =>
-  axiosApiInstance.get<QuizResponse>('quiz/questions');
-const quizAnswer = (data: QuizAnswerRequest) =>
-  axiosApiInstance.post('quiz/answer', data);
-const quizFinish = () => axiosApiInstance.post('quiz/finish');
+const getQuizPosition = () =>
+  axiosApiInstance.get<unknown>('api/v1/quiz/position');
 
-export {quizAnswer, quizFinish, quizQuestions};
+const postQuizAnswer = (data: QuizAnswerBody) =>
+  axiosApiInstance.post<unknown>('api/v1/quiz/answer', data);
+
+export {getQuizPosition, postQuizAnswer};

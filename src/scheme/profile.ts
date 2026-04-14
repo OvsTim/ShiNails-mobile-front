@@ -60,7 +60,6 @@ const userFullScheme = z.object({
     val => (val == null ? [] : val),
     z.array(z.object()),
   ),
-  quizFinished: z.boolean().nullable().default(null),
 });
 
 const visitHistoryItemApiScheme = z.object({

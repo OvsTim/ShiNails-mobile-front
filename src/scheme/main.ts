@@ -283,7 +283,8 @@ const dashboardVisitScheme = z.object({
   date: z.string(),
   duration: z.number(),
   id: z.number(),
-  price: z.number(),
+  /** API may send decimal price as string (e.g. Laravel cast). */
+  price: z.union([z.number(), z.string()]).transform(v => Number(v)),
   services: z.array(z.string()),
   status: z.string().optional().default('scheduled'),
 });

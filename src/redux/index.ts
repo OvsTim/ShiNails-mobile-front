@@ -6,9 +6,11 @@ import {persistReducer} from 'redux-persist';
 import dataSlice from './UserDataSlice';
 
 const dataPersistConfig = {
-  // Don't persist so each cold start we re-fetch profile and get quizFinished from server
+  // Don't persist so each cold start we re-fetch profile; quiz completion from GET /quiz/position only
   blacklist: [
     'isInitialProfileFetched',
+    /** Set only from GET /quiz/position on splash (not restored from disk) */
+    'isPassedQuiz',
     'isEdit',
     'editSelectedSpecialist',
     'editServices',
@@ -20,6 +22,13 @@ const dataPersistConfig = {
     'giftCardPaymentSelection',
     'selectedServiceForGiftCard',
     'purchaseGiftCardDraft',
+    /** Quiz: resume only from GET /api/v1/quiz/position — do not restore pager/answers from disk */
+    'isQuizPositionFetched',
+    /** Session-only; cold start follows GET /quiz/position, not stale Skip from disk */
+    'quizSkippedByUser',
+    'quizAnswers',
+    'quizPage',
+    'quizPosition',
   ],
 
   key: 'data',

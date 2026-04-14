@@ -1,57 +1,70 @@
-import {FlatList, View} from 'react-native';
-import {QuizAnswerRequest, QuizQuestion} from 'api/types';
-import {NetworkImage, Text} from 'common/components';
+import {FlatList, Image, View} from 'react-native';
+import {Text} from 'common/components';
 import CheckItem from 'QuizLayer/Quiz/CheckItem.tsx';
+import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import type {QuizStageDefinition} from '../../../constants/quizStages';
 
 type Props = {
-  data: QuizQuestion;
   index: number;
-  answers: QuizAnswerRequest;
-  onAnswerChange: (answer: QuizAnswerRequest) => void;
+  onSelectionChange: (selectedOptionIds: number[]) => void;
+  rtl: boolean;
+  selectedOptionIds: number[];
+  stageDef: QuizStageDefinition;
 };
 
-const QuizPage = ({index, data, answers, onAnswerChange}: Props) => {
+const QuizPage = ({
+  index,
+  onSelectionChange,
+  rtl,
+  selectedOptionIds,
+  stageDef,
+}: Props) => {
+  const {t} = useTranslation(['quiz']);
+  const headerImage = rtl ? stageDef.imageAr : stageDef.imageEn;
+
+  const toggleOption = (optionId: number) => {
+    if (stageDef.isMultiple) {
+      const set = new Set(selectedOptionIds);
+      if (set.has(optionId)) {
+        set.delete(optionId);
+      } else {
+        set.add(optionId);
+      }
+
+      onSelectionChange([...set].sort((a, b) => a - b));
+    } else {
+      onSelectionChange(selectedOptionIds[0] === optionId ? [] : [optionId]);
+    }
+  };
+
+  const options = stageDef.optionIds.map((id, i) => ({
+    id,
+    label: t(stageDef.optionLabelKeys[i] as never),
+  }));
+
   return (
     <View style={styles.containerPage} key={index}>
-      <NetworkImage
+      <Image
+        resizeMode="cover"
+        source={headerImage}
         style={styles.headerImage}
-        source={{uri: data.imageUrl}}
       />
       <Text style={styles.txtTitle} font={'I20'}>
-        {data.title}
+        {t(stageDef.titleKey as never)}
       </Text>
       <FlatList
-        style={styles.flatlist}
-        data={data.options}
+        data={options}
+        keyExtractor={item => String(item.id)}
         renderItem={({item}) => (
           <CheckItem
-            isMultiple={data.isMultiple}
-            question={item}
-            value={answers.selectedOptions.includes(item.id)}
-            onChange={value => {
-              let oldOptions = answers.selectedOptions;
-
-              if (data.isMultiple) {
-                onAnswerChange({
-                  questionId: data.id,
-                  selectedOptions: [item.id],
-                });
-              } else if (value === true) {
-                onAnswerChange({
-                  questionId: data.id,
-                  selectedOptions: [...oldOptions, item.id],
-                });
-              } else {
-                let newOptions = [...oldOptions.filter(it => it !== item.id)];
-                onAnswerChange({
-                  questionId: data.id,
-                  selectedOptions: newOptions,
-                });
-              }
-            }}
+            isMultiple={stageDef.isMultiple}
+            label={item.label}
+            selected={selectedOptionIds.includes(item.id)}
+            onToggle={() => toggleOption(item.id)}
           />
         )}
+        style={styles.flatlist}
       />
     </View>
   );

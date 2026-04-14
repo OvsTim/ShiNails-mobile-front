@@ -12,8 +12,7 @@ import {
   NotificationType,
   Payment,
   Post,
-  QuizAnswerRequest,
-  QuizQuestion,
+  QuizPositionData,
   RepeatOrder,
   Service,
   ServiceFull,
@@ -49,9 +48,19 @@ import {
   patchUserNotificationSettingsRequest,
   patchUserProfilePersonalRequest,
   quizAnswerRequest,
-  quizQuestionsRequest,
+  quizPositionRequest,
   reset,
 } from './thunks';
+
+const isQuizCompletedOnServer = function (
+  position: QuizPositionData | null | undefined,
+): boolean {
+  if (!position) {
+    return false;
+  }
+
+  return position.stage === 5 || position.success;
+};
 
 export type BookingPaymentSelection = {
   providerToken: string | null;
@@ -91,6 +100,9 @@ export const getOrderedSlotsForPayload = function (
     .sort((a, b) => a.serviceId - b.serviceId);
 };
 
+/** Same rules as GET /api/v1/quiz/position — used by useIsNotPassedQuiz. */
+export {isQuizCompletedOnServer};
+
 interface dataState {
   isEdit?: boolean;
   editSelectedSpecialist?: Specialist;
@@ -99,15 +111,19 @@ interface dataState {
   isAuthenticated?: boolean;
   isPassedOnboarding?: boolean;
   isPassedQuiz?: boolean;
+  /** User tapped Skip — persist; do not force quiz again when server still reports incomplete stages. */
+  quizSkippedByUser?: boolean;
   /** Only true after authMeRequestInitial has settled (fulfilled or rejected). Used to avoid showing Main from stale persisted isPassedQuiz before we know from server. */
   isInitialProfileFetched?: boolean;
+  /** True after GET /api/v1/quiz/position has settled (fulfilled or rejected). */
+  isQuizPositionFetched?: boolean;
   posts: Post[];
   hiddenHints?: number[];
   fcmToken?: string;
   user?: User;
-  quizQuestions?: QuizQuestion[];
-  quizAnswers?: Record<number, string[]>;
+  quizAnswers?: Record<number, number[]>;
   quizPage?: number;
+  quizPosition?: QuizPositionData | null;
   categories?: Category[];
   specialists?: Specialist[];
   recommendedServices?: Service[];
@@ -175,7 +191,6 @@ const mergeUserFromFullProfile = function (
     notifyPromos: full.notifyPromos,
     notifyReminders: full.notifyReminders,
     phoneNumber: full.phoneNumber ?? null,
-    quizFinished: full.quizFinished ?? existing?.quizFinished ?? null,
   };
 };
 
@@ -214,7 +229,10 @@ const initialState = {
   isInitialProfileFetched: false,
   isPassedOnboarding: false,
   isPassedQuiz: false,
+  isQuizPositionFetched: false,
   posts: [],
+  quizPosition: null,
+  quizSkippedByUser: false,
 } as dataState;
 
 const initialStateLogout = {
@@ -226,7 +244,10 @@ const initialStateLogout = {
   isInitialProfileFetched: false,
   isPassedOnboarding: true,
   isPassedQuiz: false,
+  isQuizPositionFetched: false,
   posts: [],
+  quizPosition: null,
+  quizSkippedByUser: false,
 } as dataState;
 
 const dataSlice = createSlice({
@@ -254,7 +275,6 @@ const dataSlice = createSlice({
     builder.addCase(authLogoutRequest.fulfilled, () => initialStateLogout);
     builder.addCase(authMeRequestInitial.fulfilled, (state, action) => {
       state.isInitialProfileFetched = true;
-      state.isPassedQuiz = true;
       applyFullUserProfileState(state, action.payload);
     });
     builder.addCase(authMeRequestInitial.rejected, state => {
@@ -382,23 +402,24 @@ const dataSlice = createSlice({
 
       state.specialistFullMap[action.meta.arg] = action.payload.data;
     });
-    builder.addCase(quizQuestionsRequest.fulfilled, (state, action) => {
-      state.quizQuestions = action.payload.questions.sort((a, b) => {
-        return a.order - b.order;
-      });
-      if (!state.quizAnswers) state.quizAnswers = {};
-      for (let i = 0; i < action.payload.questions.length; i++) {
-        const userAnswer = action.payload.questions[i].userAnswer;
-        if (userAnswer != null) {
-          state.quizAnswers[action.payload.questions[i].id] = userAnswer;
-        }
+    builder.addCase(quizPositionRequest.fulfilled, (state, action) => {
+      state.isQuizPositionFetched = true;
+      state.quizPosition = action.payload;
+      if (isQuizCompletedOnServer(action.payload)) {
+        state.isPassedQuiz = true;
+        state.quizSkippedByUser = false;
+      } else {
+        state.isPassedQuiz = false;
+        state.quizSkippedByUser = false;
       }
     });
-    builder.addCase(quizAnswerRequest.fulfilled, (_state, _action) => {
-      // if (!state.quizAnswers) state.quizAnswers = {};
-      //
-      // state.quizAnswers[action.meta.arg.questionId] =
-      //   action.meta.arg.selectedOptions;
+    builder.addCase(quizPositionRequest.rejected, state => {
+      state.isQuizPositionFetched = true;
+      state.quizPosition = null;
+      state.isPassedQuiz = false;
+    });
+    builder.addCase(quizAnswerRequest.fulfilled, (state, action) => {
+      state.quizPosition = action.payload;
     });
 
     builder.addCase(postBookingConfirmRequest.fulfilled, (state, action) => {
@@ -540,7 +561,14 @@ const dataSlice = createSlice({
       state.isAuthenticated = true;
       state.isPassedQuiz = true;
       state.isInitialProfileFetched = true;
+      state.isQuizPositionFetched = true;
+      state.quizPosition = null;
+      state.quizSkippedByUser = false;
       state.user = undefined;
+    },
+    markQuizSkipped(state) {
+      state.quizSkippedByUser = true;
+      state.isPassedQuiz = true;
     },
     removeEditService(state, action: PayloadAction<number>) {
       if (!state.editServices) return;
@@ -631,7 +659,6 @@ const dataSlice = createSlice({
     setPassedOnboarding(state, action: PayloadAction<boolean>) {
       state.isPassedOnboarding = action.payload;
     },
-
     setPassedQuiz(state, action: PayloadAction<boolean>) {
       state.isPassedQuiz = action.payload;
     },
@@ -643,13 +670,16 @@ const dataSlice = createSlice({
       state.purchaseGiftCardDraft = action.payload ?? null;
     },
 
-    setQuizAnswer(state, action: PayloadAction<QuizAnswerRequest>) {
+    setQuizAnswer(
+      state,
+      action: PayloadAction<{selectedOptionIds: number[]; stage: number}>,
+    ) {
       if (!state.quizAnswers) {
         state.quizAnswers = {};
       }
 
-      state.quizAnswers[action.payload.questionId] =
-        action.payload.selectedOptions;
+      state.quizAnswers[action.payload.stage] =
+        action.payload.selectedOptionIds;
     },
 
     setQuizPage(state, action: PayloadAction<number>) {
@@ -689,8 +719,11 @@ const syncUserState = (
 ) => {
   state.user = action.payload.user;
   state.isAuthenticated = true;
-  state.isPassedQuiz = true;
   state.isInitialProfileFetched = true;
+  state.isPassedQuiz = false;
+  state.isQuizPositionFetched = false;
+  state.quizPosition = null;
+  state.quizSkippedByUser = false;
 };
 
 export const {
@@ -700,6 +733,7 @@ export const {
   clearGiftCardPaymentSelection,
   clearPurchaseGiftCardDraft,
   enterAppWithoutProfile,
+  markQuizSkipped,
   removeEditService,
   removeService,
   resetBookingSelectionState,

@@ -46,6 +46,7 @@ export type RootStackParamList = RootStackScreenParams & {
   Login: undefined;
   Onboarding: undefined;
   Quiz: undefined;
+  QuizPositionLoading: undefined;
   ResetPassword: undefined;
   AddAddress: AddAddressParams | undefined;
   SelectLocation:

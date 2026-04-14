@@ -41,7 +41,6 @@ const getUserProfile = () =>
           paymentMethods: paymentMethodsRes.data?.data ?? [],
           phoneNumber: personalRes.data?.data?.phone ?? null,
           quizAnswers: [],
-          quizFinished: null,
         },
       },
     } as {data: FullUserResponse};

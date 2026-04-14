@@ -1,5 +1,4 @@
-import {TouchableOpacity, View} from 'react-native';
-import {QuizOption} from 'api/types';
+import {Platform, TouchableOpacity, View} from 'react-native';
 import {Text} from 'common/components';
 import {StyleSheet} from 'react-native-unistyles';
 import CheckOff from '../../../assets/svg/CheckOff.tsx';
@@ -8,34 +7,32 @@ import RadioOff from '../../../assets/svg/RadioOff.tsx';
 import RadioOn from '../../../assets/svg/RadioOn.tsx';
 
 type Props = {
-  question: QuizOption;
-  value: boolean;
   isMultiple: boolean;
-  onChange: (value: boolean) => void;
+  label: string;
+  onToggle: () => void;
+  selected: boolean;
 };
 
-const CheckItem = ({question, value, onChange, isMultiple}: Props) => {
+const CheckItem = ({isMultiple, label, onToggle, selected}: Props) => {
   return (
-    <TouchableOpacity style={styles.container} onPress={() => onChange(!value)}>
-      {isMultiple ? (
-        value === true ? (
-          <View style={styles.radioFix}>
-            <RadioOn />
-          </View>
+    <TouchableOpacity style={styles.container} onPress={onToggle}>
+      <View style={styles.leading}>
+        {isMultiple ? (
+          selected ? (
+            <CheckOn />
+          ) : (
+            <CheckOff />
+          )
+        ) : selected ? (
+          <RadioOn />
         ) : (
-          <View style={styles.radioFix}>
-            <RadioOff />
-          </View>
-        )
-      ) : value === true ? (
-        <CheckOn />
-      ) : (
-        <CheckOff />
-      )}
+          <RadioOff />
+        )}
+      </View>
       <Text
         style={isMultiple ? styles.captionMultiple : styles.caption}
         font={'I14'}>
-        {question.text}
+        {label}
       </Text>
     </TouchableOpacity>
   );
@@ -43,9 +40,25 @@ const CheckItem = ({question, value, onChange, isMultiple}: Props) => {
 
 export default CheckItem;
 
-const styles = StyleSheet.create((theme, rt) => ({
-  caption: {color: theme.text.black, marginTop: 3, width: '90%'},
-  captionMultiple: {color: theme.text.black, width: '90%'},
+const styles = StyleSheet.create(theme => ({
+  caption: {
+    color: theme.text.black,
+    flex: 1,
+    flexShrink: 1,
+    ...Platform.select({
+      android: {includeFontPadding: false},
+      default: {},
+    }),
+  },
+  captionMultiple: {
+    color: theme.text.black,
+    flex: 1,
+    flexShrink: 1,
+    ...Platform.select({
+      android: {includeFontPadding: false},
+      default: {},
+    }),
+  },
   container: {
     alignItems: 'flex-start',
     alignSelf: 'flex-start',
@@ -53,5 +66,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: 8,
     marginVertical: 4,
   },
-  radioFix: {marginTop: 2},
+  /** Keeps radio/check aligned to the first line; avoids vertical centering in a tall row */
+  leading: {alignSelf: 'flex-start', justifyContent: 'flex-start'},
 }));

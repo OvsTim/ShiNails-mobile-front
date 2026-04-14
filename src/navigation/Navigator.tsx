@@ -28,6 +28,7 @@ import PaymentConfirmationWebView from 'AppLayer/PaymentConfirmationWebView';
 import PaymentMethods from 'AppLayer/PaymentMethods';
 import PurchaseGiftCard from 'AppLayer/PurchaseGiftCard';
 import PurchaseGiftCardFinish from 'AppLayer/PurchaseGiftCardFinish';
+import QuizPositionLoading from 'AppLayer/QuizPositionLoading';
 import SelectDateTime from 'AppLayer/SelectDateTime';
 import SelectLocation from 'AppLayer/SelectLocation';
 import ServiceDetail from 'AppLayer/ServiceDetail';
@@ -43,7 +44,11 @@ import ResetPassword from 'AuthLayer/ResetPassword';
 import SignUpPager from 'AuthLayer/SignUpPager';
 import StartAuth from 'AuthLayer/StartAuth';
 import {BackButton} from 'common/components';
-import {useIsNotSignedIn, useIsSignedIn} from 'hooks';
+import {
+  useIsAwaitingQuizPosition,
+  useIsNotSignedIn,
+  useIsSignedIn,
+} from 'hooks';
 import {useIsNotPassedQuiz} from 'hooks/useIsNotPassedQuiz.ts';
 import {useIsNotPassOnboarding} from 'hooks/useIsNotPassOnboarding.ts';
 import MyTabBar from 'navigation/MyTabBar.tsx';
@@ -142,6 +147,13 @@ const RootStack = createStackNavigator({
         ConfirmContact,
         ResetCode,
         ResetNewPassword,
+      },
+    },
+    QuizBootstrap: {
+      if: () => Boolean(useIsAwaitingQuizPosition()),
+      screenOptions: {headerShown: false},
+      screens: {
+        QuizPositionLoading,
       },
     },
     Quiz: {
