@@ -254,12 +254,26 @@ const postBookingConfirmRequest = createAsyncThunk(
     {rejectWithValue},
   ) => {
     try {
+      console.log(
+        '[booking][thunk][confirm] request',
+        JSON.stringify({
+          ...data,
+          comment: data.comment ? '[present]' : '',
+        }),
+      );
       const response = await API.Booking.postBookingConfirm(data);
 
-      console.log('response', JSON.stringify(response.data));
+      console.log(
+        '[booking][thunk][confirm] response',
+        JSON.stringify(response.data),
+      );
       return normalizeBookingOrderResponse(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
+      console.log(
+        '[booking][thunk][confirm] reject',
+        JSON.stringify(error),
+      );
       return rejectWithValue(error);
     }
   },

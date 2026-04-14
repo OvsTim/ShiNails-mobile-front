@@ -273,7 +273,29 @@ export function buildBookingPayloadSelection(params: {
         serviceId: services[idx].id,
       }));
     }
-    if (orderedSlots.length === 0) return null;
+    if (orderedSlots.length === 0) {
+      // Legacy/partial state: one slot without serviceId + multiple services.
+      // Expand one specialist/date to all selected services.
+      if (slots.length === 1 && selectedServiceIds.length > 1) {
+        const sourceSlot = slots[0];
+        const slotSpecialistId =
+          sourceSlot?.specialistId != null
+            ? Number(sourceSlot.specialistId)
+            : selectedSpecialistId;
+        if (slotSpecialistId == null || !Number.isFinite(slotSpecialistId)) {
+          return null;
+        }
+        const slotDate = sourceSlot?.appointmentDate?.trim() ?? '';
+        const effectiveDate = globalDate || slotDate;
+        if (!effectiveDate) return null;
+        return {
+          serviceIds: selectedServiceIds,
+          specialistIds: selectedServiceIds.map(() => slotSpecialistId),
+          appointmentDates: selectedServiceIds.map(() => effectiveDate),
+        };
+      }
+      return null;
+    }
 
     const slotSpecialistIds: number[] = [];
     for (const slot of orderedSlots) {

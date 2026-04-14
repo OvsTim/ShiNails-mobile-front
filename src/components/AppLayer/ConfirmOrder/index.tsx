@@ -519,13 +519,14 @@ const ConfirmOrder = () => {
       {renderVisitNotes()}
       {renderPaymentMethod()}
       <Button
+        disabled={!controller.canSubmitOrder}
         loading={controller.loading}
         text={
           controller.isEdit && !controller.needsPayment
             ? t('confirmOrder:edit')
             : t('confirmOrder:payNow')
         }
-        onPress={controller.onContinuePressed}
+        onPress={controller.onPayNowPress}
       />
     </ScrollView>
   );

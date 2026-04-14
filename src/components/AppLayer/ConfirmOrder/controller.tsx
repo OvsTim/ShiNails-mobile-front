@@ -545,18 +545,42 @@ const useConfirmOrderController = () => {
         })
         .catch((e: AppError) => {
           console.log('[booking][edit] flow error', JSON.stringify(e));
+          if (!mountedRef.current) return;
+          errorToast(e?.message ?? 'COMMON:unknownError');
         })
         .finally(() => {
           if (mountedRef.current) setLoading(false);
         });
     } else {
-      const payloadSelection = buildBookingPayloadSelection({
-        appointmentDate,
-        selectedSpecialist,
-        services: selectedServices,
-        slots: selectedVisitSlots,
-      });
-      if (!payloadSelection) return;
+      let payloadSelection: ReturnType<typeof buildBookingPayloadSelection> = null;
+      try {
+        payloadSelection = buildBookingPayloadSelection({
+          appointmentDate,
+          selectedSpecialist,
+          services: selectedServices,
+          slots: selectedVisitSlots,
+        });
+      } catch (e) {
+        console.log(
+          '[booking][confirm] payloadSelection error',
+          JSON.stringify(e),
+        );
+        errorToast('COMMON:unknownError');
+        return;
+      }
+      if (!payloadSelection) {
+        console.log(
+          '[booking][confirm] payloadSelection missing',
+          JSON.stringify({
+            appointmentDate,
+            selectedServicesCount: selectedServices?.length ?? 0,
+            selectedSpecialistId: selectedSpecialist?.id ?? null,
+            selectedVisitSlotsCount: selectedVisitSlots?.length ?? 0,
+          }),
+        );
+        errorToast('COMMON:unknownError');
+        return;
+      }
       const {serviceIds, specialistIds, appointmentDates} = payloadSelection;
 
       const savedPaymentMethodIdForOrder =
@@ -569,12 +593,6 @@ const useConfirmOrderController = () => {
         remainingToPay != null &&
         remainingToPay !== '' &&
         Number(remainingToPay) > 0;
-      const isNewCardSelected = selectedPaymentToken === NEW_CARD_SELECTION;
-      const hasPaymentSelection =
-        isNewCardSelected ||
-        selectedProviderToken != null ||
-        isApplePaySelected ||
-        isGooglePaySelected;
       if (needsPayment && !hasPaymentSelection) {
         setPaymentError('confirmOrder:paymentSelectMethod');
         return;
@@ -583,6 +601,18 @@ const useConfirmOrderController = () => {
       setPaymentError(null);
 
       setLoading(true);
+      console.log(
+        '[booking][confirm] start',
+        JSON.stringify({
+          giftCardCode: appliedGiftCard?.code ?? null,
+          hasPaymentSelection,
+          hasSavedPaymentMethod: savedPaymentMethodIdForOrder != null,
+          isApplePaySelected,
+          isGooglePaySelected,
+          selectedPaymentToken,
+          selectedProviderToken,
+        }),
+      );
       const pricingForPayment = validateResult ?? {
         discountApplied: String(giftDiscount),
         remainingToPay: String(Math.max(effectiveTotal, 0)),
@@ -595,6 +625,14 @@ const useConfirmOrderController = () => {
           ? Number(pricingForPayment.remainingToPay)
           : Math.max(effectiveTotal, 0);
       const needsPaymentFromRes = Number(remainingToPayFromRes) > 0;
+      console.log(
+        '[booking][confirm] pricing',
+        JSON.stringify({
+          needsPaymentFromRes,
+          remainingToPayFromRes,
+          validateResult: pricingForPayment,
+        }),
+      );
       let paymentTokenForRequest: string | null = null;
       // Backend-driven checkout: new card goes through redirectUrl flow,
       // so we do not send paymentToken for this branch.
@@ -714,26 +752,43 @@ const useConfirmOrderController = () => {
         );
       }
 
-      dispatch(
-        postBookingConfirmRequest({
-          appointmentDates,
-          serviceIds,
-          specialistIds,
-          address: textAddress || '',
-          comment: commentary,
-          giftCardCode: appliedGiftCard?.code,
-          locationCoords: location
-            ? {lat: location.latitude, lng: location.longitude}
-            : {lat: 0, lng: 0},
-          savedPaymentMethodId: savedPaymentMethodIdForOrder,
-          ...(needsPaymentFromRes && paymentTokenForRequest != null
-            ? {paymentToken: paymentTokenForRequest}
-            : needsPaymentFromRes && selectedProviderToken != null
-            ? {providerToken: selectedProviderToken}
-            : {}),
+      const confirmPayload = {
+        appointmentDates,
+        serviceIds,
+        specialistIds,
+        address: textAddress || '',
+        comment: commentary,
+        giftCardCode: appliedGiftCard?.code,
+        locationCoords: location
+          ? {lat: location.latitude, lng: location.longitude}
+          : {lat: 0, lng: 0},
+        savedPaymentMethodId: savedPaymentMethodIdForOrder,
+        ...(needsPaymentFromRes && paymentTokenForRequest != null
+          ? {paymentToken: paymentTokenForRequest}
+          : needsPaymentFromRes && selectedProviderToken != null
+          ? {providerToken: selectedProviderToken}
+          : {}),
+      };
+      console.log(
+        '[booking][confirm] payload',
+        JSON.stringify({
+          ...confirmPayload,
+          comment: confirmPayload.comment ? '[present]' : '',
         }),
-      )
-        .then(unwrapResult)
+      );
+
+      dispatch(postBookingConfirmRequest(confirmPayload))
+        .then(action => {
+          console.log(
+            '[booking][confirm] action',
+            JSON.stringify({
+              error: action.error,
+              hasPayload: action.payload != null,
+              type: action.type,
+            }),
+          );
+          return unwrapResult(action);
+        })
         .then(async res => {
           console.log('[booking] confirm response', JSON.stringify(res));
           if (!mountedRef.current) return;
@@ -782,6 +837,8 @@ const useConfirmOrderController = () => {
         })
         .catch((e: AppError) => {
           console.log('[booking] flow error', JSON.stringify(e));
+          if (!mountedRef.current) return;
+          errorToast(e?.message ?? 'COMMON:unknownError');
         })
         .finally(() => {
           if (mountedRef.current) setLoading(false);
@@ -794,6 +851,41 @@ const useConfirmOrderController = () => {
     remainingToPay != null
       ? Number(remainingToPay) > 0
       : Math.max(effectiveTotal, 0) > 0;
+  const hasPaymentSelection =
+    selectedPaymentToken === NEW_CARD_SELECTION ||
+    selectedProviderToken != null ||
+    isApplePaySelected ||
+    isGooglePaySelected;
+  const canSubmitOrder = !needsPayment || hasPaymentSelection;
+
+  useEffect(() => {
+    if (!needsPayment || hasPaymentSelection) {
+      setPaymentError(null);
+    }
+  }, [needsPayment, hasPaymentSelection]);
+
+  const onPayNowPress = useCallback(() => {
+    console.log(
+      '[booking][pay-now] tap',
+      JSON.stringify({
+        canSubmitOrder,
+        needsPayment,
+        selectedPaymentToken,
+        selectedProviderToken,
+      }),
+    );
+    if (!canSubmitOrder) {
+      setPaymentError('confirmOrder:paymentSelectMethod');
+      return;
+    }
+    void onContinuePressed();
+  }, [
+    canSubmitOrder,
+    needsPayment,
+    onContinuePressed,
+    selectedPaymentToken,
+    selectedProviderToken,
+  ]);
 
   const onSelectNewCard = useCallback(() => {
     dispatch(
@@ -855,6 +947,8 @@ const useConfirmOrderController = () => {
     isMultiMasterFlow,
     loading,
     needsPayment,
+    canSubmitOrder,
+    onPayNowPress,
     onContinuePressed,
     onEditSelectedServices,
     onRemoveGiftCard,
