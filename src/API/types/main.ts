@@ -84,6 +84,23 @@ const bookingSpecialistsEnvelope = z.object({
   success: z.boolean(),
 });
 
+const bookingMasterFirstServiceApiItem = z.object({
+  duration: z.number(),
+  id: z.number(),
+  images: z.array(z.string()).default([]),
+  masterIds: z.array(z.number()).optional(),
+  price: z.number(),
+  rating: z.number(),
+  title: z.string(),
+});
+
+/** POST /api/v1/booking/get-masters-services */
+const bookingMastersServicesEnvelope = z.object({
+  data: z.array(bookingMasterFirstServiceApiItem),
+  message: z.string().optional(),
+  success: z.boolean(),
+});
+
 /** GET /api/v1/services — SuccessEnvelope + data: { services: PublicServiceCard[], pagination? } */
 const publicServiceCardApi = z
   .object({
@@ -113,7 +130,6 @@ const serviceResponse = z
     success: z.boolean(),
   })
   .transform(r => ({
-    success: r.success,
     services: r.data.services.map((c): z.infer<typeof serviceScheme> => {
       const rawRating = c.rating;
       const rating =
@@ -125,6 +141,7 @@ const serviceResponse = z
             })();
 
       return {
+        rating,
         categoryId: undefined,
         description: '',
         duration: c.duration,
@@ -134,9 +151,9 @@ const serviceResponse = z
         isGroup: false,
         name: c.title,
         price: String(c.price),
-        rating,
       };
     }),
+    success: r.success,
   }));
 const specialistResponse = createResponseSchema({
   specialists: z.array(specialistScheme),
@@ -208,6 +225,7 @@ export type {
 
 export {
   bookingAreasResponseScheme,
+  bookingMastersServicesEnvelope,
   bookingSpecialistsEnvelope,
   bookingValidateRespomseScheme,
   bookingValidateResponseScheme,

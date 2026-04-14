@@ -9,7 +9,11 @@ import {
   View,
 } from 'react-native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {useNavigation, useScrollToTop} from '@react-navigation/native';
+import {
+  StackActions,
+  useNavigation,
+  useScrollToTop,
+} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
 import {useAppDispatch} from 'appRedux';
 import {clearGiftCardPaymentSelection} from 'appRedux/UserDataSlice';
@@ -18,6 +22,7 @@ import {Text, Button} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
 import {useIsAnonymous} from 'hooks';
 import {useRequestNotificationPermissionOnAuthScreen} from 'navigation/AppWithNavigationState/hooks/useRequestNotificationPermissionOnAuthScreen';
+import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import TabHint from 'navigation/TabHint.tsx';
 import {useTranslation} from 'react-i18next';
 import {SvgUri} from 'react-native-svg';
@@ -43,6 +48,7 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
     if (!controller.recommended?.length) {
       return null;
     }
+
     return (
       <>
         {/*<Button text={t('main:bookVisit')} style={styles.bookBtn} />*/}
@@ -73,7 +79,10 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
       <>
         <Button
           onPress={() => {
-            navigation.navigate('AllServices', {categoryId: undefined});
+            navigation.navigate('AllServices', {
+              categoryId: undefined,
+              ...allServicesClearEditFlowParams,
+            });
           }}
           text={t('main:toServiceCatalog')}
           variant={'white'}
@@ -88,7 +97,10 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         {controller.categories.map(it => (
           <TouchableOpacity
             onPress={() =>
-              navigation.navigate('AllServices', {categoryId: it.id})
+              navigation.navigate('AllServices', {
+                categoryId: it.id,
+                ...allServicesClearEditFlowParams,
+              })
             }
             key={it.id}>
             <ImageBackground
@@ -130,8 +142,15 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         {controller.masters.map(it => (
           <MasterCard
             key={it.id}
-            onMasterSelectAndReturn={() =>
-              navigation.navigate('AllServices', {categoryId: undefined})
+            onMasterSelectAndReturn={selectedMaster =>
+              navigation.dispatch(
+                StackActions.push('AllServices', {
+                  categoryId: undefined,
+                  masterIds: [selectedMaster.id],
+                  masterFirst: true,
+                  ...allServicesClearEditFlowParams,
+                }),
+              )
             }
             specialist={it}
           />
@@ -265,7 +284,10 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         controller.selectedServices.length > 0 && (
           <Button
             onPress={() =>
-              navigation.navigate('AllServices', {categoryId: undefined})
+              navigation.navigate('AllServices', {
+                categoryId: undefined,
+                ...allServicesClearEditFlowParams,
+              })
             }
             text={t('allServices:continue')}
             style={styles.continueBtn}

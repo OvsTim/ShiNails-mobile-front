@@ -1,5 +1,9 @@
 import {useCallback} from 'react';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import {
+  StackActions,
+  useFocusEffect,
+  useNavigation,
+} from '@react-navigation/native';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getSpecialistsDetailRequest} from 'appRedux/thunks';
 import {
@@ -8,7 +12,10 @@ import {
 } from 'appRedux/UserDataSlice.ts';
 import {useToast} from 'context';
 import {useIsAnonymous} from 'hooks';
-import {RootStackParamList} from 'navigation/paramList.ts';
+import {
+  allServicesClearEditFlowParams,
+  RootStackParamList,
+} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
 
 const useMasterDetailController = (
@@ -69,7 +76,14 @@ const useMasterDetailController = (
       navigation.goBack();
     } else {
       dispatch(setSelectedSpecialist(specialist));
-      navigation.navigate('AllServices', {categoryId: undefined});
+      navigation.dispatch(
+        StackActions.push('AllServices', {
+          categoryId: undefined,
+          masterIds: [specialist.id],
+          masterFirst: true,
+          ...allServicesClearEditFlowParams,
+        }),
+      );
     }
   };
 

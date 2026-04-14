@@ -63,7 +63,6 @@ export type RootStackParamList = RootStackScreenParams & {
   StartAuth: undefined;
   StartQuiz: undefined;
   TabStack: {screen?: string} | undefined;
-  SelectDateTime: {forGroupBookingSpecialistId?: number} | undefined;
   EditVisit: undefined;
   YourAccount: undefined;
   Addresses: {fromSelectLocation?: boolean} | undefined;
@@ -88,11 +87,26 @@ export type RootStackScreenParams = {
   AddAddress: AddAddressParams | undefined;
   AllServices: {
     categoryId?: number;
+    /** Master-first flow: show only selected master's services and hide categories. */
+    masterFirst?: boolean;
+    /** Explicit selected masters for master-first services request. */
+    masterIds?: number[];
+    /**
+     * @deprecated Use `groupBookingEditFromConfirm`. Kept so old navigations still route group edit to GroupBookingChooseSpecialist.
+     */
     hideDateRow?: boolean;
+    /** Group edit from ConfirmOrder: after validate, go to GroupBookingChooseSpecialist instead of AllMasters. */
+    groupBookingEditFromConfirm?: boolean;
     /** Confirm Order → edit services: after validate, pop back to ConfirmOrder (group booking, or non-group with exactly one specialist). */
     returnToConfirmOrderAfterValidate?: boolean;
     selectForGiftCard?: boolean;
   };
+  SelectDateTime:
+    | {
+        forGroupBookingSpecialistId?: number;
+        goToSelectLocationOnContinue?: boolean;
+      }
+    | undefined;
   ConfirmContact: {cred: 'email'; value: string};
   ResetCode: {type: 'email'; value: string};
   ResetNewPassword: {resetToken: string};
@@ -115,11 +129,27 @@ export type RootStackScreenParams = {
   UserGiftCards: undefined;
 };
 
-/** Pass when returning from Addresses with a chosen address (do not create new). */
+/**
+ * Spread into `navigate` / `replace` for AllServices in normal booking flows.
+ * React Navigation merges route params; without clearing, `returnToConfirmOrderAfterValidate`
+ * from a previous ConfirmOrder “edit services” visit can remain and keeps the date row visible.
+ */
 export type SelectLocationSelectedAddress = {
   addressId: number;
   addressLine: string;
   lat: number;
   lng: number;
   title: string;
+};
+
+/** Pass when returning from Addresses with a chosen address (do not create new). */
+export const allServicesClearEditFlowParams: Pick<
+  RootStackScreenParams['AllServices'],
+  | 'returnToConfirmOrderAfterValidate'
+  | 'groupBookingEditFromConfirm'
+  | 'hideDateRow'
+> = {
+  groupBookingEditFromConfirm: false,
+  hideDateRow: false,
+  returnToConfirmOrderAfterValidate: false,
 };

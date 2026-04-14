@@ -18,6 +18,7 @@ import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
   getBookingAreaRequest,
   getUserProfileRequest,
+  postBookingValidateRequest,
   postUserAddressesRequest,
 } from 'appRedux/thunks';
 import {postBookingGroup} from 'appRedux/thunks/booking';
@@ -39,6 +40,7 @@ import Minus from '../../../assets/svg/Minus.tsx';
 import PencilLine from '../../../assets/svg/PencilLine.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
 import {getReverseGeocodeAddress} from '../../../config/places.ts';
+import {buildBookingPayloadSelection} from '../../../utils/bookingVisitSlots.ts';
 import {isPointInAnyPolygon} from '../../../utils/geo.ts';
 
 const DEFAULT_REGION = {
@@ -70,6 +72,23 @@ const SelectLocation = () => {
   const address = useAppSelector(state => state.data.textAddress);
   const isEdit = useAppSelector(state => state.data.isEdit === true);
   const addresses = useAppSelector(state => state.data.addresses);
+  const selectedServices = useAppSelector(state =>
+    state.data.isEdit ? state.data.editServices : state.data.selectedServices,
+  );
+  const selectedSpecialist = useAppSelector(state =>
+    state.data.isEdit
+      ? state.data.editSelectedSpecialist
+      : state.data.selectedSpecialist,
+  );
+  const selectedVisitSlots = useAppSelector(
+    state => state.data.selectedVisitSlots,
+  );
+  const appointmentDate = useAppSelector(state =>
+    state.data.isEdit
+      ? state.data.editAppointmentDate
+      : state.data.appointmentDate,
+  );
+  const currentOrder = useAppSelector(state => state.data.currentOrder);
   const areas = useAppSelector(state => state.data.areas);
   const mapRef = useRef<MapView>(null);
   const placesRef = useRef<{
@@ -293,13 +312,44 @@ const SelectLocation = () => {
       navigation.navigate('ConfirmOrder');
     };
 
+    const runPreOrderThen = (onSuccess: () => void) => {
+      const payloadSelection = buildBookingPayloadSelection({
+        appointmentDate,
+        selectedSpecialist,
+        services: selectedServices,
+        slots: selectedVisitSlots,
+      });
+      if (!payloadSelection) {
+        return;
+      }
+
+      dispatch(
+        postBookingValidateRequest({
+          address: {
+            lat: point.latitude,
+            lng: point.longitude,
+            name: addressText,
+          },
+          appointmentDates: payloadSelection.appointmentDates,
+          serviceIds: payloadSelection.serviceIds,
+          specialistIds: payloadSelection.specialistIds,
+          ...(isEdit && currentOrder?.id != null
+            ? {appointmentId: currentOrder.id}
+            : {}),
+        }),
+      )
+        .then(unwrapResult)
+        .then(() => onSuccess())
+        .catch(() => {});
+    };
+
     if (isEdit) {
-      setLocationAndNavigate();
+      runPreOrderThen(setLocationAndNavigate);
       return;
     }
 
     if (selectedAddressIdRef.current != null) {
-      setLocationAndNavigate();
+      runPreOrderThen(setLocationAndNavigate);
       return;
     }
 
@@ -309,7 +359,7 @@ const SelectLocation = () => {
         Math.abs(point.latitude - defaultAddr.coords.lat) < 1e-6 &&
         Math.abs(point.longitude - defaultAddr.coords.lng) < 1e-6;
       if (sameCoords) {
-        setLocationAndNavigate();
+        runPreOrderThen(setLocationAndNavigate);
         return;
       }
     }
@@ -324,7 +374,7 @@ const SelectLocation = () => {
       }),
     )
       .then(unwrapResult)
-      .then(() => setLocationAndNavigate())
+      .then(() => runPreOrderThen(setLocationAndNavigate))
       .catch(() => {})
       .finally(() => {
         if (mountedRef.current) setLoading(false);
@@ -338,6 +388,11 @@ const SelectLocation = () => {
     loading,
     navigation,
     point,
+    selectedServices,
+    selectedSpecialist,
+    selectedVisitSlots,
+    appointmentDate,
+    currentOrder?.id,
     showToast,
     t,
     textAddress,

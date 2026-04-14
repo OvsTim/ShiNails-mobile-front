@@ -11,6 +11,7 @@ import {
 } from 'appRedux/UserDataSlice.ts';
 import {Button, Text} from 'common/components';
 import dayjs from 'dayjs';
+import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
@@ -46,7 +47,10 @@ const HistoryCompletedCard = ({order}: Props) => {
         }),
       ),
     );
-    navigation.navigate('AllServices', {categoryId: undefined});
+    navigation.navigate('AllServices', {
+      categoryId: undefined,
+      ...allServicesClearEditFlowParams,
+    });
   };
 
   const onLeaveReview = () => {
@@ -70,9 +74,9 @@ const HistoryCompletedCard = ({order}: Props) => {
             {order.services.map(s => s.name).join(', ')}
           </Text>
           <View style={styles.timeDurationRow}>
-          <Text font={'I14'} style={styles.timeDurationText}>
-            {order.specialist?.name ?? '-'}
-          </Text>
+            <Text font={'I14'} style={styles.timeDurationText}>
+              {order.specialist?.name ?? '-'}
+            </Text>
             <View style={styles.dot} />
             <Text font={'I14'} style={styles.timeDurationText}>
               {t('main:sar') + ' ' + order.totalPrice}

@@ -24,6 +24,7 @@ import {
 } from 'appRedux/UserDataSlice';
 import {Button, Text, TextInput} from 'common/components';
 import type {RootStackParamList} from 'navigation/paramList';
+import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import {PaymentIcon} from 'react-native-payment-icons';
 import {StyleSheet} from 'react-native-unistyles';
@@ -455,6 +456,7 @@ const PurchaseGiftCard: FC = () => {
                 navigation.navigate('AllServices', {
                   categoryId: undefined,
                   selectForGiftCard: true,
+                  ...allServicesClearEditFlowParams,
                 })
               }
               activeOpacity={0.7}>

@@ -5,7 +5,10 @@ import {getServiceDetailRequest} from 'appRedux/thunks';
 import {addEditService, addService} from 'appRedux/UserDataSlice.ts';
 import {useToast} from 'context';
 import {useIsAnonymous} from 'hooks';
-import {RootStackParamList} from 'navigation/paramList.ts';
+import {
+  allServicesClearEditFlowParams,
+  RootStackParamList,
+} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
 
 const useServiceDetailController = (
@@ -71,7 +74,10 @@ const useServiceDetailController = (
 
     dispatch(addService(service));
     if (fromMainRecommended) {
-      navigation.replace('AllServices', {categoryId: undefined});
+      navigation.replace('AllServices', {
+        categoryId: undefined,
+        ...allServicesClearEditFlowParams,
+      });
     } else {
       navigation.goBack();
     }

@@ -10,23 +10,23 @@ import {
 import {unwrapResult} from '@reduxjs/toolkit';
 import {Category, Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {useToast} from 'context';
-import {useIsAnonymous} from 'hooks';
 import {
   getServiceByCategoryIdRequest,
-  postBookingValidateRequest,
+  postBookingMastersServicesRequest,
 } from 'appRedux/thunks';
 import {
   getOrderedSlotsForPayload,
   setSelectedVisitSlots,
 } from 'appRedux/UserDataSlice.ts';
+import {useToast} from 'context';
+import {useIsAnonymous} from 'hooks';
 import {RootStackParamList} from 'navigation/Navigator.tsx';
+import {useTranslation} from 'react-i18next';
 import {
   buildVisitSlotsFromServicesAndSpecialists,
   slotsAlignWithSelectedServices,
 } from 'utils/bookingVisitSlots.ts';
 import {sortServicesSelectedFirst} from 'utils/sortServicesSelectedFirst.ts';
-import {useTranslation} from 'react-i18next';
 
 const EMPTY_STATE: Array<Category> = [];
 const emptyMap: Record<number, any> = {};
@@ -95,13 +95,20 @@ const useAllServicesController = (
 
   const returnToConfirmOrderAfterValidate =
     params?.returnToConfirmOrderAfterValidate === true;
-  const hideDateRow = params?.hideDateRow === true;
+  const masterFirstFlow =
+    params?.masterFirst === true || (params?.masterIds?.length ?? 0) > 0;
+  /** Group edit from ConfirmOrder: route to GroupBookingChooseSpecialist after validate (not UI). */
+  const groupBookingEditFromConfirm =
+    params?.groupBookingEditFromConfirm === true ||
+    params?.hideDateRow === true;
 
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
     params.categoryId,
   );
   const [selectedIdsAtFocus, setSelectedIdsAtFocus] = useState<number[]>([]);
-  const [loadingContinue, setLoadingContinue] = useState<boolean>(false);
+  const [loadingContinue] = useState<boolean>(false);
+  const [masterServicesLoading, setMasterServicesLoading] = useState(false);
+  const [masterServices, setMasterServices] = useState<Service[]>([]);
 
   const serviceCategoryMap = useAppSelector(state =>
     state.data.serviceByCategoryMap
@@ -117,26 +124,37 @@ const useAllServicesController = (
   );
 
   const isServicesLoading = useMemo(() => {
+    if (masterFirstFlow) {
+      return masterServicesLoading;
+    }
+
     if (selectedCategory != null) {
       const loading = categoryServicesLoading?.[selectedCategory];
       const hasEntry = serviceCategoryMap?.[selectedCategory] !== undefined;
       if (loading === true) {
         return true;
       }
+
       if (hasEntry) {
         return false;
       }
+
       return loading !== false;
     }
+
     const hasFull = fullServices != null;
     if (fullServicesLoading === true) {
       return true;
     }
+
     if (hasFull) {
       return false;
     }
+
     return fullServicesLoading !== false;
   }, [
+    masterFirstFlow,
+    masterServicesLoading,
     selectedCategory,
     serviceCategoryMap,
     fullServices,
@@ -145,6 +163,10 @@ const useAllServicesController = (
   ]);
 
   useEffect(() => {
+    if (masterFirstFlow) {
+      return;
+    }
+
     if (categories.length === 0) return;
     const firstId = categories[0].id;
     if (
@@ -153,11 +175,15 @@ const useAllServicesController = (
     ) {
       setSelectedCategory(firstId);
     }
-  }, [categories, selectedCategory]);
+  }, [categories, selectedCategory, masterFirstFlow]);
 
   // If user already selected a specialist (or multiple specialists in group flow),
   // filter services accordingly on the AllServices screen.
   const specialistIds = useMemo(() => {
+    if (params?.masterIds != null && params.masterIds.length > 0) {
+      return Array.from(new Set(params.masterIds)).sort((a, b) => a - b);
+    }
+
     const idsFromSlots = selectedVisitSlots?.map(s => s.specialistId) ?? [];
     const idsFallback =
       selectedSpecialist?.id != null ? [selectedSpecialist.id] : [];
@@ -166,21 +192,56 @@ const useAllServicesController = (
     if (!ids.length) return undefined;
 
     return Array.from(new Set(ids)).sort((a, b) => a - b);
-  }, [selectedVisitSlots, selectedSpecialist?.id]);
+  }, [params?.masterIds, selectedVisitSlots, selectedSpecialist?.id]);
 
   useFocusEffect(
     useCallback(() => {
+      const routeMasterIds =
+        params?.masterIds != null && params.masterIds.length > 0
+          ? Array.from(new Set(params.masterIds)).sort((a, b) => a - b)
+          : undefined;
+      if (routeMasterIds != null) {
+        setMasterServicesLoading(true);
+        dispatch(postBookingMastersServicesRequest({masterIds: routeMasterIds}))
+          .then(unwrapResult)
+          .then(res => setMasterServices(res.services))
+          .catch(() => setMasterServices([]))
+          .finally(() => setMasterServicesLoading(false));
+        setSelectedIdsAtFocus(selectedServicesRef.current?.map(s => s.id) ?? []);
+        return;
+      }
+
       if (selectedCategory) {
+        if (masterFirstFlow && specialistIds?.length) {
+          setMasterServicesLoading(true);
+          dispatch(
+            postBookingMastersServicesRequest({masterIds: specialistIds}),
+          )
+            .then(unwrapResult)
+            .then(res => setMasterServices(res.services))
+            .catch(() => setMasterServices([]))
+            .finally(() => setMasterServicesLoading(false));
+        } else if (masterFirstFlow) {
+          setMasterServices([]);
+        }
+      } else if (masterFirstFlow && specialistIds?.length) {
+        setMasterServicesLoading(true);
+        dispatch(postBookingMastersServicesRequest({masterIds: specialistIds}))
+          .then(unwrapResult)
+          .then(res => setMasterServices(res.services))
+          .catch(() => setMasterServices([]))
+          .finally(() => setMasterServicesLoading(false));
+      } else if (masterFirstFlow) {
+        setMasterServices([]);
+      } else if (selectedCategory) {
         dispatch(
           getServiceByCategoryIdRequest({
-            specialistIds,
             id: selectedCategory,
           }),
         );
       } else {
         dispatch(
           getServiceByCategoryIdRequest({
-            specialistIds,
             id: undefined,
           }),
         );
@@ -188,10 +249,8 @@ const useAllServicesController = (
       // Snapshot selected IDs at focus only (ref so list does not re-sort on selection).
 
       setSelectedIdsAtFocus(selectedServicesRef.current?.map(s => s.id) ?? []);
-    }, [dispatch, selectedCategory, specialistIds]),
+    }, [dispatch, selectedCategory, specialistIds, masterFirstFlow, params?.masterIds]),
   );
-
-  const isNextVisible = Boolean(selectedServices?.length && appointmentDate);
 
   const mastersChosenViaSlots = useMemo(() => {
     const count = selectedServices?.length ?? 0;
@@ -199,9 +258,14 @@ const useAllServicesController = (
     return getOrderedSlotsForPayload(selectedVisitSlots ?? []).length === count;
   }, [selectedVisitSlots, selectedServices?.length]);
 
+  const isNextVisible = Boolean(
+    selectedServices?.length &&
+      (returnToConfirmOrderAfterValidate ? appointmentDate : true),
+  );
+
   const isContinueVisible = Boolean(
     selectedServices?.length &&
-      appointmentDate &&
+      (returnToConfirmOrderAfterValidate ? appointmentDate : true) &&
       (selectedSpecialist != null || mastersChosenViaSlots),
   );
 
@@ -231,7 +295,7 @@ const useAllServicesController = (
   }, [navigation, redirectAnonymousBookingFlow, selectedServices]);
 
   const completeReturnToConfirmOrderAfterValidate = useCallback(() => {
-    if (!hideDateRow && selectedServices?.length) {
+    if (!groupBookingEditFromConfirm && selectedServices?.length) {
       const slots = selectedVisitSlots ?? [];
       const resolvedDate =
         appointmentDate?.trim() || slots[0]?.appointmentDate?.trim() || '';
@@ -260,7 +324,7 @@ const useAllServicesController = (
 
     popBackToConfirmOrder(navigation);
   }, [
-    hideDateRow,
+    groupBookingEditFromConfirm,
     selectedServices,
     selectedVisitSlots,
     appointmentDate,
@@ -269,56 +333,60 @@ const useAllServicesController = (
     navigation,
   ]);
 
+  const goAllMastersFromServices = useCallback(() => {
+    navigation.navigate('AllMasters', {fromAllServices: true});
+  }, [navigation]);
+
   const onNextPressed = useCallback(() => {
     if (redirectAnonymousBookingFlow()) {
       return;
     }
 
-    if (!selectedServices?.length || !appointmentDate) return;
-    if (loadingContinue) return;
+    if (!selectedServices?.length) return;
 
-    setLoadingContinue(true);
-    dispatch(
-      postBookingValidateRequest({
-        appointmentDate,
-        serviceIds: selectedServices.map(it => it.id),
-        // ...(selectedSpecialist ? {specialistIds: [selectedSpecialist.id]} : {}),
-      }),
-    )
-      .then(unwrapResult)
-      .then(res => {
-        if (res.success) {
-          if (returnToConfirmOrderAfterValidate) {
-            if (
-              slotsAlignWithSelectedServices(
-                selectedVisitSlots,
-                selectedServices,
-              )
-            ) {
-              completeReturnToConfirmOrderAfterValidate();
-            } else if (hideDateRow) {
-              navigation.navigate('GroupBookingChooseSpecialist');
-            } else {
-              navigation.navigate('AllMasters', {fromAllServices: true});
-            }
-          } else {
-            navigation.navigate('AllMasters', {fromAllServices: true});
-          }
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoadingContinue(false));
+    if (masterFirstFlow) {
+      navigation.navigate('SelectDateTime', {
+        goToSelectLocationOnContinue: true,
+      });
+      return;
+    }
+
+    if (!returnToConfirmOrderAfterValidate) {
+      goAllMastersFromServices();
+      return;
+    }
+
+    if (!appointmentDate) {
+      navigation.navigate('SelectDateTime');
+      return;
+    }
+    if (
+      slotsAlignWithSelectedServices(selectedVisitSlots, selectedServices) &&
+      !groupBookingEditFromConfirm
+    ) {
+      completeReturnToConfirmOrderAfterValidate();
+      return;
+    }
+
+    if (groupBookingEditFromConfirm) {
+      navigation.navigate('GroupBookingChooseSpecialist');
+      return;
+    }
+
+    goAllMastersFromServices();
   }, [
     dispatch,
     appointmentDate,
-    hideDateRow,
+    groupBookingEditFromConfirm,
     selectedServices,
     selectedVisitSlots,
     loadingContinue,
     navigation,
     redirectAnonymousBookingFlow,
     returnToConfirmOrderAfterValidate,
+    masterFirstFlow,
     completeReturnToConfirmOrderAfterValidate,
+    goAllMastersFromServices,
   ]);
 
   const onContinuePressed = useCallback(() => {
@@ -326,56 +394,58 @@ const useAllServicesController = (
       return;
     }
 
-    if (!selectedServices?.length || !appointmentDate) return;
+    if (!selectedServices?.length) return;
 
-    if (loadingContinue) {
+    if (masterFirstFlow) {
+      navigation.navigate('SelectDateTime', {
+        goToSelectLocationOnContinue: true,
+      });
       return;
     }
 
-    setLoadingContinue(true);
-    dispatch(
-      postBookingValidateRequest({
-        appointmentDate,
-        serviceIds: selectedServices.map(it => it.id),
-      }),
-    )
-      .then(unwrapResult)
-      .then(res => {
-        if (res.success) {
-          if (returnToConfirmOrderAfterValidate) {
-            if (
-              slotsAlignWithSelectedServices(
-                selectedVisitSlots,
-                selectedServices,
-              )
-            ) {
-              completeReturnToConfirmOrderAfterValidate();
-            } else if (hideDateRow) {
-              navigation.navigate('GroupBookingChooseSpecialist');
-            } else {
-              navigation.navigate('AllMasters', {fromAllServices: true});
-            }
-          } else {
-            navigation.navigate('AllMasters', {fromAllServices: true});
-          }
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoadingContinue(false));
+    if (!returnToConfirmOrderAfterValidate) {
+      goAllMastersFromServices();
+      return;
+    }
+
+    if (!appointmentDate) {
+      navigation.navigate('SelectDateTime');
+      return;
+    }
+    if (
+      slotsAlignWithSelectedServices(selectedVisitSlots, selectedServices) &&
+      !groupBookingEditFromConfirm
+    ) {
+      completeReturnToConfirmOrderAfterValidate();
+      return;
+    }
+
+    if (groupBookingEditFromConfirm) {
+      navigation.navigate('GroupBookingChooseSpecialist');
+      return;
+    }
+
+    goAllMastersFromServices();
   }, [
     dispatch,
     appointmentDate,
-    hideDateRow,
+    groupBookingEditFromConfirm,
     selectedServices,
     selectedVisitSlots,
     loadingContinue,
     navigation,
     redirectAnonymousBookingFlow,
     returnToConfirmOrderAfterValidate,
+    masterFirstFlow,
     completeReturnToConfirmOrderAfterValidate,
+    goAllMastersFromServices,
   ]);
 
   const returnedServices: Service[] = useMemo(() => {
+    if (masterFirstFlow) {
+      return sortServicesSelectedFirst(masterServices, selectedIdsAtFocus);
+    }
+
     let base: Service[] = [];
     if (
       selectedCategory &&
@@ -388,7 +458,14 @@ const useAllServicesController = (
     }
 
     return sortServicesSelectedFirst(base, selectedIdsAtFocus);
-  }, [selectedCategory, fullServices, serviceCategoryMap, selectedIdsAtFocus]);
+  }, [
+    selectedCategory,
+    fullServices,
+    serviceCategoryMap,
+    selectedIdsAtFocus,
+    masterFirstFlow,
+    masterServices,
+  ]);
 
   return {
     appointmentDate,
@@ -397,6 +474,7 @@ const useAllServicesController = (
     isNextVisible,
     isServicesLoading,
     loadingContinue,
+    masterFirstFlow,
     onContinuePressed,
     onDateRowPress,
     onMasterRowPress,

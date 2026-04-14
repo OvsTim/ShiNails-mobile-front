@@ -5,6 +5,7 @@ import type {NotificationType} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getUserNotificationsRequest} from 'appRedux/thunks';
 import {Text, Button} from 'common/components';
+import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 
@@ -29,9 +30,12 @@ const NotificationList = () => {
     }
   };
 
-  const handleRepeat = (item: NotificationType) => {
+  const handleRepeat = (_item: NotificationType) => {
     // Navigate to History or AllServices
-    navigation.navigate('AllServices', {categoryId: undefined});
+    navigation.navigate('AllServices', {
+      categoryId: undefined,
+      ...allServicesClearEditFlowParams,
+    });
   };
 
   const renderItem: ListRenderItem<NotificationType> = ({item}) => {

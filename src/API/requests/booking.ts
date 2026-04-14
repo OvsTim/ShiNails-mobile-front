@@ -1,13 +1,13 @@
 import {axiosApiInstance} from 'api/index.ts';
 import {SpecialistResponse} from 'api/types';
 
-export type OpenApiBookingPair = {serviceId: number; masterId: number};
-
 export type BookingAddressBody = {
   lat: number;
   lng: number;
   name?: string | null;
 };
+
+export type OpenApiBookingPair = {serviceId: number; masterId: number};
 
 export type OpenApiPaymentMethod = 'CARD' | 'GOOGLE_PAY' | 'APPLE_PAY';
 
@@ -21,24 +21,21 @@ const postBookingSpecialists = (params?: {
     serviceIds: params?.serviceIds ?? [],
   });
 
+const postBookingMastersServices = (body: {masterIds: number[]}) =>
+  axiosApiInstance.post('api/v1/booking/get-masters-services', body);
+
 const getBookingSlots = (params: {
   date: string;
-  totalDuration?: number;
-  specialistId?: number;
-  serviceIds?: number[];
-  appointmentId?: number;
+  pairs: OpenApiBookingPair[];
 }) => {
-  const {date, totalDuration, specialistId, serviceIds, appointmentId} = params;
-  const query: Record<string, string | number | number[] | undefined> = {
+  const payload: Record<string, unknown> = {
     date,
+    pairs: params.pairs,
   };
-  if (totalDuration != null) query.totalDuration = totalDuration;
-  if (specialistId != null) query.masterId = specialistId;
-  if (serviceIds != null) query.serviceIds = serviceIds;
-  if (appointmentId != null) query.appointmentId = appointmentId;
-  return axiosApiInstance.get('api/v1/booking/master/slots', {
-    params: query,
-  });
+  return axiosApiInstance.post(
+    'api/v1/booking/masters/get-time-by-date',
+    payload,
+  );
 };
 
 /** POST /api/v1/booking/pre-order */
@@ -63,9 +60,11 @@ const postBookingPreOrder = (body: {
   if (body.giftcardCode != null && body.giftcardCode !== '') {
     payload.giftcardCode = body.giftcardCode;
   }
+
   if (body.appointmentId != null) {
     payload.appointmentId = body.appointmentId;
   }
+
   return axiosApiInstance.post('api/v1/booking/pre-order', payload);
 };
 
@@ -100,27 +99,35 @@ const postBookingOrder = (body: {
   if (body.giftcardCode != null && body.giftcardCode !== '') {
     payload.giftcardCode = body.giftcardCode;
   }
+
   if (body.savedPaymentMethod != null) {
     payload.savedPaymentMethod = body.savedPaymentMethod;
   }
+
   if (body.providerToken != null && body.providerToken !== '') {
     payload.providerToken = body.providerToken;
   }
+
   if (body.paymentToken != null && body.paymentToken !== '') {
     payload.paymentToken = body.paymentToken;
   }
+
   if (body.applePayToken != null && body.applePayToken !== '') {
     payload.applePayToken = body.applePayToken;
   }
+
   if (body.googlePayToken != null) {
     payload.googlePayToken = body.googlePayToken;
   }
+
   if (body.comment != null && body.comment !== '') {
     payload.comment = body.comment;
   }
+
   if (body.appointmentId != null) {
     payload.appointmentId = body.appointmentId;
   }
+
   return axiosApiInstance.post('api/v1/booking/order', payload);
 };
 
@@ -156,8 +163,11 @@ const postBookingConfirm = (data: {
     data.appointmentDates,
   );
   if (selection == null) {
-    throw new Error('postBookingConfirm: invalid service/specialist/date alignment');
+    throw new Error(
+      'postBookingConfirm: invalid service/specialist/date alignment',
+    );
   }
+
   const {date, pairs} = selection;
   const paymentParts = mapLegacyPaymentToOpenApi({
     applePayToken: data.applePayToken,
@@ -168,6 +178,8 @@ const postBookingConfirm = (data: {
     savedPaymentMethodId: data.savedPaymentMethodId,
   });
   return postBookingOrder({
+    date,
+    pairs,
     address: {
       lat: data.locationCoords.lat,
       lng: data.locationCoords.lng,
@@ -175,78 +187,90 @@ const postBookingConfirm = (data: {
     },
     applePayToken: data.applePayToken,
     comment: data.comment,
-    date,
     giftcardCode: data.giftCardCode,
     googlePayToken: data.googlePayToken,
-    pairs,
+    paymentMethod: paymentParts.paymentMethod,
     paymentToken: data.paymentToken,
     providerToken: data.providerToken,
     savedPaymentMethod: paymentParts.savedPaymentMethod,
-    paymentMethod: paymentParts.paymentMethod,
   });
 };
 
-function buildPairsFromLegacyArrays(
+const buildPairsFromLegacyArrays = (
   serviceIds: number[],
   specialistIds: number[],
   appointmentDates: string[],
-): {date: string; pairs: OpenApiBookingPair[]} | null {
+): {date: string; pairs: OpenApiBookingPair[]} | null => {
   if (serviceIds.length === 0) {
     return null;
   }
+
   let specIds = specialistIds;
   if (specIds.length === 1 && serviceIds.length > 1) {
     specIds = serviceIds.map(() => specIds[0]!);
   }
+
   if (
     specIds.length !== serviceIds.length ||
     appointmentDates.length !== serviceIds.length
   ) {
     return null;
   }
+
   const pairs: OpenApiBookingPair[] = serviceIds.map((serviceId, i) => ({
-    masterId: Number(specIds[i]),
     serviceId,
+    masterId: Number(specIds[i]),
   }));
   if (pairs.some(p => !Number.isFinite(p.masterId))) {
     return null;
   }
+
   let datesList = appointmentDates;
   if (datesList.length === 1 && serviceIds.length > 1) {
     datesList = serviceIds.map(() => datesList[0]!);
   }
+
   const dates = datesList.map(d => d.trim()).filter(Boolean);
   if (dates.length !== datesList.length) {
     return null;
   }
+
   const first = dates[0]!;
   if (!dates.every(d => d === first)) {
     return null;
   }
-  return {date: first, pairs};
-}
 
-function mapLegacyPaymentToOpenApi(params: {
+  return {pairs, date: first};
+};
+
+const mapLegacyPaymentToOpenApi = (params: {
   paymentMethodType?: string;
   paymentToken?: string;
   providerToken?: string;
   applePayToken?: string;
   googlePayToken?: Record<string, unknown>;
   savedPaymentMethodId?: number | null;
-}): {paymentMethod: OpenApiPaymentMethod; savedPaymentMethod?: number | null} {
+}): {
+  paymentMethod: OpenApiPaymentMethod;
+  savedPaymentMethod?: number | null;
+} => {
   const t = (params.paymentMethodType ?? '').toLowerCase();
   if (params.applePayToken != null && params.applePayToken !== '') {
     return {paymentMethod: 'APPLE_PAY'};
   }
+
   if (params.googlePayToken != null) {
     return {paymentMethod: 'GOOGLE_PAY'};
   }
+
   if (t === 'applepay' || t === 'apple_pay') {
     return {paymentMethod: 'APPLE_PAY'};
   }
+
   if (t === 'googlepay' || t === 'google_pay') {
     return {paymentMethod: 'GOOGLE_PAY'};
   }
+
   return {
     paymentMethod: 'CARD',
     savedPaymentMethod:
@@ -255,7 +279,7 @@ function mapLegacyPaymentToOpenApi(params: {
         ? params.savedPaymentMethodId
         : null,
   };
-}
+};
 
 const postBookingCancel = (id: number) =>
   axiosApiInstance.delete(`api/v1/booking/${id}/cancel`);
@@ -290,24 +314,31 @@ const postBookingEditReOrder = (
         : {}),
     };
   }
+
   if (body.service_elements != null) {
     payload.service_elements = body.service_elements;
   }
+
   if (body.giftcardCode != null && body.giftcardCode !== '') {
     payload.giftcardCode = body.giftcardCode;
   }
+
   if (body.savedPaymentMethod != null) {
     payload.savedPaymentMethod = body.savedPaymentMethod;
   }
+
   if (body.providerToken != null && body.providerToken !== '') {
     payload.providerToken = body.providerToken;
   }
+
   if (body.paymentToken != null && body.paymentToken !== '') {
     payload.paymentToken = body.paymentToken;
   }
+
   if (body.comment != null && body.comment !== '') {
     payload.comment = body.comment;
   }
+
   return axiosApiInstance.post(
     `api/v1/booking/edit/re-order/${bookingId}`,
     payload,
@@ -340,8 +371,11 @@ const postBookingEdit = (
     appointmentDates,
   );
   if (built == null) {
-    throw new Error('postBookingEdit: invalid service/specialist/date alignment');
+    throw new Error(
+      'postBookingEdit: invalid service/specialist/date alignment',
+    );
   }
+
   const paymentParts = mapLegacyPaymentToOpenApi({
     paymentMethodType: data.paymentMethodType,
     paymentToken: data.paymentToken,
@@ -360,8 +394,8 @@ const postBookingEdit = (
     giftcardCode: data.giftCardCode,
     pairs: built.pairs,
     paymentMethod: paymentParts.paymentMethod,
-    providerToken: data.providerToken,
     paymentToken: data.paymentToken,
+    providerToken: data.providerToken,
     savedPaymentMethod: paymentParts.savedPaymentMethod ?? undefined,
   });
 };
@@ -400,6 +434,7 @@ const postBookingValidate = (data: {
   if (built == null) {
     throw new Error('postBookingValidate: could not build pairs/date');
   }
+
   return postBookingPreOrder({
     address: data.address,
     appointmentId: data.appointmentId,
@@ -411,27 +446,30 @@ const postBookingValidate = (data: {
 
 export type PostBookingValidateBody = Parameters<typeof postBookingValidate>[0];
 
-function buildPairsFromLegacyPayload(data: {
+const buildPairsFromLegacyPayload = (data: {
   appointmentDate?: string;
   appointmentDates?: string[];
   serviceIds: number[];
   specialistIds?: number[];
-}): {date: string; pairs: OpenApiBookingPair[]} | null {
+}): {date: string; pairs: OpenApiBookingPair[]} | null => {
   const serviceIds = data.serviceIds;
   let specialistIds = data.specialistIds;
   if (!specialistIds || specialistIds.length === 0) {
     return null;
   }
+
   /** Thunk may send one id when every row uses the same master (legacy dedupe). */
   if (specialistIds.length === 1 && serviceIds.length > 1) {
     specialistIds = serviceIds.map(() => specialistIds![0]!);
   }
+
   if (serviceIds.length !== specialistIds.length) {
     return null;
   }
+
   const pairs: OpenApiBookingPair[] = serviceIds.map((serviceId, i) => ({
-    masterId: Number(specialistIds[i]),
     serviceId,
+    masterId: Number(specialistIds[i]),
   }));
   if (pairs.some(p => !Number.isFinite(p.masterId))) {
     return null;
@@ -442,27 +480,31 @@ function buildPairsFromLegacyPayload(data: {
     if (datesList.length === 1 && serviceIds.length > 1) {
       datesList = serviceIds.map(() => datesList[0]!);
     }
+
     if (datesList.length !== serviceIds.length) {
       return null;
     }
+
     const dates = datesList.map(d => d.trim()).filter(Boolean);
     if (dates.length !== datesList.length) {
       return null;
     }
+
     const first = dates[0]!;
     if (!dates.every(d => d === first)) {
       return null;
     }
-    return {date: first, pairs};
+
+    return {pairs, date: first};
   }
 
   if (data.appointmentDate != null && data.appointmentDate.trim() !== '') {
     const d = data.appointmentDate.trim();
-    return {date: d, pairs};
+    return {pairs, date: d};
   }
 
   return null;
-}
+};
 
 const getBookingArea = () => axiosApiInstance.get('api/v1/booking/areas');
 
@@ -490,6 +532,7 @@ export {
   postBookingEditReOrder,
   postBookingGiftUse,
   postBookingGroup,
+  postBookingMastersServices,
   postBookingOrder,
   postBookingPreOrder,
   postBookingSpecialists,

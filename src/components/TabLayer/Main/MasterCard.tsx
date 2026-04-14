@@ -26,7 +26,7 @@ type Props = {
   /** When true, use group booking state and MasterDetail with forGroupBooking. Used in group booking flow. */
   forGroupBooking?: boolean;
   onEditMasterSelect?: (specialist: Specialist) => void;
-  onMasterSelectAndReturn?: () => void;
+  onMasterSelectAndReturn?: (specialist: Specialist) => void;
   /** Multi-select (AllMasters create): get slot for specialist to show selected state */
   getSlotForSpecialist?: (specialistId: number) => VisitSlot | undefined;
   /** Multi-select (AllMasters create): toggle add/remove/replace master */
@@ -155,7 +155,7 @@ const MasterCard = ({
               dispatch(setSelectedSpecialist(undefined));
             } else {
               dispatch(setSelectedSpecialist(specialist));
-              onMasterSelectAndReturn?.();
+              onMasterSelectAndReturn?.(specialist);
             }
           }}>
           <Text style={styles.select} font={'I14Semibold'}>

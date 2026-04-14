@@ -10,6 +10,7 @@ import {
 } from 'appRedux/UserDataSlice.ts';
 import {Button, Text} from 'common/components';
 import dayjs from 'dayjs';
+import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
@@ -92,7 +93,10 @@ const RepeatVisitCard = ({order}: Props) => {
               }),
             ),
           );
-          navigation.navigate('AllServices', {categoryId: undefined});
+          navigation.navigate('AllServices', {
+            categoryId: undefined,
+            ...allServicesClearEditFlowParams,
+          });
         }}
         containerStyle={[styles.btnsRepeat, styles.btnsRepeatFirst]}
         text={t('main:repeatAppointment')}

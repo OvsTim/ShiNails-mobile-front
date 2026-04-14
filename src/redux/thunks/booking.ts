@@ -1,23 +1,26 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import type {BookingAddressBody} from 'api/requests/booking.ts';
-import {
-  buildPairsFromLegacyPayload,
-} from 'api/requests/booking.ts';
+import {buildPairsFromLegacyPayload} from 'api/requests/booking.ts';
 import {
   bookingAreasResponseScheme,
+  bookingMastersServicesEnvelope,
   bookingSpecialistsEnvelope,
   bookingValidateResponseScheme,
 } from 'api/types';
-import type {Specialist} from 'api/types';
+import type {Service, Specialist} from 'api/types';
+import type {RootState} from 'appRedux';
 import {Asset} from 'react-native-image-picker';
 import {dedupeSpecialistIdsIfSingle} from 'utils/bookingVisitSlots';
 import {AppError, handleBaseError} from 'utils/handler.tsx';
 import {screenLog} from 'utils/logging';
 import {z} from 'zod';
-import type {RootState} from 'appRedux';
 
-function mapBookingSpecialistsPayload(raw: unknown): {specialists: Specialist[]} {
+const mapBookingSpecialistsPayload = (
+  raw: unknown,
+): {
+  specialists: Specialist[];
+} => {
   const parsed = bookingSpecialistsEnvelope.parse(raw);
   return {
     specialists: parsed.data.map(item => {
@@ -36,7 +39,7 @@ function mapBookingSpecialistsPayload(raw: unknown): {specialists: Specialist[]}
       };
     }),
   };
-}
+};
 
 const slotsEnvelope = z.object({
   data: z.array(z.number()),
@@ -44,7 +47,7 @@ const slotsEnvelope = z.object({
   success: z.boolean(),
 });
 
-function numberToSlotLabel(n: number): string {
+const numberToSlotLabel = (n: number): string => {
   if (!Number.isFinite(n)) {
     return '00:00';
   }
@@ -56,9 +59,9 @@ function numberToSlotLabel(n: number): string {
   const h = Math.floor(n / 60) % 24;
   const m = Math.round(n % 60);
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-}
+};
 
-function normalizeBookingSlotsPayload(raw: unknown): {slots: string[]} {
+const normalizeBookingSlotsPayload = (raw: unknown): {slots: string[]} => {
   if (
     raw &&
     typeof raw === 'object' &&
@@ -79,7 +82,7 @@ function normalizeBookingSlotsPayload(raw: unknown): {slots: string[]} {
   }
 
   return {slots: []};
-}
+};
 
 /** Riyadh — used only when pre-order runs before the user picked a map point. */
 const FALLBACK_PRE_ORDER_ADDRESS: BookingAddressBody = {
@@ -88,13 +91,14 @@ const FALLBACK_PRE_ORDER_ADDRESS: BookingAddressBody = {
   name: '',
 };
 
-function resolvePreOrderAddress(
+const resolvePreOrderAddress = (
   explicit: BookingAddressBody | undefined,
   state: RootState,
-): BookingAddressBody {
+): BookingAddressBody => {
   if (explicit != null) {
     return explicit;
   }
+
   const p = state.data.point;
   if (
     p != null &&
@@ -107,13 +111,17 @@ function resolvePreOrderAddress(
       name: state.data.textAddress ?? '',
     };
   }
-  return FALLBACK_PRE_ORDER_ADDRESS;
-}
 
-function normalizeBookingOrderResponse(raw: unknown): Record<string, unknown> {
+  return FALLBACK_PRE_ORDER_ADDRESS;
+};
+
+const normalizeBookingOrderResponse = (
+  raw: unknown,
+): Record<string, unknown> => {
   if (raw == null || typeof raw !== 'object') {
     return {};
   }
+
   const envelope = raw as {
     data?: Record<string, unknown>;
     message?: string;
@@ -125,21 +133,21 @@ function normalizeBookingOrderResponse(raw: unknown): Record<string, unknown> {
     typeof paymentURL === 'string' && paymentURL !== ''
       ? paymentURL
       : typeof data.redirectUrl === 'string'
-        ? data.redirectUrl
-        : undefined;
+      ? data.redirectUrl
+      : undefined;
 
   return {
     ...data,
+    redirectUrl,
     appointmentId: data.booking_id ?? data.appointmentId ?? data.bookingId,
     confirmationUrl: data.confirmationUrl,
     message: envelope.message,
     payment_invoice_id: data.payment_invoice_id,
     payment_required: data.payment_required,
-    redirectUrl,
     requires3DS: data.requires3DS,
     success: envelope.success ?? true,
   };
-}
+};
 
 const postBookingSpecialistsRequest = createAsyncThunk(
   'booking/postBookingSpecialists',
@@ -164,15 +172,45 @@ const postBookingSpecialistsRequest = createAsyncThunk(
   },
 );
 
+const mapBookingMastersServicesPayload = (
+  raw: unknown,
+): {services: Service[]} => {
+  const parsed = bookingMastersServicesEnvelope.parse(raw);
+  return {
+    services: parsed.data.map(item => ({
+      categoryId: undefined,
+      description: '',
+      duration: item.duration,
+      id: item.id,
+      imageUrl: item.images?.[0],
+      images: item.images,
+      isGroup: false,
+      name: item.title,
+      price: String(item.price),
+      rating: String(item.rating),
+    })),
+  };
+};
+
+const postBookingMastersServicesRequest = createAsyncThunk(
+  'booking/postBookingMastersServices',
+  async (data: {masterIds: number[]}, {rejectWithValue}) => {
+    try {
+      const response = await API.Booking.postBookingMastersServices(data);
+      return mapBookingMastersServicesPayload(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 const getBookingSlotsRequest = createAsyncThunk(
   'booking/getBookingSlots',
   async (
     data: {
       date: string;
-      totalDuration?: number;
-      specialistId?: number;
-      serviceIds?: number[];
-      appointmentId?: number;
+      pairs: Array<{serviceId: number; masterId: number}>;
     },
     {rejectWithValue},
   ) => {
@@ -480,6 +518,7 @@ export {
   postBookingConfirmRequest,
   postBookingEditRequest,
   postBookingGroup,
+  postBookingMastersServicesRequest,
   postBookingPaymentSessionRequest,
   postBookingSpecialistsRequest,
   postBookingValidateRequest,
