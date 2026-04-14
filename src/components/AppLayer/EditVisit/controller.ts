@@ -15,6 +15,8 @@ import {
   postBookingValidateRequest,
 } from 'appRedux/thunks';
 import {setEditSelectedSpecialist} from 'appRedux/UserDataSlice.ts';
+import i18n from 'utils/i18n';
+import {errorToast, getThunkRejectionMessage} from 'utils/toasts';
 
 const useEditServiceController = () => {
   const dispatch = useAppDispatch();
@@ -145,7 +147,12 @@ const useEditServiceController = () => {
           navigation.navigate('AllMasters');
         }
       })
-      .catch(() => {})
+      .catch(err => {
+        const msg =
+          getThunkRejectionMessage(err) ??
+          i18n.t('selectLocation:preOrderValidateFallback');
+        errorToast(msg);
+      })
       .finally(() => setLoadingContinue(false));
   }, [
     currentOrder,

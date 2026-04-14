@@ -352,6 +352,8 @@ export default {
     continue: 'متابعة',
     outsideServiceArea:
       'هذا العنوان خارج منطقة خدمتنا. يرجى اختيار موقع ضمن المنطقة المميزة.',
+    preOrderValidateFallback:
+      'تعذر التحقق من الحجز. يرجى المحاولة مرة أخرى.',
   },
   addAddress: {
     title: 'إضافة عنوان',

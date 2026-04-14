@@ -139,6 +139,11 @@ const setupInterceptors = (instance: AxiosInstance) => {
     async (error: AxiosError<ErrorResponse>) => {
       const errorCode = error.response?.status;
 
+      const data = error?.response?.data as {message?: unknown} | undefined;
+      const serverMessage =
+        typeof data?.message === 'string' && data.message.trim().length > 0
+          ? data.message.trim()
+          : undefined;
       apiLog.warn(
         `Request failed ${error?.config?.method ?? ''} ${
           error?.config?.url ?? ''
@@ -146,7 +151,7 @@ const setupInterceptors = (instance: AxiosInstance) => {
           error?.response?.data?.errorCode
             ? `\nserver exeption:${error?.response?.data?.errorCode}`
             : ''
-        }`,
+        }${serverMessage ? `\nmessage:${serverMessage}` : ''}`,
       );
       apiLog.warn('response error data', error.response?.data);
       if (

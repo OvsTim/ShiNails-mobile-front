@@ -306,7 +306,8 @@ const dashboardRecommendationScheme = z.object({
   id: z.number(),
   images: z.array(z.string()),
   name: z.string(),
-  price: z.number(),
+  /** API may send decimal price as string (e.g. Laravel cast). */
+  price: z.union([z.number(), z.string()]).transform(v => Number(v)),
   rating: z.number(),
 });
 

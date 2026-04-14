@@ -36,6 +36,7 @@ import {LatLng, Region} from 'react-native-maps';
 import {StyleSheet} from 'react-native-unistyles';
 import i18n from 'utils/i18n';
 import {screenLog} from 'utils/logging';
+import {errorToast, getThunkRejectionMessage} from 'utils/toasts';
 import Location from '../../../assets/svg/Location.tsx';
 import Minus from '../../../assets/svg/Minus.tsx';
 import PencilLine from '../../../assets/svg/PencilLine.tsx';
@@ -396,12 +397,15 @@ const SelectLocation = () => {
               ? {appointmentId: currentOrder.id}
               : {}),
           }),
-        ).then(unwrapResult);
+        ).unwrap();
         onSuccess();
         return true;
       } catch (error) {
         screenLog.warn('select-location pre-order failed', {error});
-        showToast('Unable to validate booking for this address', 'warn');
+        const msg =
+          getThunkRejectionMessage(error) ??
+          t('selectLocation:preOrderValidateFallback');
+        errorToast(msg);
         return false;
       }
     };

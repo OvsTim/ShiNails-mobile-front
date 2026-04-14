@@ -454,8 +454,10 @@ const postBookingValidateRequest = createAsyncThunk(
 
       return bookingValidateResponseScheme.parse(response.data);
     } catch (er) {
-      const error: AppError = handleBaseError(er, true);
-      return rejectWithValue(error);
+      /** Caller shows toast — avoids duplicate with global handler + fixed copy on SelectLocation. */
+      const error: AppError = handleBaseError(er, false);
+      /** Plain object: class instances (e.g. ServerError + axiosError) can lose `message` through the action pipeline. */
+      return rejectWithValue({message: error.message, name: error.name});
     }
   },
 );

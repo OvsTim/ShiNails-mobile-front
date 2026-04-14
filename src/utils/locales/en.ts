@@ -339,6 +339,8 @@ export default {
     continue: 'Continue',
     outsideServiceArea:
       'This address is outside our service area. Please choose a location within the highlighted area.',
+    preOrderValidateFallback:
+      'Could not validate booking. Please try again.',
   },
   addAddress: {
     title: 'Add address',
