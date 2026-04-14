@@ -1,6 +1,8 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import type {GiftCardPurchaseApiBody} from 'api/requests/profile';
+import {addressScheme} from 'scheme/profile.ts';
+import {z} from 'zod';
 import {
   AddAddressBody,
   fullUserResponseScheme,
@@ -26,6 +28,23 @@ const getUserProfileRequest = createAsyncThunk(
     try {
       const response = await API.Profile.getUserProfile();
       return fullUserResponseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+/** GET /api/v1/user/addresses — updates only `state.data.addresses` (no personal/payments/settings). */
+const getUserAddressesRequest = createAsyncThunk(
+  'profile/getUserAddresses',
+  async (_, {rejectWithValue}) => {
+    try {
+      const response = await API.Profile.getUserAddresses();
+      const raw = Array.isArray(response.data?.data)
+        ? response.data.data
+        : [];
+      return z.array(addressScheme).parse(raw);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);
@@ -231,8 +250,14 @@ const getGiftCardsRequest = createAsyncThunk(
   async (_, {rejectWithValue}) => {
     try {
       const response = await API.Profile.getGiftCards();
-
-      return giftCardsResponseScheme.parse(response.data);
+      thunkLog.info(
+        `[my-gift-cards] raw response.data=${JSON.stringify(response.data)}`,
+      );
+      const parsed = giftCardsResponseScheme.parse(response.data);
+      thunkLog.info(
+        `[my-gift-cards] parsed cards=${JSON.stringify(parsed.cards)} success=${String(parsed.success)}`,
+      );
+      return parsed;
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);
@@ -451,6 +476,7 @@ export {
   downloadGiftCardRequest,
   getGiftCardsRequest,
   getTicketsRequest,
+  getUserAddressesRequest,
   getUserHistoryRequest,
   getUserNotificationsRequest,
   getUserProfileRequest,

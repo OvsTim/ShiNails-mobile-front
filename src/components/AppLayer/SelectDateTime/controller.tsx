@@ -3,29 +3,41 @@ import {
   useFocusEffect,
   useNavigation,
   useRoute,
+  type NavigationProp,
+  type ParamListBase,
 } from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
+import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {getBookingSlotsRequest} from 'appRedux/thunks';
+import {getBookingSlotsRequest, postBookingValidateRequest} from 'appRedux/thunks';
 import {
   setAppointmentDate,
   setEditAppointmentDate,
   setSelectedVisitSlots,
   type VisitSlot,
 } from 'appRedux/UserDataSlice.ts';
+import {useToast} from 'context';
 import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList';
 import {
   buildPairsForSlotsByDate,
+  resolveBookingPayloadSelectionWithFallback,
   withAppointmentDateForAllSlots,
 } from 'utils/bookingVisitSlots';
+import i18n from 'utils/i18n';
+import {stackContainsScreen} from 'utils/navigationStack';
+import {screenLog} from 'utils/logging';
+import {errorToast, getThunkRejectionMessage} from 'utils/toasts';
 
 const useSelectDateTimeController = () => {
   const dispatch = useAppDispatch();
+  const {showToast} = useToast();
   const route = useRoute<{params?: RootStackParamList['SelectDateTime']}>();
   const forGroupBookingSpecialistId = route.params?.forGroupBookingSpecialistId;
   const goToSelectLocationOnContinue =
     route.params?.goToSelectLocationOnContinue === true;
+  const requireBookingValidateBeforeLocation =
+    route.params?.requireBookingValidateBeforeLocation === true;
   const isGroupBookingSlotMode = forGroupBookingSpecialistId != null;
 
   const isEdit = useAppSelector(state => state.data.isEdit);
@@ -50,6 +62,7 @@ const useSelectDateTimeController = () => {
     undefined,
   );
   const [loading, setLoading] = useState<boolean>(false);
+  const [validatingContinue, setValidatingContinue] = useState(false);
   const skipClearSlotRef = useRef(false);
   const mountedRef = useRef(true);
 
@@ -161,8 +174,66 @@ const useSelectDateTimeController = () => {
     ]),
   );
 
+  const proceedToSelectLocationAfterIntermediateValidate = useCallback(async () => {
+    const nav = navigation as NavigationProp<ParamListBase>;
+    const shouldRunBookingValidate =
+      requireBookingValidateBeforeLocation ||
+      stackContainsScreen(nav, 'ConfirmOrder');
+    if (!shouldRunBookingValidate) {
+      navigation.navigate('SelectLocation');
+      return;
+    }
+
+    setValidatingContinue(true);
+    try {
+      const st = store.getState();
+      const payloadSelection = resolveBookingPayloadSelectionWithFallback({
+        appointmentDate: st.data.appointmentDate,
+        selectedSpecialist: st.data.selectedSpecialist,
+        services: st.data.selectedServices,
+        slots: st.data.selectedVisitSlots,
+      });
+      if (!payloadSelection) {
+        screenLog.warn(
+          'select-datetime pre-order skipped: payload unresolved',
+          {
+            appointmentDate: st.data.appointmentDate,
+            selectedServicesCount: st.data.selectedServices?.length ?? 0,
+            slotsCount: st.data.selectedVisitSlots?.length ?? 0,
+          },
+        );
+        showToast('Unable to continue with current booking selection', 'warn');
+        return;
+      }
+
+      await dispatch(
+        postBookingValidateRequest({
+          appointmentDates: payloadSelection.appointmentDates,
+          serviceIds: payloadSelection.serviceIds,
+          specialistIds: payloadSelection.specialistIds,
+        }),
+      ).unwrap();
+      navigation.navigate('SelectLocation');
+    } catch (error) {
+      screenLog.warn('select-datetime pre-order failed', {error});
+      const msg =
+        getThunkRejectionMessage(error) ??
+        (i18n.t('selectLocation:preOrderValidateFallback') as string);
+      errorToast(msg);
+    } finally {
+      if (mountedRef.current) {
+        setValidatingContinue(false);
+      }
+    }
+  }, [
+    dispatch,
+    navigation,
+    requireBookingValidateBeforeLocation,
+    showToast,
+  ]);
+
   const onContinuePressed = () => {
-    if (!selectedSlot) return;
+    if (!selectedSlot || validatingContinue) return;
     const [hourStr, minuteStr] = selectedSlot.split(':').map(s => s.trim());
     const hours = parseInt(hourStr ?? '0', 10);
     const minutes = parseInt(minuteStr ?? '0', 10);
@@ -203,7 +274,7 @@ const useSelectDateTimeController = () => {
       dispatch(setSelectedVisitSlots(updated));
       dispatch(setAppointmentDate(dateStr));
       if (goToSelectLocationOnContinue) {
-        navigation.navigate('SelectLocation');
+        void proceedToSelectLocationAfterIntermediateValidate();
       } else {
         navigation.goBack();
       }
@@ -232,7 +303,7 @@ const useSelectDateTimeController = () => {
       }
 
       if (goToSelectLocationOnContinue) {
-        navigation.navigate('SelectLocation');
+        void proceedToSelectLocationAfterIntermediateValidate();
       } else {
         navigation.goBack();
       }
@@ -241,6 +312,7 @@ const useSelectDateTimeController = () => {
 
   return {
     loading,
+    validatingContinue,
     onContinuePressed,
     selected,
     selectedSlot,

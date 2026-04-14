@@ -41,6 +41,7 @@ import {
   getSpecialistsDetailRequest,
   deleteTicketRequest,
   getTicketsRequest,
+  getUserAddressesRequest,
   getUserHistoryRequest,
   getUserNotificationsRequest,
   getUserProfileRequest,
@@ -462,6 +463,9 @@ const dataSlice = createSlice({
     });
     builder.addCase(getUserProfileRequest.fulfilled, (state, action) => {
       applyFullUserProfileState(state, action.payload);
+    });
+    builder.addCase(getUserAddressesRequest.fulfilled, (state, action) => {
+      state.addresses = action.payload;
     });
     builder.addCase(getUserHistoryRequest.fulfilled, (state, action) => {
       if (!state.orderHistory) state.orderHistory = [];

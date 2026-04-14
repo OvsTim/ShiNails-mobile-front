@@ -437,6 +437,9 @@ const useAllServicesController = (
     if (masterFirstFlow) {
       navigation.navigate('SelectDateTime', {
         goToSelectLocationOnContinue: true,
+        ...(returnToConfirmOrderAfterValidate
+          ? {requireBookingValidateBeforeLocation: true}
+          : {}),
       });
       return;
     }

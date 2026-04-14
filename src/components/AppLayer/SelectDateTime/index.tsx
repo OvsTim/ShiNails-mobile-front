@@ -89,6 +89,7 @@ const SelectDateTime: FC<Props> = ({route}: Props) => {
         </View>
         {controller.selectedSlot ? (
           <Button
+            loading={controller.validatingContinue}
             onPress={controller.onContinuePressed}
             style={styles.saveBtn}
             text={t('selectDateAndTime:save')}

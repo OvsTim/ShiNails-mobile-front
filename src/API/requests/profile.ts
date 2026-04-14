@@ -10,6 +10,9 @@ import {Asset} from 'react-native-image-picker';
 import {base_url} from 'utils/enviroment.ts';
 import {apiLog} from 'utils/logging';
 
+const getUserAddresses = () =>
+  axiosApiInstance.get('api/v1/user/addresses');
+
 const getUserProfile = () =>
   Promise.all([
     axiosApiInstance.get('api/v1/user/profile/personal'),
@@ -257,6 +260,7 @@ export {
   downloadGiftCard,
   getGiftCards,
   getTickets,
+  getUserAddresses,
   getUserHistory,
   getUserNotifications,
   getUserProfile,

@@ -4,6 +4,8 @@ import {
   useFocusEffect,
   useNavigation,
   useRoute,
+  type NavigationProp,
+  type ParamListBase,
 } from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {Category, Specialist} from 'api/types';
@@ -33,6 +35,7 @@ import {
   resolveBookingPayloadSelectionWithFallback,
 } from 'utils/bookingVisitSlots';
 import i18n from 'utils/i18n';
+import {stackContainsScreen} from 'utils/navigationStack';
 import {errorToast, getThunkRejectionMessage} from 'utils/toasts';
 
 const specialistQualifiedForService = (
@@ -129,20 +132,13 @@ const useAllMastersController = () => {
     [isEdit, fromConfirmOrder, serviceIds.length, slots.length],
   );
 
-  /** Category chips are shown only in browse-catalog mode. */
-  const showCategoryPicker = useMemo(
-    () => browseMastersCatalogOnly,
-    [browseMastersCatalogOnly],
-  );
-
   /**
-   * «Просто список мастеров» с главной / карточки мастера: без услуг в бронировании.
-   * Здесь только GET по категории. Иначе в Redux могли остаться selectedServices — нельзя
-   * ориентироваться только на их длину.
+   * Каталог мастеров по категориям: нет выбранных услуг в текущей брони.
+   * Только по route (`fromAllServices`) нельзя — params экрана могут залипать после AllServices.
    */
   const browseMastersCatalogOnly = useMemo(
-    () => !isEdit && fromAllServices !== true && fromConfirmOrder !== true,
-    [isEdit, fromAllServices, fromConfirmOrder],
+    () => !isEdit && !fromConfirmOrder && serviceIds.length === 0,
+    [isEdit, fromConfirmOrder, serviceIds.length],
   );
 
   useEffect(() => {
@@ -589,15 +585,26 @@ const useAllMastersController = () => {
         .find(s => s.appointmentDate?.trim())
         ?.appointmentDate?.trim();
 
-    if (!resolvedDate?.trim()) {
+    // After Confirm Order → add services and/or masters, Redux may still hold the previous
+    // appointment time. `fromConfirmOrder` covers "another master"; stack check covers
+    // Confirm → AllServices (`fromAllServices` only) → AllMasters — always pick time again.
+    const afterConfirmOrderInStack = stackContainsScreen(
+      navigation as NavigationProp<ParamListBase>,
+      'ConfirmOrder',
+    );
+    if (fromConfirmOrder || afterConfirmOrderInStack || !resolvedDate?.trim()) {
       navigation.navigate('SelectDateTime', {
         goToSelectLocationOnContinue: true,
+        ...(fromConfirmOrder || afterConfirmOrderInStack
+          ? {requireBookingValidateBeforeLocation: true}
+          : {}),
       });
       return;
     }
 
     navigation.navigate('SelectLocation');
   }, [
+    fromConfirmOrder,
     isAnonymous,
     isEdit,
     isContinueVisible,
@@ -613,7 +620,7 @@ const useAllMastersController = () => {
 
   const onMasterSelectAndReturn = useCallback(
     (specialist: Specialist) => {
-      if (fromAllServices) {
+      if (fromAllServices === true && serviceIds.length > 0) {
         navigation.goBack();
       } else {
         navigation.dispatch(
@@ -626,7 +633,7 @@ const useAllMastersController = () => {
         );
       }
     },
-    [fromAllServices, navigation],
+    [fromAllServices, navigation, serviceIds.length],
   );
 
   return {
@@ -648,7 +655,7 @@ const useAllMastersController = () => {
     selectedCategory,
     selectedSpecialist,
     setSelectedCategory,
-    showCategoryPicker,
+    showCategoryPicker: browseMastersCatalogOnly,
     toggleMaster,
     wrongMasterModalVisible,
     selectedVisitSlots: slots,

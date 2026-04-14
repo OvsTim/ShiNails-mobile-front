@@ -36,6 +36,7 @@ import {
   buildGooglePayPaymentData,
   createBookingGooglePayPaymentRequest,
 } from 'utils/googlePayBooking';
+import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import {AppError} from 'utils/handler.tsx';
 import i18n from 'utils/i18n';
 import {errorToast} from 'utils/toasts';
@@ -161,12 +162,15 @@ const useConfirmOrderController = () => {
   const onEditSelectedServices = () => {
     const {isGroupBookingFlow, distinctSpecialistCount} =
       resolveConfirmOrderGroupBookingContext();
+    const isGroupBookingFlowForReserve =
+      bookingEnteredViaReserveTab && isGroupBookingFlow;
     // Push (do not navigate) so we do not pop back to an older AllServices in the stack,
     // which drops ConfirmOrder and often loses merged params — then Continue wrongly goes to All Masters.
     navigation.dispatch(
       StackActions.push('AllServices', {
+        ...allServicesClearEditFlowParams,
         categoryId: getCategoryIdFromServices(),
-        ...(isGroupBookingFlow
+        ...(isGroupBookingFlowForReserve
           ? {
               groupBookingEditFromConfirm: true,
               returnToConfirmOrderAfterValidate: true,
@@ -187,7 +191,11 @@ const useConfirmOrderController = () => {
         r.name === 'GroupBookingAdditionalServices' ||
         r.name === 'GroupBookingChooseSpecialist',
     );
-    if (isGroupBookingFlow && isMultiMasterFlow) {
+    if (
+      bookingEnteredViaReserveTab &&
+      isGroupBookingFlow &&
+      isMultiMasterFlow
+    ) {
       navigation.navigate('GroupBookingChooseSpecialist');
       return;
     }

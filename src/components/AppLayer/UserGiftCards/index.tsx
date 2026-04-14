@@ -58,12 +58,10 @@ const UserGiftCards: FC = () => {
     const expiryDate = dayjs(card.expiresAt).format('MMMM D, YYYY');
 
     return (
-      <View
-        key={`${card.code}-${card.expiresAt}`}
-        style={[styles.card, I18nManager.isRTL && styles.cardRtl]}>
-        <View
-          style={[styles.cardRow1, I18nManager.isRTL && styles.cardRow1Rtl]}>
-          <View style={styles.codeRow}>
+      <View key={`${card.code}-${card.expiresAt}`} style={styles.card}>
+        <View style={styles.cardMeta}>
+          <View
+            style={[styles.codeRow, I18nManager.isRTL && styles.codeRowRtl]}>
             <Text font={'I14'} color={'green'} style={styles.codeText}>
               {card.code}
             </Text>
@@ -75,7 +73,11 @@ const UserGiftCards: FC = () => {
             </TouchableOpacity>
           </View>
           {subtitle ? (
-            <Text font={'I14'} color={'primary'} numberOfLines={1}>
+            <Text
+              font={'I14'}
+              color={'primary'}
+              numberOfLines={4}
+              style={styles.subtitle}>
               {subtitle}
             </Text>
           ) : null}
@@ -122,26 +124,22 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginBottom: 16,
     padding: 16,
   },
-  cardRow1: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 8,
-    justifyContent: 'space-between',
+  cardMeta: {
     marginBottom: 8,
-  },
-  cardRow1Rtl: {
-    flexDirection: 'row-reverse',
-  },
-  cardRtl: {
-    alignItems: 'flex-end',
   },
   codeRow: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 12,
   },
+  codeRowRtl: {
+    flexDirection: 'row-reverse',
+  },
   codeText: {
     flexShrink: 0,
+  },
+  subtitle: {
+    marginTop: 6,
   },
   container: {
     backgroundColor: theme.background.bg,

@@ -108,6 +108,8 @@ export type RootStackScreenParams = {
     | {
         forGroupBookingSpecialistId?: number;
         goToSelectLocationOnContinue?: boolean;
+        /** Set when returning from Confirm Order to pick time again; gates pre-location validate. */
+        requireBookingValidateBeforeLocation?: boolean;
       }
     | undefined;
   ConfirmContact: {cred: 'email'; value: string};

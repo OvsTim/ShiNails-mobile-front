@@ -10,7 +10,7 @@ import type {Address} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
   deleteUserAddressesRequest,
-  getUserProfileRequest,
+  getUserAddressesRequest,
 } from 'appRedux/thunks';
 import {setLocation} from 'appRedux/UserDataSlice';
 import {Button, DialogView, Text} from 'common/components';
@@ -37,7 +37,7 @@ const Addresses: FC<Props> = () => {
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(getUserProfileRequest());
+      dispatch(getUserAddressesRequest());
     }, [dispatch]),
   );
 
@@ -92,7 +92,7 @@ const Addresses: FC<Props> = () => {
     setDeleteModalVisible(false);
     setAddressToDelete(null);
     dispatch(deleteUserAddressesRequest(addressToDelete.id)).then(() => {
-      dispatch(getUserProfileRequest());
+      dispatch(getUserAddressesRequest());
     });
   }, [dispatch, addressToDelete]);
 

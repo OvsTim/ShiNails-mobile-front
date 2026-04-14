@@ -10,7 +10,7 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
   getBookingAreaRequest,
-  getUserProfileRequest,
+  getUserAddressesRequest,
   postBookingValidateRequest,
   postUserAddressesRequest,
 } from 'appRedux/thunks';
@@ -165,7 +165,7 @@ const SelectLocation = () => {
       }
 
       if (!isAnonymous) {
-        dispatch(getUserProfileRequest());
+        dispatch(getUserAddressesRequest());
       }
 
       dispatch(getBookingAreaRequest());
