@@ -78,6 +78,18 @@ const AllServices: FC<Props> = ({route}: Props) => {
     );
   };
 
+  const renderListFooter = () => {
+    if (!controller.isServicesLoadingMore || !controller.hasNextPage) {
+      return null;
+    }
+
+    return (
+      <View style={styles.footerLoader}>
+        <ProgressDark />
+      </View>
+    );
+  };
+
   return (
     <View style={styles.topContainer}>
       <FlatList
@@ -87,7 +99,10 @@ const AllServices: FC<Props> = ({route}: Props) => {
         columnWrapperStyle={styles.columnWrapper}
         data={controller.services}
         keyExtractor={item => String(item.id)}
+        ListFooterComponent={renderListFooter}
         numColumns={2}
+        onEndReached={controller.loadMoreServices}
+        onEndReachedThreshold={0.3}
         renderItem={({item}) => (
           <ServiceCardHalf
             service={item}
@@ -169,6 +184,13 @@ const styles = StyleSheet.create((theme, rt) => ({
   emptyTitle: {
     color: theme.text.green,
     textAlign: 'center',
+  },
+  footerLoader: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 12,
+    paddingTop: 8,
+    width: '100%',
   },
   loader: {
     alignItems: 'center',

@@ -40,9 +40,15 @@ const getMainDashboardRequest = createAsyncThunk(
 
 const getServiceByCategoryIdRequest = createAsyncThunk(
   'main/getServiceByCategoryId',
-  async (data: {id?: number}, {rejectWithValue}) => {
+  async (
+    data: {id?: number; mode?: 'append' | 'replace'; page?: number},
+    {rejectWithValue},
+  ) => {
     try {
-      const response = await API.Main.getServiceByCategoryId(data.id);
+      const response = await API.Main.getServiceByCategoryId({
+        categoryId: data.id,
+        page: data.page,
+      });
       const parsed = serviceResponse.parse(response.data);
       if (data.id != null && parsed.services) {
         parsed.services = parsed.services.map(s => ({

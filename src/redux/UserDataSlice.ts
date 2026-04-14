@@ -74,6 +74,13 @@ export type VisitSlot = {
   serviceId?: number;
 };
 
+type ServicesPagination = {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+};
+
 /** Slots ordered for API payloads so serviceIds[i], specialistIds[i], appointmentDates[i] refer to the same visit. */
 export const getOrderedSlotsForPayload = function (
   slots: VisitSlot[],
@@ -107,8 +114,12 @@ interface dataState {
   repeatOrder?: RepeatOrder | null;
   specialistsByServiceMap?: Record<number, Specialist[]>;
   serviceByCategoryMap?: Record<number, Service[]>;
+  servicesHasNextByCategory?: Record<number, boolean>;
+  servicesPaginationByCategory?: Record<number, ServicesPagination | undefined>;
   /** GET /api/v1/services in flight per category id */
   categoryServicesLoading?: Record<number, boolean>;
+  /** GET /api/v1/services pagination in flight per category id */
+  categoryServicesLoadingMore?: Record<number, boolean>;
   /** GET /api/v1/services without categoryId (full list) */
   fullServicesLoading?: boolean;
   fullServices?: Service[];
@@ -176,6 +187,21 @@ const applyFullUserProfileState = function (
   state.payments = u.paymentMethods ?? [];
 };
 
+const mergeUniqueServicesById = function (
+  prev: Service[],
+  next: Service[],
+): Service[] {
+  const map = new Map<number, Service>();
+  for (const service of prev) {
+    map.set(service.id, service);
+  }
+  for (const service of next) {
+    map.set(service.id, service);
+  }
+
+  return Array.from(map.values());
+};
+
 const initialState = {
   editAppointmentDate: undefined,
   editSelectedSpecialist: undefined,
@@ -240,11 +266,19 @@ const dataSlice = createSlice({
 
     builder.addCase(getServiceByCategoryIdRequest.pending, (state, action) => {
       const id = action.meta.arg.id;
+      const mode = action.meta.arg.mode ?? 'replace';
       if (id != null) {
-        if (!state.categoryServicesLoading) {
-          state.categoryServicesLoading = {};
+        if (mode === 'append') {
+          if (!state.categoryServicesLoadingMore) {
+            state.categoryServicesLoadingMore = {};
+          }
+          state.categoryServicesLoadingMore[id] = true;
+        } else {
+          if (!state.categoryServicesLoading) {
+            state.categoryServicesLoading = {};
+          }
+          state.categoryServicesLoading[id] = true;
         }
-        state.categoryServicesLoading[id] = true;
       } else {
         state.fullServicesLoading = true;
       }
@@ -253,15 +287,36 @@ const dataSlice = createSlice({
       getServiceByCategoryIdRequest.fulfilled,
       (state, action) => {
         const id = action.meta.arg.id;
+        const mode = action.meta.arg.mode ?? 'replace';
         if (id != null) {
           if (!state.categoryServicesLoading) {
             state.categoryServicesLoading = {};
           }
           state.categoryServicesLoading[id] = false;
+          if (!state.categoryServicesLoadingMore) {
+            state.categoryServicesLoadingMore = {};
+          }
+          state.categoryServicesLoadingMore[id] = false;
           if (!state.serviceByCategoryMap) {
             state.serviceByCategoryMap = {};
           }
-          state.serviceByCategoryMap[id] = action.payload.services;
+          if (!state.servicesPaginationByCategory) {
+            state.servicesPaginationByCategory = {};
+          }
+          if (!state.servicesHasNextByCategory) {
+            state.servicesHasNextByCategory = {};
+          }
+
+          const previous = state.serviceByCategoryMap[id] ?? [];
+          state.serviceByCategoryMap[id] =
+            mode === 'append'
+              ? mergeUniqueServicesById(previous, action.payload.services)
+              : action.payload.services;
+
+          state.servicesPaginationByCategory[id] = action.payload.pagination;
+          state.servicesHasNextByCategory[id] =
+            (action.payload.pagination?.page ?? 1) <
+            (action.payload.pagination?.totalPages ?? 1);
         } else {
           state.fullServicesLoading = false;
           state.fullServices = action.payload.services;
@@ -270,11 +325,19 @@ const dataSlice = createSlice({
     );
     builder.addCase(getServiceByCategoryIdRequest.rejected, (state, action) => {
       const id = action.meta.arg.id;
+      const mode = action.meta.arg.mode ?? 'replace';
       if (id != null) {
         if (!state.categoryServicesLoading) {
           state.categoryServicesLoading = {};
         }
-        state.categoryServicesLoading[id] = false;
+        if (!state.categoryServicesLoadingMore) {
+          state.categoryServicesLoadingMore = {};
+        }
+        if (mode === 'append') {
+          state.categoryServicesLoadingMore[id] = false;
+        } else {
+          state.categoryServicesLoading[id] = false;
+        }
         if (!state.serviceByCategoryMap) {
           state.serviceByCategoryMap = {};
         }

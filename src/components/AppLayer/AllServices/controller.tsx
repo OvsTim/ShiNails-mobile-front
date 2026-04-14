@@ -119,6 +119,15 @@ const useAllServicesController = (
   const categoryServicesLoading = useAppSelector(
     state => state.data.categoryServicesLoading,
   );
+  const categoryServicesLoadingMore = useAppSelector(
+    state => state.data.categoryServicesLoadingMore,
+  );
+  const servicesHasNextByCategory = useAppSelector(
+    state => state.data.servicesHasNextByCategory,
+  );
+  const servicesPaginationByCategory = useAppSelector(
+    state => state.data.servicesPaginationByCategory,
+  );
   const fullServicesLoading = useAppSelector(
     state => state.data.fullServicesLoading,
   );
@@ -200,9 +209,46 @@ const useAllServicesController = (
     dispatch(
       getServiceByCategoryIdRequest({
         id: selectedCategory,
+        mode: 'replace',
+        page: 1,
       }),
     );
   }, [dispatch, masterFirstFlow, params?.masterIds, selectedCategory]);
+
+  const hasNextPage =
+    selectedCategory != null
+      ? (servicesHasNextByCategory?.[selectedCategory] ?? false)
+      : false;
+  const isServicesLoadingMore =
+    selectedCategory != null
+      ? (categoryServicesLoadingMore?.[selectedCategory] ?? false)
+      : false;
+
+  const loadMoreServices = useCallback(() => {
+    if (masterFirstFlow || selectedCategory == null) {
+      return;
+    }
+    if (isServicesLoading || isServicesLoadingMore || !hasNextPage) {
+      return;
+    }
+
+    const currentPage = servicesPaginationByCategory?.[selectedCategory]?.page ?? 1;
+    dispatch(
+      getServiceByCategoryIdRequest({
+        id: selectedCategory,
+        mode: 'append',
+        page: currentPage + 1,
+      }),
+    );
+  }, [
+    dispatch,
+    hasNextPage,
+    isServicesLoading,
+    isServicesLoadingMore,
+    masterFirstFlow,
+    selectedCategory,
+    servicesPaginationByCategory,
+  ]);
 
   // If user already selected a specialist (or multiple specialists in group flow),
   // filter services accordingly on the AllServices screen.
@@ -458,6 +504,9 @@ const useAllServicesController = (
     selectedServices,
     selectedSpecialist,
     setSelectedCategory,
+    loadMoreServices,
+    hasNextPage,
+    isServicesLoadingMore,
     services: returnedServices,
   };
 };

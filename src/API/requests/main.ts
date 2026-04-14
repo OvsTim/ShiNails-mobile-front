@@ -12,10 +12,18 @@ const getCategories = () =>
 const getMainDashboard = () =>
   axiosApiInstance.get<MainScreenResponse>('api/v1/dashboard');
 
-const getServiceByCategoryId = (categoryId?: number) => {
+type GetServicesParams = {
+  categoryId?: number;
+  lang?: 'ar' | 'en';
+  page?: number;
+};
+
+const getServiceByCategoryId = ({categoryId, lang, page}: GetServicesParams) => {
   return axiosApiInstance.get<ServiceResponse>('api/v1/services', {
     params: {
       ...(categoryId != null ? {categoryId} : {}),
+      ...(lang != null ? {lang} : {}),
+      ...(page != null ? {page} : {}),
     },
   });
 };

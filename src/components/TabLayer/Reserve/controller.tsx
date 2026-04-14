@@ -30,6 +30,15 @@ const useReserveController = () => {
   const categoryServicesLoading = useAppSelector(
     state => state.data.categoryServicesLoading,
   );
+  const categoryServicesLoadingMore = useAppSelector(
+    state => state.data.categoryServicesLoadingMore,
+  );
+  const servicesHasNextByCategory = useAppSelector(
+    state => state.data.servicesHasNextByCategory,
+  );
+  const servicesPaginationByCategory = useAppSelector(
+    state => state.data.servicesPaginationByCategory,
+  );
   const fullServicesLoading = useAppSelector(
     state => state.data.fullServicesLoading,
   );
@@ -63,7 +72,13 @@ const useReserveController = () => {
       return;
     }
 
-    dispatch(getServiceByCategoryIdRequest({id: selectedCategory}));
+    dispatch(
+      getServiceByCategoryIdRequest({
+        id: selectedCategory,
+        mode: 'replace',
+        page: 1,
+      }),
+    );
   }, [dispatch, selectedCategory]);
 
   const services: Service[] = useMemo(() => {
@@ -109,6 +124,41 @@ const useReserveController = () => {
     fullServicesLoading,
   ]);
 
+  const hasNextPage =
+    selectedCategory != null
+      ? (servicesHasNextByCategory?.[selectedCategory] ?? false)
+      : false;
+  const isServicesLoadingMore =
+    selectedCategory != null
+      ? (categoryServicesLoadingMore?.[selectedCategory] ?? false)
+      : false;
+
+  const loadMoreServices = useCallback(() => {
+    if (selectedCategory == null) {
+      return;
+    }
+    if (isServicesLoading || isServicesLoadingMore || !hasNextPage) {
+      return;
+    }
+
+    const currentPage =
+      servicesPaginationByCategory?.[selectedCategory]?.page ?? 1;
+    dispatch(
+      getServiceByCategoryIdRequest({
+        id: selectedCategory,
+        mode: 'append',
+        page: currentPage + 1,
+      }),
+    );
+  }, [
+    dispatch,
+    hasNextPage,
+    isServicesLoading,
+    isServicesLoadingMore,
+    selectedCategory,
+    servicesPaginationByCategory,
+  ]);
+
   const isContinueVisible = Boolean(
     selectedServices && selectedServices.length > 0,
   );
@@ -126,6 +176,9 @@ const useReserveController = () => {
     selectedCategory,
     services,
     setSelectedCategory,
+    hasNextPage,
+    isServicesLoadingMore,
+    loadMoreServices,
   };
 };
 

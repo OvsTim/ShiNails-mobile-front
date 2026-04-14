@@ -117,6 +117,18 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
     );
   };
 
+  const renderListFooter = () => {
+    if (!controller.isServicesLoadingMore || !controller.hasNextPage) {
+      return null;
+    }
+
+    return (
+      <View style={styles.footerLoader}>
+        <ProgressDark />
+      </View>
+    );
+  };
+
   return (
     <>
       <View style={styles.topContainer}>
@@ -128,7 +140,10 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
           columnWrapperStyle={styles.columnWrapper}
           data={controller.services}
           keyExtractor={item => String(item.id)}
+          ListFooterComponent={renderListFooter}
           numColumns={2}
+          onEndReached={controller.loadMoreServices}
+          onEndReachedThreshold={0.3}
           renderItem={({item}) => (
             <ServiceCardHalf service={item} forGroupBooking={!isAnonymous} />
           )}
@@ -256,6 +271,13 @@ const styles = StyleSheet.create((theme, rt) => ({
   emptyTitle: {
     color: theme.text.green,
     textAlign: 'center',
+  },
+  footerLoader: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 12,
+    paddingTop: 8,
+    width: '100%',
   },
   loader: {
     alignItems: 'center',

@@ -130,6 +130,7 @@ const serviceResponse = z
     success: z.boolean(),
   })
   .transform(r => ({
+    pagination: r.data.pagination,
     services: r.data.services.map((c): z.infer<typeof serviceScheme> => {
       const rawRating = c.rating;
       const rating =
