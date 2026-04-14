@@ -445,3 +445,61 @@ export function buildOpenApiBookingCore(
 
   return {date: first, pairs};
 }
+
+/**
+ * Same as SelectLocation pre-order: `buildBookingPayloadSelection` plus legacy fallbacks
+ * when slots/dates are partially filled.
+ */
+export function resolveBookingPayloadSelectionWithFallback(params: {
+  appointmentDate: string | undefined | null;
+  selectedSpecialist: Pick<Specialist, 'id'> | null | undefined;
+  services: Pick<Service, 'id'>[] | undefined | null;
+  slots: VisitSlot[] | undefined | null;
+}): BookingPayloadSelection | null {
+  let payloadSelection = buildBookingPayloadSelection({
+    appointmentDate: params.appointmentDate,
+    selectedSpecialist: params.selectedSpecialist,
+    services: params.services,
+    slots: params.slots,
+  });
+  if (!payloadSelection) {
+    const serviceIds = (params.services ?? []).map(s => s.id);
+    const slotRows = params.slots ?? [];
+    const slotSpecialistIds = slotRows
+      .map(slot => Number(slot.specialistId))
+      .filter(id => Number.isFinite(id));
+    const effectiveDate =
+      params.appointmentDate?.trim() ||
+      slotRows
+        .find(s => (s.appointmentDate ?? '').trim().length > 0)
+        ?.appointmentDate?.trim() ||
+      '';
+    if (serviceIds.length > 0 && effectiveDate.length > 0) {
+      if (slotSpecialistIds.length === 1) {
+        const sid = slotSpecialistIds[0]!;
+        payloadSelection = {
+          serviceIds,
+          specialistIds: serviceIds.map(() => sid),
+          appointmentDates: serviceIds.map(() => effectiveDate),
+        };
+      } else if (slotSpecialistIds.length === serviceIds.length) {
+        payloadSelection = {
+          serviceIds,
+          specialistIds: slotSpecialistIds,
+          appointmentDates: serviceIds.map(() => effectiveDate),
+        };
+      } else if (params.selectedSpecialist?.id != null) {
+        const sid = Number(params.selectedSpecialist.id);
+        if (Number.isFinite(sid)) {
+          payloadSelection = {
+            serviceIds,
+            specialistIds: serviceIds.map(() => sid),
+            appointmentDates: serviceIds.map(() => effectiveDate),
+          };
+        }
+      }
+    }
+  }
+
+  return payloadSelection;
+}

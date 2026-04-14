@@ -18,6 +18,8 @@ export type RootStackParamList = RootStackScreenParams & {
         returnAfterMasterSelection?: boolean;
         fromAllServices?: boolean;
         fromConfirmOrder?: boolean;
+        /** Pre-order validation: gift code applied on ConfirmOrder (local state). */
+        giftCardCode?: string | null;
       }
     | undefined;
   ApiDemo: undefined;

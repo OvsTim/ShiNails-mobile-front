@@ -42,7 +42,7 @@ import Minus from '../../../assets/svg/Minus.tsx';
 import PencilLine from '../../../assets/svg/PencilLine.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
 import {getReverseGeocodeAddress} from '../../../config/places.ts';
-import {buildBookingPayloadSelection} from '../../../utils/bookingVisitSlots.ts';
+import {resolveBookingPayloadSelectionWithFallback} from '../../../utils/bookingVisitSlots.ts';
 import {isPointInAnyPolygon} from '../../../utils/geo.ts';
 
 const DEFAULT_REGION = {
@@ -324,55 +324,21 @@ const SelectLocation = () => {
     };
 
     const runPreOrderThen = async (onSuccess: () => void): Promise<boolean> => {
-      let payloadSelection = buildBookingPayloadSelection({
+      const payloadSelection = resolveBookingPayloadSelectionWithFallback({
         appointmentDate,
         selectedSpecialist,
         services: selectedServices,
         slots: selectedVisitSlots,
       });
       if (!payloadSelection) {
-        const serviceIds = (selectedServices ?? []).map(s => s.id);
-        const slots = selectedVisitSlots ?? [];
-        const slotSpecialistIds = slots
-          .map(slot => Number(slot.specialistId))
-          .filter(id => Number.isFinite(id));
-        const effectiveDate =
-          appointmentDate?.trim() ||
-          slots.find(s => (s.appointmentDate ?? '').trim().length > 0)
-            ?.appointmentDate?.trim() ||
-          '';
-        if (serviceIds.length > 0 && effectiveDate.length > 0) {
-          if (slotSpecialistIds.length === 1) {
-            const sid = slotSpecialistIds[0]!;
-            payloadSelection = {
-              appointmentDates: serviceIds.map(() => effectiveDate),
-              serviceIds,
-              specialistIds: serviceIds.map(() => sid),
-            };
-          } else if (slotSpecialistIds.length === serviceIds.length) {
-            payloadSelection = {
-              appointmentDates: serviceIds.map(() => effectiveDate),
-              serviceIds,
-              specialistIds: slotSpecialistIds,
-            };
-          } else if (selectedSpecialist?.id != null) {
-            const sid = Number(selectedSpecialist.id);
-            if (Number.isFinite(sid)) {
-              payloadSelection = {
-                appointmentDates: serviceIds.map(() => effectiveDate),
-                serviceIds,
-                specialistIds: serviceIds.map(() => sid),
-              };
-            }
-          }
-        }
-      }
-      if (!payloadSelection) {
-        screenLog.warn('select-location pre-order skipped: payload unresolved', {
-          appointmentDate,
-          selectedServicesCount: selectedServices?.length ?? 0,
-          slotsCount: selectedVisitSlots?.length ?? 0,
-        });
+        screenLog.warn(
+          'select-location pre-order skipped: payload unresolved',
+          {
+            appointmentDate,
+            selectedServicesCount: selectedServices?.length ?? 0,
+            slotsCount: selectedVisitSlots?.length ?? 0,
+          },
+        );
         showToast('Unable to continue with current booking selection', 'warn');
         return false;
       }
@@ -449,7 +415,10 @@ const SelectLocation = () => {
       prefilledAddressIdRef.current != null
         ? addresses?.find(a => a.id === prefilledAddressIdRef.current)
         : undefined;
-    if (prefilledSavedAddress && selectedAddressIdRef.current === prefilledSavedAddress.id) {
+    if (
+      prefilledSavedAddress &&
+      selectedAddressIdRef.current === prefilledSavedAddress.id
+    ) {
       const sameCoords =
         Math.abs(point.latitude - prefilledSavedAddress.coords.lat) < 1e-6 &&
         Math.abs(point.longitude - prefilledSavedAddress.coords.lng) < 1e-6;
@@ -476,6 +445,7 @@ const SelectLocation = () => {
         if (typeof maybeId === 'number') {
           selectedAddressIdRef.current = maybeId;
         }
+
         return runPreOrderThen(setLocationAndNavigate);
       })
       .catch(() => {})

@@ -30,6 +30,10 @@ const getMainDashboardRequest = createAsyncThunk(
   async (_, {rejectWithValue}) => {
     try {
       const response = await API.Main.getMainDashboard();
+      console.log(
+        '[main][thunk][dashboard] response',
+        JSON.stringify(response.data),
+      );
       return mainScreenResponseScheme.parse(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);

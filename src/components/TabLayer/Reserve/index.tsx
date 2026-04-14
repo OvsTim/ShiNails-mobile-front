@@ -5,6 +5,8 @@ import {useNavigation, useScrollToTop} from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
 import ServiceCardHalf from 'AppLayer/AllServices/ServiceCardHalf.tsx';
 import GroupBookingRequestModal from 'AppLayer/GroupBookingRequestModal/index.tsx';
+import {useAppDispatch} from 'appRedux';
+import {setBookingEnteredViaReserveTab} from 'appRedux/UserDataSlice.ts';
 import {images} from 'assets';
 import {Button, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
@@ -24,6 +26,7 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
   const controller = useReserveController();
   const {t} = useTranslation(['groupBooking', 'tabHints', 'allServices']);
   const {t: tCommon} = useTranslation(['common']);
+  const dispatch = useAppDispatch();
   const {showToast} = useToast();
   const isAnonymous = useIsAnonymous();
   const listRef = useRef<FlatList>(null);
@@ -44,6 +47,7 @@ const Reserve: FC<BottomTabScreenProps<{}>> = () => {
       return;
     }
 
+    dispatch(setBookingEnteredViaReserveTab(true));
     navigation.navigate('GroupBookingAdditionalServices');
   };
 
@@ -241,20 +245,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   continueBtn: {
     width: '100%',
   },
-  heroImage: {
-    height: ((rt.screen.width - 32) / 328) * 280,
-    width: rt.screen.width - 32,
-  },
-  heroWrap: {
-    alignSelf: 'center',
-    marginBottom: 16,
-    width: rt.screen.width - 32,
-  },
-  listContent: {
-    paddingBottom:
-      rt.insets.bottom + TAB_BAR_BOTTOM_OFFSET + TAB_BAR_HEIGHT + 120,
-    paddingHorizontal: HORIZONTAL_PADDING,
-  },
   emptyCaption: {
     color: theme.text.brownGrey,
     marginTop: 8,
@@ -278,6 +268,20 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingBottom: 12,
     paddingTop: 8,
     width: '100%',
+  },
+  heroImage: {
+    height: ((rt.screen.width - 32) / 328) * 280,
+    width: rt.screen.width - 32,
+  },
+  heroWrap: {
+    alignSelf: 'center',
+    marginBottom: 16,
+    width: rt.screen.width - 32,
+  },
+  listContent: {
+    paddingBottom:
+      rt.insets.bottom + TAB_BAR_BOTTOM_OFFSET + TAB_BAR_HEIGHT + 120,
+    paddingHorizontal: HORIZONTAL_PADDING,
   },
   loader: {
     alignItems: 'center',

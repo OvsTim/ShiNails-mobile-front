@@ -126,6 +126,8 @@ interface dataState {
   selectedSpecialist?: Specialist;
   selectedServices?: Service[];
   appointmentDate?: string;
+  /** True after Reserve tab → GroupBookingAdditionalServices; gates ConfirmOrder → additional services. Cleared in resetBookingSelectionState. */
+  bookingEnteredViaReserveTab?: boolean;
   /** Create flow: specialist–date pairs for confirm. Edit flow does not use this. */
   selectedVisitSlots?: VisitSlot[];
   /** Booking checkout: survives ConfirmOrder unmount (stack detach). Cleared with resetBookingSelectionState or clearBookingPaymentSelection. */
@@ -195,6 +197,7 @@ const mergeUniqueServicesById = function (
   for (const service of prev) {
     map.set(service.id, service);
   }
+
   for (const service of next) {
     map.set(service.id, service);
   }
@@ -272,11 +275,13 @@ const dataSlice = createSlice({
           if (!state.categoryServicesLoadingMore) {
             state.categoryServicesLoadingMore = {};
           }
+
           state.categoryServicesLoadingMore[id] = true;
         } else {
           if (!state.categoryServicesLoading) {
             state.categoryServicesLoading = {};
           }
+
           state.categoryServicesLoading[id] = true;
         }
       } else {
@@ -292,17 +297,21 @@ const dataSlice = createSlice({
           if (!state.categoryServicesLoading) {
             state.categoryServicesLoading = {};
           }
+
           state.categoryServicesLoading[id] = false;
           if (!state.categoryServicesLoadingMore) {
             state.categoryServicesLoadingMore = {};
           }
+
           state.categoryServicesLoadingMore[id] = false;
           if (!state.serviceByCategoryMap) {
             state.serviceByCategoryMap = {};
           }
+
           if (!state.servicesPaginationByCategory) {
             state.servicesPaginationByCategory = {};
           }
+
           if (!state.servicesHasNextByCategory) {
             state.servicesHasNextByCategory = {};
           }
@@ -330,17 +339,21 @@ const dataSlice = createSlice({
         if (!state.categoryServicesLoading) {
           state.categoryServicesLoading = {};
         }
+
         if (!state.categoryServicesLoadingMore) {
           state.categoryServicesLoadingMore = {};
         }
+
         if (mode === 'append') {
           state.categoryServicesLoadingMore[id] = false;
         } else {
           state.categoryServicesLoading[id] = false;
         }
+
         if (!state.serviceByCategoryMap) {
           state.serviceByCategoryMap = {};
         }
+
         if (state.serviceByCategoryMap[id] === undefined) {
           state.serviceByCategoryMap[id] = [];
         }
@@ -544,6 +557,7 @@ const dataSlice = createSlice({
       state.appointmentDate = undefined;
       state.selectedServices = [];
       state.bookingPaymentSelection = undefined;
+      state.bookingEnteredViaReserveTab = false;
     },
     resetEditState(state) {
       state.isEdit = false;
@@ -555,6 +569,9 @@ const dataSlice = createSlice({
     },
     setAppointmentDate(state, action: PayloadAction<string | undefined>) {
       state.appointmentDate = action.payload;
+    },
+    setBookingEnteredViaReserveTab(state, action: PayloadAction<boolean>) {
+      state.bookingEnteredViaReserveTab = action.payload;
     },
     setBookingPaymentSelection(
       state,
@@ -685,6 +702,7 @@ export const {
   resetBookingSelectionState,
   resetEditState,
   setAppointmentDate,
+  setBookingEnteredViaReserveTab,
   setBookingPaymentSelection,
   setCurrentOrder,
   setEditAppointmentDate,

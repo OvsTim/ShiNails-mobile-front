@@ -11,6 +11,7 @@ import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
   getMastersByCategoryRequest,
   postBookingSpecialistsRequest,
+  postBookingValidateRequest,
 } from 'appRedux/thunks';
 import type {VisitSlot} from 'appRedux/UserDataSlice.ts';
 import {
@@ -29,7 +30,10 @@ import {
   buildVisitSlotsFromServicesAndSpecialists,
   getDistinctSpecialistCount,
   isNonGroupAllMastersContinueReady,
+  resolveBookingPayloadSelectionWithFallback,
 } from 'utils/bookingVisitSlots';
+import i18n from 'utils/i18n';
+import {errorToast, getThunkRejectionMessage} from 'utils/toasts';
 
 const specialistQualifiedForService = (
   specialist: Specialist,
@@ -60,6 +64,7 @@ const useAllMastersController = () => {
   const route = useRoute<{params?: RootStackParamList['AllMasters']}>();
   const fromAllServices = route.params?.fromAllServices;
   const fromConfirmOrder = route.params?.fromConfirmOrder === true;
+  const giftCardCodeFromRoute = route.params?.giftCardCode;
   const editAppointmentDate = useAppSelector(
     state => state.data.editAppointmentDate,
   );
@@ -257,39 +262,102 @@ const useAllMastersController = () => {
         return;
       }
 
+      const applySpecialistsResponse = (specialists: Specialist[]) => {
+        setList(specialists);
+        if (!isEdit && serviceIds.length > 0 && specialists.length > 0) {
+          const ids = new Set(specialists.map(s => s.id));
+          const currentSlots = slotsRef.current;
+          const filtered =
+            currentSlots?.filter(s => ids.has(s.specialistId)) ?? [];
+          if (filtered.length !== (currentSlots?.length ?? 0)) {
+            dispatch(
+              setSelectedVisitSlots(filtered.length > 0 ? filtered : undefined),
+            );
+            if (filtered.length === 0) {
+              dispatch(setSelectedSpecialist(undefined));
+            }
+          }
+        }
+      };
+
+      if (fromConfirmOrder) {
+        const giftCardCode =
+          giftCardCodeFromRoute != null &&
+          String(giftCardCodeFromRoute).trim() !== ''
+            ? String(giftCardCodeFromRoute).trim()
+            : undefined;
+
+        const payloadSelection = resolveBookingPayloadSelectionWithFallback({
+          appointmentDate,
+          selectedSpecialist,
+          services: selectedService,
+          slots: selectedVisitSlots,
+        });
+        if (!payloadSelection) {
+          errorToast(
+            i18n.t('selectLocation:preOrderValidateFallback') as string,
+          );
+          navigation.goBack();
+
+          return;
+        }
+
+        dispatch(
+          postBookingValidateRequest({
+            appointmentDates: payloadSelection.appointmentDates,
+            serviceIds: payloadSelection.serviceIds,
+            specialistIds: payloadSelection.specialistIds,
+            ...(giftCardCode != null ? {giftCardCode} : {}),
+            ...(isEdit && currentOrder?.id != null
+              ? {appointmentId: currentOrder.id}
+              : {}),
+          }),
+        )
+          .unwrap()
+          .then(() =>
+            dispatch(postBookingSpecialistsRequest({serviceIds}))
+              .then(unwrapResult)
+              .then(response => {
+                applySpecialistsResponse(response.specialists ?? []);
+              })
+              .catch(() => {
+                setList([]);
+              }),
+          )
+          .catch((e: unknown) => {
+            const msg =
+              getThunkRejectionMessage(e) ??
+              i18n.t('selectLocation:preOrderValidateFallback');
+            errorToast(msg);
+            navigation.goBack();
+          });
+
+        return;
+      }
+
       dispatch(postBookingSpecialistsRequest({serviceIds}))
         .then(unwrapResult)
         .then(response => {
-          const specialists = response.specialists ?? [];
-          setList(specialists);
-          if (!isEdit && serviceIds.length > 0 && specialists.length > 0) {
-            const ids = new Set(specialists.map(s => s.id));
-            const currentSlots = slotsRef.current;
-            const filtered =
-              currentSlots?.filter(s => ids.has(s.specialistId)) ?? [];
-            if (filtered.length !== (currentSlots?.length ?? 0)) {
-              dispatch(
-                setSelectedVisitSlots(
-                  filtered.length > 0 ? filtered : undefined,
-                ),
-              );
-              if (filtered.length === 0) {
-                dispatch(setSelectedSpecialist(undefined));
-              }
-            }
-          }
+          applySpecialistsResponse(response.specialists ?? []);
         });
     }, [
-      dispatch,
-      serviceIds,
-      isEdit,
-      editServices,
-      editAppointmentDate,
-      currentOrder?.id,
-      currentOrder?.specialists,
-      selectedCategory,
+      appointmentDate,
       browseMastersCatalogOnly,
       categories,
+      currentOrder?.id,
+      dispatch,
+      editAppointmentDate,
+      editServices,
+      fromConfirmOrder,
+      giftCardCodeFromRoute,
+      isEdit,
+      navigation,
+      selectedCategory,
+      selectedService,
+      selectedSpecialist,
+      selectedVisitSlots,
+      serviceIds,
+      currentOrder?.specialists,
     ]),
   );
 
@@ -543,20 +611,23 @@ const useAllMastersController = () => {
     tCommon,
   ]);
 
-  const onMasterSelectAndReturn = useCallback((specialist: Specialist) => {
-    if (fromAllServices) {
-      navigation.goBack();
-    } else {
-      navigation.dispatch(
-        StackActions.push('AllServices', {
-          categoryId: undefined,
-          masterIds: [specialist.id],
-          masterFirst: true,
-          ...allServicesClearEditFlowParams,
-        }),
-      );
-    }
-  }, [fromAllServices, navigation]);
+  const onMasterSelectAndReturn = useCallback(
+    (specialist: Specialist) => {
+      if (fromAllServices) {
+        navigation.goBack();
+      } else {
+        navigation.dispatch(
+          StackActions.push('AllServices', {
+            categoryId: undefined,
+            masterFirst: true,
+            masterIds: [specialist.id],
+            ...allServicesClearEditFlowParams,
+          }),
+        );
+      }
+    },
+    [fromAllServices, navigation],
+  );
 
   return {
     categories,

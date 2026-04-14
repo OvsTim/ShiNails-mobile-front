@@ -3,7 +3,6 @@ import {Platform} from 'react-native';
 import {
   CommonActions,
   StackActions,
-  useFocusEffect,
   useIsFocused,
   useNavigation,
 } from '@react-navigation/native';
@@ -61,6 +60,8 @@ const useConfirmOrderController = () => {
   const selectedVisitSlots = useAppSelector(
     state => state.data.selectedVisitSlots,
   );
+  const bookingEnteredViaReserveTab =
+    useAppSelector(state => state.data.bookingEnteredViaReserveTab) === true;
   const categories = useAppSelector(state => state.data.categories ?? []);
   const serviceByCategoryMap = useAppSelector(
     state => state.data.serviceByCategoryMap ?? {},
@@ -146,6 +147,10 @@ const useConfirmOrderController = () => {
   };
 
   const onSelectServices = () => {
+    if (!bookingEnteredViaReserveTab) {
+      return;
+    }
+
     navigation.dispatch(
       StackActions.push('GroupBookingAdditionalServices', {
         fromConfirmOrder: true,
@@ -187,7 +192,12 @@ const useConfirmOrderController = () => {
       return;
     }
 
-    navigation.navigate('AllMasters', {fromConfirmOrder: true});
+    navigation.navigate('AllMasters', {
+      fromConfirmOrder: true,
+      ...(appliedGiftCard?.code != null && appliedGiftCard.code !== ''
+        ? {giftCardCode: appliedGiftCard.code}
+        : {}),
+    });
   };
 
   const subtotal = useMemo(() => {
@@ -552,7 +562,8 @@ const useConfirmOrderController = () => {
           if (mountedRef.current) setLoading(false);
         });
     } else {
-      let payloadSelection: ReturnType<typeof buildBookingPayloadSelection> = null;
+      let payloadSelection: ReturnType<typeof buildBookingPayloadSelection> =
+        null;
       try {
         payloadSelection = buildBookingPayloadSelection({
           appointmentDate,
@@ -568,6 +579,7 @@ const useConfirmOrderController = () => {
         errorToast('COMMON:unknownError');
         return;
       }
+
       if (!payloadSelection) {
         console.log(
           '[booking][confirm] payloadSelection missing',
@@ -581,6 +593,7 @@ const useConfirmOrderController = () => {
         errorToast('COMMON:unknownError');
         return;
       }
+
       const {serviceIds, specialistIds, appointmentDates} = payloadSelection;
 
       const savedPaymentMethodIdForOrder =
@@ -604,13 +617,13 @@ const useConfirmOrderController = () => {
       console.log(
         '[booking][confirm] start',
         JSON.stringify({
-          giftCardCode: appliedGiftCard?.code ?? null,
           hasPaymentSelection,
-          hasSavedPaymentMethod: savedPaymentMethodIdForOrder != null,
           isApplePaySelected,
           isGooglePaySelected,
           selectedPaymentToken,
           selectedProviderToken,
+          giftCardCode: appliedGiftCard?.code ?? null,
+          hasSavedPaymentMethod: savedPaymentMethodIdForOrder != null,
         }),
       );
       const pricingForPayment = validateResult ?? {
@@ -878,6 +891,7 @@ const useConfirmOrderController = () => {
       setPaymentError('confirmOrder:paymentSelectMethod');
       return;
     }
+
     void onContinuePressed();
   }, [
     canSubmitOrder,
@@ -934,6 +948,8 @@ const useConfirmOrderController = () => {
     applePayCanPay,
     appliedGiftCard,
     appointmentDate,
+    bookingEnteredViaReserveTab,
+    canSubmitOrder,
     commentary,
     effectiveTotal,
     getEffectivePriceForService,
@@ -947,10 +963,9 @@ const useConfirmOrderController = () => {
     isMultiMasterFlow,
     loading,
     needsPayment,
-    canSubmitOrder,
-    onPayNowPress,
     onContinuePressed,
     onEditSelectedServices,
+    onPayNowPress,
     onRemoveGiftCard,
     onSelectAnotherMaster,
     onSelectApplePay,

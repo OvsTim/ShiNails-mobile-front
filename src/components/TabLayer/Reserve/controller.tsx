@@ -6,6 +6,7 @@ import {
   getCategoriesRequest,
   getServiceByCategoryIdRequest,
 } from 'appRedux/thunks';
+import {setBookingEnteredViaReserveTab} from 'appRedux/UserDataSlice.ts';
 import {sortServicesSelectedFirst} from 'utils/sortServicesSelectedFirst.ts';
 
 const EMPTY_CATEGORIES: Category[] = [];
@@ -103,18 +104,23 @@ const useReserveController = () => {
       if (loading === true) {
         return true;
       }
+
       if (hasEntry) {
         return false;
       }
+
       return loading !== false;
     }
+
     const hasFull = fullServices != null;
     if (fullServicesLoading === true) {
       return true;
     }
+
     if (hasFull) {
       return false;
     }
+
     return fullServicesLoading !== false;
   }, [
     selectedCategory,
@@ -126,17 +132,18 @@ const useReserveController = () => {
 
   const hasNextPage =
     selectedCategory != null
-      ? (servicesHasNextByCategory?.[selectedCategory] ?? false)
+      ? servicesHasNextByCategory?.[selectedCategory] ?? false
       : false;
   const isServicesLoadingMore =
     selectedCategory != null
-      ? (categoryServicesLoadingMore?.[selectedCategory] ?? false)
+      ? categoryServicesLoadingMore?.[selectedCategory] ?? false
       : false;
 
   const loadMoreServices = useCallback(() => {
     if (selectedCategory == null) {
       return;
     }
+
     if (isServicesLoading || isServicesLoadingMore || !hasNextPage) {
       return;
     }
@@ -165,20 +172,21 @@ const useReserveController = () => {
 
   const onContinuePressed = useCallback(() => {
     if (!isContinueVisible) return;
+    dispatch(setBookingEnteredViaReserveTab(true));
     navigation.navigate('GroupBookingAdditionalServices');
-  }, [isContinueVisible, navigation]);
+  }, [dispatch, isContinueVisible, navigation]);
 
   return {
     categories,
+    hasNextPage,
     isContinueVisible,
     isServicesLoading,
+    isServicesLoadingMore,
+    loadMoreServices,
     onContinuePressed,
     selectedCategory,
     services,
     setSelectedCategory,
-    hasNextPage,
-    isServicesLoadingMore,
-    loadMoreServices,
   };
 };
 

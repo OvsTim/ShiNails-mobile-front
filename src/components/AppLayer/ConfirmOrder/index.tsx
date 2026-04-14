@@ -99,14 +99,16 @@ const ConfirmOrder = () => {
         })}
         {!controller.isEdit ? (
           <>
-            <TouchableOpacity
-              onPress={controller.onSelectServices}
-              style={styles.serviceRow}>
-              <Text font={'I14Semibold'} color={'green'}>
-                {t('confirmOrder:selectedServicesAdd')}
-              </Text>
-              <Plus />
-            </TouchableOpacity>
+            {controller.bookingEnteredViaReserveTab ? (
+              <TouchableOpacity
+                onPress={controller.onSelectServices}
+                style={styles.serviceRow}>
+                <Text font={'I14Semibold'} color={'green'}>
+                  {t('confirmOrder:selectedServicesAdd')}
+                </Text>
+                <Plus />
+              </TouchableOpacity>
+            ) : null}
             <TouchableOpacity
               onPress={controller.onEditSelectedServices}
               style={styles.serviceRow}>

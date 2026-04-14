@@ -93,14 +93,16 @@ const PaymentConfirmationWebView: FC = () => {
   const isSuccessUrl = (targetUrl: string) => {
     return (
       targetUrl.startsWith('shinails://payment-success') ||
-      targetUrl.startsWith('https://api.shinailconcierge.com/payment-success')
+      targetUrl.startsWith('https://api.shinailconcierge.com/payment-success') ||
+      targetUrl.startsWith('https://api.shinailconcierge.com/payment/success')
     );
   };
 
   const isFailureUrl = (targetUrl: string) => {
     return (
       targetUrl.startsWith('shinails://payment-failure') ||
-      targetUrl.startsWith('https://api.shinailconcierge.com/payment-failure')
+      targetUrl.startsWith('https://api.shinailconcierge.com/payment-failure') ||
+      targetUrl.startsWith('https://api.shinailconcierge.com/payment/failure')
     );
   };
 
