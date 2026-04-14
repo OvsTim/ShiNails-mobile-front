@@ -74,10 +74,12 @@ const bookingSpecialistApiItem = z
     photoUrl: z.string().nullable().optional(),
     rating: z.number(),
     title: z.string(),
+    /** POST /api/v1/booking/services/get-masters — which selected services this master covers */
+    serviceIds: z.array(z.number()).optional(),
   })
   .passthrough();
 
-/** POST /api/v1/booking/specialists — data: SpecialistsResponseItem[] */
+/** POST /api/v1/booking/services/get-masters — data: ServicesGetMastersResponseItem[] */
 const bookingSpecialistsEnvelope = z.object({
   data: z.array(bookingSpecialistApiItem),
   message: z.string().optional(),

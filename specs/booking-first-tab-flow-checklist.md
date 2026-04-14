@@ -26,7 +26,7 @@ This checklist covers the migrated create flow for the first tab only:
 | Categories list | `GET /api/v1/services/categories` | Categories are non-empty and ordered consistently |
 | Services by category | `GET /api/v1/services?categoryId={id}` | Correct category filter, no cross-category bleed |
 | Masters by category | `GET /api/v1/masters/category/{categoryId}` | Used in masters-catalog mode |
-| Specialists by services | `POST /api/v1/booking/specialists` | Sends `serviceIds`, sends `appointmentDate`, sends `appointmentId` when edit-like context exists |
+| Masters by selected services | `POST /api/v1/booking/services/get-masters` | Sends `serviceIds` (1..50); response items may include `serviceIds` per master |
 | Services by selected masters | `POST /api/v1/booking/get-masters-services` | Uses selected `masterIds`, no unrelated services |
 | Slots by date | `POST /api/v1/booking/masters/get-time-by-date` | Sends `{ date, pairs[] }` aligned with selected services/masters |
 | Pre-order validation | `POST /api/v1/booking/pre-order` | Uses normalized date + pairs + address |

@@ -19,7 +19,6 @@ import {
   setSelectedVisitSlots,
 } from 'appRedux/UserDataSlice.ts';
 import {useToast} from 'context';
-import dayjs from 'dayjs';
 import {useIsAnonymous} from 'hooks';
 import {
   allServicesClearEditFlowParams,
@@ -51,10 +50,6 @@ const getRemainingServiceIds = (
 
 const EMPTY_SLOTS: VisitSlot[] = [];
 const EMPTY_CATEGORIES: Category[] = [];
-
-/** OpenAPI requires `appointmentDate` on POST /booking/specialists before the user picks a real slot. */
-const anchorDateForSpecialistsList = (): string =>
-  dayjs().hour(12).minute(0).second(0).millisecond(0).toISOString();
 
 const useAllMastersController = () => {
   const dispatch = useAppDispatch();
@@ -99,6 +94,10 @@ const useAllMastersController = () => {
     [selectedService],
   );
   const slots = selectedVisitSlots ?? EMPTY_SLOTS;
+  useEffect(() => {
+    // Keep latest slots in ref; used after async masters refresh.
+    slotsRef.current = slots;
+  }, [slots]);
 
   const remainingServiceIds = useMemo(
     () => getRemainingServiceIds(slots, serviceIds),
@@ -208,7 +207,6 @@ const useAllMastersController = () => {
 
   useFocusEffect(
     useCallback(() => {
-      slotsRef.current = slots;
       if (
         isEdit &&
         editServices?.length &&
@@ -238,15 +236,6 @@ const useAllMastersController = () => {
         }
       }
 
-      const rawSpecialistDate =
-        (isEdit ? editAppointmentDate : appointmentDate)?.trim() ||
-        slotsRef.current?.[0]?.appointmentDate?.trim();
-      const appointmentDateForSpecialists =
-        rawSpecialistDate ||
-        (!browseMastersCatalogOnly && serviceIds.length > 0
-          ? anchorDateForSpecialistsList()
-          : undefined);
-
       if (browseMastersCatalogOnly) {
         const categoryId = selectedCategory ?? categories[0]?.id;
         if (categoryId != null) {
@@ -268,17 +257,7 @@ const useAllMastersController = () => {
         return;
       }
 
-      const specialistsRequestParams = {
-        serviceIds,
-        ...(appointmentDateForSpecialists
-          ? {appointmentDate: appointmentDateForSpecialists}
-          : {}),
-        ...(isEdit && currentOrder?.id != null
-          ? {appointmentId: currentOrder.id}
-          : {}),
-      };
-
-      dispatch(postBookingSpecialistsRequest(specialistsRequestParams))
+      dispatch(postBookingSpecialistsRequest({serviceIds}))
         .then(unwrapResult)
         .then(response => {
           const specialists = response.specialists ?? [];
@@ -304,12 +283,10 @@ const useAllMastersController = () => {
       dispatch,
       serviceIds,
       isEdit,
-      slots.length,
       editServices,
       editAppointmentDate,
-      appointmentDate,
-      selectedSpecialist,
       currentOrder?.id,
+      currentOrder?.specialists,
       selectedCategory,
       browseMastersCatalogOnly,
       categories,

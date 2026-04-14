@@ -18,6 +18,7 @@ import {z} from 'zod';
 
 const mapBookingSpecialistsPayload = (
   raw: unknown,
+  requestedServiceIds?: number[],
 ): {
   specialists: Specialist[];
 } => {
@@ -25,6 +26,15 @@ const mapBookingSpecialistsPayload = (
   return {
     specialists: parsed.data.map(item => {
       const extra = item as typeof item & {qualifiedServiceIds?: number[]};
+      const fromApi =
+        item.serviceIds != null && item.serviceIds.length > 0
+          ? item.serviceIds
+          : extra.qualifiedServiceIds != null &&
+              extra.qualifiedServiceIds.length > 0
+            ? extra.qualifiedServiceIds
+            : requestedServiceIds != null && requestedServiceIds.length > 0
+              ? requestedServiceIds
+              : undefined;
       return {
         description: '',
         id: item.id,
@@ -32,9 +42,8 @@ const mapBookingSpecialistsPayload = (
         photoUrl: item.photoUrl ?? '',
         rating: String(item.rating),
         title: item.title,
-        ...(extra.qualifiedServiceIds != null &&
-        extra.qualifiedServiceIds.length > 0
-          ? {qualifiedServiceIds: extra.qualifiedServiceIds}
+        ...(fromApi != null && fromApi.length > 0
+          ? {qualifiedServiceIds: fromApi}
           : {}),
       };
     }),
@@ -159,16 +168,25 @@ const postBookingSpecialistsRequest = createAsyncThunk(
     params:
       | {
           serviceIds?: number[];
+          /** @deprecated not used by POST /booking/services/get-masters */
           appointmentDate?: string;
+          /** @deprecated not used by POST /booking/services/get-masters */
           appointmentId?: number;
         }
       | undefined,
     {rejectWithValue},
   ) => {
     try {
-      const response = await API.Booking.postBookingSpecialists(params);
+      const serviceIds = params?.serviceIds ?? [];
+      if (serviceIds.length === 0) {
+        return {specialists: [] as Specialist[]};
+      }
 
-      return mapBookingSpecialistsPayload(response.data);
+      const response = await API.Booking.postBookingServicesGetMasters({
+        serviceIds,
+      });
+
+      return mapBookingSpecialistsPayload(response.data, serviceIds);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);

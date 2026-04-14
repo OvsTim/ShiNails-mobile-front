@@ -12,16 +12,12 @@ export type OpenApiBookingPair = {serviceId: number; masterId: number};
 
 export type OpenApiPaymentMethod = 'CARD' | 'GOOGLE_PAY' | 'APPLE_PAY';
 
-const postBookingSpecialists = (params?: {
-  serviceIds?: number[];
-  appointmentDate?: string;
-  appointmentId?: number;
-}) =>
-  axiosApiInstance.post<SpecialistResponse>('api/v1/booking/specialists', {
-    appointmentId: params?.appointmentId,
-    appointmentDate: params?.appointmentDate,
-    serviceIds: params?.serviceIds ?? [],
-  });
+/** POST /api/v1/booking/services/get-masters — masters qualified for selected services (OR). */
+const postBookingServicesGetMasters = (body: {serviceIds: number[]}) =>
+  axiosApiInstance.post<SpecialistResponse>(
+    'api/v1/booking/services/get-masters',
+    body,
+  );
 
 const postBookingMastersServices = (body: {masterIds: number[]}) =>
   axiosApiInstance.post('api/v1/booking/get-masters-services', body);
@@ -551,7 +547,7 @@ export {
   postBookingMastersServices,
   postBookingOrder,
   postBookingPreOrder,
-  postBookingSpecialists,
+  postBookingServicesGetMasters,
   postBookingValidate,
   postReviewCreate,
 };
