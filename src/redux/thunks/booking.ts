@@ -42,7 +42,7 @@ const mapBookingSpecialistsPayload = (
 };
 
 const slotsEnvelope = z.object({
-  data: z.array(z.number()),
+  data: z.array(z.union([z.number(), z.string()])),
   message: z.string().optional(),
   success: z.boolean(),
 });
@@ -78,7 +78,11 @@ const normalizeBookingSlotsPayload = (raw: unknown): {slots: string[]} => {
 
   const env = slotsEnvelope.safeParse(raw);
   if (env.success) {
-    return {slots: env.data.data.map(numberToSlotLabel)};
+    return {
+      slots: env.data.data.map(v =>
+        typeof v === 'string' ? v : numberToSlotLabel(v),
+      ),
+    };
   }
 
   return {slots: []};

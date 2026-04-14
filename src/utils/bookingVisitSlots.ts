@@ -324,6 +324,65 @@ export function buildBookingPayloadSelection(params: {
 /** OpenAPI `masterId` maps from UI `specialistId`. */
 export type OpenApiBookingPair = {serviceId: number; masterId: number};
 
+export function buildPairsForSlotsByDate(params: {
+  services: Pick<Service, 'id'>[] | undefined | null;
+  slots: VisitSlot[] | undefined | null;
+  selectedSpecialist: Pick<Specialist, 'id'> | null | undefined;
+  specialistIdOverride?: number;
+}): OpenApiBookingPair[] {
+  const services = params.services ?? [];
+  if (services.length === 0) {
+    return [];
+  }
+
+  if (params.specialistIdOverride != null) {
+    const specialistId = Number(params.specialistIdOverride);
+    if (!Number.isFinite(specialistId)) {
+      return [];
+    }
+    return services.map(service => ({
+      serviceId: service.id,
+      masterId: specialistId,
+    }));
+  }
+
+  const orderedSlots = getOrderedSlotsForPayload(params.slots ?? []);
+  if (orderedSlots.length > 0) {
+    return orderedSlots
+      .map(slot => ({
+        serviceId: slot.serviceId,
+        masterId: Number(slot.specialistId),
+      }))
+      .filter(
+        (pair): pair is OpenApiBookingPair =>
+          pair.serviceId != null && Number.isFinite(pair.masterId),
+      );
+  }
+
+  if (params.selectedSpecialist?.id != null) {
+    const specialistId = Number(params.selectedSpecialist.id);
+    if (!Number.isFinite(specialistId)) {
+      return [];
+    }
+    return services.map(service => ({
+      serviceId: service.id,
+      masterId: specialistId,
+    }));
+  }
+
+  return [];
+}
+
+export function withAppointmentDateForAllSlots(
+  slots: VisitSlot[] | undefined | null,
+  appointmentDate: string,
+): VisitSlot[] {
+  return (slots ?? []).map(slot => ({
+    ...slot,
+    appointmentDate,
+  }));
+}
+
 /**
  * Builds `date` + `pairs` for `POST /api/v1/booking/pre-order` and `.../order`.
  * Returns null if selection is incomplete. Uses a single ISO `date`; all slot dates must match.

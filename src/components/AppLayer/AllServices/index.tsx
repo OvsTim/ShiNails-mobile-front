@@ -97,18 +97,11 @@ const AllServices: FC<Props> = ({route}: Props) => {
           />
         )}
       />
-      {!selectForGiftCard && controller.isContinueVisible ? (
+      {!selectForGiftCard && controller.isPrimaryButtonVisible ? (
         <Button
           loading={controller.loadingContinue}
-          onPress={controller.onContinuePressed}
-          text={t('allServices:continue')}
-          style={styles.continueBtn}
-        />
-      ) : !selectForGiftCard && controller.isNextVisible ? (
-        <Button
-          loading={controller.loadingContinue}
-          onPress={controller.onNextPressed}
-          text={t('allServices:next')}
+          onPress={controller.onPrimaryPressed}
+          text={t(controller.primaryButtonTitleKey)}
           style={styles.continueBtn}
         />
       ) : null}

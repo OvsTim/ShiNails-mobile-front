@@ -35,6 +35,7 @@ import MapView, {Marker, Polygon} from 'react-native-maps';
 import {LatLng, Region} from 'react-native-maps';
 import {StyleSheet} from 'react-native-unistyles';
 import i18n from 'utils/i18n';
+import {screenLog} from 'utils/logging';
 import Location from '../../../assets/svg/Location.tsx';
 import Minus from '../../../assets/svg/Minus.tsx';
 import PencilLine from '../../../assets/svg/PencilLine.tsx';
@@ -117,7 +118,7 @@ const SelectLocation = () => {
   const selectedAddressIdRef = useRef<number | null>(
     selectedAddress?.addressId ?? null,
   );
-  const defaultAddressIdRef = useRef<number | null>(null);
+  const prefilledAddressIdRef = useRef<number | null>(null);
   const hasPrefilledFromDefaultRef = useRef(false);
   const animateToPointRef = useRef<LatLng | null>(null);
   const mountedRef = useRef(true);
@@ -264,26 +265,35 @@ const SelectLocation = () => {
 
   useEffect(() => {
     if (isAnonymous || selectedAddress || !addresses?.length) return;
-    const defaultAddr = addresses.find(a => a.isDefault);
-    if (!defaultAddr || hasPrefilledFromDefaultRef.current) return;
+    const preferredAddress = addresses.find(a => a.isDefault) ?? addresses[0];
+    if (!preferredAddress || hasPrefilledFromDefaultRef.current) return;
     hasPrefilledFromDefaultRef.current = true;
-    defaultAddressIdRef.current = defaultAddr.id;
+    prefilledAddressIdRef.current = preferredAddress.id;
+    selectedAddressIdRef.current = preferredAddress.id;
     const coords = {
-      latitude: defaultAddr.coords.lat,
-      longitude: defaultAddr.coords.lng,
+      latitude: preferredAddress.coords.lat,
+      longitude: preferredAddress.coords.lng,
     };
     if (!mountedRef.current) return;
     setPoint(coords);
-    setTextAddress(defaultAddr.addressLine);
+    setTextAddress(preferredAddress.addressLine);
     setTimeout(() => {
       if (!mountedRef.current) return;
-      placesRef.current?.setAddressText?.(defaultAddr.addressLine);
+      placesRef.current?.setAddressText?.(preferredAddress.addressLine);
     }, 0);
   }, [addresses, isAnonymous, selectedAddress]);
 
   const onContinue = useCallback(() => {
-    const addressText = placesRef.current?.getAddressText?.() ?? textAddress;
-    if (!point || !addressText || loading) return;
+    const inputAddressText = placesRef.current?.getAddressText?.() ?? '';
+    const addressText =
+      inputAddressText.trim().length > 0
+        ? inputAddressText.trim()
+        : textAddress.trim();
+    if (!point || loading) return;
+    if (!addressText) {
+      showToast(t('selectLocation:enterAddressPh'), 'warn');
+      return;
+    }
 
     if (forGroupBooking && groupBookingData) {
       setLoading(true);
@@ -312,52 +322,133 @@ const SelectLocation = () => {
       navigation.navigate('ConfirmOrder');
     };
 
-    const runPreOrderThen = (onSuccess: () => void) => {
-      const payloadSelection = buildBookingPayloadSelection({
+    const runPreOrderThen = async (onSuccess: () => void): Promise<boolean> => {
+      let payloadSelection = buildBookingPayloadSelection({
         appointmentDate,
         selectedSpecialist,
         services: selectedServices,
         slots: selectedVisitSlots,
       });
       if (!payloadSelection) {
-        return;
+        const serviceIds = (selectedServices ?? []).map(s => s.id);
+        const slots = selectedVisitSlots ?? [];
+        const slotSpecialistIds = slots
+          .map(slot => Number(slot.specialistId))
+          .filter(id => Number.isFinite(id));
+        const effectiveDate =
+          appointmentDate?.trim() ||
+          slots.find(s => (s.appointmentDate ?? '').trim().length > 0)
+            ?.appointmentDate?.trim() ||
+          '';
+        if (serviceIds.length > 0 && effectiveDate.length > 0) {
+          if (slotSpecialistIds.length === 1) {
+            const sid = slotSpecialistIds[0]!;
+            payloadSelection = {
+              appointmentDates: serviceIds.map(() => effectiveDate),
+              serviceIds,
+              specialistIds: serviceIds.map(() => sid),
+            };
+          } else if (slotSpecialistIds.length === serviceIds.length) {
+            payloadSelection = {
+              appointmentDates: serviceIds.map(() => effectiveDate),
+              serviceIds,
+              specialistIds: slotSpecialistIds,
+            };
+          } else if (selectedSpecialist?.id != null) {
+            const sid = Number(selectedSpecialist.id);
+            if (Number.isFinite(sid)) {
+              payloadSelection = {
+                appointmentDates: serviceIds.map(() => effectiveDate),
+                serviceIds,
+                specialistIds: serviceIds.map(() => sid),
+              };
+            }
+          }
+        }
+      }
+      if (!payloadSelection) {
+        screenLog.warn('select-location pre-order skipped: payload unresolved', {
+          appointmentDate,
+          selectedServicesCount: selectedServices?.length ?? 0,
+          slotsCount: selectedVisitSlots?.length ?? 0,
+        });
+        showToast('Unable to continue with current booking selection', 'warn');
+        return false;
       }
 
-      dispatch(
-        postBookingValidateRequest({
-          address: {
-            lat: point.latitude,
-            lng: point.longitude,
-            name: addressText,
-          },
+      try {
+        screenLog.info('select-location pre-order request', {
           appointmentDates: payloadSelection.appointmentDates,
           serviceIds: payloadSelection.serviceIds,
           specialistIds: payloadSelection.specialistIds,
-          ...(isEdit && currentOrder?.id != null
-            ? {appointmentId: currentOrder.id}
-            : {}),
-        }),
-      )
-        .then(unwrapResult)
-        .then(() => onSuccess())
-        .catch(() => {});
+        });
+        await dispatch(
+          postBookingValidateRequest({
+            address: {
+              lat: point.latitude,
+              lng: point.longitude,
+              name: addressText,
+            },
+            appointmentDates: payloadSelection.appointmentDates,
+            serviceIds: payloadSelection.serviceIds,
+            specialistIds: payloadSelection.specialistIds,
+            ...(isEdit && currentOrder?.id != null
+              ? {appointmentId: currentOrder.id}
+              : {}),
+          }),
+        ).then(unwrapResult);
+        onSuccess();
+        return true;
+      } catch (error) {
+        screenLog.warn('select-location pre-order failed', {error});
+        showToast('Unable to validate booking for this address', 'warn');
+        return false;
+      }
     };
 
     if (isEdit) {
-      runPreOrderThen(setLocationAndNavigate);
+      setLoading(true);
+      runPreOrderThen(setLocationAndNavigate).finally(() => {
+        if (mountedRef.current) setLoading(false);
+      });
       return;
     }
 
     if (selectedAddressIdRef.current != null) {
-      runPreOrderThen(setLocationAndNavigate);
+      setLoading(true);
+      runPreOrderThen(setLocationAndNavigate).finally(() => {
+        if (mountedRef.current) setLoading(false);
+      });
       return;
     }
 
-    const defaultAddr = addresses?.find(a => a.isDefault);
-    if (defaultAddr && defaultAddressIdRef.current === defaultAddr.id) {
+    const matchedExistingAddress = addresses?.find(addr => {
       const sameCoords =
-        Math.abs(point.latitude - defaultAddr.coords.lat) < 1e-6 &&
-        Math.abs(point.longitude - defaultAddr.coords.lng) < 1e-6;
+        Math.abs(point.latitude - addr.coords.lat) < 1e-6 &&
+        Math.abs(point.longitude - addr.coords.lng) < 1e-6;
+      if (!sameCoords) return false;
+      const existingLine = (addr.addressLine ?? '').trim().toLowerCase();
+      const currentLine = addressText.trim().toLowerCase();
+      if (!existingLine || !currentLine) return true;
+      return existingLine === currentLine;
+    });
+    if (matchedExistingAddress) {
+      selectedAddressIdRef.current = matchedExistingAddress.id;
+      setLoading(true);
+      runPreOrderThen(setLocationAndNavigate).finally(() => {
+        if (mountedRef.current) setLoading(false);
+      });
+      return;
+    }
+
+    const prefilledSavedAddress =
+      prefilledAddressIdRef.current != null
+        ? addresses?.find(a => a.id === prefilledAddressIdRef.current)
+        : undefined;
+    if (prefilledSavedAddress && selectedAddressIdRef.current === prefilledSavedAddress.id) {
+      const sameCoords =
+        Math.abs(point.latitude - prefilledSavedAddress.coords.lat) < 1e-6 &&
+        Math.abs(point.longitude - prefilledSavedAddress.coords.lng) < 1e-6;
       if (sameCoords) {
         runPreOrderThen(setLocationAndNavigate);
         return;
@@ -374,7 +465,15 @@ const SelectLocation = () => {
       }),
     )
       .then(unwrapResult)
-      .then(() => runPreOrderThen(setLocationAndNavigate))
+      .then(created => {
+        const maybeId =
+          (created as {data?: {id?: number}} | undefined)?.data?.id ??
+          (created as {id?: number} | undefined)?.id;
+        if (typeof maybeId === 'number') {
+          selectedAddressIdRef.current = maybeId;
+        }
+        return runPreOrderThen(setLocationAndNavigate);
+      })
       .catch(() => {})
       .finally(() => {
         if (mountedRef.current) setLoading(false);

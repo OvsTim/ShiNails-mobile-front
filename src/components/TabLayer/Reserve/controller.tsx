@@ -55,13 +55,16 @@ const useReserveController = () => {
       // changes while focused) cleared selectedVisitSlots / appointmentDate during group flow.
       setSelectedIdsAtFocus(selectedServicesRef.current?.map(s => s.id) ?? []);
       dispatch(getCategoriesRequest());
-      if (selectedCategory != null) {
-        dispatch(getServiceByCategoryIdRequest({id: selectedCategory}));
-      } else {
-        dispatch(getServiceByCategoryIdRequest({id: undefined}));
-      }
-    }, [dispatch, selectedCategory]),
+    }, [dispatch]),
   );
+
+  useEffect(() => {
+    if (selectedCategory == null) {
+      return;
+    }
+
+    dispatch(getServiceByCategoryIdRequest({id: selectedCategory}));
+  }, [dispatch, selectedCategory]);
 
   const services: Service[] = useMemo(() => {
     let base: Service[] = [];

@@ -14,7 +14,6 @@ import type {GiftCard} from 'api/types';
 import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
-  getUserProfileRequest,
   postBookingConfirmRequest,
   postBookingEditRequest,
   postBookingValidateRequest,
@@ -114,12 +113,6 @@ const useConfirmOrderController = () => {
       mountedRef.current = false;
     };
   }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(getUserProfileRequest());
-    }, [dispatch]),
-  );
 
   const getCategoryIdFromServices = (): number => {
     if (!selectedServices?.length) return categories[0]?.id ?? 1;

@@ -103,7 +103,7 @@ const useAllServicesController = (
     params?.hideDateRow === true;
 
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
-    params.categoryId,
+    () => params?.categoryId ?? categories[0]?.id,
   );
   const [selectedIdsAtFocus, setSelectedIdsAtFocus] = useState<number[]>([]);
   const [loadingContinue] = useState<boolean>(false);
@@ -177,6 +177,33 @@ const useAllServicesController = (
     }
   }, [categories, selectedCategory, masterFirstFlow]);
 
+  /**
+   * Services-first: load list by category id only.
+   */
+  useEffect(() => {
+    if (masterFirstFlow) {
+      return;
+    }
+
+    const routeMasterIds =
+      params?.masterIds != null && params.masterIds.length > 0
+        ? Array.from(new Set(params.masterIds)).sort((a, b) => a - b)
+        : undefined;
+    if (routeMasterIds != null) {
+      return;
+    }
+
+    if (selectedCategory == null) {
+      return;
+    }
+
+    dispatch(
+      getServiceByCategoryIdRequest({
+        id: selectedCategory,
+      }),
+    );
+  }, [dispatch, masterFirstFlow, params?.masterIds, selectedCategory]);
+
   // If user already selected a specialist (or multiple specialists in group flow),
   // filter services accordingly on the AllServices screen.
   const specialistIds = useMemo(() => {
@@ -233,19 +260,10 @@ const useAllServicesController = (
           .finally(() => setMasterServicesLoading(false));
       } else if (masterFirstFlow) {
         setMasterServices([]);
-      } else if (selectedCategory) {
-        dispatch(
-          getServiceByCategoryIdRequest({
-            id: selectedCategory,
-          }),
-        );
-      } else {
-        dispatch(
-          getServiceByCategoryIdRequest({
-            id: undefined,
-          }),
-        );
       }
+      // Services-first list fetch is driven by `selectedCategory` in `useEffect` so the first
+      // request always includes `categoryId` after default category is applied.
+
       // Snapshot selected IDs at focus only (ref so list does not re-sort on selection).
 
       setSelectedIdsAtFocus(selectedServicesRef.current?.map(s => s.id) ?? []);
@@ -337,6 +355,32 @@ const useAllServicesController = (
     navigation.navigate('AllMasters', {fromAllServices: true});
   }, [navigation]);
 
+  const returnedServices: Service[] = useMemo(() => {
+    if (masterFirstFlow) {
+      return sortServicesSelectedFirst(masterServices, selectedIdsAtFocus);
+    }
+
+    let base: Service[] = [];
+    if (
+      selectedCategory &&
+      serviceCategoryMap &&
+      serviceCategoryMap[selectedCategory]
+    ) {
+      base = serviceCategoryMap[selectedCategory];
+    } else if (!selectedCategory && fullServices) {
+      base = fullServices;
+    }
+
+    return sortServicesSelectedFirst(base, selectedIdsAtFocus);
+  }, [
+    selectedCategory,
+    fullServices,
+    serviceCategoryMap,
+    selectedIdsAtFocus,
+    masterFirstFlow,
+    masterServices,
+  ]);
+
   const onNextPressed = useCallback(() => {
     if (redirectAnonymousBookingFlow()) {
       return;
@@ -375,7 +419,6 @@ const useAllServicesController = (
 
     goAllMastersFromServices();
   }, [
-    dispatch,
     appointmentDate,
     groupBookingEditFromConfirm,
     selectedServices,
@@ -389,89 +432,19 @@ const useAllServicesController = (
     goAllMastersFromServices,
   ]);
 
-  const onContinuePressed = useCallback(() => {
-    if (redirectAnonymousBookingFlow()) {
-      return;
-    }
+  const onContinuePressed = onNextPressed;
 
-    if (!selectedServices?.length) return;
-
-    if (masterFirstFlow) {
-      navigation.navigate('SelectDateTime', {
-        goToSelectLocationOnContinue: true,
-      });
-      return;
-    }
-
-    if (!returnToConfirmOrderAfterValidate) {
-      goAllMastersFromServices();
-      return;
-    }
-
-    if (!appointmentDate) {
-      navigation.navigate('SelectDateTime');
-      return;
-    }
-    if (
-      slotsAlignWithSelectedServices(selectedVisitSlots, selectedServices) &&
-      !groupBookingEditFromConfirm
-    ) {
-      completeReturnToConfirmOrderAfterValidate();
-      return;
-    }
-
-    if (groupBookingEditFromConfirm) {
-      navigation.navigate('GroupBookingChooseSpecialist');
-      return;
-    }
-
-    goAllMastersFromServices();
-  }, [
-    dispatch,
-    appointmentDate,
-    groupBookingEditFromConfirm,
-    selectedServices,
-    selectedVisitSlots,
-    loadingContinue,
-    navigation,
-    redirectAnonymousBookingFlow,
-    returnToConfirmOrderAfterValidate,
-    masterFirstFlow,
-    completeReturnToConfirmOrderAfterValidate,
-    goAllMastersFromServices,
-  ]);
-
-  const returnedServices: Service[] = useMemo(() => {
-    if (masterFirstFlow) {
-      return sortServicesSelectedFirst(masterServices, selectedIdsAtFocus);
-    }
-
-    let base: Service[] = [];
-    if (
-      selectedCategory &&
-      serviceCategoryMap &&
-      serviceCategoryMap[selectedCategory]
-    ) {
-      base = serviceCategoryMap[selectedCategory];
-    } else if (!selectedCategory && fullServices) {
-      base = fullServices;
-    }
-
-    return sortServicesSelectedFirst(base, selectedIdsAtFocus);
-  }, [
-    selectedCategory,
-    fullServices,
-    serviceCategoryMap,
-    selectedIdsAtFocus,
-    masterFirstFlow,
-    masterServices,
-  ]);
+  const isPrimaryButtonVisible = isContinueVisible || isNextVisible;
+  const primaryButtonTitleKey = isContinueVisible
+    ? 'allServices:continue'
+    : 'allServices:next';
 
   return {
     appointmentDate,
     categories,
     isContinueVisible,
     isNextVisible,
+    isPrimaryButtonVisible,
     isServicesLoading,
     loadingContinue,
     masterFirstFlow,
@@ -479,6 +452,8 @@ const useAllServicesController = (
     onDateRowPress,
     onMasterRowPress,
     onNextPressed,
+    onPrimaryPressed: onNextPressed,
+    primaryButtonTitleKey,
     selectedCategory,
     selectedServices,
     selectedSpecialist,

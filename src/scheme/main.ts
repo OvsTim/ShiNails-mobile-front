@@ -239,14 +239,18 @@ const serviceFullScheme = z
     };
   });
 
+const moneyLikeString = z
+  .union([z.string(), z.number()])
+  .transform(value => String(value));
+
 const validateDataScheme = z
   .object({
     discountApplied: z.string().optional(),
     message: z.string().optional(),
-    remainingToPay: z.string().optional(),
+    remainingToPay: moneyLikeString.optional(),
     totalDuration: z.number().optional(),
-    totalPrice: z.string().optional(),
-    transportationFee: z.string().optional(),
+    totalPrice: moneyLikeString.optional(),
+    transportationFee: moneyLikeString.optional(),
   })
   .passthrough();
 

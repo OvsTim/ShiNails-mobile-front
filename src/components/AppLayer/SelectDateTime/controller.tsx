@@ -8,7 +8,6 @@ import {unwrapResult} from '@reduxjs/toolkit';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {getBookingSlotsRequest} from 'appRedux/thunks';
 import {
-  getOrderedSlotsForPayload,
   setAppointmentDate,
   setEditAppointmentDate,
   setSelectedVisitSlots,
@@ -16,6 +15,10 @@ import {
 } from 'appRedux/UserDataSlice.ts';
 import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList';
+import {
+  buildPairsForSlotsByDate,
+  withAppointmentDateForAllSlots,
+} from 'utils/bookingVisitSlots';
 
 const useSelectDateTimeController = () => {
   const dispatch = useAppDispatch();
@@ -112,23 +115,14 @@ const useSelectDateTimeController = () => {
     useCallback(() => {
       mountedRef.current = true;
       setLoading(true);
-      const services = selectedService ?? [];
-      const orderedSlots = getOrderedSlotsForPayload(selectedVisitSlots ?? []);
-      let pairs: Array<{serviceId: number; masterId: number}> = [];
-      if (isGroupBookingSlotMode && forGroupBookingSpecialistId != null) {
-        const sid = Number(forGroupBookingSpecialistId);
-        pairs = services.map(s => ({masterId: sid, serviceId: s.id}));
-      } else if (orderedSlots.length > 0) {
-        pairs = orderedSlots.map(s => ({
-          masterId: s.specialistId,
-          serviceId: s.serviceId!,
-        }));
-      } else if (selectedSpecialist?.id != null && services.length > 0) {
-        pairs = services.map(s => ({
-          masterId: selectedSpecialist.id,
-          serviceId: s.id,
-        }));
-      }
+      const pairs = buildPairsForSlotsByDate({
+        selectedSpecialist,
+        services: selectedService,
+        slots: selectedVisitSlots,
+        ...(isGroupBookingSlotMode && forGroupBookingSpecialistId != null
+          ? {specialistIdOverride: Number(forGroupBookingSpecialistId)}
+          : {}),
+      });
 
       if (pairs.length === 0) {
         setSlots([]);
@@ -181,10 +175,7 @@ const useSelectDateTimeController = () => {
       if (selectedVisitSlots?.length) {
         dispatch(
           setSelectedVisitSlots(
-            selectedVisitSlots.map(slot => ({
-              ...slot,
-              appointmentDate: dateStr,
-            })),
+            withAppointmentDateForAllSlots(selectedVisitSlots, dateStr),
           ),
         );
       }
@@ -221,10 +212,7 @@ const useSelectDateTimeController = () => {
       if (selectedVisitSlots?.length) {
         dispatch(
           setSelectedVisitSlots(
-            selectedVisitSlots.map(slot => ({
-              ...slot,
-              appointmentDate: dateStr,
-            })),
+            withAppointmentDateForAllSlots(selectedVisitSlots, dateStr),
           ),
         );
       } else if (selectedSpecialist?.id != null) {

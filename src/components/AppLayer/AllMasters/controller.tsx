@@ -125,10 +125,10 @@ const useAllMastersController = () => {
     [isEdit, fromConfirmOrder, serviceIds.length, slots.length],
   );
 
-  /** Чипы категорий: только когда нет выбранных услуг в create-flow. */
+  /** Category chips are shown only in browse-catalog mode. */
   const showCategoryPicker = useMemo(
-    () => !isEdit && (selectedService?.length ?? 0) === 0,
-    [isEdit, selectedService],
+    () => browseMastersCatalogOnly,
+    [browseMastersCatalogOnly],
   );
 
   /**
