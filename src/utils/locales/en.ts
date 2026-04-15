@@ -241,6 +241,14 @@ export default {
     orderUpdates: 'Order updates',
     promotionalOffers: 'Promotional offers',
     visitReminders: 'Visit reminders',
+    empty: 'No notifications yet',
+    inPrefix: 'in',
+    hourSingle: 'hour',
+    hourPlural: 'hours',
+    minuteSingle: 'minute',
+    minutePlural: 'minutes',
+    hourDual: 'hours',
+    minuteDual: 'minutes',
   },
   yourAccount: {
     title: 'Your account',
@@ -339,8 +347,7 @@ export default {
     continue: 'Continue',
     outsideServiceArea:
       'This address is outside our service area. Please choose a location within the highlighted area.',
-    preOrderValidateFallback:
-      'Could not validate booking. Please try again.',
+    preOrderValidateFallback: 'Could not validate booking. Please try again.',
   },
   addAddress: {
     title: 'Add address',

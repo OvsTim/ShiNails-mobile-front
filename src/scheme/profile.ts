@@ -108,20 +108,29 @@ const ticketScheme = z.object({
 });
 
 const userNotificationItemApiScheme = z.object({
+  booking_id: z.number().nullable().optional(),
   createdAt: z.string().optional(),
+  date: z.string().nullable().optional(),
+  duration: z.number().nullable().optional(),
   id: z.number(),
+  price: z.number().nullable().optional(),
+  services: z.array(z.string()).nullable().optional(),
   text: z.string(),
   title: z.string(),
   type: z.enum(['promo', 'order', 'reminder']),
 });
 
 const notificationScheme = userNotificationItemApiScheme.transform(item => ({
-  appointmentId: null,
-  body: item.text,
+  bookingId: item.booking_id ?? null,
+  createdAt: item.createdAt ?? null,
+  date: item.date ?? null,
+  duration: item.duration ?? null,
   id: String(item.id),
-  specialistId: null,
+  price: item.price ?? null,
+  services: item.services ?? [],
+  text: item.text,
   title: item.title,
-  type: item.type === 'promo' ? 'promo' : 'upcoming',
+  type: item.type,
 }));
 
 export {

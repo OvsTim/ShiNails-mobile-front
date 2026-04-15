@@ -1,19 +1,34 @@
-import {useCallback} from 'react';
+import {useCallback, useState} from 'react';
 import {FlatList, ListRenderItem, View} from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
-import type {NotificationType} from 'api/types';
+import {unwrapResult} from '@reduxjs/toolkit';
+import type {NotificationType, RepeatOrder} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {getUserNotificationsRequest} from 'appRedux/thunks';
-import {Text, Button} from 'common/components';
-import {allServicesClearEditFlowParams} from 'navigation/paramList';
+import {
+  getBookingRepeatDetailsRequest,
+  getUserNotificationsRequest,
+} from 'appRedux/thunks';
+import {
+  setLocation,
+  setRepeatSourceBookingId,
+  setSelectedSpecialist,
+  setSelectedVisitSlots,
+  setServices,
+} from 'appRedux/UserDataSlice.ts';
+import {Button, Text} from 'common/components';
+import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import {formatDurationMinutes} from 'utils/formatDurationMinutes';
+import {errorToast} from 'utils/toasts';
+import {visitFlatToRepeatOrder} from 'utils/visitContractAdapters';
 
 const NotificationList = () => {
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
   const list = useAppSelector(state => state.data.notifications ?? []);
-  const {t} = useTranslation(['notifications']);
+  const {t, i18n} = useTranslation(['notifications', 'main']);
+  const [repeatLoadingId, setRepeatLoadingId] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -21,51 +36,197 @@ const NotificationList = () => {
     }, [dispatch]),
   );
 
-  const handleReview = (item: NotificationType) => {
-    if (item.appointmentId && item.specialistId) {
-      navigation.navigate('LeaveFeedback', {
-        appointmentId: item.appointmentId,
-        specialistId: item.specialistId,
+  const notificationToRepeatOrder = useCallback(
+    (item: NotificationType): RepeatOrder | null => {
+      if (item.bookingId == null) {
+        return null;
+      }
+
+      return visitFlatToRepeatOrder({
+        duration: item.duration ?? 0,
+        id: item.bookingId,
+        price: item.price ?? 0,
+        services: item.services,
       });
-    }
+    },
+    [],
+  );
+
+  const handleReminderPress = useCallback(
+    (item: NotificationType) => {
+      const order = notificationToRepeatOrder(item);
+      if (order == null) {
+        errorToast(t('COMMON:unknownError'));
+        return;
+      }
+
+      navigation.navigate('LeaveFeedback', {order});
+    },
+    [navigation, notificationToRepeatOrder, t],
+  );
+
+  const handlePromoPress = useCallback(
+    async (item: NotificationType) => {
+      if (item.bookingId == null || repeatLoadingId != null) {
+        return;
+      }
+
+      setRepeatLoadingId(item.id);
+      try {
+        const result = await dispatch(
+          getBookingRepeatDetailsRequest(item.bookingId),
+        );
+        const payload = unwrapResult(result);
+        dispatch(setServices(payload.services));
+        dispatch(setSelectedVisitSlots(payload.slots));
+        dispatch(setSelectedSpecialist(payload.specialist));
+        dispatch(setRepeatSourceBookingId(payload.bookingId));
+        if (payload.address != null) {
+          dispatch(
+            setLocation({
+              address: payload.address.name ?? '',
+              point: {
+                latitude: payload.address.lat,
+                longitude: payload.address.lng,
+              },
+            }),
+          );
+        }
+
+        navigation.navigate('SelectDateTime', {
+          goToSelectLocationOnContinue: true,
+          requireBookingValidateBeforeLocation: true,
+        });
+      } catch (error) {
+        errorToast(
+          (error as {message?: string})?.message ?? 'COMMON:unknownError',
+        );
+      } finally {
+        setRepeatLoadingId(null);
+      }
+    },
+    [dispatch, navigation, repeatLoadingId],
+  );
+
+  const renderMeta = (item: NotificationType) => {
+    const hasDate = item.date != null;
+    return (
+      <View style={styles.metaRow}>
+        {item.duration != null ? (
+          <>
+            <Text font={'I14'} style={styles.metaText}>
+              {formatDurationMinutes(item.duration, t)}
+            </Text>
+            <View style={styles.dot} />
+          </>
+        ) : null}
+        {item.price != null ? (
+          <>
+            <Text font={'I14'} style={styles.metaText}>
+              {`${t('main:sar')} ${item.price}`}
+            </Text>
+            {hasDate ? <View style={styles.dot} /> : null}
+          </>
+        ) : null}
+        {hasDate ? (
+          <Text font={'I14'} style={styles.metaText}>
+            {`${dayjs(item.date).format('MMMM DD')} ${dayjs(item.date).format(
+              'HH:mm',
+            )}`}
+          </Text>
+        ) : null}
+      </View>
+    );
   };
 
-  const handleRepeat = (_item: NotificationType) => {
-    // Navigate to History or AllServices
-    navigation.navigate('AllServices', {
-      categoryId: undefined,
-      ...allServicesClearEditFlowParams,
-    });
-  };
+  const getOrderBadgeText = useCallback(
+    (item: NotificationType): string | null => {
+      if (item.date == null) {
+        return null;
+      }
+
+      const diffMinutes = dayjs(item.date).diff(dayjs(), 'minute');
+      if (diffMinutes <= 0) {
+        return null;
+      }
+
+      const isArabic = i18n.language.startsWith('ar');
+      const inPrefix = t('notifications:inPrefix');
+      if (diffMinutes < 60) {
+        const minutesCount = Math.max(1, diffMinutes);
+        let unit = t(
+          minutesCount === 1
+            ? 'notifications:minuteSingle'
+            : 'notifications:minutePlural',
+        );
+        if (isArabic && minutesCount === 2) {
+          unit = t('notifications:minuteDual');
+        }
+
+        return `${inPrefix} ${minutesCount} ${unit}`;
+      }
+
+      const hoursCount = Math.ceil(diffMinutes / 60);
+      let unit = t(
+        hoursCount === 1
+          ? 'notifications:hourSingle'
+          : 'notifications:hourPlural',
+      );
+      if (isArabic && hoursCount === 2) {
+        unit = t('notifications:hourDual');
+      }
+
+      return `${inPrefix} ${hoursCount} ${unit}`;
+    },
+    [i18n.language, t],
+  );
 
   const renderItem: ListRenderItem<NotificationType> = ({item}) => {
-    if (item.type === 'upcoming') {
+    if (item.type === 'order') {
+      const badgeText = getOrderBadgeText(item);
       return (
-        <View style={styles.upcomingCard}>
-          <Text font={'I14Semibold'} style={styles.upcomingTitle}>
-            {item.title}
-          </Text>
-          <Text font={'I14'} style={styles.upcomingBody}>
-            {item.body}
-          </Text>
+        <View style={styles.orderCard}>
+          {badgeText != null ? (
+            <View style={styles.orderBadge}>
+              <Text font={'I12'} style={styles.orderBadgeText}>
+                {badgeText}
+              </Text>
+            </View>
+          ) : null}
+          <View style={styles.orderTop}>
+            <Text font={'I14Semibold'} style={styles.orderTitle}>
+              {item.title}
+            </Text>
+            <Text font={'I12'} style={styles.orderBody}>
+              {item.text}
+            </Text>
+          </View>
+          <View style={styles.orderBottom}>
+            {item.services.length > 0 ? (
+              <Text font={'I14Semibold'} style={styles.orderService}>
+                {item.services.join(', ')}
+              </Text>
+            ) : null}
+            {renderMeta(item)}
+          </View>
         </View>
       );
     }
 
-    if (item.type === 'review') {
+    if (item.type === 'reminder') {
       return (
         <View style={styles.card}>
           <Text font={'I14Semibold'} style={styles.title}>
             {item.title}
           </Text>
-          <Text font={'I14'} style={styles.body}>
-            {item.body}
+          <Text font={'I12'} style={styles.body}>
+            {item.text}
           </Text>
           <Button
-            onPress={() => handleReview(item)}
-            style={styles.actionBtnWrapper}
+            text={t('main:leaveAReview')}
+            onPress={() => handleReminderPress(item)}
             containerStyle={styles.actionBtnContainer}
-            text={t('notifications:leaveReview', 'Leave a Review')}
+            style={styles.actionBtn}
           />
         </View>
       );
@@ -77,14 +238,16 @@ const NotificationList = () => {
           <Text font={'I14Semibold'} style={styles.title}>
             {item.title}
           </Text>
-          <Text font={'I14'} style={styles.body}>
-            {item.body}
+          <Text font={'I12'} style={styles.body}>
+            {item.text}
           </Text>
           <Button
-            onPress={() => handleRepeat(item)}
-            style={styles.actionBtnWrapper}
+            text={t('main:repeatAppointment')}
+            onPress={() => handlePromoPress(item)}
+            disabled={repeatLoadingId != null}
+            loading={repeatLoadingId === item.id}
             containerStyle={styles.actionBtnContainer}
-            text={t('notifications:bookNow', 'Repeat Appointment')}
+            style={styles.actionBtn}
           />
         </View>
       );
@@ -96,7 +259,7 @@ const NotificationList = () => {
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
       <Text font={'I14'} color={'brownGrey'} style={styles.emptyText}>
-        {t('notifications:empty', 'No notifications yet')}
+        {t('notifications:empty')}
       </Text>
     </View>
   );
@@ -120,27 +283,35 @@ const NotificationList = () => {
 export default NotificationList;
 
 const styles = StyleSheet.create((theme, rt) => ({
-  actionBtnContainer: {
-    height: 40,
+  actionBtn: {
+    marginTop: 4,
     width: '100%',
   },
-  actionBtnWrapper: {
-    marginTop: 16,
-    width: '100%',
+  actionBtnContainer: {
+    height: 40,
   },
   body: {
     color: theme.text.brownGrey,
     marginTop: 8,
+    textAlign: rt.rtl ? 'right' : 'left',
   },
   card: {
     backgroundColor: theme.background.white,
     borderRadius: 20,
+    gap: 12,
     marginBottom: 12,
     padding: 16,
   },
   container: {
     flex: 1,
     paddingHorizontal: 16,
+  },
+  dot: {
+    backgroundColor: theme.background.white,
+    borderRadius: 2,
+    height: 4,
+    opacity: 0.42,
+    width: 4,
   },
   emptyContainer: {
     alignItems: 'center',
@@ -158,21 +329,63 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingBottom: rt.insets.bottom + 24,
     paddingTop: 16,
   },
-  title: {
-    color: theme.text.green,
+  metaRow: {
+    alignItems: 'center',
+    flexDirection: rt.rtl ? 'row-reverse' : 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 8,
   },
-  upcomingBody: {
+  metaText: {
+    color: theme.background.white,
+    opacity: 0.42,
+  },
+  orderBadge: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    borderRadius: 10,
+    paddingBottom: 4,
+    paddingHorizontal: 8,
+    paddingTop: 5,
+    position: 'absolute',
+    top: 16,
+    ...(rt.rtl ? {left: 14} : {right: 14}),
+  },
+  orderBadgeText: {
+    color: theme.background.white,
+  },
+  orderBody: {
     color: theme.background.white,
     marginTop: 8,
-    opacity: 0.8,
+    opacity: 0.42,
+    textAlign: rt.rtl ? 'right' : 'left',
   },
-  upcomingCard: {
+  orderBottom: {
+    alignItems: rt.rtl ? 'flex-end' : 'flex-start',
+    gap: 8,
+    width: '100%',
+  },
+  orderCard: {
     backgroundColor: theme.background.green,
     borderRadius: 20,
+    gap: 12,
     marginBottom: 12,
     padding: 16,
   },
-  upcomingTitle: {
+  orderService: {
     color: theme.background.white,
+    textAlign: rt.rtl ? 'right' : 'left',
+  },
+  orderTitle: {
+    color: theme.background.white,
+    textAlign: rt.rtl ? 'right' : 'left',
+  },
+  orderTop: {
+    borderBottomWidth: 1,
+    borderColor: '#F1EBDE',
+    paddingBottom: 12,
+  },
+  title: {
+    color: theme.text.green,
+    textAlign: rt.rtl ? 'right' : 'left',
   },
 }));

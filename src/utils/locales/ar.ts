@@ -255,6 +255,14 @@ export default {
     orderUpdates: 'تحديثات الطلب',
     promotionalOffers: 'عروض ترويجية',
     visitReminders: 'تذكيرات الزيارة',
+    empty: 'لا توجد إشعارات بعد',
+    inPrefix: 'في',
+    hourSingle: 'ساعة',
+    hourPlural: 'ساعات',
+    hourDual: 'ساعتين',
+    minuteSingle: 'دقيقة',
+    minutePlural: 'دقائق',
+    minuteDual: 'دقيقتين',
   },
   yourAccount: {
     title: 'حسابك',
@@ -352,8 +360,7 @@ export default {
     continue: 'متابعة',
     outsideServiceArea:
       'هذا العنوان خارج منطقة خدمتنا. يرجى اختيار موقع ضمن المنطقة المميزة.',
-    preOrderValidateFallback:
-      'تعذر التحقق من الحجز. يرجى المحاولة مرة أخرى.',
+    preOrderValidateFallback: 'تعذر التحقق من الحجز. يرجى المحاولة مرة أخرى.',
   },
   addAddress: {
     title: 'إضافة عنوان',
