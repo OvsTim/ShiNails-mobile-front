@@ -56,6 +56,7 @@ export type RootStackParamList = RootStackScreenParams & {
         forGroupBooking?: boolean;
         groupBookingData?: {
           name: string;
+          email: string;
           phoneNumber: string;
           numberOfPeople: number;
           comment: string;

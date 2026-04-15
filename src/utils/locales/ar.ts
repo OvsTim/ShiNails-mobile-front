@@ -494,6 +494,7 @@ export default {
     modalSubtitle:
       'يرجى ترك رقم هاتفك، وسيتواصل معك مديرنا شخصياً لترتيب كل التفاصيل',
     namePlaceholder: 'الاسم',
+    emailPlaceholder: 'البريد الإلكتروني',
     phoneNumberPlaceholder: 'رقم الهاتف',
     numberOfPeoplePlaceholder: 'عدد الأشخاص',
     commentPlaceholder: 'تعليق (اختياري)',

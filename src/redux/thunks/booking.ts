@@ -664,11 +664,12 @@ const postBookingGroup = createAsyncThunk(
   async (
     data: {
       name: string;
+      email: string;
       phoneNumber: string;
       numberOfPeople: number;
-      comment: string;
+      comment?: string;
       address: string;
-      locationCoords: {
+      locationCoords?: {
         lat: number;
         lng: number;
       };

@@ -485,6 +485,7 @@ export default {
     modalSubtitle:
       'Please leave your phone number, and our manager will personally contact you to arrange every detail',
     namePlaceholder: 'Name',
+    emailPlaceholder: 'Email',
     phoneNumberPlaceholder: 'Phone number',
     numberOfPeoplePlaceholder: 'Number of people',
     commentPlaceholder: 'Comment (optional)',

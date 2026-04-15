@@ -672,17 +672,39 @@ const buildPairsFromLegacyPayload = (data: {
 
 const getBookingArea = () => axiosApiInstance.get('api/v1/booking/areas');
 
+/** POST /api/v1/booking/order-group — standalone group booking request. */
 const postBookingGroup = (data: {
   name: string;
+  email: string;
   phoneNumber: string;
   numberOfPeople: number;
-  comment: string;
   address: string;
-  locationCoords: {
+  comment?: string;
+  locationCoords?: {
     lat: number;
     lng: number;
   };
-}) => axiosApiInstance.post('booking/group', data);
+}) => {
+  const payload: Record<string, unknown> = {
+    address: data.address,
+    email: data.email.trim(),
+    name: data.name,
+    numberOfPeople: data.numberOfPeople,
+    phoneNumber: data.phoneNumber,
+  };
+  if (data.comment != null && data.comment.trim() !== '') {
+    payload.comment = data.comment.trim();
+  }
+
+  if (data.locationCoords != null) {
+    payload.locationCoords = {
+      lat: data.locationCoords.lat,
+      lng: data.locationCoords.lng,
+    };
+  }
+
+  return axiosApiInstance.post('api/v1/booking/order-group', payload);
+};
 
 export {
   buildPairsFromLegacyArrays,

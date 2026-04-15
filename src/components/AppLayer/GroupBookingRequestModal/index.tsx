@@ -1,11 +1,13 @@
-import {FC, useState} from 'react';
+import {FC, useEffect, useState} from 'react';
 import {View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Button, DialogView, Text} from 'common/components';
 import TextInput from 'common/components/TextInput.tsx';
+import {useAppSelector} from 'appRedux';
 import {useTranslation} from 'react-i18next';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {StyleSheet} from 'react-native-unistyles';
+import {validateEmail} from 'utils/textUtils.ts';
 
 type Props = {
   isVisible: boolean;
@@ -15,15 +17,25 @@ type Props = {
 const GroupBookingRequestModal: FC<Props> = ({isVisible, onClose}) => {
   const {t} = useTranslation(['groupBooking']);
   const navigation = useNavigation();
+  const profileEmail = useAppSelector(
+    state => state.data.user?.email?.trim() ?? '',
+  );
 
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [numberOfPeople, setNumberOfPeople] = useState('');
   const [comment, setComment] = useState('');
 
+  useEffect(() => {
+    if (!isVisible || !profileEmail) return;
+    setEmail(prev => (prev.trim() === '' ? profileEmail : prev));
+  }, [isVisible, profileEmail]);
+
   const peopleCount = parseInt(numberOfPeople.trim(), 10);
   const isValid =
     name.trim().length > 0 &&
+    validateEmail(email.trim()) &&
     phoneNumber.trim().length > 0 &&
     Number.isFinite(peopleCount) &&
     peopleCount > 0;
@@ -35,6 +47,7 @@ const GroupBookingRequestModal: FC<Props> = ({isVisible, onClose}) => {
       forGroupBooking: true,
       groupBookingData: {
         comment: comment.trim(),
+        email: email.trim(),
         name: name.trim(),
         numberOfPeople: peopleCount,
         phoneNumber: phoneNumber.trim(),
@@ -85,6 +98,17 @@ const GroupBookingRequestModal: FC<Props> = ({isVisible, onClose}) => {
                 onChangeText={setName}
                 containerStyle={styles.input}
                 autoCapitalize="words"
+                returnKeyType="next"
+              />
+              <TextInput
+                type="textBrown"
+                placeholder={t('groupBooking:emailPlaceholder')}
+                value={email}
+                onChangeText={setEmail}
+                containerStyle={styles.input}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
                 returnKeyType="next"
               />
               <TextInput
