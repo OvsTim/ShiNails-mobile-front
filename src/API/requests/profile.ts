@@ -73,7 +73,7 @@ const getUserNotifications = () =>
   axiosApiInstance.get<NotificationsResponse>('api/v1/user/notifications');
 
 const deleteUserProfile = () =>
-  axiosApiInstance.delete('user/account', {isLogout: true});
+  axiosApiInstance.delete('api/v1/user/account', {isLogout: true});
 
 const postUserFcmToken = (token: string) =>
   axiosApiInstance.post('api/v1/users/notification-allow', {token});
