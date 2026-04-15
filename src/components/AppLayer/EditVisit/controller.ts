@@ -8,10 +8,25 @@ import {
   postBookingSpecialistsRequest,
 } from 'appRedux/thunks';
 import {setEditSelectedSpecialist} from 'appRedux/UserDataSlice.ts';
+import i18n from 'utils/i18n';
 import {errorToast} from 'utils/toasts';
 
 const EMPTY_CATEGORIES: Category[] = [];
 const EMPTY_SERVICES_BY_CATEGORY: Record<number, Service[]> = {};
+const parsePriceValue = (value: string | number | null | undefined): number => {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : 0;
+  }
+
+  if (typeof value === 'string') {
+    const normalized = value.replace(',', '.').trim();
+    if (normalized === '') return 0;
+    const parsed = Number(normalized);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  return 0;
+};
 
 const useEditServiceController = () => {
   const dispatch = useAppDispatch();
@@ -51,6 +66,7 @@ const useEditServiceController = () => {
     useState<Specialist[] | null>(null);
   const editSelectedSpecialistRef = useRef(editSelectedSpecialist);
   editSelectedSpecialistRef.current = editSelectedSpecialist;
+  const initialEditServicesSubtotalRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
   const [loadingContinue, setLoadingContinue] = useState<boolean>(false);
 
@@ -127,14 +143,28 @@ const useEditServiceController = () => {
 
   const editSubtotal = useMemo(() => {
     if (!editService?.length) return 0;
-    return editService.reduce((sum, it) => sum + parseInt(it.price, 10), 0);
+    return editService.reduce((sum, it) => sum + parsePriceValue(it.price), 0);
+  }, [editService]);
+
+  useEffect(() => {
+    if (initialEditServicesSubtotalRef.current != null) return;
+    if (!editService?.length) return;
+    initialEditServicesSubtotalRef.current = editService.reduce(
+      (sum, service) => sum + parsePriceValue(service.price),
+      0,
+    );
   }, [editService]);
 
   const onContinuePressed = useCallback(() => {
     if (loadingContinue || !editServiceIds.length) return;
 
-    if (editSubtotal < editOriginalTotalPrice) {
-      errorToast('confirmOrder:priceWarningCaption');
+    const initialServicesSubtotal = initialEditServicesSubtotalRef.current;
+    const isServicesPriceUnchanged =
+      initialServicesSubtotal != null &&
+      Math.abs(editSubtotal - initialServicesSubtotal) < 0.01;
+
+    if (editSubtotal < editOriginalTotalPrice && !isServicesPriceUnchanged) {
+      errorToast(i18n.t('confirmOrder:priceWarningCaption') as string);
       return;
     }
 

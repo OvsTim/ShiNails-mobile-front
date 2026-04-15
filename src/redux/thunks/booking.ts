@@ -236,6 +236,7 @@ const getBookingSlotsRequest = createAsyncThunk(
     data: {
       date: string;
       pairs: Array<{serviceId: number; masterId: number}>;
+      appointmentId?: number;
     },
     {rejectWithValue},
   ) => {

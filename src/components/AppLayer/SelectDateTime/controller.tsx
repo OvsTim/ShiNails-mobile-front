@@ -157,6 +157,9 @@ const useSelectDateTimeController = () => {
         getBookingSlotsRequest({
           pairs,
           date: dayjs(selected).format('YYYY-MM-DD'),
+          ...(isEdit && currentOrder?.id != null
+            ? {appointmentId: currentOrder.id}
+            : {}),
         }),
       )
         .then(unwrapResult)

@@ -25,11 +25,15 @@ const postBookingMastersServices = (body: {masterIds: number[]}) =>
 const getBookingSlots = (params: {
   date: string;
   pairs: OpenApiBookingPair[];
+  appointmentId?: number;
 }) => {
   const payload: Record<string, unknown> = {
     date: params.date,
     pairs: params.pairs,
   };
+  if (params.appointmentId != null) {
+    payload.appointmentId = params.appointmentId;
+  }
   return axiosApiInstance.post(
     'api/v1/booking/masters/get-time-by-date',
     payload,

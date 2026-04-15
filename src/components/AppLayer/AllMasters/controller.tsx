@@ -12,6 +12,7 @@ import {Category, Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
   getMastersByCategoryRequest,
+  postBookingEditPrepareTicketRequest,
   postBookingSpecialistsRequest,
   postBookingValidateRequest,
 } from 'appRedux/thunks';
@@ -298,17 +299,24 @@ const useAllMastersController = () => {
           return;
         }
 
-        dispatch(
-          postBookingValidateRequest({
-            appointmentDates: payloadSelection.appointmentDates,
-            serviceIds: payloadSelection.serviceIds,
-            specialistIds: payloadSelection.specialistIds,
-            ...(giftCardCode != null ? {giftCardCode} : {}),
-            ...(isEdit && currentOrder?.id != null
-              ? {appointmentId: currentOrder.id}
-              : {}),
-          }),
-        )
+        const validationThunk =
+          isEdit && currentOrder?.id != null
+            ? postBookingEditPrepareTicketRequest({
+                bookingId: currentOrder.id,
+                date: payloadSelection.appointmentDates[0] ?? '',
+                pairs: payloadSelection.serviceIds.map((serviceId, index) => ({
+                  masterId: Number(payloadSelection.specialistIds[index]),
+                  serviceId,
+                })),
+              })
+            : postBookingValidateRequest({
+                appointmentDates: payloadSelection.appointmentDates,
+                serviceIds: payloadSelection.serviceIds,
+                specialistIds: payloadSelection.specialistIds,
+                ...(giftCardCode != null ? {giftCardCode} : {}),
+              });
+
+        dispatch(validationThunk)
           .unwrap()
           .then(() =>
             dispatch(postBookingSpecialistsRequest({serviceIds}))
@@ -477,7 +485,7 @@ const useAllMastersController = () => {
     [slots],
   );
 
-  const onEditContinuePressed = useCallback(() => {
+  const onEditContinuePressed = useCallback(async () => {
     if (
       !isEditContinueVisible ||
       !currentOrder ||
@@ -515,12 +523,49 @@ const useAllMastersController = () => {
       return;
     }
 
-    setLoadingEditContinue(true);
-    navigation.navigate('SelectDateTime', {
-      editFlowPrepareTicketOnContinue: true,
-      goToSelectLocationOnContinue: true,
+    const payloadSelection = resolveBookingPayloadSelectionWithFallback({
+      appointmentDate: editAppointmentDate,
+      selectedSpecialist,
+      services: editServices,
+      slots,
     });
-    setLoadingEditContinue(false);
+    if (!payloadSelection || currentOrder?.id == null) {
+      showToast('Unable to continue with current booking selection', 'warn');
+      return;
+    }
+
+    setLoadingEditContinue(true);
+    try {
+      const date = payloadSelection.appointmentDates[0]?.trim();
+      const pairs = payloadSelection.serviceIds.map((serviceId, index) => ({
+        masterId: Number(payloadSelection.specialistIds[index]),
+        serviceId,
+      }));
+      if (!date || pairs.length === 0) {
+        showToast('Unable to continue with current booking selection', 'warn');
+        return;
+      }
+
+      await dispatch(
+        postBookingEditPrepareTicketRequest({
+          bookingId: currentOrder.id,
+          date,
+          pairs,
+        }),
+      ).unwrap();
+
+      navigation.navigate('SelectDateTime', {
+        editFlowPrepareTicketOnContinue: true,
+        goToSelectLocationOnContinue: true,
+      });
+    } catch (e) {
+      const msg =
+        getThunkRejectionMessage(e) ??
+        (i18n.t('selectLocation:preOrderValidateFallback') as string);
+      errorToast(msg);
+    } finally {
+      setLoadingEditContinue(false);
+    }
   }, [
     isEditContinueVisible,
     currentOrder,
@@ -531,6 +576,7 @@ const useAllMastersController = () => {
     loadingEditContinue,
     dispatch,
     navigation,
+    showToast,
   ]);
 
   const onContinuePressed = useCallback(() => {
