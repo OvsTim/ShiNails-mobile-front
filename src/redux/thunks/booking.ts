@@ -1,9 +1,12 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import type {BookingAddressBody} from 'api/requests/booking.ts';
+import type {OpenApiBookingPair} from 'api/requests/booking.ts';
 import {buildPairsFromLegacyPayload} from 'api/requests/booking.ts';
 import {
   bookingAreasResponseScheme,
+  bookingEditDetailsResponseScheme,
+  bookingEditPrepareTicketResponseScheme,
   bookingMastersServicesEnvelope,
   bookingSpecialistsEnvelope,
   bookingValidateResponseScheme,
@@ -343,6 +346,47 @@ const postBookingEditRequest = createAsyncThunk(
   },
 );
 
+const getBookingEditDetailsRequest = createAsyncThunk(
+  'booking/getBookingEditDetails',
+  async (bookingId: number, {rejectWithValue}) => {
+    try {
+      const response = await API.Booking.getBookingEditDetails(bookingId);
+      return bookingEditDetailsResponseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const postBookingEditPrepareTicketRequest = createAsyncThunk(
+  'booking/postBookingEditPrepareTicket',
+  async (
+    data: {
+      bookingId: number;
+      date: string;
+      pairs?: OpenApiBookingPair[];
+      service_elements?: OpenApiBookingPair[];
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Booking.postBookingEditPrepareTicket(
+        data.bookingId,
+        {
+          date: data.date,
+          pairs: data.pairs,
+          service_elements: data.service_elements,
+        },
+      );
+      return bookingEditPrepareTicketResponseScheme.parse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 const postReviewCreateRequest = createAsyncThunk(
   'booking/postReviewCreate',
   async (
@@ -518,9 +562,11 @@ const postBookingGroup = createAsyncThunk(
 
 export {
   getBookingAreaRequest,
+  getBookingEditDetailsRequest,
   getBookingSlotsRequest,
   postBookingCancelRequest,
   postBookingConfirmRequest,
+  postBookingEditPrepareTicketRequest,
   postBookingEditRequest,
   postBookingGroup,
   postBookingMastersServicesRequest,

@@ -9,8 +9,13 @@ import {
 import {unwrapResult} from '@reduxjs/toolkit';
 import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
-import {getBookingSlotsRequest, postBookingValidateRequest} from 'appRedux/thunks';
 import {
+  getBookingSlotsRequest,
+  postBookingEditPrepareTicketRequest,
+  postBookingValidateRequest,
+} from 'appRedux/thunks';
+import {
+  getOrderedSlotsForPayload,
   setAppointmentDate,
   setEditAppointmentDate,
   setSelectedVisitSlots,
@@ -25,8 +30,8 @@ import {
   withAppointmentDateForAllSlots,
 } from 'utils/bookingVisitSlots';
 import i18n from 'utils/i18n';
-import {stackContainsScreen} from 'utils/navigationStack';
 import {screenLog} from 'utils/logging';
+import {stackContainsScreen} from 'utils/navigationStack';
 import {errorToast, getThunkRejectionMessage} from 'utils/toasts';
 
 const useSelectDateTimeController = () => {
@@ -36,6 +41,8 @@ const useSelectDateTimeController = () => {
   const forGroupBookingSpecialistId = route.params?.forGroupBookingSpecialistId;
   const goToSelectLocationOnContinue =
     route.params?.goToSelectLocationOnContinue === true;
+  const editFlowPrepareTicketOnContinue =
+    route.params?.editFlowPrepareTicketOnContinue === true;
   const requireBookingValidateBeforeLocation =
     route.params?.requireBookingValidateBeforeLocation === true;
   const isGroupBookingSlotMode = forGroupBookingSpecialistId != null;
@@ -47,6 +54,7 @@ const useSelectDateTimeController = () => {
   const selectedVisitSlots = useAppSelector(
     state => state.data.selectedVisitSlots,
   );
+  const currentOrder = useAppSelector(state => state.data.currentOrder);
   const appointmentDate = useAppSelector(state => state.data.appointmentDate);
 
   const selectedSpecialist = useAppSelector(state =>
@@ -243,12 +251,60 @@ const useSelectDateTimeController = () => {
     if (isEdit) {
       dispatch(setEditAppointmentDate(dateStr));
       dispatch(setAppointmentDate(dateStr));
+      const nextSlots =
+        selectedVisitSlots != null && selectedVisitSlots.length > 0
+          ? withAppointmentDateForAllSlots(selectedVisitSlots, dateStr)
+          : undefined;
       if (selectedVisitSlots?.length) {
+        dispatch(setSelectedVisitSlots(nextSlots));
+      }
+
+      if (goToSelectLocationOnContinue && editFlowPrepareTicketOnContinue) {
+        const payloadSelection = resolveBookingPayloadSelectionWithFallback({
+          appointmentDate: dateStr,
+          selectedSpecialist,
+          services: selectedService,
+          slots: nextSlots ?? selectedVisitSlots,
+        });
+        if (!payloadSelection || !currentOrder?.id) {
+          showToast('Unable to continue with current booking selection', 'warn');
+          return;
+        }
+        const orderedSlots = getOrderedSlotsForPayload(nextSlots ?? []);
+        const pairs =
+          orderedSlots.length > 0
+            ? orderedSlots.map(slot => ({
+                masterId: Number(slot.specialistId),
+                serviceId: Number(slot.serviceId),
+              }))
+            : payloadSelection.serviceIds.map((serviceId, i) => ({
+                masterId: Number(payloadSelection.specialistIds[i]),
+                serviceId: Number(serviceId),
+              }));
+        setValidatingContinue(true);
         dispatch(
-          setSelectedVisitSlots(
-            withAppointmentDateForAllSlots(selectedVisitSlots, dateStr),
-          ),
-        );
+          postBookingEditPrepareTicketRequest({
+            bookingId: currentOrder.id,
+            date: dateStr,
+            pairs,
+          }),
+        )
+          .then(unwrapResult)
+          .then(() => {
+            navigation.navigate('SelectLocation');
+          })
+          .catch(error => {
+            const msg =
+              getThunkRejectionMessage(error) ??
+              (i18n.t('selectLocation:preOrderValidateFallback') as string);
+            errorToast(msg);
+          })
+          .finally(() => {
+            if (mountedRef.current) {
+              setValidatingContinue(false);
+            }
+          });
+        return;
       }
 
       navigation.goBack();
@@ -274,7 +330,7 @@ const useSelectDateTimeController = () => {
       dispatch(setSelectedVisitSlots(updated));
       dispatch(setAppointmentDate(dateStr));
       if (goToSelectLocationOnContinue) {
-        void proceedToSelectLocationAfterIntermediateValidate();
+        proceedToSelectLocationAfterIntermediateValidate();
       } else {
         navigation.goBack();
       }
@@ -303,7 +359,7 @@ const useSelectDateTimeController = () => {
       }
 
       if (goToSelectLocationOnContinue) {
-        void proceedToSelectLocationAfterIntermediateValidate();
+        proceedToSelectLocationAfterIntermediateValidate();
       } else {
         navigation.goBack();
       }
@@ -312,13 +368,13 @@ const useSelectDateTimeController = () => {
 
   return {
     loading,
-    validatingContinue,
     onContinuePressed,
     selected,
     selectedSlot,
     setSelected,
     setSelectedSlot,
     slots,
+    validatingContinue,
   };
 };
 

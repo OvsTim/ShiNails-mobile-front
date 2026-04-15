@@ -73,9 +73,9 @@ const bookingSpecialistApiItem = z
     name: z.string(),
     photoUrl: z.string().nullable().optional(),
     rating: z.number(),
-    title: z.string(),
     /** POST /api/v1/booking/services/get-masters — which selected services this master covers */
     serviceIds: z.array(z.number()).optional(),
+    title: z.string(),
   })
   .passthrough();
 
@@ -208,6 +208,61 @@ const bookingValidateResponseScheme = createResponseSchema({
   message: z.string().optional(),
 });
 
+const bookingEditPairScheme = z.object({
+  masterId: z.number(),
+  serviceId: z.number(),
+});
+
+const bookingEditDetailsResponseScheme = createResponseSchema({
+  data: z.object({
+    address: z
+      .object({
+        lat: z.number(),
+        lng: z.number(),
+        name: z.string().nullable().optional(),
+      })
+      .nullable()
+      .optional(),
+    bookingId: z.number(),
+    date: z.string(),
+    duration: z.number().optional(),
+    master_ids: z.array(z.number()).optional(),
+    pairs: z.array(bookingEditPairScheme).optional(),
+    services: z.array(
+      z.object({
+        duration: z.number(),
+        gallery: z.array(z.string()).optional(),
+        id: z.number(),
+        price: z.number(),
+        rating: z.number().optional(),
+        selected: z.boolean().optional(),
+        title: z.string(),
+      }),
+    ),
+    totalPrice: z.number(),
+  }),
+  message: z.string().optional(),
+});
+
+const bookingEditPrepareTicketResponseScheme = createResponseSchema({
+  data: z.object({
+    duration: z.number(),
+    paymentVariants: z
+      .array(
+        z.object({
+          id: z.enum(['CARD', 'GOOGLE_PAY', 'APPLE_PAY']),
+          image: z.string().nullable().optional(),
+          name: z.string(),
+        }),
+      )
+      .optional(),
+    previousTotalPrice: z.number().optional(),
+    priceForPayment: z.number(),
+    totalPrice: z.number(),
+  }),
+  message: z.string().optional(),
+});
+
 /** @deprecated typo — use {@link bookingValidateResponseScheme} */
 const bookingValidateRespomseScheme = bookingValidateResponseScheme;
 const bookingAreasResponseScheme = z
@@ -257,6 +312,9 @@ export type {
 
 export {
   bookingAreasResponseScheme,
+  bookingEditDetailsResponseScheme,
+  bookingEditPairScheme,
+  bookingEditPrepareTicketResponseScheme,
   bookingMastersServicesEnvelope,
   bookingSpecialistsEnvelope,
   bookingValidateRespomseScheme,

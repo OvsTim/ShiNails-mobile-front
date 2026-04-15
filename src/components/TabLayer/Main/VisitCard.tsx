@@ -2,16 +2,18 @@ import {useState} from 'react';
 import {TouchableOpacity, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
-import {CurrentOrder, Service} from 'api/types';
+import {CurrentOrder} from 'api/types';
 import {useAppDispatch} from 'appRedux';
 import {
   getUserHistoryRequest,
+  getBookingEditDetailsRequest,
   getMainDashboardRequest,
   postBookingCancelRequest,
 } from 'appRedux/thunks';
 import {
   setCurrentOrder,
   setEditAppointmentDate,
+  setEditOriginalTotalPrice,
   setEditSelectedSpecialist,
   setEditServices,
   setIsEdit,
@@ -21,7 +23,9 @@ import {Button, DialogView, Text} from 'common/components';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
+import {mapEditDetailsToPrefill} from 'utils/bookingEditAdapters';
+import {formatDurationMinutes} from 'utils/formatDurationMinutes';
+import {errorToast, getThunkRejectionMessage} from 'utils/toasts';
 import Delete from '../../../assets/svg/Delete.tsx';
 
 type Props = {
@@ -33,6 +37,7 @@ const VisitCard = ({order}: Props) => {
   const dispatch = useAppDispatch();
   const [cancelVisible, setCancelVisible] = useState(false);
   const [supportVisible, setSupportVisible] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
   const navigation = useNavigation();
 
   const onCancelPressed = () => {
@@ -56,29 +61,37 @@ const VisitCard = ({order}: Props) => {
     if (!order.canCancel) {
       setSupportVisible(true);
     } else {
-      dispatch(setCurrentOrder(order));
-      dispatch(setIsEdit(true));
-      dispatch(setEditSelectedSpecialist(order.specialist));
-      const services: Service[] = order.services.map(s => ({
-        ...s,
-        description: '',
-        images: [],
-        isGroup: false,
-        rating: undefined,
-      }));
-      dispatch(setEditServices(services));
-      dispatch(setEditAppointmentDate(order.date));
-      dispatch(
-        setSelectedVisitSlots(
-          buildVisitSlotsFromServicesAndSpecialists({
-            services,
-            appointmentDate: order.date,
-            fallbackSpecialist: order.specialist,
-            specialists: order.specialists,
-          }),
-        ),
-      );
-      navigation.navigate('EditVisit');
+      if (editLoading) return;
+      setEditLoading(true);
+      dispatch(getBookingEditDetailsRequest(order.id))
+        .then(unwrapResult)
+        .then(response => {
+          const details = response.data;
+          if (!details) {
+            throw new Error('No edit details payload');
+          }
+
+          const prefill = mapEditDetailsToPrefill({
+            details,
+            currentOrder: order,
+          });
+
+          dispatch(setCurrentOrder(order));
+          dispatch(setIsEdit(true));
+          dispatch(setEditServices(prefill.editServices));
+          dispatch(setEditAppointmentDate(prefill.editAppointmentDate));
+          dispatch(setEditOriginalTotalPrice(prefill.editOriginalTotalPrice));
+          dispatch(setEditSelectedSpecialist(prefill.editSelectedSpecialist));
+          dispatch(setSelectedVisitSlots(prefill.selectedVisitSlots));
+          navigation.navigate('EditVisit');
+        })
+        .catch(error => {
+          const msg = getThunkRejectionMessage(error) ?? 'COMMON:unknownError';
+          errorToast(msg);
+        })
+        .finally(() => {
+          setEditLoading(false);
+        });
     }
   };
 
@@ -101,21 +114,11 @@ const VisitCard = ({order}: Props) => {
       </Text>
       <View style={styles.timeDurationRow}>
         <Text font={'I14'} style={styles.timeDurationText}>
-          {order.services
-            ? (() => {
-                const totalMinutes = order.services
-                  .map(it => it.duration)
-                  .reduce((a, c) => a + c, 0);
-                const d = dayjs.duration(totalMinutes, 'minutes');
-                const hours = d.hours();
-                const minutes = d.minutes();
-                if (hours > 0 && minutes > 0)
-                  return `${hours} ${t('main:hours')} ${minutes} ${t(
-                    'main:minutes',
-                  )}`;
-                if (hours > 0) return `${hours} ${t('main:hours')}`;
-                return `${minutes} ${t('main:minutes')}`;
-              })()
+          {order.services?.length
+            ? formatDurationMinutes(
+                order.services.reduce((a, c) => a + c.duration, 0),
+                t,
+              )
             : ''}
         </Text>
         <View style={styles.dot} />
@@ -141,6 +144,7 @@ const VisitCard = ({order}: Props) => {
         <Button
           onPress={onEditPressed}
           containerStyle={styles.editBtn}
+          loading={editLoading}
           text={t('main:editVisit')}
           variant={'white'}
         />

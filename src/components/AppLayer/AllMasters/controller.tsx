@@ -516,9 +516,10 @@ const useAllMastersController = () => {
     }
 
     setLoadingEditContinue(true);
-    navigation.navigate('SelectLocation', {
-      selectedAddress: undefined,
-    } as never);
+    navigation.navigate('SelectDateTime', {
+      editFlowPrepareTicketOnContinue: true,
+      goToSelectLocationOnContinue: true,
+    });
     setLoadingEditContinue(false);
   }, [
     isEditContinueVisible,
@@ -655,8 +656,8 @@ const useAllMastersController = () => {
     selectedCategory,
     selectedSpecialist,
     setSelectedCategory,
-    showCategoryPicker: browseMastersCatalogOnly,
     toggleMaster,
+    showCategoryPicker: browseMastersCatalogOnly,
     wrongMasterModalVisible,
     selectedVisitSlots: slots,
   };

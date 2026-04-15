@@ -15,14 +15,17 @@ import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
   postBookingConfirmRequest,
   postBookingEditRequest,
+  postBookingEditPrepareTicketRequest,
   postBookingValidateRequest,
   postVerifyGiftCardRequest,
 } from 'appRedux/thunks';
 import {
+  getOrderedSlotsForPayload,
   resetBookingSelectionState,
   setBookingPaymentSelection,
 } from 'appRedux/UserDataSlice';
 import dayjs from 'dayjs';
+import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import {
   buildApplePayPaymentDetails,
   createBookingApplePayPaymentRequest,
@@ -30,13 +33,13 @@ import {
 import {
   buildBookingPayloadSelection,
   getDistinctSpecialistCount,
+  resolveBookingPayloadSelectionWithFallback,
 } from 'utils/bookingVisitSlots';
 import {addBookingToCalendarFromState} from 'utils/calendarBooking';
 import {
   buildGooglePayPaymentData,
   createBookingGooglePayPaymentRequest,
 } from 'utils/googlePayBooking';
-import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import {AppError} from 'utils/handler.tsx';
 import i18n from 'utils/i18n';
 import {errorToast} from 'utils/toasts';
@@ -101,6 +104,80 @@ const useConfirmOrderController = () => {
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const mountedRef = useRef(true);
+  useEffect(() => {
+    if (!isEdit || !isFocused || !currentOrder?.id) {
+      return;
+    }
+
+    const payloadSelection = resolveBookingPayloadSelectionWithFallback({
+      appointmentDate,
+      selectedSpecialist,
+      services: selectedServices,
+      slots: selectedVisitSlots,
+    });
+    if (!payloadSelection) {
+      setValidateResult(null);
+      return;
+    }
+
+    const orderedSlots = getOrderedSlotsForPayload(selectedVisitSlots ?? []);
+    const pairs =
+      orderedSlots.length > 0
+        ? orderedSlots.map(slot => ({
+            masterId: Number(slot.specialistId),
+            serviceId: Number(slot.serviceId),
+          }))
+        : payloadSelection.serviceIds.map((serviceId, i) => ({
+            masterId: Number(payloadSelection.specialistIds[i]),
+            serviceId: Number(serviceId),
+          }));
+    const effectiveDate = appointmentDate ?? payloadSelection.appointmentDates[0];
+    if (!effectiveDate) {
+      setValidateResult(null);
+      return;
+    }
+
+    let cancelled = false;
+    dispatch(
+      postBookingEditPrepareTicketRequest({
+        bookingId: currentOrder.id,
+        date: effectiveDate,
+        pairs,
+      }),
+    )
+      .then(unwrapResult)
+      .then(response => {
+        if (cancelled || !mountedRef.current) return;
+        const data = response.data;
+        if (!data) {
+          setValidateResult(null);
+          return;
+        }
+        setValidateResult({
+          remainingToPay: String(data.priceForPayment ?? 0),
+          totalDuration: data.duration,
+          totalPrice: String(data.totalPrice ?? 0),
+        });
+      })
+      .catch(() => {
+        if (cancelled || !mountedRef.current) return;
+        setValidateResult(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    appointmentDate,
+    currentOrder?.id,
+    dispatch,
+    isEdit,
+    isFocused,
+    selectedServices,
+    selectedSpecialist,
+    selectedVisitSlots,
+  ]);
+
   useEffect(() => {
     if (validateResult == null) return;
     console.log(
@@ -436,7 +513,7 @@ const useConfirmOrderController = () => {
       const remainingToPayEdit =
         validateResult?.remainingToPay != null
           ? Number(validateResult.remainingToPay)
-          : Math.max(effectiveTotal, 0);
+          : 0;
       const needsPaymentEdit = Number(remainingToPayEdit) > 0;
 
       const isNewCardSelected = selectedPaymentToken === NEW_CARD_SELECTION;
@@ -869,7 +946,11 @@ const useConfirmOrderController = () => {
 
   const remainingToPay = validateResult?.remainingToPay;
   const needsPayment =
-    remainingToPay != null
+    isEdit
+      ? remainingToPay != null
+        ? Number(remainingToPay) > 0
+        : false
+      : remainingToPay != null
       ? Number(remainingToPay) > 0
       : Math.max(effectiveTotal, 0) > 0;
   const hasPaymentSelection =

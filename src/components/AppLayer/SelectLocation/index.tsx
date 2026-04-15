@@ -371,10 +371,7 @@ const SelectLocation = () => {
     };
 
     if (isEdit) {
-      setLoading(true);
-      runPreOrderThen(setLocationAndNavigate).finally(() => {
-        if (mountedRef.current) setLoading(false);
-      });
+      setLocationAndNavigate();
       return;
     }
 

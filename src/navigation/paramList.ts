@@ -111,6 +111,8 @@ export type RootStackScreenParams = {
         goToSelectLocationOnContinue?: boolean;
         /** Set when returning from Confirm Order to pick time again; gates pre-location validate. */
         requireBookingValidateBeforeLocation?: boolean;
+        /** Edit visit flow: run booking/edit/prepare-ticket before SelectLocation. */
+        editFlowPrepareTicketOnContinue?: boolean;
       }
     | undefined;
   ConfirmContact: {cred: 'email'; value: string};

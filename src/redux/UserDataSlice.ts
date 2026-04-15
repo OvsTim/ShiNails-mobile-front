@@ -22,6 +22,10 @@ import {
 } from 'api/types';
 import {LatLng} from 'react-native-maps';
 import {
+  dashboardVisitToCurrentOrder,
+  dashboardVisitToRepeatOrder,
+} from 'utils/visitContractAdapters';
+import {
   authAppleLoginRequest,
   authGoogleLoginRequest,
   authLogoutRequest,
@@ -108,6 +112,7 @@ interface dataState {
   editSelectedSpecialist?: Specialist;
   editServices?: Service[];
   editAppointmentDate?: string;
+  editOriginalTotalPrice?: number;
   isAuthenticated?: boolean;
   isPassedOnboarding?: boolean;
   isPassedQuiz?: boolean;
@@ -222,6 +227,7 @@ const mergeUniqueServicesById = function (
 
 const initialState = {
   editAppointmentDate: undefined,
+  editOriginalTotalPrice: undefined,
   editSelectedSpecialist: undefined,
   editServices: undefined,
   isAuthenticated: false,
@@ -237,6 +243,7 @@ const initialState = {
 
 const initialStateLogout = {
   editAppointmentDate: undefined,
+  editOriginalTotalPrice: undefined,
   editSelectedSpecialist: undefined,
   editServices: undefined,
   isAuthenticated: false,
@@ -469,8 +476,22 @@ const dataSlice = createSlice({
               : String(service.rating),
         }),
       );
-      state.currentOrder = undefined;
-      state.repeatOrder = undefined;
+      const {futureVisit, lastVisit} = action.payload.data;
+      const canShowFutureVisitCard =
+        futureVisit != null &&
+        futureVisit.status !== 'cancelled' &&
+        futureVisit.status !== 'canceled' &&
+        futureVisit.status !== 'completed' &&
+        futureVisit.status !== 'failed' &&
+        futureVisit.status !== 'no_show';
+      state.currentOrder = futureVisit
+        ? canShowFutureVisitCard
+          ? dashboardVisitToCurrentOrder(futureVisit)
+          : undefined
+        : undefined;
+      state.repeatOrder = lastVisit
+        ? dashboardVisitToRepeatOrder(lastVisit)
+        : undefined;
       if (state.user && action.payload.data.userInfo.name != null) {
         state.user.name = action.payload.data.userInfo.name;
       }
@@ -595,6 +616,7 @@ const dataSlice = createSlice({
       state.editSelectedSpecialist = undefined;
       state.editServices = undefined;
       state.editAppointmentDate = undefined;
+      state.editOriginalTotalPrice = undefined;
       state.appointmentDate = undefined;
       state.currentOrder = undefined;
     },
@@ -620,6 +642,12 @@ const dataSlice = createSlice({
     },
     setEditAppointmentDate(state, action: PayloadAction<string | undefined>) {
       state.editAppointmentDate = action.payload;
+    },
+    setEditOriginalTotalPrice(
+      state,
+      action: PayloadAction<number | undefined>,
+    ) {
+      state.editOriginalTotalPrice = action.payload;
     },
     setEditSelectedSpecialist(
       state,
@@ -743,6 +771,7 @@ export const {
   setBookingPaymentSelection,
   setCurrentOrder,
   setEditAppointmentDate,
+  setEditOriginalTotalPrice,
   setEditSelectedSpecialist,
   setEditServices,
   setFcmToken,

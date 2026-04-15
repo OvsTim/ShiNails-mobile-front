@@ -1,22 +1,17 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {
-  CommonActions,
-  useFocusEffect,
-  useNavigation,
-} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {unwrapResult} from '@reduxjs/toolkit';
-import {Service, Specialist} from 'api/types';
+import {Category, Service, Specialist} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
-  getMainDashboardRequest,
   getServiceByCategoryIdRequest,
-  postBookingCancelRequest,
   postBookingSpecialistsRequest,
-  postBookingValidateRequest,
 } from 'appRedux/thunks';
 import {setEditSelectedSpecialist} from 'appRedux/UserDataSlice.ts';
-import i18n from 'utils/i18n';
-import {errorToast, getThunkRejectionMessage} from 'utils/toasts';
+import {errorToast} from 'utils/toasts';
+
+const EMPTY_CATEGORIES: Category[] = [];
+const EMPTY_SERVICES_BY_CATEGORY: Record<number, Service[]> = {};
 
 const useEditServiceController = () => {
   const dispatch = useAppDispatch();
@@ -28,37 +23,78 @@ const useEditServiceController = () => {
   const editSelectedSpecialist = useAppSelector(
     state => state.data.editSelectedSpecialist,
   );
-  const fullServices = useAppSelector(state => state.data.fullServices);
-  const currentOrder = useAppSelector(state => state.data.currentOrder);
-  const [initialSortedServices, setInitialSortedServices] = useState<Service[]>(
-    [],
+  const editOriginalTotalPrice = useAppSelector(
+    state => state.data.editOriginalTotalPrice ?? 0,
   );
-  const [priceWarningModalVisible, setPriceWarningModalVisible] =
-    useState(false);
-  const [specialistsForCurrentServices, setSpecialistsForCurrentServices] =
+  const categories = useAppSelector(
+    state => state.data.categories || EMPTY_CATEGORIES,
+  );
+  const serviceByCategoryMap = useAppSelector(
+    state => state.data.serviceByCategoryMap ?? EMPTY_SERVICES_BY_CATEGORY,
+  );
+  const categoryServicesLoading = useAppSelector(
+    state => state.data.categoryServicesLoading,
+  );
+  const categoryServicesLoadingMore = useAppSelector(
+    state => state.data.categoryServicesLoadingMore,
+  );
+  const servicesHasNextByCategory = useAppSelector(
+    state => state.data.servicesHasNextByCategory,
+  );
+  const servicesPaginationByCategory = useAppSelector(
+    state => state.data.servicesPaginationByCategory,
+  );
+  const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
+    () => categories[0]?.id,
+  );
+  const [_specialistsForCurrentServices, setSpecialistsForCurrentServices] =
     useState<Specialist[] | null>(null);
-  const hasInitialSortApplied = useRef(false);
   const editSelectedSpecialistRef = useRef(editSelectedSpecialist);
   editSelectedSpecialistRef.current = editSelectedSpecialist;
   const mountedRef = useRef(true);
   const [loadingContinue, setLoadingContinue] = useState<boolean>(false);
 
-  const normalizeServiceIds = useCallback((services?: Service[]) => {
-    return Array.from(
-      new Set((services || []).map(service => service.id)),
-    ).sort((a, b) => a - b);
-  }, []);
-
   const editServiceIds = useMemo(
     () => (editService ?? []).map(s => s.id),
     [editService],
   );
+  const editServiceIdsKey = useMemo(() => editServiceIds.join(','), [
+    editServiceIds,
+  ]);
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(getServiceByCategoryIdRequest({id: undefined}));
-    }, [dispatch]),
+      if (selectedCategory == null) return;
+      dispatch(
+        getServiceByCategoryIdRequest({
+          id: selectedCategory,
+          mode: 'replace',
+          page: 1,
+        }),
+      );
+    }, [dispatch, selectedCategory]),
   );
+
+  useEffect(() => {
+    if (categories.length === 0) return;
+    if (
+      selectedCategory == null ||
+      !categories.some(category => category.id === selectedCategory)
+    ) {
+      setSelectedCategory(categories[0]?.id);
+    }
+  }, [categories, selectedCategory]);
+
+  useEffect(() => {
+    if (selectedCategory == null) return;
+    dispatch(
+      getServiceByCategoryIdRequest({
+        id: selectedCategory,
+        mode: 'replace',
+        page: 1,
+      }),
+    );
+  }, [dispatch, selectedCategory]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -87,34 +123,7 @@ const useEditServiceController = () => {
     return () => {
       mountedRef.current = false;
     };
-  }, [dispatch, editServiceIds.join(',')]);
-
-  const selectedServiceIds = useMemo(
-    () => new Set((editService || []).map(service => service.id)),
-    [editService],
-  );
-
-  const initialOrderTotal = useMemo(() => {
-    if (!currentOrder?.services?.length) return 0;
-    return currentOrder.services.reduce(
-      (sum, s) => sum + parseInt(s.price, 10),
-      0,
-    );
-  }, [currentOrder]);
-
-  const originalOrderServiceIds = useMemo(
-    () =>
-      [...(currentOrder?.services ?? [])].map(s => s.id).sort((a, b) => a - b),
-    [currentOrder],
-  );
-
-  const servicesChanged = useMemo(() => {
-    const current = [...(editService ?? []).map(s => s.id)].sort(
-      (a, b) => a - b,
-    );
-    if (originalOrderServiceIds.length !== current.length) return true;
-    return originalOrderServiceIds.some((id, i) => id !== current[i]);
-  }, [editService, originalOrderServiceIds]);
+  }, [dispatch, editServiceIdsKey]);
 
   const editSubtotal = useMemo(() => {
     if (!editService?.length) return 0;
@@ -122,108 +131,92 @@ const useEditServiceController = () => {
   }, [editService]);
 
   const onContinuePressed = useCallback(() => {
-    const shouldWarn =
-      currentOrder && servicesChanged && initialOrderTotal > editSubtotal;
-    if (shouldWarn) {
-      setPriceWarningModalVisible(true);
+    if (loadingContinue || !editServiceIds.length) return;
+
+    if (editSubtotal < editOriginalTotalPrice) {
+      errorToast('confirmOrder:priceWarningCaption');
       return;
     }
 
-    if (loadingContinue || !editAppointmentDate || !editServiceIds.length)
-      return;
-
     setLoadingContinue(true);
-    dispatch(
-      postBookingValidateRequest({
-        appointmentDate: editAppointmentDate,
-        appointmentId: currentOrder?.id,
-        serviceIds: editServiceIds,
-        specialistIds: undefined,
-      }),
-    )
-      .then(unwrapResult)
-      .then(res => {
-        if (res.success) {
-          navigation.navigate('AllMasters');
-        }
-      })
-      .catch(err => {
-        const msg =
-          getThunkRejectionMessage(err) ??
-          i18n.t('selectLocation:preOrderValidateFallback');
-        errorToast(msg);
-      })
-      .finally(() => setLoadingContinue(false));
+    navigation.navigate('AllMasters');
+    setLoadingContinue(false);
   }, [
-    currentOrder,
-    servicesChanged,
-    initialOrderTotal,
     editSubtotal,
+    editOriginalTotalPrice,
     loadingContinue,
-    editAppointmentDate,
-    dispatch,
     editServiceIds,
     navigation,
   ]);
+  const isContinueVisible = useMemo(() => Boolean(editService?.length), [
+    editService?.length,
+  ]);
 
-  const onDismissPriceWarning = useCallback(() => {
-    setPriceWarningModalVisible(false);
-  }, []);
+  const categoryServices = useMemo(() => {
+    const base = selectedCategory ? serviceByCategoryMap[selectedCategory] : [];
+    if (!base?.length) return [];
+    return base;
+  }, [selectedCategory, serviceByCategoryMap]);
 
-  const onCancelOrderFromWarning = useCallback(() => {
-    if (!currentOrder) return;
-    setPriceWarningModalVisible(false);
-    dispatch(postBookingCancelRequest(currentOrder.id))
-      .then(unwrapResult)
-      .then(() => dispatch(getMainDashboardRequest()))
-      .then(() => {
-        navigation.dispatch(
-          CommonActions.reset({
-            index: 0,
-            routes: [{name: 'TabStack'}],
-          }),
-        );
-      });
-  }, [currentOrder, dispatch, navigation]);
+  const isServicesLoading = useMemo(() => {
+    if (selectedCategory == null) return false;
+    const loading = categoryServicesLoading?.[selectedCategory];
+    const hasEntry = serviceByCategoryMap[selectedCategory] !== undefined;
+    if (loading === true) return true;
+    if (hasEntry) return false;
+    return loading !== false;
+  }, [
+    categoryServicesLoading,
+    selectedCategory,
+    serviceByCategoryMap,
+  ]);
 
-  const isContinueVisible = useMemo(
-    () => Boolean(editAppointmentDate && editService?.length),
-    [editAppointmentDate, editService?.length],
-  );
+  const hasNextPage =
+    selectedCategory != null
+      ? (servicesHasNextByCategory?.[selectedCategory] ?? false)
+      : false;
+  const isServicesLoadingMore =
+    selectedCategory != null
+      ? (categoryServicesLoadingMore?.[selectedCategory] ?? false)
+      : false;
 
-  useEffect(() => {
-    if (
-      hasInitialSortApplied.current ||
-      !fullServices ||
-      fullServices.length === 0
-    ) {
-      return;
-    }
+  const loadMoreServices = useCallback(() => {
+    if (selectedCategory == null) return;
+    if (isServicesLoading || isServicesLoadingMore || !hasNextPage) return;
 
-    const sorted = [...fullServices].sort((a, b) => {
-      const aSelected = selectedServiceIds.has(a.id) ? 1 : 0;
-      const bSelected = selectedServiceIds.has(b.id) ? 1 : 0;
-
-      return bSelected - aSelected;
-    });
-
-    setInitialSortedServices(sorted);
-    hasInitialSortApplied.current = true;
-  }, [fullServices, selectedServiceIds]);
+    const currentPage =
+      servicesPaginationByCategory?.[selectedCategory]?.page ?? 1;
+    dispatch(
+      getServiceByCategoryIdRequest({
+        id: selectedCategory,
+        mode: 'append',
+        page: currentPage + 1,
+      }),
+    );
+  }, [
+    dispatch,
+    hasNextPage,
+    isServicesLoading,
+    isServicesLoadingMore,
+    selectedCategory,
+    servicesPaginationByCategory,
+  ]);
 
   return {
+    categories,
     editAppointmentDate,
     editSelectedSpecialist,
     editService,
+    fullServices: categoryServices,
+    hasNextPage,
     isContinueVisible,
+    isServicesLoading,
+    isServicesLoadingMore,
+    loadMoreServices,
     loadingContinue,
-    onCancelOrderFromWarning,
     onContinuePressed,
-    onDismissPriceWarning,
-    priceWarningModalVisible,
-    fullServices: hasInitialSortApplied.current
-      ? initialSortedServices
-      : fullServices || [],
+    selectedCategory,
+    setSelectedCategory,
   };
 };
 

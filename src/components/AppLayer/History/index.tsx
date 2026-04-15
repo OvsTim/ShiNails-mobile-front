@@ -38,6 +38,7 @@ const History = () => {
       case 'completed':
         return <HistoryCompletedCard order={item} />;
       case 'cancelled':
+      case 'canceled':
         return <HistoryCancelledCard order={item} />;
       case 'in_progress':
         return <HistoryInProgressCard order={item} />;
@@ -58,7 +59,9 @@ const History = () => {
     <View style={styles.container}>
       <FlatList
         data={visible}
-        keyExtractor={item => String(item.id)}
+        keyExtractor={item =>
+          `${item.id}-${item.date}-${item.status}-${item.services.join('|')}`
+        }
         renderItem={renderItem}
         ListEmptyComponent={renderEmpty}
         contentContainerStyle={[

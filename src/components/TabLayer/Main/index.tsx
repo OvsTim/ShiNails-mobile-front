@@ -29,7 +29,9 @@ import {SvgUri} from 'react-native-svg';
 import {StyleSheet} from 'react-native-unistyles';
 import useMainController from 'TabLayer/Main/controller.ts';
 import MasterCard from 'TabLayer/Main/MasterCard.tsx';
+import RepeatVisitCard from 'TabLayer/Main/RepeatVisitCard.tsx';
 import ServiceCard from 'TabLayer/Main/ServiceCard.tsx';
+import VisitCard from 'TabLayer/Main/VisitCard.tsx';
 import Notifications from '../../../assets/svg/Notifications.tsx';
 import Sun from '../../../assets/svg/Sun.tsx';
 
@@ -146,8 +148,8 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
               navigation.dispatch(
                 StackActions.push('AllServices', {
                   categoryId: undefined,
-                  masterIds: [selectedMaster.id],
                   masterFirst: true,
+                  masterIds: [selectedMaster.id],
                   ...allServicesClearEditFlowParams,
                 }),
               )
@@ -198,6 +200,16 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         <Text style={styles.headerCaption} font={'I14'}>
           {t('main:header')}
         </Text>
+        {!isAnonymous && controller.isDashboardLoaded ? (
+          <>
+            {controller.currentOrder ? (
+              <VisitCard order={controller.currentOrder} />
+            ) : null}
+            {controller.repeatOrder ? (
+              <RepeatVisitCard order={controller.repeatOrder} />
+            ) : null}
+          </>
+        ) : null}
         {!controller.isDashboardLoaded ? (
           <View style={styles.loader}>
             <ProgressDark />

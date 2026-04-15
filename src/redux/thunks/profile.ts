@@ -112,6 +112,10 @@ const getUserHistoryRequest = createAsyncThunk(
   async (_, {rejectWithValue}) => {
     try {
       const response = await API.Profile.getUserHistory();
+      thunkLog.info(
+        '[profile][history] raw response',
+        JSON.stringify(response.data),
+      );
       return historyResponseScheme.parse(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);

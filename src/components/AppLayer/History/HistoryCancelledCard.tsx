@@ -4,6 +4,7 @@ import {Text} from 'common/components';
 import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
+import {formatDurationMinutes} from 'utils/formatDurationMinutes';
 
 type Props = {
   order: HistoryOrder;
@@ -29,15 +30,15 @@ const HistoryCancelledCard = ({order}: Props) => {
       </Text>
       <View style={styles.divider} />
       <Text style={styles.procedureName} font={'I14Semibold'}>
-        {order.services.map(s => s.name).join(', ')}
+        {order.services.length ? order.services.join(', ') : '—'}
       </Text>
       <View style={styles.timeDurationRow}>
         <Text font={'I14'} style={styles.timeDurationText}>
-          {order.specialist?.name ?? '-'}
+          {formatDurationMinutes(order.duration, t)}
         </Text>
         <View style={styles.dot} />
         <Text font={'I14'} style={styles.timeDurationText}>
-          {t('main:sar') + ' ' + order.totalPrice}
+          {t('main:sar') + ' ' + order.price}
         </Text>
         <View style={styles.dot} />
         <Text font={'I14'} style={styles.timeDurationText}>
@@ -54,7 +55,7 @@ const HistoryCancelledCard = ({order}: Props) => {
 
 export default HistoryCancelledCard;
 
-const styles = StyleSheet.create((theme, rt) => ({
+const styles = StyleSheet.create((theme, _rt) => ({
   badge: {
     backgroundColor: theme.background.bg,
     borderRadius: 10,

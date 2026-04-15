@@ -1,11 +1,31 @@
-import {orderSpecialistLiteScheme} from 'scheme/main.ts';
+import {dashboardVisitScheme} from 'scheme/main.ts';
 import {z} from 'zod';
+
+const historyStatusScheme = z.enum([
+  'scheduled',
+  'completed',
+  'cancelled',
+  'canceled',
+  'in_progress',
+  'no_show',
+  'pending',
+  'failed',
+]);
+
+/** Same contract as `DashboardVisitItem` / OpenAPI `VisitHistoryItem`. */
+const orderHistoryScheme = dashboardVisitScheme.transform(item => ({
+  ...item,
+  status: historyStatusScheme
+    .catch('scheduled')
+    .parse(item.status)
+    .replace('canceled', 'cancelled'),
+}));
 
 const userAddressApiScheme = z.object({
   id: z.number(),
-  name: z.string(),
   lat: z.number(),
   lng: z.number(),
+  name: z.string(),
 });
 
 const addressScheme = userAddressApiScheme.transform(address => ({
@@ -61,57 +81,6 @@ const userFullScheme = z.object({
     z.array(z.object()),
   ),
 });
-
-const visitHistoryItemApiScheme = z.object({
-  canCancel: z.boolean().optional().default(false),
-  date: z.string(),
-  duration: z.number().optional().default(0),
-  id: z.number(),
-  price: z.union([z.number(), z.string()]).optional().default(0),
-  services: z.array(z.string()).default([]),
-  status: z.string(),
-});
-
-const historyServiceScheme = z.object({
-  duration: z.number(),
-  id: z.number().optional(),
-  name: z.string(),
-  price: z.string(),
-});
-
-const historySpecialistScheme = z
-  .object({
-    id: z.number(),
-    name: z.string(),
-    photoUrl: z.string(),
-  })
-  .optional();
-
-const orderHistoryScheme = visitHistoryItemApiScheme.transform(item => ({
-  date: item.date,
-  specialist: undefined as z.infer<typeof historySpecialistScheme>,
-  services: item.services.map(name => ({
-    duration: item.duration,
-    id: undefined,
-    name,
-    price: String(item.price),
-  })),
-  id: item.id,
-  specialists: undefined as z.infer<typeof orderSpecialistLiteScheme>[] | undefined,
-  status: z
-    .enum([
-      'scheduled',
-      'completed',
-      'cancelled',
-      'in_progress',
-      'no_show',
-      'pending',
-      'failed',
-    ])
-    .catch('scheduled')
-    .parse(item.status),
-  totalPrice: String(item.price),
-}));
 
 const giftCardScheme = z.object({
   balance: z.string().optional(),
@@ -169,5 +138,4 @@ export {
   userNotificationSettingsApiScheme,
   userPaymentMethodApiScheme,
   userPersonalApiScheme,
-  visitHistoryItemApiScheme,
 };

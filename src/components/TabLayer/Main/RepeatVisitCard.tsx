@@ -9,11 +9,11 @@ import {
   setServices,
 } from 'appRedux/UserDataSlice.ts';
 import {Button, Text} from 'common/components';
-import dayjs from 'dayjs';
 import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
 import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
+import {formatDurationMinutes} from 'utils/formatDurationMinutes';
 
 type Props = {
   order: RepeatOrder;
@@ -36,21 +36,11 @@ const RepeatVisitCard = ({order}: Props) => {
       </Text>
       <View style={styles.timeDurationRow}>
         <Text font={'I14'} style={styles.timeDurationText}>
-          {order.services
-            ? (() => {
-                const totalMinutes = order.services
-                  .map(it => it.duration)
-                  .reduce((a, c) => a + c, 0);
-                const d = dayjs.duration(totalMinutes, 'minutes');
-                const hours = d.hours();
-                const minutes = d.minutes();
-                if (hours > 0 && minutes > 0)
-                  return `${hours} ${t('main:hours')} ${minutes} ${t(
-                    'main:minutes',
-                  )}`;
-                if (hours > 0) return `${hours} ${t('main:hours')}`;
-                return `${minutes} ${t('main:minutes')}`;
-              })()
+          {order.services?.length
+            ? formatDurationMinutes(
+                order.services.reduce((a, c) => a + c.duration, 0),
+                t,
+              )
             : ''}
         </Text>
         <View style={styles.dot} />

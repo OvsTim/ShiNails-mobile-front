@@ -282,6 +282,36 @@ const mapLegacyPaymentToOpenApi = (params: {
 const postBookingCancel = (id: number) =>
   axiosApiInstance.delete(`api/v1/booking/${id}/cancel`);
 
+/** GET /api/v1/booking/edit/get-details/{bookingId} */
+const getBookingEditDetails = (bookingId: number) =>
+  axiosApiInstance.get(`api/v1/booking/edit/get-details/${bookingId}`);
+
+/** POST /api/v1/booking/edit/prepare-ticket/{bookingId} */
+const postBookingEditPrepareTicket = (
+  bookingId: number,
+  body: {
+    date: string;
+    pairs?: OpenApiBookingPair[];
+    service_elements?: OpenApiBookingPair[];
+  },
+) => {
+  const payload: Record<string, unknown> = {
+    date: body.date,
+  };
+  if (body.pairs != null) {
+    payload.pairs = body.pairs;
+  }
+
+  if (body.service_elements != null) {
+    payload.service_elements = body.service_elements;
+  }
+
+  return axiosApiInstance.post(
+    `api/v1/booking/edit/prepare-ticket/${bookingId}`,
+    payload,
+  );
+};
+
 /** POST /api/v1/booking/edit/re-order/{bookingId} */
 const postBookingEditReOrder = (
   bookingId: number,
@@ -536,11 +566,13 @@ export {
   buildPairsFromLegacyArrays,
   buildPairsFromLegacyPayload,
   getBookingArea,
+  getBookingEditDetails,
   getBookingSlots,
   mapLegacyPaymentToOpenApi,
   postBookingCancel,
   postBookingConfirm,
   postBookingEdit,
+  postBookingEditPrepareTicket,
   postBookingEditReOrder,
   postBookingGiftUse,
   postBookingGroup,
