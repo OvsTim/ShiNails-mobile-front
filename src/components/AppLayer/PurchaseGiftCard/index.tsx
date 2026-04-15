@@ -1,6 +1,7 @@
 import {ComponentProps, FC, useCallback, useEffect, useState} from 'react';
-import {TouchableOpacity, View} from 'react-native';
+import {Platform, TouchableOpacity, View} from 'react-native';
 import {
+  CommonActions,
   useFocusEffect,
   useIsFocused,
   useNavigation,
@@ -22,8 +23,18 @@ import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {PaymentIcon} from 'react-native-payment-icons';
+import {PaymentComplete} from '@rnw-community/react-native-payments';
 import {StyleSheet} from 'react-native-unistyles';
+import {
+  buildApplePayPaymentDetails,
+  createBookingApplePayPaymentRequest,
+} from 'utils/applePayBooking';
+import {
+  buildGooglePayPaymentData,
+  createBookingGooglePayPaymentRequest,
+} from 'utils/googlePayBooking';
 import {AppError} from 'utils/handler.tsx';
+import i18n from 'utils/i18n';
 import {getCardIconType} from 'utils/paymentIcons';
 import Plus from '../../../assets/svg/Plus.tsx';
 import RadioOff from '../../../assets/svg/RadioOff.tsx';
@@ -34,6 +45,8 @@ type GiftType = 'byService' | 'byAmount';
 
 const MIN_AMOUNT = 300;
 const NEW_CARD_SELECTION = '__new_card__';
+const APPLE_PAY_SELECTION = '__apple_pay__';
+const GOOGLE_PAY_SELECTION = '__google_pay__';
 
 type Route = RouteProp<RootStackParamList, 'PurchaseGiftCard'>;
 
@@ -78,8 +91,72 @@ const PurchaseGiftCard: FC = () => {
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [applePayCanPay, setApplePayCanPay] = useState(false);
+  const [googlePayCanPay, setGooglePayCanPay] = useState(false);
 
   const isFocused = useIsFocused();
+  const enteredAmount = parseInt(amount, 10);
+  const fallbackTotal =
+    giftType === 'byAmount'
+      ? Number.isFinite(enteredAmount)
+        ? enteredAmount
+        : 0
+      : Number(selectedService?.price ?? 0);
+
+  useEffect(() => {
+    if (Platform.OS !== 'ios') {
+      setApplePayCanPay(false);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const details = buildApplePayPaymentDetails(
+          {
+            remainingToPay: String(Math.max(fallbackTotal, 0)),
+            totalPrice: String(Math.max(fallbackTotal, 0)),
+          },
+          {
+            localGiftDiscount: 0,
+            localServicesSubtotal: Math.max(fallbackTotal, 0),
+            serviceCount: 1,
+          },
+        );
+        const pr = createBookingApplePayPaymentRequest(details);
+        const ok = await pr.canMakePayment();
+        if (!cancelled) setApplePayCanPay(Boolean(ok));
+      } catch {
+        if (!cancelled) setApplePayCanPay(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [fallbackTotal]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') {
+      setGooglePayCanPay(false);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = buildGooglePayPaymentData({
+          remainingToPay: String(Math.max(fallbackTotal, 0)),
+        });
+        const pr = createBookingGooglePayPaymentRequest(data);
+        const ok = await pr.canMakePayment();
+        if (!cancelled) setGooglePayCanPay(Boolean(ok));
+      } catch {
+        if (!cancelled) setGooglePayCanPay(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [fallbackTotal]);
 
   useFocusEffect(
     useCallback(() => {
@@ -212,7 +289,14 @@ const PurchaseGiftCard: FC = () => {
     setSubmitError(null);
     setPaymentError(null);
     const isNewCardSelected = selectedPaymentToken === NEW_CARD_SELECTION;
-    if (!isNewCardSelected && selectedProviderToken == null) {
+    const isApplePaySelected = selectedPaymentToken === APPLE_PAY_SELECTION;
+    const isGooglePaySelected = selectedPaymentToken === GOOGLE_PAY_SELECTION;
+    if (
+      !isNewCardSelected &&
+      !isApplePaySelected &&
+      !isGooglePaySelected &&
+      selectedProviderToken == null
+    ) {
       setPaymentError('confirmOrder:paymentSelectMethod');
       return;
     }
@@ -226,9 +310,96 @@ const PurchaseGiftCard: FC = () => {
     })();
 
     setLoading(true);
+    let walletToken: string | undefined;
+    let paymentMethod: 'CARD' | 'GOOGLE_PAY' | 'APPLE_PAY' = 'CARD';
+    if (isApplePaySelected) {
+      paymentMethod = 'APPLE_PAY';
+      try {
+        const details = buildApplePayPaymentDetails(
+          {
+            remainingToPay: String(Math.max(fallbackTotal, 0)),
+            totalPrice: String(Math.max(fallbackTotal, 0)),
+          },
+          {
+            localGiftDiscount: 0,
+            localServicesSubtotal: Math.max(fallbackTotal, 0),
+            serviceCount: 1,
+          },
+        );
+        const paymentRequest = createBookingApplePayPaymentRequest(details);
+        const canPay = await paymentRequest.canMakePayment();
+        if (!canPay) {
+          setSubmitError(i18n.t('confirmOrder:applePayNotAvailable'));
+          setLoading(false);
+          return;
+        }
+        const paymentResponse = await paymentRequest.show();
+        const pk = paymentResponse.details.applePayToken;
+        if (pk == null) {
+          await paymentResponse.complete(PaymentComplete.FAIL);
+          setSubmitError(t('purchaseGiftCard:errorGeneric'));
+          setLoading(false);
+          return;
+        }
+        walletToken = JSON.stringify(pk);
+        if (walletToken.trim() === '') {
+          await paymentResponse.complete(PaymentComplete.FAIL);
+          setSubmitError(t('purchaseGiftCard:errorGeneric'));
+          setLoading(false);
+          return;
+        }
+        await paymentResponse.complete(PaymentComplete.SUCCESS);
+      } catch {
+        setSubmitError(t('purchaseGiftCard:errorGeneric'));
+        setLoading(false);
+        return;
+      }
+    } else if (isGooglePaySelected) {
+      paymentMethod = 'GOOGLE_PAY';
+      try {
+        const paymentData = buildGooglePayPaymentData({
+          remainingToPay: String(Math.max(fallbackTotal, 0)),
+        });
+        const paymentRequest = createBookingGooglePayPaymentRequest(paymentData);
+        const canPay = await paymentRequest.canMakePayment();
+        if (!canPay) {
+          setSubmitError(i18n.t('confirmOrder:googlePayNotAvailable'));
+          setLoading(false);
+          return;
+        }
+        const paymentResponse: unknown = await paymentRequest.show();
+        if (paymentResponse == null) {
+          setSubmitError(t('purchaseGiftCard:errorGeneric'));
+          setLoading(false);
+          return;
+        }
+        walletToken =
+          typeof paymentResponse === 'string'
+            ? paymentResponse
+            : JSON.stringify(paymentResponse);
+        if (walletToken.trim() === '') {
+          setSubmitError(t('purchaseGiftCard:errorGeneric'));
+          setLoading(false);
+          return;
+        }
+      } catch {
+        setSubmitError(t('purchaseGiftCard:errorGeneric'));
+        setLoading(false);
+        return;
+      }
+    }
+
+    if ((isApplePaySelected || isGooglePaySelected) && !walletToken) {
+      setSubmitError(t('purchaseGiftCard:errorGeneric'));
+      setLoading(false);
+      return;
+    }
+
     const payload = {
       recipientEmail: recipientEmail.trim(),
       type: cardVariant,
+      paymentMethod,
+      ...(walletToken != null ? {walletToken} : {}),
       valueType: (giftType === 'byAmount' ? 'amount' : 'service') as
         | 'amount'
         | 'service',
@@ -269,9 +440,17 @@ const PurchaseGiftCard: FC = () => {
       if (paymentUrl) {
         navigation.navigate('PaymentConfirmationWebView', {
           giftFinishParams: finishParams,
+          internalInvoiceId: result.internalInvoiceId,
           mode: 'giftCard',
           url: paymentUrl,
         });
+      } else if (result.payment_status === 'paid') {
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 1,
+            routes: [{name: 'TabStack'}, {name: 'PurchaseGiftCardFinish', params: finishParams}],
+          }),
+        );
       } else {
         navigation.navigate('PurchaseGiftCardFinish', finishParams);
       }
@@ -310,6 +489,8 @@ const PurchaseGiftCard: FC = () => {
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail.trim()) &&
     (cardVariant !== 'physical' || contactPhone.trim().length > 0) &&
     (selectedPaymentToken === NEW_CARD_SELECTION ||
+      selectedPaymentToken === APPLE_PAY_SELECTION ||
+      selectedPaymentToken === GOOGLE_PAY_SELECTION ||
       selectedProviderToken != null);
 
   const renderRadioRow = useCallback(
@@ -538,6 +719,56 @@ const PurchaseGiftCard: FC = () => {
               {t('confirmOrder:paymentNewCard')}
             </Text>
           </TouchableOpacity>
+          {Platform.OS === 'ios' ? (
+            <TouchableOpacity
+              onPress={() => {
+                dispatch(
+                  setGiftCardPaymentSelection({
+                    providerToken: null,
+                    selectedPaymentLast4: null,
+                    selectedPaymentToken: APPLE_PAY_SELECTION,
+                  }),
+                );
+              }}
+              style={styles.paymentRow}>
+              {selectedPaymentToken === APPLE_PAY_SELECTION ? (
+                <RadioOn />
+              ) : (
+                <RadioOff />
+              )}
+              <View style={styles.paymentIconWrap}>
+                <PaymentIcon type={'applePay'} width={48} height={32} />
+              </View>
+              <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
+                {t('confirmOrder:paymentApplePay')}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+          {Platform.OS === 'android' ? (
+            <TouchableOpacity
+              onPress={() => {
+                dispatch(
+                  setGiftCardPaymentSelection({
+                    providerToken: null,
+                    selectedPaymentLast4: null,
+                    selectedPaymentToken: GOOGLE_PAY_SELECTION,
+                  }),
+                );
+              }}
+              style={styles.paymentRow}>
+              {selectedPaymentToken === GOOGLE_PAY_SELECTION ? (
+                <RadioOn />
+              ) : (
+                <RadioOff />
+              )}
+              <View style={styles.paymentIconWrap}>
+                <PaymentIcon type={'googlePay'} width={48} height={32} />
+              </View>
+              <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
+                {t('confirmOrder:paymentGooglePay')}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
           {paymentError ? (
             <Text font={'I12'} color={'red'} style={styles.paymentError}>
               {t(paymentError as 'confirmOrder:paymentSelectMethod')}

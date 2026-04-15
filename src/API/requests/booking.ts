@@ -78,6 +78,7 @@ const postBookingOrder = (body: {
   paymentMethod: OpenApiPaymentMethod;
   giftcardCode?: string | null;
   savedPaymentMethod?: number | null;
+  walletToken?: string | null;
   appointmentId?: number;
   /** Gateway / legacy fields not always in OpenAPI schema */
   providerToken?: string | null;
@@ -104,6 +105,10 @@ const postBookingOrder = (body: {
 
   if (body.savedPaymentMethod != null) {
     payload.savedPaymentMethod = body.savedPaymentMethod;
+  }
+
+  if (body.walletToken != null && body.walletToken !== '') {
+    payload.walletToken = body.walletToken;
   }
 
   if (body.providerToken != null && body.providerToken !== '') {
@@ -151,6 +156,8 @@ const postBookingConfirm = (data: {
     lng: number;
   };
   giftCardCode?: string;
+  paymentMethod?: OpenApiPaymentMethod;
+  walletToken?: string;
   paymentToken?: string;
   providerToken?: string;
   paymentMethodType?: string;
@@ -172,6 +179,8 @@ const postBookingConfirm = (data: {
 
   const {date, pairs} = selection;
   const paymentParts = mapLegacyPaymentToOpenApi({
+    paymentMethod: data.paymentMethod,
+    walletToken: data.walletToken,
     applePayToken: data.applePayToken,
     googlePayToken: data.googlePayToken,
     paymentMethodType: data.paymentMethodType,
@@ -191,6 +200,7 @@ const postBookingConfirm = (data: {
     comment: data.comment,
     giftcardCode: data.giftCardCode,
     googlePayToken: data.googlePayToken,
+    walletToken: data.walletToken,
     paymentMethod: paymentParts.paymentMethod,
     paymentToken: data.paymentToken,
     providerToken: data.providerToken,
@@ -246,6 +256,8 @@ const buildPairsFromLegacyArrays = (
 };
 
 const mapLegacyPaymentToOpenApi = (params: {
+  paymentMethod?: OpenApiPaymentMethod;
+  walletToken?: string;
   paymentMethodType?: string;
   paymentToken?: string;
   providerToken?: string;
@@ -256,7 +268,32 @@ const mapLegacyPaymentToOpenApi = (params: {
   paymentMethod: OpenApiPaymentMethod;
   savedPaymentMethod?: number | null;
 } => {
+  if (params.paymentMethod != null) {
+    return {
+      paymentMethod: params.paymentMethod,
+      ...(params.paymentMethod === 'CARD'
+        ? {
+            savedPaymentMethod:
+              params.savedPaymentMethodId != null &&
+              Number.isFinite(params.savedPaymentMethodId)
+                ? params.savedPaymentMethodId
+                : null,
+          }
+        : {}),
+    };
+  }
+
   const t = (params.paymentMethodType ?? '').toLowerCase();
+  const hasWalletToken =
+    params.walletToken != null && params.walletToken.trim() !== '';
+  if (hasWalletToken && (t === 'applepay' || t === 'apple_pay')) {
+    return {paymentMethod: 'APPLE_PAY'};
+  }
+
+  if (hasWalletToken && (t === 'googlepay' || t === 'google_pay')) {
+    return {paymentMethod: 'GOOGLE_PAY'};
+  }
+
   if (params.applePayToken != null && params.applePayToken !== '') {
     return {paymentMethod: 'APPLE_PAY'};
   }
@@ -326,6 +363,7 @@ const postBookingEditReOrder = (
     address?: BookingAddressBody | null;
     giftcardCode?: string | null;
     savedPaymentMethod?: number | null;
+    walletToken?: string | null;
     providerToken?: string | null;
     paymentToken?: string | null;
     service_elements?: OpenApiBookingPair[];
@@ -359,6 +397,10 @@ const postBookingEditReOrder = (
     payload.savedPaymentMethod = body.savedPaymentMethod;
   }
 
+  if (body.walletToken != null && body.walletToken !== '') {
+    payload.walletToken = body.walletToken;
+  }
+
   if (body.providerToken != null && body.providerToken !== '') {
     payload.providerToken = body.providerToken;
   }
@@ -387,6 +429,7 @@ const postBookingEdit = (
     comment?: string;
     paymentToken?: string;
     providerToken?: string;
+    walletToken?: string;
     /** lat/lng when `address` is a label string */
     locationCoords?: {lat: number; lng: number};
     giftCardCode?: string;
@@ -409,6 +452,7 @@ const postBookingEdit = (
   }
 
   const paymentParts = mapLegacyPaymentToOpenApi({
+    walletToken: data.walletToken,
     paymentMethodType: data.paymentMethodType,
     paymentToken: data.paymentToken,
     providerToken: data.providerToken,
@@ -428,9 +472,13 @@ const postBookingEdit = (
     paymentMethod: paymentParts.paymentMethod,
     paymentToken: data.paymentToken,
     providerToken: data.providerToken,
+    walletToken: data.walletToken,
     savedPaymentMethod: paymentParts.savedPaymentMethod ?? undefined,
   });
 };
+
+const getPaymentStatus = (invoiceId: number | string) =>
+  axiosApiInstance.get(`api/v1/payments/checkStatus/${invoiceId}`);
 
 const postReviewCreate = (data: {
   bookingId: number;
@@ -572,6 +620,7 @@ export {
   getBookingArea,
   getBookingEditDetails,
   getBookingSlots,
+  getPaymentStatus,
   mapLegacyPaymentToOpenApi,
   postBookingCancel,
   postBookingConfirm,

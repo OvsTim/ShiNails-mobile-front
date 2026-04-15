@@ -38,6 +38,7 @@ export type RootStackParamList = RootStackScreenParams & {
   ConfirmOrder: undefined;
   PaymentConfirmationWebView: {
     url: string;
+    internalInvoiceId?: number;
     mode?: 'order' | 'giftCard';
     giftFinishParams?: RootStackParamList['PurchaseGiftCardFinish'];
   };

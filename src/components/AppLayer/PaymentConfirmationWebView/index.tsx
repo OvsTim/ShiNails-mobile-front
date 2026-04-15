@@ -5,6 +5,7 @@ import {CommonActions} from '@react-navigation/native';
 import store from 'appRedux';
 import {useAppDispatch} from 'appRedux';
 import {resetBookingSelectionState} from 'appRedux/UserDataSlice';
+import {getPaymentStatusRequest} from 'appRedux/thunks';
 import {Button, Text} from 'common/components';
 import {useToast} from 'context';
 import type {RootStackParamList} from 'navigation/paramList';
@@ -47,6 +48,7 @@ const PaymentConfirmationWebView: FC = () => {
   const url = route.params?.url ?? '';
   const mode = route.params?.mode ?? 'order';
   const giftFinishParams = route.params?.giftFinishParams;
+  const internalInvoiceId = route.params?.internalInvoiceId;
 
   const handledRedirectRef = useRef(false);
   const isMountedRef = useRef(true);
@@ -59,6 +61,52 @@ const PaymentConfirmationWebView: FC = () => {
       isMountedRef.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (internalInvoiceId == null) {
+      return;
+    }
+    let cancelled = false;
+    const startedAt = Date.now();
+    const timeoutMs = 2 * 60 * 1000;
+    const intervalMs = 2000;
+
+    const poll = async () => {
+      if (cancelled || handledRedirectRef.current || !isMountedRef.current) {
+        return;
+      }
+      if (Date.now() - startedAt >= timeoutMs) {
+        onPaymentFailure();
+        return;
+      }
+      try {
+        const result = await dispatch(
+          getPaymentStatusRequest(internalInvoiceId),
+        ).unwrap();
+        if (cancelled || handledRedirectRef.current || !isMountedRef.current) {
+          return;
+        }
+        if (result.status === 'paid') {
+          onDone();
+          return;
+        }
+        if (result.status === 'failed') {
+          onPaymentFailure();
+          return;
+        }
+      } catch {
+        // Keep polling on transient backend/network issues during fallback.
+      }
+      if (!cancelled && !handledRedirectRef.current && isMountedRef.current) {
+        setTimeout(poll, intervalMs);
+      }
+    };
+
+    void poll();
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch, internalInvoiceId]);
 
   const onPaymentFailure = () => {
     if (handledRedirectRef.current) return;

@@ -154,6 +154,9 @@ const normalizeBookingOrderResponse = (
 
   return {
     ...data,
+    internalInvoiceId: data.payment_invoice_id ?? data.internalInvoiceId,
+    payment_status: data.payment_status,
+    paymentURL,
     redirectUrl,
     appointmentId: data.booking_id ?? data.appointmentId ?? data.bookingId,
     confirmationUrl: data.confirmationUrl,
@@ -266,6 +269,8 @@ const postBookingConfirmRequest = createAsyncThunk(
         lng: number;
       };
       giftCardCode?: string;
+      paymentMethod?: 'CARD' | 'GOOGLE_PAY' | 'APPLE_PAY';
+      walletToken?: string;
       paymentToken?: string;
       providerToken?: string;
       paymentMethodType?: string;
@@ -328,6 +333,7 @@ const postBookingEditRequest = createAsyncThunk(
         comment?: string;
         paymentToken?: string;
         providerToken?: string;
+        walletToken?: string;
         locationCoords?: {lat: number; lng: number};
         giftCardCode?: string;
         savedPaymentMethodId?: number | null;
@@ -561,6 +567,36 @@ const postBookingGroup = createAsyncThunk(
   },
 );
 
+const getPaymentStatusRequest = createAsyncThunk(
+  'booking/getPaymentStatus',
+  async (
+    invoiceId: number | string,
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Booking.getPaymentStatus(invoiceId);
+      const envelope = response.data as {
+        data?: {status?: string; success?: boolean};
+        success?: boolean;
+      };
+      const rawStatus = String(envelope?.data?.status ?? '').toLowerCase();
+      const status: 'paid' | 'pending' | 'failed' =
+        rawStatus === 'paid'
+          ? 'paid'
+          : rawStatus === 'failed'
+          ? 'failed'
+          : 'pending';
+      return {
+        status,
+        success: Boolean(envelope?.data?.success ?? envelope?.success ?? false),
+      };
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export {
   getBookingAreaRequest,
   getBookingEditDetailsRequest,
@@ -574,6 +610,7 @@ export {
   postBookingPaymentSessionRequest,
   postBookingSpecialistsRequest,
   postBookingValidateRequest,
+  getPaymentStatusRequest,
   postReviewCreateRequest,
   postReviewCreateWithAttachmentsRequest,
 };

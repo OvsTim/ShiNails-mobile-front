@@ -457,9 +457,7 @@ const ConfirmOrder = () => {
             </Text>
           </TouchableOpacity>
         ))}
-        {Platform.OS === 'ios' &&
-        !controller.isEdit &&
-        controller.applePayCanPay ? (
+        {Platform.OS === 'ios' ? (
           <TouchableOpacity
             onPress={controller.onSelectApplePay}
             style={styles.paymentRow}>
@@ -470,9 +468,7 @@ const ConfirmOrder = () => {
             <Text font={'I14'}>{t('confirmOrder:applePay')}</Text>
           </TouchableOpacity>
         ) : null}
-        {Platform.OS === 'android' &&
-        !controller.isEdit &&
-        controller.googlePayCanPay ? (
+        {Platform.OS === 'android' ? (
           <TouchableOpacity
             onPress={controller.onSelectGooglePay}
             style={styles.paymentRow}>

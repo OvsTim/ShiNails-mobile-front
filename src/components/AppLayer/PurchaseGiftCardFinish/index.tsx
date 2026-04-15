@@ -24,17 +24,22 @@ import {Button, DialogView, Text} from 'common/components';
 import {useToast} from 'context';
 import type {RootStackParamList} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
-import Share from 'react-native-share';
 import {StyleSheet} from 'react-native-unistyles';
 import {screenLog} from 'utils/logging';
 
 type InfoModal = 'terms' | 'policy' | null;
 
 type Route = RouteProp<RootStackParamList, 'PurchaseGiftCardFinish'>;
+type ShareModule = {open: (options: Record<string, unknown>) => Promise<unknown>};
 
 /** Plain filesystem path (react-native-share Android FileProvider only covers cache/external paths). */
 const stripFileScheme = (p: string) =>
   p.startsWith('file://') ? p.slice('file://'.length) : p;
+
+const getShareModule = (): ShareModule => {
+  const share = require('react-native-share') as ShareModule;
+  return share;
+};
 
 const PurchaseGiftCardFinish: FC = () => {
   const {t} = useTranslation(['purchaseGiftCard']);
@@ -125,6 +130,17 @@ const PurchaseGiftCardFinish: FC = () => {
       `[gift-card PDF] onShare externalInvoiceId=${externalInvoiceId}`,
     );
     try {
+      let shareModule: ShareModule;
+      try {
+        shareModule = getShareModule();
+      } catch (err) {
+        screenLog.error(
+          `[gift-card PDF] RNShare is unavailable: ${err instanceof Error ? err.message : String(err)}`,
+          err,
+        );
+        showToast(t('purchaseGiftCard:downloadError'), 'error');
+        return;
+      }
       const filePath = await dispatch(
         downloadGiftCardRequest(externalInvoiceId),
       ).then(unwrapResult);
@@ -137,7 +153,7 @@ const PurchaseGiftCardFinish: FC = () => {
         screenLog.info(`[gift-card PDF] share cache copy path=${cacheCopy}`);
       }
       const url = `file://${pathForShare}`;
-      await Share.open({
+      await shareModule.open({
         failOnCancel: false,
         filename: 'ShiNails-Gift-Certificate.pdf',
         title: t('purchaseGiftCard:giftCard'),

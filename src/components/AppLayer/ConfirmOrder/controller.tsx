@@ -322,7 +322,7 @@ const useConfirmOrderController = () => {
   const [googlePayCanPay, setGooglePayCanPay] = useState(false);
 
   useEffect(() => {
-    if (Platform.OS !== 'ios' || isEdit) {
+    if (Platform.OS !== 'ios') {
       setApplePayCanPay(false);
       return;
     }
@@ -366,7 +366,7 @@ const useConfirmOrderController = () => {
   ]);
 
   useEffect(() => {
-    if (Platform.OS !== 'android' || isEdit) {
+    if (Platform.OS !== 'android') {
       setGooglePayCanPay(false);
       return;
     }
@@ -396,7 +396,7 @@ const useConfirmOrderController = () => {
     return () => {
       cancelled = true;
     };
-  }, [isEdit, isFocused, validateResult]);
+  }, [isFocused, validateResult]);
 
   const totalDurationMinutes = useMemo(() => {
     if (!selectedServices?.length) return 0;
@@ -560,6 +560,89 @@ const useConfirmOrderController = () => {
       }
 
       if (needsPaymentEdit) {
+        if (
+          (isApplePaySelected || isGooglePaySelected) &&
+          selectedProviderToken == null
+        ) {
+          let walletToken: string | null = null;
+          if (isApplePaySelected) {
+            if (Platform.OS !== 'ios') {
+              setLoading(false);
+              return Promise.reject();
+            }
+            try {
+              const details = buildApplePayPaymentDetails(validateResult, {
+                localGiftDiscount: giftDiscount,
+                localServicesSubtotal: subtotal,
+                serviceCount: selectedServices?.length ?? 0,
+              });
+              const paymentRequest =
+                createBookingApplePayPaymentRequest(details);
+              const canPay = await paymentRequest.canMakePayment();
+              if (!canPay) {
+                errorToast(i18n.t('confirmOrder:applePayNotAvailable'));
+                setLoading(false);
+                return Promise.reject();
+              }
+              const paymentResponse = await paymentRequest.show();
+              const pk = paymentResponse.details.applePayToken;
+              if (pk == null) {
+                await paymentResponse.complete(PaymentComplete.FAIL);
+                setLoading(false);
+                return Promise.reject();
+              }
+              walletToken = JSON.stringify(pk);
+              if (walletToken.trim() === '') {
+                await paymentResponse.complete(PaymentComplete.FAIL);
+                setLoading(false);
+                return Promise.reject();
+              }
+              await paymentResponse.complete(PaymentComplete.SUCCESS);
+            } catch {
+              setLoading(false);
+              return Promise.reject();
+            }
+          } else if (isGooglePaySelected) {
+            if (Platform.OS !== 'android') {
+              setLoading(false);
+              return Promise.reject();
+            }
+            try {
+              const paymentData = buildGooglePayPaymentData(validateResult);
+              const paymentRequest =
+                createBookingGooglePayPaymentRequest(paymentData);
+              const canPay = await paymentRequest.canMakePayment();
+              if (!canPay) {
+                errorToast(i18n.t('confirmOrder:googlePayNotAvailable'));
+                setLoading(false);
+                return Promise.reject();
+              }
+              const paymentResponse: unknown = await paymentRequest.show();
+              if (paymentResponse == null) {
+                setLoading(false);
+                return Promise.reject();
+              }
+              walletToken =
+                typeof paymentResponse === 'string'
+                  ? paymentResponse
+                  : JSON.stringify(paymentResponse);
+              if (walletToken.trim() === '') {
+                setLoading(false);
+                return Promise.reject();
+              }
+            } catch {
+              setLoading(false);
+              return Promise.reject();
+            }
+          }
+          if (walletToken == null || walletToken.trim() === '') {
+            setLoading(false);
+            return Promise.reject();
+          }
+          data.walletToken = walletToken;
+          data.paymentMethod = isApplePaySelected ? 'APPLE_PAY' : 'GOOGLE_PAY';
+        }
+
         if (paymentTokenForRequest != null && paymentTokenForRequest !== '') {
           data.paymentToken = paymentTokenForRequest;
         } else if (selectedProviderToken != null) {
@@ -576,12 +659,70 @@ const useConfirmOrderController = () => {
             success?: boolean;
             requires3DS?: boolean;
             redirectUrl?: string;
+            paymentURL?: string;
+            payment_status?: 'pending' | 'paid' | 'failed' | null;
+            internalInvoiceId?: number | null;
           };
-          const redirectUrl = payload.redirectUrl;
+          const redirectUrl = payload.paymentURL ?? payload.redirectUrl;
           const hasRedirectUrl =
             redirectUrl != null &&
             typeof redirectUrl === 'string' &&
             redirectUrl !== '';
+
+          if (payload.payment_status === 'paid') {
+            try {
+              let granted =
+                (await NativeCalendar.checkPermission()) === 'granted';
+              if (!granted) await NativeCalendar.requestPermission();
+              granted = (await NativeCalendar.checkPermission()) === 'granted';
+              if (granted) {
+                const previousStartMs = dayjs(currentOrder.date).valueOf();
+                const previousMinutes = (currentOrder.services ?? []).reduce(
+                  (a, s) => a + s.duration,
+                  0,
+                );
+                const previousEndMs =
+                  previousStartMs + previousMinutes * 60 * 1000;
+                await NativeCalendar.deleteEvent(previousStartMs, previousEndMs);
+                if (selectedServices?.length) {
+                  const title = selectedServices.map(s => s.name).join(', ');
+                  const newStartMs = dayjs(appointmentDate).valueOf();
+                  const newMinutes = selectedServices.reduce(
+                    (a, s) => a + s.duration,
+                    0,
+                  );
+                  const newEndMs = newStartMs + newMinutes * 60 * 1000;
+                  await NativeCalendar.addEvent(
+                    title,
+                    newStartMs,
+                    newEndMs,
+                    textAddress ?? undefined,
+                    commentary || undefined,
+                  );
+                }
+              }
+            } catch (_) {}
+
+            navigation.dispatch(
+              CommonActions.reset({
+                index: 0,
+                routes: [{name: 'TabStack'}],
+              }),
+            );
+            return;
+          }
+
+          if (
+            payload.payment_status === 'pending' &&
+            hasRedirectUrl &&
+            payload.internalInvoiceId != null
+          ) {
+            navigation.navigate('PaymentConfirmationWebView', {
+              internalInvoiceId: payload.internalInvoiceId,
+              url: redirectUrl,
+            });
+            return;
+          }
 
           if (hasRedirectUrl) {
             navigation.navigate('PaymentConfirmationWebView', {
@@ -597,39 +738,6 @@ const useConfirmOrderController = () => {
             navigation.navigate('PaymentConfirmationWebView', {url: ''});
             return;
           }
-
-          try {
-            let granted =
-              (await NativeCalendar.checkPermission()) === 'granted';
-            if (!granted) await NativeCalendar.requestPermission();
-            granted = (await NativeCalendar.checkPermission()) === 'granted';
-            if (granted) {
-              const previousStartMs = dayjs(currentOrder.date).valueOf();
-              const previousMinutes = (currentOrder.services ?? []).reduce(
-                (a, s) => a + s.duration,
-                0,
-              );
-              const previousEndMs =
-                previousStartMs + previousMinutes * 60 * 1000;
-              await NativeCalendar.deleteEvent(previousStartMs, previousEndMs);
-              if (selectedServices?.length) {
-                const title = selectedServices.map(s => s.name).join(', ');
-                const newStartMs = dayjs(appointmentDate).valueOf();
-                const newMinutes = selectedServices.reduce(
-                  (a, s) => a + s.duration,
-                  0,
-                );
-                const newEndMs = newStartMs + newMinutes * 60 * 1000;
-                await NativeCalendar.addEvent(
-                  title,
-                  newStartMs,
-                  newEndMs,
-                  textAddress ?? undefined,
-                  commentary || undefined,
-                );
-              }
-            }
-          } catch (_) {}
 
           navigation.dispatch(
             CommonActions.reset({
@@ -773,10 +881,13 @@ const useConfirmOrderController = () => {
           return Promise.reject();
         }
 
-        const applePayToken = JSON.stringify(pk);
+        const walletToken = JSON.stringify(pk);
+        if (walletToken.trim() === '') {
+          await paymentResponse.complete(PaymentComplete.FAIL);
+          return Promise.reject();
+        }
         return dispatch(
           postBookingConfirmRequest({
-            applePayToken,
             appointmentDates,
             serviceIds,
             specialistIds,
@@ -786,7 +897,8 @@ const useConfirmOrderController = () => {
             locationCoords: location
               ? {lat: location.latitude, lng: location.longitude}
               : {lat: 0, lng: 0},
-            paymentMethodType: 'applepay',
+            paymentMethod: 'APPLE_PAY',
+            walletToken,
             savedPaymentMethodId: savedPaymentMethodIdForOrder,
           }),
         ).then(async action => {
@@ -832,6 +944,13 @@ const useConfirmOrderController = () => {
           return Promise.reject();
         }
 
+        const walletToken =
+          typeof paymentResponse === 'string'
+            ? paymentResponse
+            : JSON.stringify(paymentResponse);
+        if (walletToken.trim() === '') {
+          return Promise.reject();
+        }
         return dispatch(
           postBookingConfirmRequest({
             appointmentDates,
@@ -840,7 +959,8 @@ const useConfirmOrderController = () => {
             address: textAddress || '',
             comment: commentary,
             giftCardCode: appliedGiftCard?.code,
-            googlePayToken: paymentResponse,
+            paymentMethod: 'GOOGLE_PAY',
+            walletToken,
             locationCoords: location
               ? {lat: location.latitude, lng: location.longitude}
               : {lat: 0, lng: 0},
@@ -895,14 +1015,46 @@ const useConfirmOrderController = () => {
             success?: boolean;
             requires3DS?: boolean;
             redirectUrl?: string;
+            paymentURL?: string;
+            payment_status?: 'pending' | 'paid' | 'failed' | null;
+            internalInvoiceId?: number | null;
             appointmentId?: number;
           };
-          const redirectUrl = payload.redirectUrl;
+          const redirectUrl = payload.paymentURL ?? payload.redirectUrl;
 
           const hasRedirectUrl =
             redirectUrl != null &&
             typeof redirectUrl === 'string' &&
             redirectUrl !== '';
+
+          if (payload.payment_status === 'paid') {
+            addBookingToCalendarFromState(
+              store.getState(),
+              commentary || undefined,
+            ).then(() => {
+              if (!mountedRef.current) return;
+              dispatch(resetBookingSelectionState());
+              navigation.dispatch(
+                CommonActions.reset({
+                  index: 0,
+                  routes: [{name: 'TabStack'}],
+                }),
+              );
+            });
+            return;
+          }
+
+          if (
+            payload.payment_status === 'pending' &&
+            hasRedirectUrl &&
+            payload.internalInvoiceId != null
+          ) {
+            navigation.navigate('PaymentConfirmationWebView', {
+              internalInvoiceId: payload.internalInvoiceId,
+              url: redirectUrl,
+            });
+            return;
+          }
 
           if (hasRedirectUrl) {
             navigation.navigate('PaymentConfirmationWebView', {

@@ -175,6 +175,8 @@ export type PurchaseGiftCardThunkArg = {
   contactPhone?: string;
   /** Saved card row id when user picks a stored card (not new card). */
   savedPaymentMethod?: number | null;
+  paymentMethod?: 'CARD' | 'GOOGLE_PAY' | 'APPLE_PAY';
+  walletToken?: string;
 };
 
 const purchaseGiftCardRequest = createAsyncThunk(
@@ -184,7 +186,7 @@ const purchaseGiftCardRequest = createAsyncThunk(
       const body: GiftCardPurchaseApiBody = {
         cardType: data.type,
         email: data.recipientEmail.trim(),
-        paymentMethod: 'CARD',
+        paymentMethod: data.paymentMethod ?? 'CARD',
       };
       if (data.valueType === 'amount' && data.amount != null) {
         body.balance = data.amount;
@@ -196,6 +198,9 @@ const purchaseGiftCardRequest = createAsyncThunk(
         Number.isFinite(data.savedPaymentMethod)
       ) {
         body.savedPaymentMethod = data.savedPaymentMethod;
+      }
+      if (data.walletToken != null && data.walletToken.trim() !== '') {
+        body.walletToken = data.walletToken.trim();
       }
       if (data.type === 'physical') {
         const phone = data.contactPhone?.trim();
@@ -215,6 +220,7 @@ const purchaseGiftCardRequest = createAsyncThunk(
         data: d,
         externalInvoiceId: d?.externalInvoiceId,
         giftCardId: d?.giftCardId,
+        internalInvoiceId: d?.invoiceId,
         invoiceId: d?.invoiceId,
         payment_required: d?.payment_required,
         payment_status: d?.payment_status,
