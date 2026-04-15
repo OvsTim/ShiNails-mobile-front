@@ -9,6 +9,7 @@ import {
   bookingEditPrepareTicketResponseScheme,
   bookingRepeatDetailsResponseScheme,
   bookingMastersServicesEnvelope,
+  bookingServicesGetMastersNearDateEnvelope,
   bookingSpecialistsEnvelope,
   bookingValidateResponseScheme,
 } from 'api/types';
@@ -168,6 +169,86 @@ const normalizeBookingOrderResponse = (
     success: envelope.success ?? true,
   };
 };
+
+const GROUP_BOOKING_MASTERS_NEAR_DATE_PAGE_SIZE = 20;
+
+const mapMastersNearDateResponse = (
+  raw: unknown,
+  requestedServiceIds: number[],
+): {
+  nearDateBySpecialistId: Record<number, string>;
+  pagination: {
+    limit: number;
+    page: number;
+    total: number;
+    totalPages: number;
+  };
+  specialists: Specialist[];
+} => {
+  const parsed = bookingServicesGetMastersNearDateEnvelope.parse(raw);
+  const {limit, page, total, items} = parsed.data;
+  const nearDateBySpecialistId: Record<number, string> = {};
+  const specialists: Specialist[] = items.map(item => {
+    nearDateBySpecialistId[item.id] = item.nearDate;
+    return {
+      description: '',
+      id: item.id,
+      name: item.name,
+      photoUrl: item.photo ?? '',
+      qualifiedServiceIds:
+        requestedServiceIds.length > 0 ? [...requestedServiceIds] : undefined,
+      rating: String(item.rating),
+      title: item.title ?? '',
+    };
+  });
+  const totalPages = total === 0 ? 1 : Math.max(1, Math.ceil(total / limit));
+  return {
+    nearDateBySpecialistId,
+    specialists,
+    pagination: {limit, page, total, totalPages},
+  };
+};
+
+const getMastersNearDateRequest = createAsyncThunk(
+  'booking/getMastersNearDate',
+  async (
+    params: {
+      limit?: number;
+      page: number;
+      serviceIds: number[];
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const serviceIds = params.serviceIds;
+      if (serviceIds.length === 0) {
+        const limit = params.limit ?? GROUP_BOOKING_MASTERS_NEAR_DATE_PAGE_SIZE;
+        return {
+          nearDateBySpecialistId: {} as Record<number, string>,
+          pagination: {
+            limit,
+            page: 1,
+            total: 0,
+            totalPages: 1,
+          },
+          specialists: [] as Specialist[],
+        };
+      }
+
+      const limit = params.limit ?? GROUP_BOOKING_MASTERS_NEAR_DATE_PAGE_SIZE;
+      const response = await API.Booking.postBookingServicesGetMastersNearDate({
+        limit,
+        serviceIds,
+        page: params.page,
+      });
+
+      return mapMastersNearDateResponse(response.data, serviceIds);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
 
 const postBookingSpecialistsRequest = createAsyncThunk(
   'booking/postBookingSpecialists',
@@ -719,6 +800,7 @@ export {
   getBookingEditDetailsRequest,
   getBookingRepeatDetailsRequest,
   getBookingSlotsRequest,
+  getMastersNearDateRequest,
   getPaymentStatusRequest,
   postBookingCancelRequest,
   postBookingConfirmRequest,

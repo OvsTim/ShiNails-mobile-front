@@ -281,7 +281,6 @@ const useConfirmOrderController = () => {
     );
   };
 
-  const isMultiMasterFlow = (selectedVisitSlots?.length ?? 0) > 1 && !isEdit;
   const onSelectAnotherMaster = () => {
     if (isRepeatBooking) {
       return;
@@ -294,12 +293,13 @@ const useConfirmOrderController = () => {
         r.name === 'GroupBookingAdditionalServices' ||
         r.name === 'GroupBookingChooseSpecialist',
     );
-    if (
-      bookingEnteredViaReserveTab &&
-      isGroupBookingFlow &&
-      isMultiMasterFlow
-    ) {
-      navigation.navigate('GroupBookingChooseSpecialist');
+    if (bookingEnteredViaReserveTab && isGroupBookingFlow) {
+      navigation.navigate('GroupBookingChooseSpecialist', {
+        fromConfirmOrder: true,
+        ...(appliedGiftCard?.code != null && appliedGiftCard.code !== ''
+          ? {giftCardCode: appliedGiftCard.code}
+          : {}),
+      });
       return;
     }
 
@@ -682,8 +682,10 @@ const useConfirmOrderController = () => {
           data.paymentToken = paymentTokenForRequest;
         } else if (
           selectedProviderToken != null &&
-          findSavedPaymentMethodBySelectionKey(selectedProviderToken, payments) ==
-            null
+          findSavedPaymentMethodBySelectionKey(
+            selectedProviderToken,
+            payments,
+          ) == null
         ) {
           data.providerToken = selectedProviderToken;
         }
@@ -831,11 +833,10 @@ const useConfirmOrderController = () => {
 
       const {serviceIds, specialistIds, appointmentDates} = payloadSelection;
 
-      const savedPaymentMethodIdForOrder =
-        findSavedPaymentMethodBySelectionKey(
-          selectedProviderToken,
-          payments,
-        )?.id;
+      const savedPaymentMethodIdForOrder = findSavedPaymentMethodBySelectionKey(
+        selectedProviderToken,
+        payments,
+      )?.id;
 
       const remainingToPay = validateResult?.remainingToPay;
       const needsPayment =
@@ -1291,7 +1292,6 @@ const useConfirmOrderController = () => {
     isApplePaySelected,
     isEdit,
     isGooglePaySelected,
-    isMultiMasterFlow,
     isRepeatBooking,
     loading,
     needsPayment,

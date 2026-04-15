@@ -33,6 +33,14 @@ const postBookingServicesGetMasters = (body: {serviceIds: number[]}) =>
     body,
   );
 
+/** POST /api/v1/booking/services/get-masters-near-date — paginated masters with nearest free date. */
+const postBookingServicesGetMastersNearDate = (body: {
+  serviceIds: number[];
+  page?: number;
+  limit?: number;
+}) =>
+  axiosApiInstance.post('api/v1/booking/services/get-masters-near-date', body);
+
 const postBookingMastersServices = (body: {masterIds: number[]}) =>
   axiosApiInstance.post('api/v1/booking/get-masters-services', body);
 
@@ -727,6 +735,7 @@ export {
   postBookingPreOrder,
   postBookingRepeat,
   postBookingServicesGetMasters,
+  postBookingServicesGetMastersNearDate,
   postBookingValidate,
   postReviewCreate,
 };

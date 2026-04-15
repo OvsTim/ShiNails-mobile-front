@@ -1,5 +1,5 @@
 import {FC, useEffect, useRef} from 'react';
-import {FlatList, View} from 'react-native';
+import {ActivityIndicator, FlatList, View} from 'react-native';
 import {Specialist} from 'api/types';
 import useGroupBookingChooseSpecialistController from 'AppLayer/GroupBookingChooseSpecialist/controller.tsx';
 import GroupBookingSpecialistCard from 'AppLayer/GroupBookingChooseSpecialist/GroupBookingSpecialistCard.tsx';
@@ -26,28 +26,39 @@ const GroupBookingChooseSpecialist: FC = () => {
     }
   }, [controller.warningModalVisible, controller.firstMissingDateIndex]);
 
-  const renderEmpty = () => (
-    <View style={styles.loader}>
-      <ProgressDark />
-    </View>
-  );
+  const renderEmpty = () =>
+    controller.mastersLoading ? (
+      <View style={styles.loader}>
+        <ProgressDark />
+      </View>
+    ) : null;
+
+  const renderFooter = () =>
+    controller.mastersLoadingMore ? (
+      <View style={styles.footerLoading}>
+        <ActivityIndicator />
+      </View>
+    ) : null;
 
   return (
     <View style={styles.container}>
       <FlatList
         ref={flatListRef}
         ListEmptyComponent={renderEmpty}
+        ListFooterComponent={renderFooter}
         contentContainerStyle={styles.listContent}
         data={controller.list}
         keyExtractor={item => String(item.id)}
+        onEndReached={controller.loadMoreMasters}
+        onEndReachedThreshold={0.35}
         renderItem={({item}) => (
           <GroupBookingSpecialistCard
             getSlotForSpecialist={controller.getSlotForSpecialist}
-            onOtherTime={controller.onOtherTime}
+            nearDateYmd={controller.nearDateBySpecialistId[item.id]}
             onSelectSlotTime={controller.selectSlotTime}
+            selectSpecialist={controller.selectSpecialist}
             slotState={controller.getSlotStateForSpecialist(item.id)}
             specialist={item}
-            toggleSpecialist={controller.toggleSpecialist}
           />
         )}
       />
@@ -95,6 +106,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     bottom: rt.insets.bottom + 16,
     position: 'absolute',
     width: rt.screen.width - 32,
+  },
+  footerLoading: {
+    paddingVertical: 16,
   },
   header: {
     gap: 12,

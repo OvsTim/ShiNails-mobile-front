@@ -71,16 +71,16 @@ const mastersByCategoryResponse = z
     return {
       pagination,
       specialists: masters.map(
-      (m): z.infer<typeof specialistScheme> => ({
-        description: '',
-        id: m.id,
-        name: m.name,
-        photoUrl: m.photo ?? '',
-        qualifiedServiceIds: undefined,
-        rating: String(m.rating),
-        title: m.title,
-      }),
-    ),
+        (m): z.infer<typeof specialistScheme> => ({
+          description: '',
+          id: m.id,
+          name: m.name,
+          photoUrl: m.photo ?? '',
+          qualifiedServiceIds: undefined,
+          rating: String(m.rating),
+          title: m.title,
+        }),
+      ),
       success: r.success,
     };
   });
@@ -100,6 +100,29 @@ const bookingSpecialistApiItem = z
 /** POST /api/v1/booking/services/get-masters — data: ServicesGetMastersResponseItem[] */
 const bookingSpecialistsEnvelope = z.object({
   data: z.array(bookingSpecialistApiItem),
+  message: z.string().optional(),
+  success: z.boolean(),
+});
+
+/** POST /api/v1/booking/services/get-masters-near-date — data: { page, limit, total, items[] } */
+const bookingServicesGetMastersNearDateItem = z
+  .object({
+    id: z.number(),
+    name: z.string(),
+    nearDate: z.string(),
+    photo: z.string().nullable().optional(),
+    rating: z.number(),
+    title: z.string().optional(),
+  })
+  .passthrough();
+
+const bookingServicesGetMastersNearDateEnvelope = z.object({
+  data: z.object({
+    items: z.array(bookingServicesGetMastersNearDateItem),
+    limit: z.number(),
+    page: z.number(),
+    total: z.number(),
+  }),
   message: z.string().optional(),
   success: z.boolean(),
 });
@@ -370,6 +393,7 @@ export {
   bookingEditPrepareTicketResponseScheme,
   bookingMastersServicesEnvelope,
   bookingRepeatDetailsResponseScheme,
+  bookingServicesGetMastersNearDateEnvelope,
   bookingSpecialistsEnvelope,
   bookingValidateRespomseScheme,
   bookingValidateResponseScheme,
