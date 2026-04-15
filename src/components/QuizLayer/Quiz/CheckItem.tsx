@@ -60,12 +60,11 @@ const styles = StyleSheet.create(theme => ({
     }),
   },
   container: {
-    alignItems: 'flex-start',
-    alignSelf: 'flex-start',
+    alignItems: 'center',
+    alignSelf: 'stretch',
     flexDirection: 'row',
     gap: 8,
     marginVertical: 4,
   },
-  /** Keeps radio/check aligned to the first line; avoids vertical centering in a tall row */
-  leading: {alignSelf: 'flex-start', justifyContent: 'flex-start'},
+  leading: {alignItems: 'center', justifyContent: 'center'},
 }));

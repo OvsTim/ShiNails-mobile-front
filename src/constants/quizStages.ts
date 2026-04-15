@@ -5,6 +5,7 @@ export type QuizStageDefinition = {
   imageAr: ImageSourcePropType;
   imageEn: ImageSourcePropType;
   isMultiple: boolean;
+  pageType: QuizPageType;
   /** i18n keys under `quiz`: title_N */
   titleKey: string;
   /** i18n keys under `quiz`: caption_N_M — order matches optionIds */
@@ -16,6 +17,11 @@ export type QuizStageDefinition = {
 
 /** API stages 1–4; option ids are 1-based indices expected by POST /api/v1/quiz/answer. */
 export type QuizStageNumber = 1 | 2 | 3 | 4;
+export type QuizPageType =
+  | 'priority'
+  | 'format'
+  | 'services'
+  | 'specialist_trait';
 
 const stage = function (
   n: QuizStageNumber,
@@ -29,6 +35,7 @@ const stage = function (
     isMultiple: def.isMultiple,
     optionIds: def.optionIds,
     optionLabelKeys: def.optionLabelKeys,
+    pageType: def.pageType,
     stage: n,
     titleKey: def.titleKey,
   };
@@ -52,6 +59,7 @@ export const QUIZ_STAGES: readonly QuizStageDefinition[] = [
       'caption_1_3',
       'caption_1_4',
     ],
+    pageType: 'priority',
     titleKey: 'title_1',
   }),
   stage(2, {
@@ -59,6 +67,7 @@ export const QUIZ_STAGES: readonly QuizStageDefinition[] = [
     isMultiple: false,
     optionIds: [1, 2, 3],
     optionLabelKeys: ['caption_2_1', 'caption_2_2', 'caption_2_3'],
+    pageType: 'format',
     titleKey: 'title_2',
   }),
   stage(3, {
@@ -74,11 +83,12 @@ export const QUIZ_STAGES: readonly QuizStageDefinition[] = [
       'caption_3_6',
       'caption_3_7',
     ],
+    pageType: 'services',
     titleKey: 'title_3',
   }),
   stage(4, {
     imageKey: 'quiz_stage_4',
-    isMultiple: false,
+    isMultiple: true,
     optionIds: [1, 2, 3, 4],
     optionLabelKeys: [
       'caption_4_1',
@@ -86,6 +96,7 @@ export const QUIZ_STAGES: readonly QuizStageDefinition[] = [
       'caption_4_3',
       'caption_4_4',
     ],
+    pageType: 'specialist_trait',
     titleKey: 'title_4',
   }),
 ];
