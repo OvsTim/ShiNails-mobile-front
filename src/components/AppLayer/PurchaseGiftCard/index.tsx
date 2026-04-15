@@ -757,7 +757,7 @@ const PurchaseGiftCard: FC = () => {
               <View style={styles.paymentIconWrap}>
                 <PaymentIcon
                   type={
-                    getCardIconType(item.type) as ComponentProps<
+                    getCardIconType(item.name) as ComponentProps<
                       typeof PaymentIcon
                     >['type']
                   }
@@ -766,7 +766,9 @@ const PurchaseGiftCard: FC = () => {
                 />
               </View>
               <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
-                {t('confirmOrder:paymentSavedCard', {last4: item.lastFour})}
+                {t('confirmOrder:paymentSavedCard', {
+                  last4: item.lastFour ?? '',
+                })}
               </Text>
             </TouchableOpacity>
           ))}

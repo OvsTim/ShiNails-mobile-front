@@ -37,10 +37,6 @@ const PaymentMethods: FC<Props> = ({route}) => {
     }, [dispatch, navigation]),
   );
 
-  const onAddPaymentMethod = useCallback(() => {
-    navigation.navigate('AddPaymentMethod', {fromPaymentMethods: true});
-  }, [navigation]);
-
   const onDeletePress = useCallback((item: Payment) => {
     setPaymentToDelete(item);
     setDeleteModalVisible(true);
@@ -62,8 +58,7 @@ const PaymentMethods: FC<Props> = ({route}) => {
 
   const renderItem = useCallback(
     ({item}: {item: Payment}) => {
-      const showSelectedDot =
-        item.isDefault || item.id === highlightPaymentMethodId;
+      const showSelectedDot = item.id === highlightPaymentMethodId;
       return (
         <View style={styles.card}>
           <View style={styles.cardContent}>
@@ -76,12 +71,12 @@ const PaymentMethods: FC<Props> = ({route}) => {
                   ]}
                 />
                 <PaymentIcon
-                  type={getCardIconType(item.type)}
+                  type={getCardIconType(item.name)}
                   width={40}
                   height={26}
                 />
                 <Text font={'I14Semibold'} color={'black'}>
-                  {item.type || t('paymentMethods:bankCard')}
+                  {item.name ?? t('paymentMethods:bankCard')}
                 </Text>
               </View>
               <TouchableOpacity
@@ -100,9 +95,11 @@ const PaymentMethods: FC<Props> = ({route}) => {
                 />
               </TouchableOpacity>
             </View>
-            <Text font={'I14'} color={'brownGrey'}>
-              *{item.lastFour}
-            </Text>
+            {item.lastFour != null && item.lastFour !== '' ? (
+              <Text font={'I14'} color={'brownGrey'}>
+                *{item.lastFour}
+              </Text>
+            ) : null}
           </View>
         </View>
       );
@@ -116,27 +113,10 @@ const PaymentMethods: FC<Props> = ({route}) => {
         <Text font={'I20'} style={styles.emptyTitle}>
           {t('paymentMethods:emptySubtitle')}
         </Text>
-        <Button
-          text={t('paymentMethods:addPaymentMethod')}
-          onPress={onAddPaymentMethod}
-          style={styles.emptyButton}
-        />
       </View>
     ),
-    [onAddPaymentMethod, t],
+    [t],
   );
-
-  const listFooterComponent = useCallback(() => {
-    if (data.length === 0) return null;
-    return (
-      <Button
-        variant="outline"
-        text={t('paymentMethods:addPaymentMethod')}
-        onPress={onAddPaymentMethod}
-        style={styles.addButton}
-      />
-    );
-  }, [data.length, onAddPaymentMethod, t]);
 
   const keyExtractor = useCallback((item: Payment) => String(item.id), []);
 
@@ -147,7 +127,6 @@ const PaymentMethods: FC<Props> = ({route}) => {
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         ListEmptyComponent={listEmptyComponent}
-        ListFooterComponent={listFooterComponent}
         contentContainerStyle={[
           styles.content,
           data.length === 0 && styles.contentEmpty,
@@ -191,10 +170,6 @@ const PaymentMethods: FC<Props> = ({route}) => {
 export default PaymentMethods;
 
 const styles = StyleSheet.create((theme, rt) => ({
-  addButton: {
-    alignSelf: 'stretch',
-    marginBottom: 24,
-  },
   card: {
     backgroundColor: theme.background.white,
     borderRadius: 20,
@@ -230,9 +205,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   deleteIconRtl: {
     transform: [{scaleX: -1}],
-  },
-  emptyButton: {
-    alignSelf: 'stretch',
   },
   emptyState: {
     alignItems: 'center',

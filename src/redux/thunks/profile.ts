@@ -129,6 +129,10 @@ const getUserNotificationsRequest = createAsyncThunk(
   async (_, {rejectWithValue}) => {
     try {
       const response = await API.Profile.getUserNotifications();
+      thunkLog.info(
+        '[profile][notifications] raw response',
+        JSON.stringify(response.data),
+      );
       return notificationsResponseScheme.parse(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);

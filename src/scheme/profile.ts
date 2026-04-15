@@ -39,18 +39,18 @@ const addressScheme = userAddressApiScheme.transform(address => ({
   title: address.name,
 }));
 
+/** Raw item from `GET /api/v1/user/profile/payment-methods` — OpenAPI `UserPaymentMethod`. */
 const userPaymentMethodApiScheme = z.object({
   id: z.number(),
   last_four: z.string().nullable().optional(),
   name: z.string().nullable().optional(),
 });
 
+/** Normalized saved method for app state — same fields as API, `last_four` → camelCase. */
 const paymentScheme = userPaymentMethodApiScheme.transform(payment => ({
   id: payment.id,
-  isDefault: false,
-  lastFour: payment.last_four ?? '',
-  providerToken: '',
-  type: payment.name ?? 'Card',
+  lastFour: payment.last_four ?? null,
+  name: payment.name ?? null,
 }));
 
 const userPersonalApiScheme = z.object({
@@ -107,8 +107,7 @@ const ticketScheme = z.object({
   status: z.enum(['new', 'in_progress', 'completed']),
 });
 
-const userNotificationItemApiScheme = z.object({
-  booking_id: z.number().nullable().optional(),
+const userNotificationItemBaseApiScheme = z.object({
   createdAt: z.string().optional(),
   date: z.string().nullable().optional(),
   duration: z.number().nullable().optional(),
@@ -117,11 +116,35 @@ const userNotificationItemApiScheme = z.object({
   services: z.array(z.string()).nullable().optional(),
   text: z.string(),
   title: z.string(),
-  type: z.enum(['promo', 'order', 'reminder']),
 });
 
+/** `order` notifications must include `booking_id` (used for LeaveFeedback / repeat flows). */
+const userNotificationOrderItemApiScheme =
+  userNotificationItemBaseApiScheme.extend({
+    booking_id: z.number(),
+    type: z.literal('order'),
+  });
+
+const userNotificationReminderItemApiScheme =
+  userNotificationItemBaseApiScheme.extend({
+    booking_id: z.number().nullable().optional(),
+    type: z.literal('reminder'),
+  });
+
+const userNotificationPromoItemApiScheme =
+  userNotificationItemBaseApiScheme.extend({
+    booking_id: z.number().nullable().optional(),
+    type: z.literal('promo'),
+  });
+
+const userNotificationItemApiScheme = z.discriminatedUnion('type', [
+  userNotificationOrderItemApiScheme,
+  userNotificationReminderItemApiScheme,
+  userNotificationPromoItemApiScheme,
+]);
+
 const notificationScheme = userNotificationItemApiScheme.transform(item => ({
-  bookingId: item.booking_id ?? null,
+  bookingId: item.type === 'order' ? item.booking_id : item.booking_id ?? null,
   createdAt: item.createdAt ?? null,
   date: item.date ?? null,
   duration: item.duration ?? null,

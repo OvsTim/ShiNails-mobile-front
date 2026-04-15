@@ -9,7 +9,7 @@ import {
 import {StackNavigationProp} from '@react-navigation/stack';
 import {unwrapResult} from '@reduxjs/toolkit';
 import {PaymentComplete} from '@rnw-community/react-native-payments';
-import type {GiftCard} from 'api/types';
+import type {GiftCard, Payment} from 'api/types';
 import store from 'appRedux';
 import {useAppDispatch, useAppSelector} from 'appRedux';
 import {
@@ -49,6 +49,13 @@ import NativeCalendar from '../../../../specs/NativeCalendar.ts';
 const NEW_CARD_SELECTION = '__new_card__';
 const APPLE_PAY_SELECTION = '__apple_pay__';
 const GOOGLE_PAY_SELECTION = '__google_pay__';
+
+/** `bookingPaymentSelection.providerToken` holds gateway token or `String(savedMethod.id)` for profile cards. */
+const findSavedPaymentMethodBySelectionKey = (
+  token: string | null,
+  list: Payment[],
+): Payment | undefined =>
+  token != null ? list.find(p => String(p.id) === token) : undefined;
 
 const useConfirmOrderController = () => {
   const isEdit = useAppSelector(state => state.data.isEdit);
@@ -556,10 +563,10 @@ const useConfirmOrderController = () => {
           return undefined;
         }
 
-        const pm = payments.find(
-          p => p.providerToken === selectedProviderToken,
-        );
-        return pm?.id;
+        return findSavedPaymentMethodBySelectionKey(
+          selectedProviderToken,
+          payments,
+        )?.id;
       })();
 
       const data: Record<string, unknown> = {
@@ -673,7 +680,11 @@ const useConfirmOrderController = () => {
 
         if (paymentTokenForRequest != null && paymentTokenForRequest !== '') {
           data.paymentToken = paymentTokenForRequest;
-        } else if (selectedProviderToken != null) {
+        } else if (
+          selectedProviderToken != null &&
+          findSavedPaymentMethodBySelectionKey(selectedProviderToken, payments) ==
+            null
+        ) {
           data.providerToken = selectedProviderToken;
         }
       }
@@ -821,9 +832,10 @@ const useConfirmOrderController = () => {
       const {serviceIds, specialistIds, appointmentDates} = payloadSelection;
 
       const savedPaymentMethodIdForOrder =
-        selectedProviderToken != null
-          ? payments.find(p => p.providerToken === selectedProviderToken)?.id
-          : undefined;
+        findSavedPaymentMethodBySelectionKey(
+          selectedProviderToken,
+          payments,
+        )?.id;
 
       const remainingToPay = validateResult?.remainingToPay;
       const needsPayment =
@@ -1057,7 +1069,12 @@ const useConfirmOrderController = () => {
         savedPaymentMethodId: savedPaymentMethodIdForOrder,
         ...(needsPaymentFromRes && paymentTokenForRequest != null
           ? {paymentToken: paymentTokenForRequest}
-          : needsPaymentFromRes && selectedProviderToken != null
+          : needsPaymentFromRes &&
+            selectedProviderToken != null &&
+            findSavedPaymentMethodBySelectionKey(
+              selectedProviderToken,
+              payments,
+            ) == null
           ? {providerToken: selectedProviderToken}
           : {}),
       };

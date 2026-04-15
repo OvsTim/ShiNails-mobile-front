@@ -473,9 +473,9 @@ const ConfirmOrder = () => {
         {controller.payments.map(item => (
           <TouchableOpacity
             key={item.id}
-            onPress={() => controller.onSelectSavedCard(item.providerToken)}
+            onPress={() => controller.onSelectSavedCard(String(item.id))}
             style={styles.paymentRow}>
-            {selectedProviderToken === item.providerToken ? (
+            {selectedProviderToken === String(item.id) ? (
               <RadioOn />
             ) : (
               <RadioOff />
@@ -483,7 +483,7 @@ const ConfirmOrder = () => {
             <View style={styles.paymentIconWrap}>
               <PaymentIcon
                 type={
-                  getCardIconType(item.type) as ComponentProps<
+                  getCardIconType(item.name) as ComponentProps<
                     typeof PaymentIcon
                   >['type']
                 }
@@ -492,7 +492,9 @@ const ConfirmOrder = () => {
               />
             </View>
             <Text font={'I14'}>
-              {t('confirmOrder:paymentSavedCard', {last4: item.lastFour})}
+              {t('confirmOrder:paymentSavedCard', {
+                last4: item.lastFour ?? '',
+              })}
             </Text>
           </TouchableOpacity>
         ))}

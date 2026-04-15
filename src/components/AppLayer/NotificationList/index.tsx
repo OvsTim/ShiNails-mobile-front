@@ -52,7 +52,7 @@ const NotificationList = () => {
     [],
   );
 
-  const handleReminderPress = useCallback(
+  const handleLeaveReviewPress = useCallback(
     (item: NotificationType) => {
       const order = notificationToRepeatOrder(item);
       if (order == null) {
@@ -108,7 +108,8 @@ const NotificationList = () => {
     [dispatch, navigation, repeatLoadingId],
   );
 
-  const renderMeta = (item: NotificationType) => {
+  /** Meta row on green “upcoming” card (white / translucent). */
+  const renderUpcomingMeta = (item: NotificationType) => {
     const hasDate = item.date != null;
     return (
       <View style={styles.metaRow}>
@@ -139,7 +140,39 @@ const NotificationList = () => {
     );
   };
 
-  const getOrderBadgeText = useCallback(
+  /** Meta row on white “completed / summary” card (brown grey). */
+  const renderCompletedSummaryMeta = (item: NotificationType) => {
+    const hasDate = item.date != null;
+    return (
+      <View style={styles.summaryMetaRow}>
+        {item.duration != null ? (
+          <>
+            <Text font={'I14'} style={styles.summaryMetaText}>
+              {formatDurationMinutes(item.duration, t)}
+            </Text>
+            <View style={styles.summaryDot} />
+          </>
+        ) : null}
+        {item.price != null ? (
+          <>
+            <Text font={'I14'} style={styles.summaryMetaText}>
+              {`${t('main:sar')} ${item.price}`}
+            </Text>
+            {hasDate ? <View style={styles.summaryDot} /> : null}
+          </>
+        ) : null}
+        {hasDate ? (
+          <Text font={'I14'} style={styles.summaryMetaText}>
+            {`${dayjs(item.date).format('MMMM DD')} ${dayjs(item.date).format(
+              'HH:mm',
+            )}`}
+          </Text>
+        ) : null}
+      </View>
+    );
+  };
+
+  const getUpcomingBadgeText = useCallback(
     (item: NotificationType): string | null => {
       if (item.date == null) {
         return null;
@@ -182,8 +215,39 @@ const NotificationList = () => {
   );
 
   const renderItem: ListRenderItem<NotificationType> = ({item}) => {
+    /**
+     * API semantics (backend):
+     * - `order` — completed booking summary + ask for review (has meta: date/duration/price).
+     * - `reminder` — upcoming visit reminder (often only text + booking_id).
+     * Figma “order” frame was visually “upcoming”; we map that to API `reminder`.
+     */
     if (item.type === 'order') {
-      const badgeText = getOrderBadgeText(item);
+      return (
+        <View style={styles.card}>
+          <Text font={'I14Semibold'} style={styles.title}>
+            {item.title}
+          </Text>
+          <Text font={'I12'} style={styles.body}>
+            {item.text}
+          </Text>
+          {item.services.length > 0 ? (
+            <Text font={'I14Semibold'} style={styles.summaryService}>
+              {item.services.join(', ')}
+            </Text>
+          ) : null}
+          {renderCompletedSummaryMeta(item)}
+          <Button
+            text={t('main:leaveAReview')}
+            onPress={() => handleLeaveReviewPress(item)}
+            containerStyle={styles.actionBtnContainer}
+            style={styles.actionBtn}
+          />
+        </View>
+      );
+    }
+
+    if (item.type === 'reminder') {
+      const badgeText = getUpcomingBadgeText(item);
       return (
         <View style={styles.orderCard}>
           {badgeText != null ? (
@@ -207,27 +271,8 @@ const NotificationList = () => {
                 {item.services.join(', ')}
               </Text>
             ) : null}
-            {renderMeta(item)}
+            {renderUpcomingMeta(item)}
           </View>
-        </View>
-      );
-    }
-
-    if (item.type === 'reminder') {
-      return (
-        <View style={styles.card}>
-          <Text font={'I14Semibold'} style={styles.title}>
-            {item.title}
-          </Text>
-          <Text font={'I12'} style={styles.body}>
-            {item.text}
-          </Text>
-          <Button
-            text={t('main:leaveAReview')}
-            onPress={() => handleReminderPress(item)}
-            containerStyle={styles.actionBtnContainer}
-            style={styles.actionBtn}
-          />
         </View>
       );
     }
@@ -370,6 +415,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: 12,
     marginBottom: 12,
     padding: 16,
+    position: 'relative',
   },
   orderService: {
     color: theme.background.white,
@@ -383,6 +429,27 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderBottomWidth: 1,
     borderColor: '#F1EBDE',
     paddingBottom: 12,
+  },
+  summaryDot: {
+    backgroundColor: theme.text.brownGrey,
+    borderRadius: 2,
+    height: 4,
+    width: 4,
+  },
+  summaryMetaRow: {
+    alignItems: 'center',
+    flexDirection: rt.rtl ? 'row-reverse' : 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 8,
+  },
+  summaryMetaText: {
+    color: theme.text.brownGrey,
+  },
+  summaryService: {
+    color: theme.text.green,
+    marginTop: 8,
+    textAlign: rt.rtl ? 'right' : 'left',
   },
   title: {
     color: theme.text.green,
