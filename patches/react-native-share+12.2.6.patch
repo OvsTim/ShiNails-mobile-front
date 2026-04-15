@@ -1,0 +1,38 @@
+diff --git a/node_modules/react-native-share/src/codegenSpec/NativeRNShare.ts b/node_modules/react-native-share/src/codegenSpec/NativeRNShare.ts
+index 27e623c..83ea339 100644
+--- a/node_modules/react-native-share/src/codegenSpec/NativeRNShare.ts
++++ b/node_modules/react-native-share/src/codegenSpec/NativeRNShare.ts
+@@ -1,5 +1,5 @@
+ import type { TurboModule } from 'react-native';
+-import { TurboModuleRegistry } from 'react-native';
++import { NativeModules, TurboModuleRegistry } from 'react-native';
+ 
+ export interface Spec extends TurboModule {
+   readonly getConstants: () => {
+@@ -33,4 +33,25 @@ export interface Spec extends TurboModule {
+   isBase64File: (url: string) => Promise<boolean>;
+ }
+ 
+-export default TurboModuleRegistry.getEnforcing<Spec>('RNShare');
++const turboModule = TurboModuleRegistry.get<Spec>('RNShare');
++const legacyModule = NativeModules.RNShare as
++  | (Partial<Spec> & Record<string, unknown>)
++  | undefined;
++const fallbackModule: Spec | undefined = legacyModule
++  ? ({
++      ...legacyModule,
++      getConstants:
++        typeof legacyModule.getConstants === 'function'
++          ? legacyModule.getConstants.bind(legacyModule)
++          : () => ({}),
++    } as Spec)
++  : undefined;
++const RNShareModule = turboModule ?? fallbackModule;
++
++if (!RNShareModule) {
++  throw new Error(
++    'RNShare native module is not available. Make sure react-native-share is linked in iOS and pods are installed.',
++  );
++}
++
++export default RNShareModule;

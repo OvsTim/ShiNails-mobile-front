@@ -431,32 +431,6 @@ const ConfirmOrder = () => {
     return (
       <View style={styles.card}>
         <Text font={'I14Semibold'}>{t('confirmOrder:paymentMethod')}</Text>
-        {controller.payments.map(item => (
-          <TouchableOpacity
-            key={item.id}
-            onPress={() => controller.onSelectSavedCard(item.providerToken)}
-            style={styles.paymentRow}>
-            {selectedProviderToken === item.providerToken ? (
-              <RadioOn />
-            ) : (
-              <RadioOff />
-            )}
-            <View style={styles.paymentIconWrap}>
-              <PaymentIcon
-                type={
-                  getCardIconType(item.type) as ComponentProps<
-                    typeof PaymentIcon
-                  >['type']
-                }
-                width={48}
-                height={32}
-              />
-            </View>
-            <Text font={'I14'}>
-              {t('confirmOrder:paymentSavedCard', {last4: item.lastFour})}
-            </Text>
-          </TouchableOpacity>
-        ))}
         {Platform.OS === 'ios' ? (
           <TouchableOpacity
             onPress={controller.onSelectApplePay}
@@ -496,6 +470,32 @@ const ConfirmOrder = () => {
           </View>
           <Text font={'I14'}>{t('confirmOrder:paymentNewCard')}</Text>
         </TouchableOpacity>
+        {controller.payments.map(item => (
+          <TouchableOpacity
+            key={item.id}
+            onPress={() => controller.onSelectSavedCard(item.providerToken)}
+            style={styles.paymentRow}>
+            {selectedProviderToken === item.providerToken ? (
+              <RadioOn />
+            ) : (
+              <RadioOff />
+            )}
+            <View style={styles.paymentIconWrap}>
+              <PaymentIcon
+                type={
+                  getCardIconType(item.type) as ComponentProps<
+                    typeof PaymentIcon
+                  >['type']
+                }
+                width={48}
+                height={32}
+              />
+            </View>
+            <Text font={'I14'}>
+              {t('confirmOrder:paymentSavedCard', {last4: item.lastFour})}
+            </Text>
+          </TouchableOpacity>
+        ))}
         {controller.paymentError ? (
           <Text font={'I12'} color={'red'} style={styles.paymentError}>
             {t(controller.paymentError as 'confirmOrder:paymentSelectMethod')}

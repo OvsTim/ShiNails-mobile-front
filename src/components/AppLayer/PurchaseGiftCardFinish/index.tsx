@@ -31,14 +31,19 @@ type InfoModal = 'terms' | 'policy' | null;
 
 type Route = RouteProp<RootStackParamList, 'PurchaseGiftCardFinish'>;
 type ShareModule = {open: (options: Record<string, unknown>) => Promise<unknown>};
+type ShareRequire = ShareModule | {default?: ShareModule};
 
 /** Plain filesystem path (react-native-share Android FileProvider only covers cache/external paths). */
 const stripFileScheme = (p: string) =>
   p.startsWith('file://') ? p.slice('file://'.length) : p;
 
 const getShareModule = (): ShareModule => {
-  const share = require('react-native-share') as ShareModule;
-  return share;
+  const share = require('react-native-share') as ShareRequire;
+  const module = 'default' in share && share.default ? share.default : share;
+  if (typeof module.open !== 'function') {
+    throw new Error('react-native-share export does not contain open()');
+  }
+  return module;
 };
 
 const PurchaseGiftCardFinish: FC = () => {

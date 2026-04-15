@@ -36,6 +36,8 @@ import {
 import {AppError} from 'utils/handler.tsx';
 import i18n from 'utils/i18n';
 import {getCardIconType} from 'utils/paymentIcons';
+import ApplePayMark from '../../../assets/svg/ApplePay.tsx';
+import GooglePayMark from '../../../assets/svg/GooglePay.tsx';
 import Plus from '../../../assets/svg/Plus.tsx';
 import RadioOff from '../../../assets/svg/RadioOff.tsx';
 import RadioOn from '../../../assets/svg/RadioOn.tsx';
@@ -671,6 +673,69 @@ const PurchaseGiftCard: FC = () => {
           <Text font={'I14Semibold'} color={'black'} style={styles.cardTitle}>
             {t('purchaseGiftCard:paymentMethod')}
           </Text>
+          {Platform.OS === 'ios' ? (
+            <TouchableOpacity
+              onPress={() => {
+                dispatch(
+                  setGiftCardPaymentSelection({
+                    providerToken: null,
+                    selectedPaymentLast4: null,
+                    selectedPaymentToken: APPLE_PAY_SELECTION,
+                  }),
+                );
+              }}
+              style={styles.paymentRow}>
+              {selectedPaymentToken === APPLE_PAY_SELECTION ? (
+                <RadioOn />
+              ) : (
+                <RadioOff />
+              )}
+              <View style={styles.paymentIconWrap}>
+                <ApplePayMark width={48} height={32} />
+              </View>
+              <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
+                {t('confirmOrder:applePay')}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+          {Platform.OS === 'android' ? (
+            <TouchableOpacity
+              onPress={() => {
+                dispatch(
+                  setGiftCardPaymentSelection({
+                    providerToken: null,
+                    selectedPaymentLast4: null,
+                    selectedPaymentToken: GOOGLE_PAY_SELECTION,
+                  }),
+                );
+              }}
+              style={styles.paymentRow}>
+              {selectedPaymentToken === GOOGLE_PAY_SELECTION ? (
+                <RadioOn />
+              ) : (
+                <RadioOff />
+              )}
+              <View style={styles.paymentIconWrap}>
+                <GooglePayMark width={48} height={32} />
+              </View>
+              <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
+                {t('confirmOrder:googlePay')}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+          <TouchableOpacity onPress={onSelectNewCard} style={styles.paymentRow}>
+            {selectedPaymentToken === NEW_CARD_SELECTION ? (
+              <RadioOn />
+            ) : (
+              <RadioOff />
+            )}
+            <View style={styles.paymentIconWrap}>
+              <PaymentIcon type={'generic'} width={48} height={32} />
+            </View>
+            <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
+              {t('confirmOrder:paymentNewCard')}
+            </Text>
+          </TouchableOpacity>
           {payments.map(item => (
             <TouchableOpacity
               key={item.id}
@@ -705,70 +770,6 @@ const PurchaseGiftCard: FC = () => {
               </Text>
             </TouchableOpacity>
           ))}
-
-          <TouchableOpacity onPress={onSelectNewCard} style={styles.paymentRow}>
-            {selectedPaymentToken === NEW_CARD_SELECTION ? (
-              <RadioOn />
-            ) : (
-              <RadioOff />
-            )}
-            <View style={styles.paymentIconWrap}>
-              <PaymentIcon type={'generic'} width={48} height={32} />
-            </View>
-            <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
-              {t('confirmOrder:paymentNewCard')}
-            </Text>
-          </TouchableOpacity>
-          {Platform.OS === 'ios' ? (
-            <TouchableOpacity
-              onPress={() => {
-                dispatch(
-                  setGiftCardPaymentSelection({
-                    providerToken: null,
-                    selectedPaymentLast4: null,
-                    selectedPaymentToken: APPLE_PAY_SELECTION,
-                  }),
-                );
-              }}
-              style={styles.paymentRow}>
-              {selectedPaymentToken === APPLE_PAY_SELECTION ? (
-                <RadioOn />
-              ) : (
-                <RadioOff />
-              )}
-              <View style={styles.paymentIconWrap}>
-                <PaymentIcon type={'applePay'} width={48} height={32} />
-              </View>
-              <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
-                {t('confirmOrder:paymentApplePay')}
-              </Text>
-            </TouchableOpacity>
-          ) : null}
-          {Platform.OS === 'android' ? (
-            <TouchableOpacity
-              onPress={() => {
-                dispatch(
-                  setGiftCardPaymentSelection({
-                    providerToken: null,
-                    selectedPaymentLast4: null,
-                    selectedPaymentToken: GOOGLE_PAY_SELECTION,
-                  }),
-                );
-              }}
-              style={styles.paymentRow}>
-              {selectedPaymentToken === GOOGLE_PAY_SELECTION ? (
-                <RadioOn />
-              ) : (
-                <RadioOff />
-              )}
-              <View style={styles.paymentIconWrap}>
-                <PaymentIcon type={'googlePay'} width={48} height={32} />
-              </View>
-              <Text font={'I14'} color={'black'} style={styles.paymentRowText}>
-                {t('confirmOrder:paymentGooglePay')}
-              </Text>
-            </TouchableOpacity>
-          ) : null}
           {paymentError ? (
             <Text font={'I12'} color={'red'} style={styles.paymentError}>
               {t(paymentError as 'confirmOrder:paymentSelectMethod')}
