@@ -16,6 +16,7 @@ import {
   postBookingConfirmRequest,
   postBookingEditRequest,
   postBookingEditPrepareTicketRequest,
+  postBookingRepeatRequest,
   postBookingValidateRequest,
   postVerifyGiftCardRequest,
 } from 'appRedux/thunks';
@@ -66,6 +67,10 @@ const useConfirmOrderController = () => {
   );
   const bookingEnteredViaReserveTab =
     useAppSelector(state => state.data.bookingEnteredViaReserveTab) === true;
+  const repeatSourceBookingId = useAppSelector(
+    state => state.data.repeatSourceBookingId ?? null,
+  );
+  const isRepeatBooking = repeatSourceBookingId != null;
   const categories = useAppSelector(state => state.data.categories ?? []);
   const serviceByCategoryMap = useAppSelector(
     state => state.data.serviceByCategoryMap ?? {},
@@ -131,7 +136,8 @@ const useConfirmOrderController = () => {
             masterId: Number(payloadSelection.specialistIds[i]),
             serviceId: Number(serviceId),
           }));
-    const effectiveDate = appointmentDate ?? payloadSelection.appointmentDates[0];
+    const effectiveDate =
+      appointmentDate ?? payloadSelection.appointmentDates[0];
     if (!effectiveDate) {
       setValidateResult(null);
       return;
@@ -140,9 +146,9 @@ const useConfirmOrderController = () => {
     let cancelled = false;
     dispatch(
       postBookingEditPrepareTicketRequest({
+        pairs,
         bookingId: currentOrder.id,
         date: effectiveDate,
-        pairs,
       }),
     )
       .then(unwrapResult)
@@ -153,6 +159,7 @@ const useConfirmOrderController = () => {
           setValidateResult(null);
           return;
         }
+
         setValidateResult({
           remainingToPay: String(data.priceForPayment ?? 0),
           totalDuration: data.duration,
@@ -225,6 +232,10 @@ const useConfirmOrderController = () => {
   };
 
   const onSelectServices = () => {
+    if (isRepeatBooking) {
+      return;
+    }
+
     if (!bookingEnteredViaReserveTab) {
       return;
     }
@@ -237,6 +248,10 @@ const useConfirmOrderController = () => {
   };
 
   const onEditSelectedServices = () => {
+    if (isRepeatBooking) {
+      return;
+    }
+
     const {isGroupBookingFlow, distinctSpecialistCount} =
       resolveConfirmOrderGroupBookingContext();
     const isGroupBookingFlowForReserve =
@@ -261,6 +276,10 @@ const useConfirmOrderController = () => {
 
   const isMultiMasterFlow = (selectedVisitSlots?.length ?? 0) > 1 && !isEdit;
   const onSelectAnotherMaster = () => {
+    if (isRepeatBooking) {
+      return;
+    }
+
     const state = navigation.getState();
     const routes = state.routes;
     const isGroupBookingFlow = routes.some(
@@ -570,6 +589,7 @@ const useConfirmOrderController = () => {
               setLoading(false);
               return Promise.reject();
             }
+
             try {
               const details = buildApplePayPaymentDetails(validateResult, {
                 localGiftDiscount: giftDiscount,
@@ -584,6 +604,7 @@ const useConfirmOrderController = () => {
                 setLoading(false);
                 return Promise.reject();
               }
+
               const paymentResponse = await paymentRequest.show();
               const pk = paymentResponse.details.applePayToken;
               if (pk == null) {
@@ -591,12 +612,14 @@ const useConfirmOrderController = () => {
                 setLoading(false);
                 return Promise.reject();
               }
+
               walletToken = JSON.stringify(pk);
               if (walletToken.trim() === '') {
                 await paymentResponse.complete(PaymentComplete.FAIL);
                 setLoading(false);
                 return Promise.reject();
               }
+
               await paymentResponse.complete(PaymentComplete.SUCCESS);
             } catch {
               setLoading(false);
@@ -607,6 +630,7 @@ const useConfirmOrderController = () => {
               setLoading(false);
               return Promise.reject();
             }
+
             try {
               const paymentData = buildGooglePayPaymentData(validateResult);
               const paymentRequest =
@@ -617,11 +641,13 @@ const useConfirmOrderController = () => {
                 setLoading(false);
                 return Promise.reject();
               }
+
               const paymentResponse: unknown = await paymentRequest.show();
               if (paymentResponse == null) {
                 setLoading(false);
                 return Promise.reject();
               }
+
               walletToken =
                 typeof paymentResponse === 'string'
                   ? paymentResponse
@@ -635,10 +661,12 @@ const useConfirmOrderController = () => {
               return Promise.reject();
             }
           }
+
           if (walletToken == null || walletToken.trim() === '') {
             setLoading(false);
             return Promise.reject();
           }
+
           data.walletToken = walletToken;
           data.paymentMethod = isApplePaySelected ? 'APPLE_PAY' : 'GOOGLE_PAY';
         }
@@ -683,7 +711,10 @@ const useConfirmOrderController = () => {
                 );
                 const previousEndMs =
                   previousStartMs + previousMinutes * 60 * 1000;
-                await NativeCalendar.deleteEvent(previousStartMs, previousEndMs);
+                await NativeCalendar.deleteEvent(
+                  previousStartMs,
+                  previousEndMs,
+                );
                 if (selectedServices?.length) {
                   const title = selectedServices.map(s => s.name).join(', ');
                   const newStartMs = dayjs(appointmentDate).valueOf();
@@ -842,6 +873,48 @@ const useConfirmOrderController = () => {
       let paymentTokenForRequest: string | null = null;
       // Backend-driven checkout: new card goes through redirectUrl flow,
       // so we do not send paymentToken for this branch.
+      const createOrderDispatch = (params: {
+        address: string;
+        appointmentDates: string[];
+        comment: string;
+        giftCardCode?: string;
+        locationCoords: {lat: number; lng: number};
+        paymentMethod?: 'CARD' | 'GOOGLE_PAY' | 'APPLE_PAY';
+        paymentMethodType?: string;
+        paymentToken?: string;
+        providerToken?: string;
+        savedPaymentMethodId?: number | null;
+        serviceIds: number[];
+        specialistIds: number[];
+        walletToken?: string;
+      }) => {
+        if (
+          isRepeatBooking &&
+          repeatSourceBookingId != null &&
+          params.appointmentDates.length > 0
+        ) {
+          return dispatch(
+            postBookingRepeatRequest({
+              address: {
+                lat: params.locationCoords.lat,
+                lng: params.locationCoords.lng,
+                name: params.address,
+              },
+              comment: params.comment,
+              date: params.appointmentDates[0]!,
+              giftcardCode: params.giftCardCode,
+              paymentMethod: params.paymentMethod ?? 'CARD',
+              paymentToken: params.paymentToken,
+              providerToken: params.providerToken,
+              savedPaymentMethod: params.savedPaymentMethodId,
+              sourceBookingId: repeatSourceBookingId,
+              walletToken: params.walletToken,
+            }),
+          );
+        }
+
+        return dispatch(postBookingConfirmRequest(params));
+      };
 
       if (needsPaymentFromRes && isApplePaySelected) {
         if (Platform.OS !== 'ios') {
@@ -886,23 +959,25 @@ const useConfirmOrderController = () => {
           await paymentResponse.complete(PaymentComplete.FAIL);
           return Promise.reject();
         }
-        return dispatch(
-          postBookingConfirmRequest({
-            appointmentDates,
-            serviceIds,
-            specialistIds,
-            address: textAddress || '',
-            comment: commentary,
-            giftCardCode: appliedGiftCard?.code,
-            locationCoords: location
-              ? {lat: location.latitude, lng: location.longitude}
-              : {lat: 0, lng: 0},
-            paymentMethod: 'APPLE_PAY',
-            walletToken,
-            savedPaymentMethodId: savedPaymentMethodIdForOrder,
-          }),
-        ).then(async action => {
-          if (postBookingConfirmRequest.fulfilled.match(action)) {
+
+        return createOrderDispatch({
+          appointmentDates,
+          serviceIds,
+          specialistIds,
+          walletToken,
+          address: textAddress || '',
+          comment: commentary,
+          giftCardCode: appliedGiftCard?.code,
+          locationCoords: location
+            ? {lat: location.latitude, lng: location.longitude}
+            : {lat: 0, lng: 0},
+          paymentMethod: 'APPLE_PAY',
+          savedPaymentMethodId: savedPaymentMethodIdForOrder,
+        }).then(async action => {
+          if (
+            postBookingConfirmRequest.fulfilled.match(action) ||
+            postBookingRepeatRequest.fulfilled.match(action)
+          ) {
             await paymentResponse.complete(PaymentComplete.SUCCESS);
           } else {
             await paymentResponse.complete(PaymentComplete.FAIL);
@@ -951,23 +1026,22 @@ const useConfirmOrderController = () => {
         if (walletToken.trim() === '') {
           return Promise.reject();
         }
-        return dispatch(
-          postBookingConfirmRequest({
-            appointmentDates,
-            serviceIds,
-            specialistIds,
-            address: textAddress || '',
-            comment: commentary,
-            giftCardCode: appliedGiftCard?.code,
-            paymentMethod: 'GOOGLE_PAY',
-            walletToken,
-            locationCoords: location
-              ? {lat: location.latitude, lng: location.longitude}
-              : {lat: 0, lng: 0},
-            paymentMethodType: 'googlepay',
-            savedPaymentMethodId: savedPaymentMethodIdForOrder,
-          }),
-        );
+
+        return createOrderDispatch({
+          appointmentDates,
+          serviceIds,
+          specialistIds,
+          walletToken,
+          address: textAddress || '',
+          comment: commentary,
+          giftCardCode: appliedGiftCard?.code,
+          locationCoords: location
+            ? {lat: location.latitude, lng: location.longitude}
+            : {lat: 0, lng: 0},
+          paymentMethod: 'GOOGLE_PAY',
+          paymentMethodType: 'googlepay',
+          savedPaymentMethodId: savedPaymentMethodIdForOrder,
+        });
       }
 
       const confirmPayload = {
@@ -995,7 +1069,7 @@ const useConfirmOrderController = () => {
         }),
       );
 
-      dispatch(postBookingConfirmRequest(confirmPayload))
+      createOrderDispatch(confirmPayload)
         .then(action => {
           console.log(
             '[booking][confirm] action',
@@ -1097,14 +1171,13 @@ const useConfirmOrderController = () => {
   };
 
   const remainingToPay = validateResult?.remainingToPay;
-  const needsPayment =
-    isEdit
-      ? remainingToPay != null
-        ? Number(remainingToPay) > 0
-        : false
-      : remainingToPay != null
+  const needsPayment = isEdit
+    ? remainingToPay != null
       ? Number(remainingToPay) > 0
-      : Math.max(effectiveTotal, 0) > 0;
+      : false
+    : remainingToPay != null
+    ? Number(remainingToPay) > 0
+    : Math.max(effectiveTotal, 0) > 0;
   const hasPaymentSelection =
     selectedPaymentToken === NEW_CARD_SELECTION ||
     selectedProviderToken != null ||
@@ -1133,7 +1206,7 @@ const useConfirmOrderController = () => {
       return;
     }
 
-    void onContinuePressed();
+    onContinuePressed().catch(() => {});
   }, [
     canSubmitOrder,
     needsPayment,
@@ -1202,6 +1275,7 @@ const useConfirmOrderController = () => {
     isEdit,
     isGooglePaySelected,
     isMultiMasterFlow,
+    isRepeatBooking,
     loading,
     needsPayment,
     onContinuePressed,

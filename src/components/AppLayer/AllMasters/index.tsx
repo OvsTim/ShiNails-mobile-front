@@ -42,8 +42,24 @@ const AllMasters = () => {
   };
 
   const renderEmpty = () => {
+    if (!controller.mastersLoading) {
+      return null;
+    }
+
     return (
       <View style={styles.loader}>
+        <ProgressDark />
+      </View>
+    );
+  };
+
+  const renderFooter = () => {
+    if (!controller.mastersLoadingMore || !controller.mastersHasNextPage) {
+      return null;
+    }
+
+    return (
+      <View style={styles.footerLoader}>
         <ProgressDark />
       </View>
     );
@@ -58,8 +74,11 @@ const AllMasters = () => {
         data={controller.list}
         keyExtractor={item => String(item.id)}
         initialNumToRender={8}
+        ListFooterComponent={renderFooter}
         windowSize={6}
         maxToRenderPerBatch={8}
+        onEndReached={controller.loadMoreMasters}
+        onEndReachedThreshold={0.3}
         renderItem={({item}) => (
           <MasterCard
             isAllMasters
@@ -126,6 +145,13 @@ export default AllMasters;
 const styles = StyleSheet.create((theme, rt) => ({
   caring: {
     color: theme.text.green,
+  },
+  footerLoader: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 12,
+    paddingTop: 8,
+    width: '100%',
   },
   container: {
     flex: 1,

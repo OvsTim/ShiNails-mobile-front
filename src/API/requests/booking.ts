@@ -8,6 +8,20 @@ export type BookingAddressBody = {
   name?: string | null;
 };
 
+export type BookingRepeatOrderBody = {
+  date: string;
+  paymentMethod: OpenApiPaymentMethod;
+  address?: BookingAddressBody | null;
+  giftcardCode?: string | null;
+  savedPaymentMethod?: number | null;
+  walletToken?: string | null;
+  providerToken?: string | null;
+  paymentToken?: string | null;
+  applePayToken?: string | null;
+  googlePayToken?: Record<string, unknown> | null;
+  comment?: string | null;
+};
+
 export type OpenApiBookingPair = {serviceId: number; masterId: number};
 
 export type OpenApiPaymentMethod = 'CARD' | 'GOOGLE_PAY' | 'APPLE_PAY';
@@ -34,6 +48,7 @@ const getBookingSlots = (params: {
   if (params.appointmentId != null) {
     payload.appointmentId = params.appointmentId;
   }
+
   return axiosApiInstance.post(
     'api/v1/booking/masters/get-time-by-date',
     payload,
@@ -179,14 +194,14 @@ const postBookingConfirm = (data: {
 
   const {date, pairs} = selection;
   const paymentParts = mapLegacyPaymentToOpenApi({
-    paymentMethod: data.paymentMethod,
-    walletToken: data.walletToken,
     applePayToken: data.applePayToken,
     googlePayToken: data.googlePayToken,
+    paymentMethod: data.paymentMethod,
     paymentMethodType: data.paymentMethodType,
     paymentToken: data.paymentToken,
     providerToken: data.providerToken,
     savedPaymentMethodId: data.savedPaymentMethodId,
+    walletToken: data.walletToken,
   });
   return postBookingOrder({
     date,
@@ -200,11 +215,11 @@ const postBookingConfirm = (data: {
     comment: data.comment,
     giftcardCode: data.giftCardCode,
     googlePayToken: data.googlePayToken,
-    walletToken: data.walletToken,
     paymentMethod: paymentParts.paymentMethod,
     paymentToken: data.paymentToken,
     providerToken: data.providerToken,
     savedPaymentMethod: paymentParts.savedPaymentMethod,
+    walletToken: data.walletToken,
   });
 };
 
@@ -327,6 +342,10 @@ const postBookingCancel = (id: number) =>
 const getBookingEditDetails = (bookingId: number) =>
   axiosApiInstance.get(`api/v1/booking/edit/get-details/${bookingId}`);
 
+/** GET /api/v1/booking/repeat/get-details/{bookingId} */
+const getBookingRepeatDetails = (bookingId: number) =>
+  axiosApiInstance.get(`api/v1/booking/repeat/get-details/${bookingId}`);
+
 /** POST /api/v1/booking/edit/prepare-ticket/{bookingId} */
 const postBookingEditPrepareTicket = (
   bookingId: number,
@@ -419,6 +438,57 @@ const postBookingEditReOrder = (
   );
 };
 
+/** POST /api/v1/booking/repeat/{bookingId} */
+const postBookingRepeat = (bookingId: number, body: BookingRepeatOrderBody) => {
+  const payload: Record<string, unknown> = {
+    date: body.date,
+    paymentMethod: body.paymentMethod,
+  };
+  if (body.address != null) {
+    payload.address = {
+      lat: body.address.lat,
+      lng: body.address.lng,
+      ...(body.address.name != null && body.address.name !== ''
+        ? {name: body.address.name}
+        : {}),
+    };
+  }
+
+  if (body.giftcardCode != null && body.giftcardCode !== '') {
+    payload.giftcardCode = body.giftcardCode;
+  }
+
+  if (body.savedPaymentMethod != null) {
+    payload.savedPaymentMethod = body.savedPaymentMethod;
+  }
+
+  if (body.walletToken != null && body.walletToken !== '') {
+    payload.walletToken = body.walletToken;
+  }
+
+  if (body.providerToken != null && body.providerToken !== '') {
+    payload.providerToken = body.providerToken;
+  }
+
+  if (body.paymentToken != null && body.paymentToken !== '') {
+    payload.paymentToken = body.paymentToken;
+  }
+
+  if (body.applePayToken != null && body.applePayToken !== '') {
+    payload.applePayToken = body.applePayToken;
+  }
+
+  if (body.googlePayToken != null) {
+    payload.googlePayToken = body.googlePayToken;
+  }
+
+  if (body.comment != null && body.comment !== '') {
+    payload.comment = body.comment;
+  }
+
+  return axiosApiInstance.post(`api/v1/booking/repeat/${bookingId}`, payload);
+};
+
 const postBookingEdit = (
   id: number,
   data: {
@@ -452,11 +522,11 @@ const postBookingEdit = (
   }
 
   const paymentParts = mapLegacyPaymentToOpenApi({
-    walletToken: data.walletToken,
     paymentMethodType: data.paymentMethodType,
     paymentToken: data.paymentToken,
     providerToken: data.providerToken,
     savedPaymentMethodId: data.savedPaymentMethodId,
+    walletToken: data.walletToken,
   });
   const lat = data.locationCoords?.lat ?? 0;
   const lng = data.locationCoords?.lng ?? 0;
@@ -472,8 +542,8 @@ const postBookingEdit = (
     paymentMethod: paymentParts.paymentMethod,
     paymentToken: data.paymentToken,
     providerToken: data.providerToken,
-    walletToken: data.walletToken,
     savedPaymentMethod: paymentParts.savedPaymentMethod ?? undefined,
+    walletToken: data.walletToken,
   });
 };
 
@@ -619,6 +689,7 @@ export {
   buildPairsFromLegacyPayload,
   getBookingArea,
   getBookingEditDetails,
+  getBookingRepeatDetails,
   getBookingSlots,
   getPaymentStatus,
   mapLegacyPaymentToOpenApi,
@@ -632,6 +703,7 @@ export {
   postBookingMastersServices,
   postBookingOrder,
   postBookingPreOrder,
+  postBookingRepeat,
   postBookingServicesGetMasters,
   postBookingValidate,
   postReviewCreate,

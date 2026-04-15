@@ -97,7 +97,7 @@ const ConfirmOrder = () => {
             </View>
           );
         })}
-        {!controller.isEdit ? (
+        {!controller.isEdit && !controller.isRepeatBooking ? (
           <>
             {controller.bookingEnteredViaReserveTab ? (
               <TouchableOpacity
@@ -174,7 +174,7 @@ const ConfirmOrder = () => {
                 </View>
               );
             })}
-            {!controller.isEdit ? (
+            {!controller.isEdit && !controller.isRepeatBooking ? (
               <TouchableOpacity
                 onPress={controller.onSelectAnotherMaster}
                 style={styles.serviceRow}>
@@ -201,7 +201,7 @@ const ConfirmOrder = () => {
                     {ok ? d!.format('HH:mm') : '—'}
                   </Text>
                 </View>
-                {!controller.isEdit ? (
+                {!controller.isEdit && !controller.isRepeatBooking ? (
                   <TouchableOpacity
                     onPress={controller.onSelectAnotherMaster}
                     style={styles.serviceRow}>

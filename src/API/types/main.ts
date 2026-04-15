@@ -45,15 +45,32 @@ const publicMasterCardApi = z.object({
   title: z.string(),
 });
 
+const paginationScheme = z.object({
+  page: z.number(),
+  pageSize: z.number(),
+  total: z.number(),
+  totalPages: z.number(),
+});
+
 /** GET /api/v1/masters/category/:id */
 const mastersByCategoryResponse = z
   .object({
-    data: z.array(publicMasterCardApi),
+    data: z.union([
+      z.array(publicMasterCardApi),
+      z.object({
+        masters: z.array(publicMasterCardApi),
+        pagination: paginationScheme.optional(),
+      }),
+    ]),
     message: z.string().optional(),
     success: z.boolean(),
   })
-  .transform(r => ({
-    specialists: r.data.map(
+  .transform(r => {
+    const masters = Array.isArray(r.data) ? r.data : r.data.masters;
+    const pagination = Array.isArray(r.data) ? undefined : r.data.pagination;
+    return {
+      pagination,
+      specialists: masters.map(
       (m): z.infer<typeof specialistScheme> => ({
         description: '',
         id: m.id,
@@ -64,8 +81,9 @@ const mastersByCategoryResponse = z
         title: m.title,
       }),
     ),
-    success: r.success,
-  }));
+      success: r.success,
+    };
+  });
 
 const bookingSpecialistApiItem = z
   .object({
@@ -185,10 +203,14 @@ const reviewListItemScheme = z
     mark: z.union([z.number(), z.string()]).transform(v => Number(v)),
     master_id: z.number().nullable().optional(),
     service_id: z.number().nullable().optional(),
-    text: z.string().nullable().optional().transform(v => v ?? ''),
+    text: z
+      .string()
+      .nullable()
+      .optional()
+      .transform(v => v ?? ''),
+    userName: z.string().optional(),
     user_id: z.number().nullable().optional(),
     user_name: z.string().optional(),
-    userName: z.string().optional(),
     willRecomend: z.boolean().optional(),
   })
   .transform(r => ({
@@ -212,6 +234,36 @@ const bookingValidateResponseScheme = createResponseSchema({
 const bookingEditPairScheme = z.object({
   masterId: z.number(),
   serviceId: z.number(),
+});
+
+const bookingRepeatDetailsResponseScheme = createResponseSchema({
+  data: z.object({
+    address: z
+      .object({
+        lat: z.number(),
+        lng: z.number(),
+        name: z.string().nullable().optional(),
+      })
+      .nullable()
+      .optional(),
+    date: z.string().optional(),
+    duration: z.number().optional(),
+    master_ids: z.array(z.number()).optional(),
+    pairs: z.array(bookingEditPairScheme).default([]),
+    services: z.array(
+      z.object({
+        duration: z.number(),
+        id: z.number(),
+        masterId: z.number().optional(),
+        masterName: z.string().optional(),
+        price: z.union([z.number(), z.string()]),
+        title: z.string(),
+      }),
+    ),
+    sourceBookingId: z.number(),
+    totalPrice: z.number().optional(),
+  }),
+  message: z.string().optional(),
 });
 
 const bookingEditDetailsResponseScheme = createResponseSchema({
@@ -317,6 +369,7 @@ export {
   bookingEditPairScheme,
   bookingEditPrepareTicketResponseScheme,
   bookingMastersServicesEnvelope,
+  bookingRepeatDetailsResponseScheme,
   bookingSpecialistsEnvelope,
   bookingValidateRespomseScheme,
   bookingValidateResponseScheme,

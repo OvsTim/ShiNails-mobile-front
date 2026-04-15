@@ -7,6 +7,7 @@ import {
   bookingAreasResponseScheme,
   bookingEditDetailsResponseScheme,
   bookingEditPrepareTicketResponseScheme,
+  bookingRepeatDetailsResponseScheme,
   bookingMastersServicesEnvelope,
   bookingSpecialistsEnvelope,
   bookingValidateResponseScheme,
@@ -33,11 +34,11 @@ const mapBookingSpecialistsPayload = (
         item.serviceIds != null && item.serviceIds.length > 0
           ? item.serviceIds
           : extra.qualifiedServiceIds != null &&
-              extra.qualifiedServiceIds.length > 0
-            ? extra.qualifiedServiceIds
-            : requestedServiceIds != null && requestedServiceIds.length > 0
-              ? requestedServiceIds
-              : undefined;
+            extra.qualifiedServiceIds.length > 0
+          ? extra.qualifiedServiceIds
+          : requestedServiceIds != null && requestedServiceIds.length > 0
+          ? requestedServiceIds
+          : undefined;
       return {
         description: '',
         id: item.id,
@@ -154,15 +155,15 @@ const normalizeBookingOrderResponse = (
 
   return {
     ...data,
-    internalInvoiceId: data.payment_invoice_id ?? data.internalInvoiceId,
-    payment_status: data.payment_status,
     paymentURL,
     redirectUrl,
     appointmentId: data.booking_id ?? data.appointmentId ?? data.bookingId,
     confirmationUrl: data.confirmationUrl,
+    internalInvoiceId: data.payment_invoice_id ?? data.internalInvoiceId,
     message: envelope.message,
     payment_invoice_id: data.payment_invoice_id,
     payment_required: data.payment_required,
+    payment_status: data.payment_status,
     requires3DS: data.requires3DS,
     success: envelope.success ?? true,
   };
@@ -297,10 +298,128 @@ const postBookingConfirmRequest = createAsyncThunk(
       return normalizeBookingOrderResponse(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);
-      console.log(
-        '[booking][thunk][confirm] reject',
-        JSON.stringify(error),
+      console.log('[booking][thunk][confirm] reject', JSON.stringify(error));
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const getBookingRepeatDetailsRequest = createAsyncThunk(
+  'booking/getBookingRepeatDetails',
+  async (bookingId: number, {rejectWithValue}) => {
+    try {
+      const response = await API.Booking.getBookingRepeatDetails(bookingId);
+      const parsed = bookingRepeatDetailsResponseScheme.parse(response.data);
+      const data = parsed.data;
+      const specialistsMap = new Map<number, Specialist>();
+      for (const service of data.services) {
+        if (service.masterId == null) {
+          continue;
+        }
+
+        if (!specialistsMap.has(service.masterId)) {
+          specialistsMap.set(service.masterId, {
+            description: '',
+            id: service.masterId,
+            name: service.masterName ?? '',
+            photoUrl: '',
+            rating: '',
+            title: '',
+          });
+        }
+      }
+
+      const fallbackSpecialist = specialistsMap.values().next().value as
+        | Specialist
+        | undefined;
+      const services: Service[] = data.services.map(item => ({
+        categoryId: undefined,
+        description: '',
+        duration: item.duration,
+        id: item.id,
+        imageUrl: undefined,
+        images: [],
+        isGroup: false,
+        name: item.title,
+        price: String(item.price),
+        rating: undefined,
+      }));
+      const slotMasterByServiceId = new Map<number, number>();
+      for (const pair of data.pairs) {
+        slotMasterByServiceId.set(pair.serviceId, pair.masterId);
+      }
+
+      const slots = services
+        .map(service => {
+          const specialistId =
+            slotMasterByServiceId.get(service.id) ?? fallbackSpecialist?.id;
+          if (specialistId == null) {
+            return null;
+          }
+
+          return {
+            specialistId,
+            appointmentDate: '',
+            serviceId: service.id,
+            specialistName: specialistsMap.get(specialistId)?.name ?? '',
+          };
+        })
+        .filter(Boolean) as Array<{
+        appointmentDate: string;
+        specialistId: number;
+        specialistName?: string;
+        serviceId?: number;
+      }>;
+      return {
+        services,
+        slots,
+        address: data.address ?? null,
+        bookingId: data.sourceBookingId,
+        specialist: fallbackSpecialist,
+        specialists: Array.from(specialistsMap.values()),
+      };
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
+      return rejectWithValue(error);
+    }
+  },
+);
+
+const postBookingRepeatRequest = createAsyncThunk(
+  'booking/postBookingRepeat',
+  async (
+    data: {
+      sourceBookingId: number;
+      date: string;
+      address: BookingAddressBody;
+      paymentMethod: 'CARD' | 'GOOGLE_PAY' | 'APPLE_PAY';
+      giftcardCode?: string | null;
+      savedPaymentMethod?: number | null;
+      walletToken?: string | null;
+      paymentToken?: string | null;
+      providerToken?: string | null;
+      comment?: string | null;
+    },
+    {rejectWithValue},
+  ) => {
+    try {
+      const response = await API.Booking.postBookingRepeat(
+        data.sourceBookingId,
+        {
+          address: data.address,
+          comment: data.comment,
+          date: data.date,
+          giftcardCode: data.giftcardCode,
+          paymentMethod: data.paymentMethod,
+          paymentToken: data.paymentToken,
+          providerToken: data.providerToken,
+          savedPaymentMethod: data.savedPaymentMethod,
+          walletToken: data.walletToken,
+        },
       );
+      return normalizeBookingOrderResponse(response.data);
+    } catch (er) {
+      const error: AppError = handleBaseError(er, true);
       return rejectWithValue(error);
     }
   },
@@ -569,10 +688,7 @@ const postBookingGroup = createAsyncThunk(
 
 const getPaymentStatusRequest = createAsyncThunk(
   'booking/getPaymentStatus',
-  async (
-    invoiceId: number | string,
-    {rejectWithValue},
-  ) => {
+  async (invoiceId: number | string, {rejectWithValue}) => {
     try {
       const response = await API.Booking.getPaymentStatus(invoiceId);
       const envelope = response.data as {
@@ -600,7 +716,9 @@ const getPaymentStatusRequest = createAsyncThunk(
 export {
   getBookingAreaRequest,
   getBookingEditDetailsRequest,
+  getBookingRepeatDetailsRequest,
   getBookingSlotsRequest,
+  getPaymentStatusRequest,
   postBookingCancelRequest,
   postBookingConfirmRequest,
   postBookingEditPrepareTicketRequest,
@@ -608,9 +726,9 @@ export {
   postBookingGroup,
   postBookingMastersServicesRequest,
   postBookingPaymentSessionRequest,
+  postBookingRepeatRequest,
   postBookingSpecialistsRequest,
   postBookingValidateRequest,
-  getPaymentStatusRequest,
   postReviewCreateRequest,
   postReviewCreateWithAttachmentsRequest,
 };

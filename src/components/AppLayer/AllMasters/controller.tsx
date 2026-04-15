@@ -58,6 +58,7 @@ const getRemainingServiceIds = (
 
 const EMPTY_SLOTS: VisitSlot[] = [];
 const EMPTY_CATEGORIES: Category[] = [];
+const DEFAULT_MASTERS_PAGE_SIZE = 20;
 
 const useAllMastersController = () => {
   const dispatch = useAppDispatch();
@@ -77,6 +78,12 @@ const useAllMastersController = () => {
     isEdit ? state.data.editServices : state.data.selectedServices,
   );
   const [list, setList] = useState<Specialist[]>([]);
+  const [mastersPagination, setMastersPagination] = useState<{
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  }>();
   const categories = useAppSelector(
     state => state.data.categories || EMPTY_CATEGORIES,
   );
@@ -97,6 +104,8 @@ const useAllMastersController = () => {
   const [loadingEditContinue, setLoadingEditContinue] = useState(false);
   const slotsRef = useRef<VisitSlot[]>([]);
   const [wrongMasterModalVisible, setWrongMasterModalVisible] = useState(false);
+  const [mastersLoading, setMastersLoading] = useState(false);
+  const [mastersLoadingMore, setMastersLoadingMore] = useState(false);
 
   const serviceIds = useMemo(
     () => selectedService?.map(it => it.id) ?? [],
@@ -122,6 +131,11 @@ const useAllMastersController = () => {
         selectedSpecialist,
       ),
     [isEdit, selectedService, slots, selectedSpecialist],
+  );
+  const mastersHasNextPage = useMemo(
+    () =>
+      (mastersPagination?.page ?? 1) < (mastersPagination?.totalPages ?? 1),
+    [mastersPagination],
   );
 
   const isGoToServicesVisible = useMemo(
@@ -241,14 +255,28 @@ const useAllMastersController = () => {
       if (browseMastersCatalogOnly) {
         const categoryId = selectedCategory ?? categories[0]?.id;
         if (categoryId != null) {
-          dispatch(getMastersByCategoryRequest(categoryId))
+          setMastersLoading(true);
+          dispatch(
+            getMastersByCategoryRequest({
+              categoryId,
+              limit: DEFAULT_MASTERS_PAGE_SIZE,
+              mode: 'replace',
+              page: 1,
+            }),
+          )
             .then(unwrapResult)
             .then(response => {
               setList(response.specialists ?? []);
+              setMastersPagination(response.pagination);
             })
-            .catch(() => setList([]));
+            .catch(() => {
+              setList([]);
+              setMastersPagination(undefined);
+            })
+            .finally(() => setMastersLoading(false));
         } else {
           setList([]);
+          setMastersPagination(undefined);
         }
 
         return;
@@ -364,6 +392,51 @@ const useAllMastersController = () => {
       currentOrder?.specialists,
     ]),
   );
+
+  const loadMoreMasters = useCallback(() => {
+    if (!browseMastersCatalogOnly || selectedCategory == null) {
+      return;
+    }
+    if (mastersLoading || mastersLoadingMore || !mastersHasNextPage) {
+      return;
+    }
+
+    const nextPage = (mastersPagination?.page ?? 1) + 1;
+    setMastersLoadingMore(true);
+    dispatch(
+      getMastersByCategoryRequest({
+        categoryId: selectedCategory,
+        limit: DEFAULT_MASTERS_PAGE_SIZE,
+        mode: 'append',
+        page: nextPage,
+      }),
+    )
+      .then(unwrapResult)
+      .then(response => {
+        setList(prev => {
+          const map = new Map<number, Specialist>();
+          for (const specialist of prev) {
+            map.set(specialist.id, specialist);
+          }
+
+          for (const specialist of response.specialists ?? []) {
+            map.set(specialist.id, specialist);
+          }
+
+          return Array.from(map.values());
+        });
+        setMastersPagination(response.pagination ?? mastersPagination);
+      })
+      .finally(() => setMastersLoadingMore(false));
+  }, [
+    browseMastersCatalogOnly,
+    dispatch,
+    mastersHasNextPage,
+    mastersLoading,
+    mastersLoadingMore,
+    mastersPagination,
+    selectedCategory,
+  ]);
 
   const toggleMaster = useCallback(
     (specialist: Specialist) => {
@@ -702,6 +775,10 @@ const useAllMastersController = () => {
     selectedCategory,
     selectedSpecialist,
     setSelectedCategory,
+    loadMoreMasters,
+    mastersHasNextPage,
+    mastersLoading,
+    mastersLoadingMore,
     toggleMaster,
     showCategoryPicker: browseMastersCatalogOnly,
     wrongMasterModalVisible,

@@ -97,9 +97,27 @@ const getSpecialistsDetailRequest = createAsyncThunk(
 
 const getMastersByCategoryRequest = createAsyncThunk(
   'main/getMastersByCategory',
-  async (categoryId: number, {rejectWithValue}) => {
+  async (
+    data:
+      | number
+      | {
+          categoryId: number;
+          mode?: 'append' | 'replace';
+          page?: number;
+          limit?: number;
+        },
+    {rejectWithValue},
+  ) => {
     try {
-      const response = await API.Main.getMastersByCategory(categoryId);
+      const normalized =
+        typeof data === 'number'
+          ? {categoryId: data, page: 1, limit: 20}
+          : {
+              categoryId: data.categoryId,
+              page: data.page ?? 1,
+              limit: data.limit ?? 20,
+            };
+      const response = await API.Main.getMastersByCategory(normalized);
       return mastersByCategoryResponse.parse(response.data);
     } catch (er) {
       const error: AppError = handleBaseError(er, true);

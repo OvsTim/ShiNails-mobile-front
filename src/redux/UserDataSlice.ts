@@ -154,6 +154,8 @@ interface dataState {
   selectedVisitSlots?: VisitSlot[];
   /** Booking checkout: survives ConfirmOrder unmount (stack detach). Cleared with resetBookingSelectionState or clearBookingPaymentSelection. */
   bookingPaymentSelection?: BookingPaymentSelection;
+  /** Source booking id for repeat flow. */
+  repeatSourceBookingId?: number | null;
   /** Gift card checkout payment only. Cleared with clearPurchaseGiftCardDraft / clearGiftCardPaymentSelection. */
   giftCardPaymentSelection?: BookingPaymentSelection;
   point?: LatLng;
@@ -610,6 +612,7 @@ const dataSlice = createSlice({
       state.selectedServices = [];
       state.bookingPaymentSelection = undefined;
       state.bookingEnteredViaReserveTab = false;
+      state.repeatSourceBookingId = null;
     },
     resetEditState(state) {
       state.isEdit = false;
@@ -697,7 +700,6 @@ const dataSlice = createSlice({
     ) {
       state.purchaseGiftCardDraft = action.payload ?? null;
     },
-
     setQuizAnswer(
       state,
       action: PayloadAction<{selectedOptionIds: number[]; stage: number}>,
@@ -712,6 +714,13 @@ const dataSlice = createSlice({
 
     setQuizPage(state, action: PayloadAction<number>) {
       state.quizPage = action.payload;
+    },
+
+    setRepeatSourceBookingId(
+      state,
+      action: PayloadAction<number | null | undefined>,
+    ) {
+      state.repeatSourceBookingId = action.payload ?? null;
     },
 
     setSelectedServiceForGiftCard(
@@ -784,6 +793,7 @@ export const {
   setPurchaseGiftCardDraft,
   setQuizAnswer,
   setQuizPage,
+  setRepeatSourceBookingId,
   setSelectedServiceForGiftCard,
   setSelectedSpecialist,
   setSelectedVisitSlots,

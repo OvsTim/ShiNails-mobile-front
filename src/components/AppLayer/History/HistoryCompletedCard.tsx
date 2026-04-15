@@ -1,21 +1,24 @@
+import {useState} from 'react';
 import {View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
+import {unwrapResult} from '@reduxjs/toolkit';
 import type {HistoryOrder} from 'api/types';
-import type {Service} from 'api/types';
 import {historyToRepeatOrder} from 'AppLayer/History/adapters';
 import {useAppDispatch} from 'appRedux';
+import {getBookingRepeatDetailsRequest} from 'appRedux/thunks';
 import {
+  setLocation,
+  setRepeatSourceBookingId,
   setSelectedSpecialist,
   setSelectedVisitSlots,
   setServices,
 } from 'appRedux/UserDataSlice.ts';
 import {Button, Text} from 'common/components';
 import dayjs from 'dayjs';
-import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
 import {formatDurationMinutes} from 'utils/formatDurationMinutes';
+import {errorToast} from 'utils/toasts';
 
 type Props = {
   order: HistoryOrder;
@@ -25,33 +28,46 @@ const HistoryCompletedCard = ({order}: Props) => {
   const {t} = useTranslation(['main']);
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
+  const [repeatLoading, setRepeatLoading] = useState(false);
 
   const repeatOrder = historyToRepeatOrder(order);
 
-  const onRepeat = () => {
-    dispatch(setSelectedSpecialist(repeatOrder.specialist));
-    const services: Service[] = repeatOrder.services.map(s => ({
-      ...s,
-      description: '',
-      images: [],
-      isGroup: false,
-      rating: undefined,
-    }));
-    dispatch(setServices(services));
-    dispatch(
-      setSelectedVisitSlots(
-        buildVisitSlotsFromServicesAndSpecialists({
-          services,
-          appointmentDate: '',
-          fallbackSpecialist: repeatOrder.specialist,
-          specialists: repeatOrder.specialists,
-        }),
-      ),
-    );
-    navigation.navigate('AllServices', {
-      categoryId: undefined,
-      ...allServicesClearEditFlowParams,
-    });
+  const onRepeat = async () => {
+    if (repeatLoading) {
+      return;
+    }
+
+    setRepeatLoading(true);
+    try {
+      const result = await dispatch(getBookingRepeatDetailsRequest(order.id));
+      const payload = unwrapResult(result);
+      dispatch(setServices(payload.services));
+      dispatch(setSelectedVisitSlots(payload.slots));
+      dispatch(setSelectedSpecialist(payload.specialist));
+      dispatch(setRepeatSourceBookingId(payload.bookingId));
+      if (payload.address != null) {
+        dispatch(
+          setLocation({
+            address: payload.address.name ?? '',
+            point: {
+              latitude: payload.address.lat,
+              longitude: payload.address.lng,
+            },
+          }),
+        );
+      }
+
+      navigation.navigate('SelectDateTime', {
+        goToSelectLocationOnContinue: true,
+        requireBookingValidateBeforeLocation: true,
+      });
+    } catch (error) {
+      errorToast(
+        (error as {message?: string})?.message ?? 'COMMON:unknownError',
+      );
+    } finally {
+      setRepeatLoading(false);
+    }
   };
 
   const onLeaveReview = () => {
@@ -96,6 +112,7 @@ const HistoryCompletedCard = ({order}: Props) => {
       <View style={styles.buttonsRow}>
         <Button
           onPress={onRepeat}
+          loading={repeatLoading}
           containerStyle={styles.repeatBtn}
           text={t('main:repeat')}
           variant={'filled'}

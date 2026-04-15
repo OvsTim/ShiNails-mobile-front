@@ -34,8 +34,23 @@ const getSpecialistsByServiceId = (serviceId: number) =>
 const getSpecialistsDetail = (id: number) =>
   axiosApiInstance.get<MasterResponse>(`api/v1/masters/${id}`);
 
-const getMastersByCategory = (categoryId: number) =>
-  axiosApiInstance.get(`api/v1/masters/category/${categoryId}`);
+type GetMastersByCategoryParams = {
+  categoryId: number;
+  limit?: number;
+  page?: number;
+};
+
+const getMastersByCategory = ({
+  categoryId,
+  limit,
+  page,
+}: GetMastersByCategoryParams) =>
+  axiosApiInstance.get(`api/v1/masters/category/${categoryId}`, {
+    params: {
+      ...(limit != null ? {limit} : {}),
+      ...(page != null ? {page} : {}),
+    },
+  });
 
 const getServiceDetail = (id: number) =>
   axiosApiInstance.get<ServiceResponse>(`api/v1/services/detail/${id}`);

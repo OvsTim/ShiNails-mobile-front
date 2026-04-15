@@ -1,19 +1,23 @@
+import {useState} from 'react';
 import {View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
-import {RepeatOrder, Service} from 'api/types';
+import {unwrapResult} from '@reduxjs/toolkit';
+import {RepeatOrder} from 'api/types';
 import {useAppDispatch} from 'appRedux';
+import {getBookingRepeatDetailsRequest} from 'appRedux/thunks';
 
 import {
+  setLocation,
+  setRepeatSourceBookingId,
   setSelectedSpecialist,
   setSelectedVisitSlots,
   setServices,
 } from 'appRedux/UserDataSlice.ts';
 import {Button, Text} from 'common/components';
-import {allServicesClearEditFlowParams} from 'navigation/paramList';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
-import {buildVisitSlotsFromServicesAndSpecialists} from 'utils/bookingVisitSlots';
 import {formatDurationMinutes} from 'utils/formatDurationMinutes';
+import {errorToast} from 'utils/toasts';
 
 type Props = {
   order: RepeatOrder;
@@ -23,6 +27,7 @@ const RepeatVisitCard = ({order}: Props) => {
   const {t} = useTranslation(['main']);
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
+  const [repeatLoading, setRepeatLoading] = useState(false);
 
   return (
     <View style={styles.container}>
@@ -63,31 +68,46 @@ const RepeatVisitCard = ({order}: Props) => {
         {/*</Text>*/}
       </View>
       <Button
-        onPress={() => {
-          dispatch(setSelectedSpecialist(order.specialist));
-          const services: Service[] = order.services.map(s => ({
-            ...s,
-            description: '',
-            images: [],
-            isGroup: false,
-            rating: undefined,
-          }));
-          dispatch(setServices(services));
-          dispatch(
-            setSelectedVisitSlots(
-              buildVisitSlotsFromServicesAndSpecialists({
-                services,
-                appointmentDate: '',
-                fallbackSpecialist: order.specialist,
-                specialists: order.specialists,
-              }),
-            ),
-          );
-          navigation.navigate('AllServices', {
-            categoryId: undefined,
-            ...allServicesClearEditFlowParams,
-          });
+        onPress={async () => {
+          if (repeatLoading) {
+            return;
+          }
+
+          setRepeatLoading(true);
+          try {
+            const result = await dispatch(
+              getBookingRepeatDetailsRequest(order.id),
+            );
+            const payload = unwrapResult(result);
+            dispatch(setServices(payload.services));
+            dispatch(setSelectedVisitSlots(payload.slots));
+            dispatch(setSelectedSpecialist(payload.specialist));
+            dispatch(setRepeatSourceBookingId(payload.bookingId));
+            if (payload.address != null) {
+              dispatch(
+                setLocation({
+                  address: payload.address.name ?? '',
+                  point: {
+                    latitude: payload.address.lat,
+                    longitude: payload.address.lng,
+                  },
+                }),
+              );
+            }
+
+            navigation.navigate('SelectDateTime', {
+              goToSelectLocationOnContinue: true,
+              requireBookingValidateBeforeLocation: true,
+            });
+          } catch (error) {
+            errorToast(
+              (error as {message?: string})?.message ?? 'COMMON:unknownError',
+            );
+          } finally {
+            setRepeatLoading(false);
+          }
         }}
+        loading={repeatLoading}
         containerStyle={[styles.btnsRepeat, styles.btnsRepeatFirst]}
         text={t('main:repeatAppointment')}
       />
