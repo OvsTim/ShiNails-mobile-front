@@ -1,4 +1,4 @@
-import {useCallback, useState} from 'react';
+import {useState} from 'react';
 import {
   Image,
   NativeSyntheticEvent,
@@ -7,12 +7,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {StaticScreenProps, useFocusEffect} from '@react-navigation/native';
+import {StaticScreenProps} from '@react-navigation/native';
 import {RepeatOrder} from 'api/types';
 import useLeaveFeedbackController from 'AppLayer/LeaveFeedback/controller.tsx';
-import {useAppDispatch, useAppSelector} from 'appRedux';
-import {getSpecialistsDetailRequest} from 'appRedux/thunks';
-import {Button, NetworkImage, Text, TextInput} from 'common/components';
+import {Button, Text, TextInput} from 'common/components';
 import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList.ts';
 import {useTranslation} from 'react-i18next';
@@ -30,25 +28,9 @@ const NOTES_INITIAL_LINES = 4;
 const NOTES_MIN_HEIGHT =
   NOTES_LINE_HEIGHT * NOTES_INITIAL_LINES + NOTES_VERTICAL_PADDING;
 const LeaveFeedback = ({route}: Props) => {
-  const dispatch = useAppDispatch();
   const controller = useLeaveFeedbackController(route.params);
   const {t} = useTranslation(['leaveFeedback', 'masterDetail', 'main']);
   const [notesHeight, setNotesHeight] = useState(NOTES_MIN_HEIGHT);
-  const specialistFromStore = useAppSelector(state =>
-    controller.specialistId != null && state.data.specialistFullMap
-      ? state.data.specialistFullMap[controller.specialistId]
-      : undefined,
-  );
-  const specialist =
-    controller.specialistId != null ? specialistFromStore : undefined;
-
-  useFocusEffect(
-    useCallback(() => {
-      if (controller.specialistId != null && !specialistFromStore) {
-        dispatch(getSpecialistsDetailRequest(controller.specialistId));
-      }
-    }, [controller.specialistId, dispatch, specialistFromStore]),
-  );
 
   const onNotesContentSizeChange = (
     e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>,
@@ -95,54 +77,9 @@ const LeaveFeedback = ({route}: Props) => {
                 }, 0)}
           </Text>
         </View>
-        <View style={styles.specRow}>
-          <NetworkImage
-            style={styles.specAvatar}
-            source={{uri: order.specialist.photoUrl ?? ''}}
-          />
-          <View style={styles.specContent}>
-            <Text font={'I14Semibold'}>{order.specialist.name}</Text>
-            {/* <View style={styles.specDescRating}>
-              <Text font={'I12'} color={'brownGrey'}>
-                {order.specialist.title}
-              </Text>
-              <View style={styles.specRating}>
-                <Text>{order.specialist.rating}</Text>
-                <Star />
-              </View>
-            </View> */}
-          </View>
-        </View>
       </View>
     );
   };
-
-  const renderMasterCard = () => (
-    <View style={styles.orderCard}>
-      <View style={styles.specRow}>
-        <NetworkImage
-          style={styles.specAvatar}
-          source={{
-            uri: specialist ? specialist.photoUrl ?? '' : '',
-          }}
-        />
-        <View style={styles.specContent}>
-          <Text font={'I14Semibold'}>{specialist?.name ?? ''}</Text>
-          <View style={styles.specDescRating}>
-            <Text font={'I12'} color={'brownGrey'}>
-              {specialist?.title ?? ''}
-            </Text>
-            {specialist?.rating != null ? (
-              <View style={styles.specRating}>
-                <Text>{specialist.rating}</Text>
-                <Star />
-              </View>
-            ) : null}
-          </View>
-        </View>
-      </View>
-    </View>
-  );
 
   const renderRating = () => {
     return (
@@ -249,9 +186,7 @@ const LeaveFeedback = ({route}: Props) => {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      {controller.order != null
-        ? renderOrder(controller.order)
-        : renderMasterCard()}
+      {controller.order != null ? renderOrder(controller.order) : null}
       {renderRating()}
       {renderReviewCommentary()}
       {renderPhotoSelecy()}
@@ -351,31 +286,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   reviewSubtitle: {
     textAlign: 'center',
-  },
-  specAvatar: {
-    borderRadius: 44,
-    height: 44,
-    width: 44,
-  },
-  specContent: {
-    gap: 8,
-    marginTop: 4,
-  },
-  specDescRating: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '90%',
-  },
-  specRating: {
-    flexDirection: 'row',
-    gap: 5,
-    marginTop: 4,
-  },
-  specRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 12,
   },
   timeDurationRow: {
     alignItems: 'center',

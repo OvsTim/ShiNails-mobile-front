@@ -116,9 +116,10 @@ const masterReviewLegacyScheme = z.object({
 
 const masterReviewApiScheme = z.object({
   id: z.number().optional(),
-  mark: z.number(),
-  text: z.string(),
-  userName: z.string(),
+  mark: z.union([z.number(), z.string()]).transform(v => Number(v)),
+  text: z.string().nullable().optional().transform(v => v ?? ''),
+  userName: z.string().optional(),
+  user_name: z.string().optional(),
   image: z.string().nullable().optional(),
   createdAt: z.string().optional(),
 });
@@ -160,7 +161,7 @@ const masterFullScheme = z
               images: r.image ? [r.image] : [],
               isRecommended: false,
               rating: r.mark,
-              userName: r.userName,
+              userName: r.userName ?? r.user_name ?? '',
             }
           : r,
       ),
@@ -173,9 +174,10 @@ const serviceReviewApiScheme = z.object({
   createdAt: z.string().optional(),
   id: z.number().optional(),
   image: z.string().nullable().optional(),
-  mark: z.number(),
-  text: z.string(),
-  userName: z.string(),
+  mark: z.union([z.number(), z.string()]).transform(v => Number(v)),
+  text: z.string().nullable().optional().transform(v => v ?? ''),
+  userName: z.string().optional(),
+  user_name: z.string().optional(),
 });
 
 const serviceReviewLegacyUiScheme = z.object({
@@ -225,7 +227,7 @@ const serviceFullScheme = z
           ? {
               comment: r.text,
               rating: r.mark,
-              userName: r.userName,
+              userName: r.userName ?? r.user_name ?? '',
             }
           : 'comment' in r
             ? {

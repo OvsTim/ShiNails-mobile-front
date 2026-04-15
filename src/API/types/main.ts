@@ -182,19 +182,20 @@ const reviewListItemScheme = z
     createdAt: z.string().optional(),
     id: z.number(),
     image: z.string().nullable().optional(),
-    mark: z.number(),
+    mark: z.union([z.number(), z.string()]).transform(v => Number(v)),
     master_id: z.number().nullable().optional(),
     service_id: z.number().nullable().optional(),
-    text: z.string(),
+    text: z.string().nullable().optional().transform(v => v ?? ''),
     user_id: z.number().nullable().optional(),
-    user_name: z.string(),
+    user_name: z.string().optional(),
+    userName: z.string().optional(),
     willRecomend: z.boolean().optional(),
   })
   .transform(r => ({
     comment: r.text,
     id: r.id,
     rating: r.mark,
-    userName: r.user_name,
+    userName: r.user_name ?? r.userName ?? '',
   }));
 
 const reviewsListResponseScheme = createResponseSchema({

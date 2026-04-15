@@ -60,9 +60,6 @@ const useLeaveFeedbackController = (
   };
 
   const order = isOrderParams(params) ? params.order : undefined;
-  const specialistId = isOrderParams(params)
-    ? params.order.specialist.id
-    : params.specialistId;
 
   const onPhotoAdd = () => {
     launchImageLibrary({
@@ -110,7 +107,6 @@ const useLeaveFeedbackController = (
     setComment,
     setRating,
     setRecommend,
-    specialistId,
   };
 };
 
