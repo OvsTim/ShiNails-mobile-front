@@ -537,6 +537,7 @@ const postBookingEditRequest = createAsyncThunk(
         locationCoords?: {lat: number; lng: number};
         giftCardCode?: string;
         savedPaymentMethodId?: number | null;
+        paymentMethod?: 'CARD' | 'GOOGLE_PAY' | 'APPLE_PAY';
         paymentMethodType?: string;
       };
     },

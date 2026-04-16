@@ -512,6 +512,7 @@ const postBookingEdit = (
     locationCoords?: {lat: number; lng: number};
     giftCardCode?: string;
     savedPaymentMethodId?: number | null;
+    paymentMethod?: OpenApiPaymentMethod;
     paymentMethodType?: string;
   },
 ) => {
@@ -530,6 +531,7 @@ const postBookingEdit = (
   }
 
   const paymentParts = mapLegacyPaymentToOpenApi({
+    paymentMethod: data.paymentMethod,
     paymentMethodType: data.paymentMethodType,
     paymentToken: data.paymentToken,
     providerToken: data.providerToken,

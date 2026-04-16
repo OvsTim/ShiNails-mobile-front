@@ -552,7 +552,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: 10,
     marginHorizontal: 16,
     paddingBottom: rt.insets.bottom + 16,
-    paddingTop: rt.insets.top + 16,
+    // Stack header already clears the status bar; extra top inset here reads as a large gap under the title.
+    paddingTop: 12,
   },
 
   dateRow: {

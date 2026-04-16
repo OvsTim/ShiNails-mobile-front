@@ -213,6 +213,9 @@ const RootStack = createStackNavigator({
           options: ({route}) => ({
             title: i18n.t('confirmOrder:title'),
             headerLeft: () => null,
+            headerTitleContainerStyle: {
+              paddingBottom: 0,
+            },
             headerStyle: {
               backgroundColor: UnistylesRuntime.getTheme()?.background.bg,
               height:
@@ -227,7 +230,7 @@ const RootStack = createStackNavigator({
             headerTitleStyle: {
               ...fonts.I20,
               color: UnistylesRuntime.getTheme()?.text.green,
-              lineHeight: 22,
+              lineHeight: 20,
             },
             headerTitle: ({children}) => (
               <RNText
@@ -237,7 +240,7 @@ const RootStack = createStackNavigator({
                   ...fonts.I20,
                   color: UnistylesRuntime.getTheme()?.text.green,
                   flexShrink: 1,
-                  lineHeight: 22,
+                  lineHeight: 20,
                 }}>
                 {children}
               </RNText>
