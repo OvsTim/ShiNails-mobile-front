@@ -11,7 +11,7 @@ import DateTimePicker, {useDefaultStyles} from 'react-native-ui-datepicker';
 import {StyleSheet} from 'react-native-unistyles';
 
 type Props = StaticScreenProps<RootStackParamList['SelectDateTime']>;
-const SelectDateTime: FC<Props> = ({route}: Props) => {
+const SelectDateTime: FC<Props> = () => {
   const defaultStyles = useDefaultStyles();
 
   const {t, i18n} = useTranslation(['selectDateAndTime']);

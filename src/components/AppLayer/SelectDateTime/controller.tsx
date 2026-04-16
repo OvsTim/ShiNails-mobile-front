@@ -24,6 +24,7 @@ import {
 import {useToast} from 'context';
 import dayjs from 'dayjs';
 import {RootStackParamList} from 'navigation/paramList';
+import * as API from 'api/requests';
 import {
   buildPairsForSlotsByDate,
   resolveBookingPayloadSelectionWithFallback,
@@ -33,6 +34,31 @@ import i18n from 'utils/i18n';
 import {screenLog} from 'utils/logging';
 import {stackContainsScreen} from 'utils/navigationStack';
 import {errorToast, getThunkRejectionMessage} from 'utils/toasts';
+
+/** Convert raw slot value (integer minutes since midnight, hour integer, or "HH:mm" string) to "HH:mm". */
+const toSlotLabel = (v: number | string): string => {
+  if (typeof v === 'string') return v;
+  if (!Number.isFinite(v)) return '00:00';
+  if (Number.isInteger(v) && v >= 0 && v < 24) {
+    return `${String(v).padStart(2, '0')}:00`;
+  }
+  const h = Math.floor(v / 60) % 24;
+  const m = Math.round(v % 60);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+};
+
+const normalizeSlots = (raw: unknown): string[] => {
+  if (raw == null || typeof raw !== 'object') return [];
+  const envelope = raw as {data?: unknown; success?: boolean};
+  const items = Array.isArray(envelope.data) ? envelope.data : Array.isArray(raw) ? raw as unknown[] : [];
+  return items.map(v => toSlotLabel(v as number | string));
+};
+
+/** Hourly labels 10:00–19:00 when no master pairs exist yet (services-first). */
+const SYNTHETIC_HOURLY_SLOTS_BEFORE_MASTER: string[] = Array.from(
+  {length: 10},
+  (_, i) => `${String(10 + i).padStart(2, '0')}:00`,
+);
 
 const useSelectDateTimeController = () => {
   const dispatch = useAppDispatch();
@@ -144,6 +170,54 @@ const useSelectDateTimeController = () => {
           ? {specialistIdOverride: Number(forGroupBookingSpecialistId)}
           : {}),
       });
+
+      console.log('[SelectDateTime] useFocusEffect', {
+        pairs,
+        selectedSpecialistId: selectedSpecialist?.id,
+        selectedServiceIds: (selectedService ?? []).map(s => s.id),
+        slotsLength: (selectedVisitSlots ?? []).length,
+        isEdit,
+        isGroupBookingSlotMode,
+      });
+
+      /** Master selected but no services yet: use GET /booking/master/slots which needs only masterId + date. */
+      const masterOnlyMode =
+        pairs.length === 0 &&
+        !isGroupBookingSlotMode &&
+        !isEdit &&
+        selectedSpecialist?.id != null;
+
+      if (masterOnlyMode) {
+        API.Booking.getMasterSlots({
+          date: dayjs(selected).format('YYYY-MM-DD'),
+          masterId: selectedSpecialist!.id,
+        })
+          .then(res => {
+            if (!mountedRef.current) return;
+            setSlots(normalizeSlots(res.data));
+          })
+          .catch(() => {
+            if (mountedRef.current) setSlots([]);
+          })
+          .finally(() => {
+            if (mountedRef.current) setLoading(false);
+          });
+        return () => {
+          mountedRef.current = false;
+        };
+      }
+
+      /** No master at all: show synthetic hourly slots 10:00–19:00. */
+      const useSyntheticHourlySlots =
+        pairs.length === 0 && !isGroupBookingSlotMode && !isEdit;
+
+      if (useSyntheticHourlySlots) {
+        setSlots(SYNTHETIC_HOURLY_SLOTS_BEFORE_MASTER);
+        setLoading(false);
+        return () => {
+          mountedRef.current = false;
+        };
+      }
 
       if (pairs.length === 0) {
         setSlots([]);

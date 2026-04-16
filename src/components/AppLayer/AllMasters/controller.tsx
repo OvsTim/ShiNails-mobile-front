@@ -252,6 +252,17 @@ const useAllMastersController = () => {
         }
       }
 
+      console.log('[AllMasters] useFocusEffect', {
+        browseMastersCatalogOnly,
+        fromConfirmOrder,
+        isEdit,
+        serviceIds,
+        appointmentDate,
+        editAppointmentDate,
+        slotsLength: (selectedVisitSlots ?? []).length,
+        selectedSpecialistId: selectedSpecialist?.id,
+      });
+
       if (browseMastersCatalogOnly) {
         const categoryId = selectedCategory ?? categories[0]?.id;
         if (categoryId != null) {
@@ -283,6 +294,17 @@ const useAllMastersController = () => {
       }
 
       if (serviceIds.length === 0) {
+        console.log('[AllMasters] no serviceIds — list cleared');
+        setList([]);
+        return;
+      }
+
+      const appointmentDateForSpecialists = isEdit
+        ? editAppointmentDate?.trim()
+        : appointmentDate?.trim();
+      console.log('[AllMasters] appointmentDateForSpecialists:', appointmentDateForSpecialists);
+      if (!appointmentDateForSpecialists) {
+        console.log('[AllMasters] no appointmentDate — list cleared');
         setList([]);
         return;
       }
@@ -347,7 +369,12 @@ const useAllMastersController = () => {
         dispatch(validationThunk)
           .unwrap()
           .then(() =>
-            dispatch(postBookingSpecialistsRequest({serviceIds}))
+            dispatch(
+              postBookingSpecialistsRequest({
+                appointmentDate: appointmentDateForSpecialists,
+                serviceIds,
+              }),
+            )
               .then(unwrapResult)
               .then(response => {
                 applySpecialistsResponse(response.specialists ?? []);
@@ -367,10 +394,23 @@ const useAllMastersController = () => {
         return;
       }
 
-      dispatch(postBookingSpecialistsRequest({serviceIds}))
+      console.log('[AllMasters] calling postBookingSpecialistsRequest', {
+        appointmentDate: appointmentDateForSpecialists,
+        serviceIds,
+      });
+      dispatch(
+        postBookingSpecialistsRequest({
+          appointmentDate: appointmentDateForSpecialists,
+          serviceIds,
+        }),
+      )
         .then(unwrapResult)
         .then(response => {
+          console.log('[AllMasters] specialists response:', response.specialists?.length, response.specialists);
           applySpecialistsResponse(response.specialists ?? []);
+        })
+        .catch(err => {
+          console.log('[AllMasters] postBookingSpecialistsRequest error:', err);
         });
     }, [
       appointmentDate,
@@ -743,6 +783,7 @@ const useAllMastersController = () => {
       if (fromAllServices === true && serviceIds.length > 0) {
         navigation.goBack();
       } else {
+        dispatch(setSelectedSpecialist(specialist));
         navigation.dispatch(
           StackActions.push('AllServices', {
             categoryId: undefined,
@@ -753,7 +794,7 @@ const useAllMastersController = () => {
         );
       }
     },
-    [fromAllServices, navigation, serviceIds.length],
+    [dispatch, fromAllServices, navigation, serviceIds.length],
   );
 
   return {

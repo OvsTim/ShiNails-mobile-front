@@ -1,5 +1,4 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Alert} from 'react-native';
 import {
   StackActions,
   useFocusEffect,
@@ -21,6 +20,7 @@ import {
 import {useToast} from 'context';
 import {useIsAnonymous} from 'hooks';
 import {RootStackParamList} from 'navigation/Navigator.tsx';
+import dayjs from 'dayjs';
 import {useTranslation} from 'react-i18next';
 import {
   buildVisitSlotsFromServicesAndSpecialists,
@@ -61,7 +61,7 @@ const useAllServicesController = (
 ) => {
   const dispatch = useAppDispatch();
   const {showToast} = useToast();
-  const {t: tCommon} = useTranslation(['common']);
+  const {i18n, t: tCommon} = useTranslation(['common']);
   const isAnonymous = useIsAnonymous();
   const selectForGiftCard = params?.selectForGiftCard === true;
   const categories = useAppSelector(
@@ -101,6 +101,7 @@ const useAllServicesController = (
   const groupBookingEditFromConfirm =
     params?.groupBookingEditFromConfirm === true ||
     params?.hideDateRow === true;
+  const hideDateTimeRow = groupBookingEditFromConfirm;
 
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
     () => params?.categoryId ?? categories[0]?.id,
@@ -322,14 +323,31 @@ const useAllServicesController = (
     return getOrderedSlotsForPayload(selectedVisitSlots ?? []).length === count;
   }, [selectedVisitSlots, selectedServices?.length]);
 
+  const appointmentDateDisplay = useMemo(() => {
+    const raw = appointmentDate?.trim();
+    if (!raw) {
+      return null;
+    }
+
+    const d = dayjs(raw);
+    if (!d.isValid()) {
+      return null;
+    }
+
+    const locale = i18n.language?.startsWith('ar') ? 'ar' : 'en';
+    return d.locale(locale).format('MMMM D, HH:mm');
+  }, [appointmentDate, i18n.language]);
+
+  const hasDateForNonMasterFirst = Boolean(appointmentDate?.trim());
+
   const isNextVisible = Boolean(
     selectedServices?.length &&
-      (returnToConfirmOrderAfterValidate ? appointmentDate : true),
+      (masterFirstFlow ? true : hasDateForNonMasterFirst),
   );
 
   const isContinueVisible = Boolean(
     selectedServices?.length &&
-      (returnToConfirmOrderAfterValidate ? appointmentDate : true) &&
+      (masterFirstFlow ? true : hasDateForNonMasterFirst) &&
       (selectedSpecialist != null || mastersChosenViaSlots),
   );
 
@@ -340,23 +358,6 @@ const useAllServicesController = (
 
     navigation.navigate('SelectDateTime');
   }, [navigation, redirectAnonymousBookingFlow]);
-
-  const onMasterRowPress = useCallback(() => {
-    if (redirectAnonymousBookingFlow()) {
-      return;
-    }
-
-    if (!selectedServices?.length) {
-      Alert.alert(
-        '', // title can be from i18n if needed
-        'Select at least one service first',
-        [{text: 'OK'}],
-      );
-      return;
-    }
-
-    navigation.navigate('AllMasters', {fromAllServices: true});
-  }, [navigation, redirectAnonymousBookingFlow, selectedServices]);
 
   const completeReturnToConfirmOrderAfterValidate = useCallback(() => {
     if (!groupBookingEditFromConfirm && selectedServices?.length) {
@@ -435,12 +436,26 @@ const useAllServicesController = (
     if (!selectedServices?.length) return;
 
     if (masterFirstFlow) {
-      navigation.navigate('SelectDateTime', {
-        goToSelectLocationOnContinue: true,
-        ...(returnToConfirmOrderAfterValidate
-          ? {requireBookingValidateBeforeLocation: true}
-          : {}),
-      });
+      if (appointmentDate?.trim()) {
+        // Date was already chosen via the date row on AllServices — skip SelectDateTime.
+        if (returnToConfirmOrderAfterValidate) {
+          // Coming back from ConfirmOrder: need validate, then return to ConfirmOrder.
+          navigation.navigate('SelectDateTime', {
+            goToSelectLocationOnContinue: true,
+            requireBookingValidateBeforeLocation: true,
+          });
+        } else {
+          navigation.navigate('SelectLocation');
+        }
+      } else {
+        // No date selected yet — go to SelectDateTime to pick one.
+        navigation.navigate('SelectDateTime', {
+          goToSelectLocationOnContinue: true,
+          ...(returnToConfirmOrderAfterValidate
+            ? {requireBookingValidateBeforeLocation: true}
+            : {}),
+        });
+      }
       return;
     }
 
@@ -490,16 +505,18 @@ const useAllServicesController = (
 
   return {
     appointmentDate,
+    appointmentDateDisplay,
     categories,
+    hideDateTimeRow,
     isContinueVisible,
     isNextVisible,
     isPrimaryButtonVisible,
     isServicesLoading,
     loadingContinue,
     masterFirstFlow,
+    showDateTimeRow: !selectForGiftCard && !hideDateTimeRow,
     onContinuePressed,
     onDateRowPress,
-    onMasterRowPress,
     onNextPressed,
     onPrimaryPressed: onNextPressed,
     primaryButtonTitleKey,

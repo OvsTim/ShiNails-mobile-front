@@ -2,7 +2,10 @@ import {createAsyncThunk} from '@reduxjs/toolkit';
 import * as API from 'api/requests';
 import type {BookingAddressBody} from 'api/requests/booking.ts';
 import type {OpenApiBookingPair} from 'api/requests/booking.ts';
-import {buildPairsFromLegacyPayload} from 'api/requests/booking.ts';
+import {
+  buildPairsFromLegacyPayload,
+  postBookingSpecialists,
+} from 'api/requests/booking.ts';
 import {
   bookingAreasResponseScheme,
   bookingEditDetailsResponseScheme,
@@ -256,10 +259,8 @@ const postBookingSpecialistsRequest = createAsyncThunk(
     params:
       | {
           serviceIds?: number[];
-          /** @deprecated not used by POST /booking/services/get-masters */
+          /** ISO date-time — required by POST /api/v1/booking/specialists when serviceIds non-empty */
           appointmentDate?: string;
-          /** @deprecated not used by POST /booking/services/get-masters */
-          appointmentId?: number;
         }
       | undefined,
     {rejectWithValue},
@@ -270,7 +271,13 @@ const postBookingSpecialistsRequest = createAsyncThunk(
         return {specialists: [] as Specialist[]};
       }
 
-      const response = await API.Booking.postBookingServicesGetMasters({
+      const appointmentDate = params?.appointmentDate?.trim();
+      if (!appointmentDate) {
+        return {specialists: [] as Specialist[]};
+      }
+
+      const response = await postBookingSpecialists({
+        appointmentDate,
         serviceIds,
       });
 

@@ -91,7 +91,7 @@ const bookingSpecialistApiItem = z
     name: z.string(),
     photoUrl: z.string().nullable().optional(),
     rating: z.number(),
-    /** POST /api/v1/booking/services/get-masters — which selected services this master covers */
+    /** get-masters / specialists — which selected services this master covers (optional on newer API) */
     serviceIds: z.array(z.number()).optional(),
     title: z.string(),
   })

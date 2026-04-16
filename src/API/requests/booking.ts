@@ -33,6 +33,12 @@ const postBookingServicesGetMasters = (body: {serviceIds: number[]}) =>
     body,
   );
 
+/** POST /api/v1/booking/specialists — specialists for selected services at a concrete datetime. */
+const postBookingSpecialists = (body: {
+  serviceIds: number[];
+  appointmentDate: string;
+}) => axiosApiInstance.post<SpecialistResponse>('api/v1/booking/specialists', body);
+
 /** POST /api/v1/booking/services/get-masters-near-date — paginated masters with nearest free date. */
 const postBookingServicesGetMastersNearDate = (body: {
   serviceIds: number[];
@@ -62,6 +68,12 @@ const getBookingSlots = (params: {
     payload,
   );
 };
+
+/** GET /api/v1/booking/master/slots?date=YYYY-MM-DD&masterId=N — available slots for one master, no service pairs needed. */
+const getMasterSlots = (params: {date: string; masterId: number}) =>
+  axiosApiInstance.get('api/v1/booking/master/slots', {
+    params: {date: params.date, masterId: params.masterId},
+  });
 
 /** POST /api/v1/booking/pre-order */
 const postBookingPreOrder = (body: {
@@ -736,7 +748,9 @@ export {
   postBookingOrder,
   postBookingPreOrder,
   postBookingRepeat,
+  getMasterSlots,
   postBookingServicesGetMasters,
+  postBookingSpecialists,
   postBookingServicesGetMastersNearDate,
   postBookingValidate,
   postReviewCreate,

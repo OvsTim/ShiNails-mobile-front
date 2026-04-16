@@ -16,7 +16,10 @@ import {
 } from '@react-navigation/native';
 import {BlurView} from '@sbaiahmed1/react-native-blur';
 import {useAppDispatch} from 'appRedux';
-import {clearGiftCardPaymentSelection} from 'appRedux/UserDataSlice';
+import {
+  clearGiftCardPaymentSelection,
+  setSelectedSpecialist,
+} from 'appRedux/UserDataSlice';
 import {images} from 'assets';
 import {Text, Button} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
@@ -144,7 +147,8 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
         {controller.masters.map(it => (
           <MasterCard
             key={it.id}
-            onMasterSelectAndReturn={selectedMaster =>
+            onMasterSelectAndReturn={selectedMaster => {
+              dispatch(setSelectedSpecialist(selectedMaster));
               navigation.dispatch(
                 StackActions.push('AllServices', {
                   categoryId: undefined,
@@ -152,8 +156,8 @@ const Main: FC<BottomTabScreenProps<{}>> = () => {
                   masterIds: [selectedMaster.id],
                   ...allServicesClearEditFlowParams,
                 }),
-              )
-            }
+              );
+            }}
             specialist={it}
           />
         ))}

@@ -1,5 +1,5 @@
 import {FC, useCallback} from 'react';
-import {FlatList, TouchableOpacity, View} from 'react-native';
+import {FlatList, Image, TouchableOpacity, View} from 'react-native';
 import {StaticScreenProps} from '@react-navigation/core';
 import {useNavigation} from '@react-navigation/native';
 import type {Service} from 'api/types';
@@ -9,6 +9,8 @@ import {useAppDispatch} from 'appRedux';
 import {setSelectedServiceForGiftCard} from 'appRedux/UserDataSlice';
 import {Button, Text} from 'common/components';
 import {ProgressDark} from 'common/components/Progress.tsx';
+import {images} from 'assets';
+import Calendar from 'assets/svg/Calendar.tsx';
 import {RootStackParamList} from 'navigation/Navigator.tsx';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native-unistyles';
@@ -35,6 +37,31 @@ const AllServices: FC<Props> = ({route}: Props) => {
         <Text style={styles.caption} font={'I14'}>
           {t('allServices:caption')}
         </Text>
+        {!selectForGiftCard && controller.showDateTimeRow ? (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={controller.onDateRowPress}
+            style={styles.dateTimePickerRow}
+            accessibilityRole="button"
+            accessibilityLabel={t('allServices:selectDateAndTime')}>
+            <View style={styles.dateTimePickerLeft}>
+              <View style={styles.metaIconCircle}>
+                <Calendar width={16} height={16} />
+              </View>
+              <Text
+                font={'I14Semibold'}
+                style={styles.dateTimeValue}
+                numberOfLines={1}>
+                {controller.appointmentDateDisplay ??
+                  t('allServices:selectDateAndTime')}
+              </Text>
+            </View>
+            <Image
+              source={images.arrow_right}
+              style={styles.pickerChevron}
+            />
+          </TouchableOpacity>
+        ) : null}
         {!controller.masterFirstFlow ? (
           <View style={styles.categoryRow}>
             {controller.categories.map(it => (
@@ -68,7 +95,7 @@ const AllServices: FC<Props> = ({route}: Props) => {
 
     return (
       <View style={styles.emptyState}>
-        <Text font={'I16Semibold'} style={styles.emptyTitle}>
+        <Text font={'I16'} style={styles.emptyTitle}>
           {t('noServicesInCategoryTitle')}
         </Text>
         <Text font={'I14'} style={styles.emptyCaption}>
@@ -139,6 +166,40 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: 'row',
     flexWrap: 'wrap',
     marginBottom: 16,
+  },
+  dateTimePickerRow: {
+    alignItems: 'center',
+    borderBottomColor: theme.background.dividerLight,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+    paddingBottom: 16,
+    width: '100%',
+  },
+  dateTimePickerLeft: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
+    gap: 12,
+    marginRight: 8,
+    minWidth: 0,
+  },
+  metaIconCircle: {
+    alignItems: 'center',
+    backgroundColor: theme.background.white,
+    borderRadius: 20,
+    height: 40,
+    justifyContent: 'center',
+    width: 40,
+  },
+  dateTimeValue: {
+    color: theme.text.green,
+    flex: 1,
+  },
+  pickerChevron: {
+    height: 16,
+    width: 16,
   },
   categoryText: {
     color: theme.text.green,

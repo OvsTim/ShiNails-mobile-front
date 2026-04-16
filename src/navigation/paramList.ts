@@ -120,6 +120,8 @@ export type RootStackScreenParams = {
         requireBookingValidateBeforeLocation?: boolean;
         /** Edit visit flow: run booking/edit/prepare-ticket before SelectLocation. */
         editFlowPrepareTicketOnContinue?: boolean;
+        /** Legacy / merged params; slots are inferred when API pairs are empty. */
+        syntheticHourlySlotsBeforeMaster?: boolean;
       }
     | undefined;
   ConfirmContact: {cred: 'email'; value: string};

@@ -123,6 +123,7 @@ const useEditServiceController = () => {
 
     dispatch(
       postBookingSpecialistsRequest({
+        appointmentDate: editAppointmentDate?.trim() ?? '',
         serviceIds: editServiceIds,
       }),
     )
@@ -139,7 +140,7 @@ const useEditServiceController = () => {
     return () => {
       mountedRef.current = false;
     };
-  }, [dispatch, editServiceIdsKey]);
+  }, [dispatch, editAppointmentDate, editServiceIds, editServiceIdsKey]);
 
   const editSubtotal = useMemo(() => {
     if (!editService?.length) return 0;
