@@ -10,6 +10,8 @@ import {
   useFocusEffect,
   useNavigation,
   useRoute,
+  type EventArg,
+  type NavigationAction,
   type NavigationProp,
   type ParamListBase,
   type RouteProp,
@@ -79,13 +81,24 @@ const useGroupBookingChooseSpecialistController = () => {
       : undefined;
 
   const selectedServices = useAppSelector(state => state.data.selectedServices);
-  const selectedVisitSlots = useAppSelector(
+  const selectedVisitSlotsPersisted = useAppSelector(
     state => state.data.selectedVisitSlots,
   );
-  const selectedSpecialist = useAppSelector(
+  const selectedSpecialistPersisted = useAppSelector(
     state => state.data.selectedSpecialist,
   );
-  const appointmentDate = useAppSelector(state => state.data.appointmentDate);
+  const appointmentDatePersisted = useAppSelector(
+    state => state.data.appointmentDate,
+  );
+  const [draftSlots, setDraftSlots] = useState<VisitSlot[]>(
+    selectedVisitSlotsPersisted ?? [],
+  );
+  const [draftSpecialist, setDraftSpecialist] = useState<
+    RootState['data']['selectedSpecialist']
+  >(selectedSpecialistPersisted);
+  const [draftAppointmentDate, setDraftAppointmentDate] = useState<
+    string | undefined
+  >(appointmentDatePersisted);
 
   const [list, setList] = useState<Specialist[]>([]);
   const [nearDateBySpecialistId, setNearDateBySpecialistId] = useState<
@@ -115,7 +128,19 @@ const useGroupBookingChooseSpecialistController = () => {
     nearDateMapRef.current = nearDateBySpecialistId;
   }, [nearDateBySpecialistId]);
 
-  const slots = useMemo(() => selectedVisitSlots ?? [], [selectedVisitSlots]);
+  const slots = useMemo(() => draftSlots, [draftSlots]);
+
+  useEffect(() => {
+    setDraftSlots(selectedVisitSlotsPersisted ?? []);
+  }, [selectedVisitSlotsPersisted]);
+
+  useEffect(() => {
+    setDraftSpecialist(selectedSpecialistPersisted);
+  }, [selectedSpecialistPersisted]);
+
+  useEffect(() => {
+    setDraftAppointmentDate(appointmentDatePersisted);
+  }, [appointmentDatePersisted]);
 
   useEffect(() => {
     slotsRef.current = slots;
@@ -141,22 +166,20 @@ const useGroupBookingChooseSpecialistController = () => {
     (specialists: Specialist[]) => {
       setList(specialists);
       const ids = new Set(specialists.map(s => s.id));
-      const currentSlots = slotsRef.current;
+      const currentSlots = slotsRef.current ?? [];
       const filtered =
-        currentSlots?.filter(
+        currentSlots.filter(
           s => s.specialistId != null && ids.has(Number(s.specialistId)),
-        ) ?? [];
-      if (filtered.length !== (currentSlots?.length ?? 0)) {
-        dispatch(
-          setSelectedVisitSlots(filtered.length > 0 ? filtered : undefined),
         );
+      if (filtered.length !== currentSlots.length) {
+        setDraftSlots(filtered);
         if (filtered.length === 0) {
-          dispatch(setSelectedSpecialist(undefined));
-          dispatch(setAppointmentDate(undefined));
+          setDraftSpecialist(undefined);
+          setDraftAppointmentDate(undefined);
         }
       }
     },
-    [dispatch],
+    [],
   );
 
   useFocusEffect(
@@ -388,10 +411,10 @@ const useGroupBookingChooseSpecialistController = () => {
           ? {...s, appointmentDate: dateStr}
           : s,
       );
-      dispatch(setSelectedVisitSlots(next.length ? next : undefined));
-      dispatch(setAppointmentDate(dateStr));
+      setDraftSlots(next);
+      setDraftAppointmentDate(dateStr);
     },
-    [dispatch, slots],
+    [slots],
   );
 
   useEffect(() => {
@@ -452,9 +475,9 @@ const useGroupBookingChooseSpecialistController = () => {
 
         initialFetchDone.current.clear();
         setSlotCache({});
-        dispatch(setSelectedVisitSlots(undefined));
-        dispatch(setSelectedSpecialist(undefined));
-        dispatch(setAppointmentDate(undefined));
+        setDraftSlots([]);
+        setDraftSpecialist(undefined);
+        setDraftAppointmentDate(undefined);
         return;
       }
 
@@ -479,11 +502,11 @@ const useGroupBookingChooseSpecialistController = () => {
         specialistId: specialist.id,
         specialistName: specialist.name,
       }));
-      dispatch(setSelectedVisitSlots(newSlots));
-      dispatch(setSelectedSpecialist(specialist));
-      dispatch(setAppointmentDate(undefined));
+      setDraftSlots(newSlots);
+      setDraftSpecialist(specialist);
+      setDraftAppointmentDate(undefined);
     },
-    [clearCacheForSpecialist, dispatch, selectedServices, slots],
+    [clearCacheForSpecialist, selectedServices, slots],
   );
 
   const allSlotsHaveDate =
@@ -494,9 +517,9 @@ const useGroupBookingChooseSpecialistController = () => {
       isGroupBookingSpecialistContinueReady(
         slots,
         selectedServices,
-        selectedSpecialist,
+        draftSpecialist,
       ),
-    [slots, selectedServices, selectedSpecialist],
+    [slots, selectedServices, draftSpecialist],
   );
 
   const firstMissingDateIndex = useMemo(() => {
@@ -520,6 +543,32 @@ const useGroupBookingChooseSpecialistController = () => {
     [],
   );
 
+  const commitDraftToStore = useCallback(() => {
+    dispatch(setSelectedVisitSlots(slots.length > 0 ? slots : undefined));
+    dispatch(setSelectedSpecialist(draftSpecialist ?? undefined));
+    dispatch(setAppointmentDate(draftAppointmentDate));
+  }, [dispatch, draftAppointmentDate, draftSpecialist, slots]);
+
+  useEffect(() => {
+    const sub = navigation.addListener(
+      'beforeRemove',
+      (e: EventArg<'beforeRemove', true, {action: NavigationAction}>) => {
+        if (e.data.action.type === 'GO_BACK') {
+          setDraftSlots(selectedVisitSlotsPersisted ?? []);
+          setDraftSpecialist(selectedSpecialistPersisted);
+          setDraftAppointmentDate(appointmentDatePersisted);
+        }
+      },
+    );
+
+    return sub;
+  }, [
+    appointmentDatePersisted,
+    navigation,
+    selectedSpecialistPersisted,
+    selectedVisitSlotsPersisted,
+  ]);
+
   const onContinuePressed = useCallback(async () => {
     if (!isContinueVisible || !selectedServices?.length || loadingContinue) {
       return;
@@ -538,6 +587,7 @@ const useGroupBookingChooseSpecialistController = () => {
       );
 
     if (!afterConfirm) {
+      commitDraftToStore();
       navigation.navigate('SelectLocation');
       return;
     }
@@ -545,8 +595,8 @@ const useGroupBookingChooseSpecialistController = () => {
     setLoadingContinue(true);
     try {
       const payloadSelection = resolveBookingPayloadSelectionWithFallback({
-        appointmentDate,
-        selectedSpecialist,
+        appointmentDate: draftAppointmentDate,
+        selectedSpecialist: draftSpecialist,
         slots,
         services: selectedServices,
       });
@@ -566,6 +616,7 @@ const useGroupBookingChooseSpecialistController = () => {
         }),
       ).unwrap();
 
+      commitDraftToStore();
       navigation.navigate('SelectLocation');
     } catch (e: unknown) {
       const msg =
@@ -577,14 +628,15 @@ const useGroupBookingChooseSpecialistController = () => {
     }
   }, [
     allSlotsHaveDate,
-    appointmentDate,
+    commitDraftToStore,
+    draftAppointmentDate,
+    draftSpecialist,
     fromConfirmOrder,
     giftCardCodeFromRoute,
     isContinueVisible,
     loadingContinue,
     navigation,
     selectedServices,
-    selectedSpecialist,
     slots,
     dispatch,
   ]);
