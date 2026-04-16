@@ -262,11 +262,6 @@ const PurchaseGiftCard: FC = () => {
       }
     }
 
-    if (cardVariant === 'physical' && !contactPhone.trim()) {
-      setContactPhoneError(true);
-      ok = false;
-    }
-
     return ok;
   }, [
     amount,
@@ -408,9 +403,10 @@ const PurchaseGiftCard: FC = () => {
       ...(giftType === 'byAmount' && {amount: parseInt(amount, 10)}),
       ...(giftType === 'byService' &&
         selectedService != null && {serviceId: selectedService.id}),
-      ...(cardVariant === 'physical' && {
-        contactPhone: contactPhone.trim(),
-      }),
+      ...(cardVariant === 'physical' &&
+        contactPhone.trim() !== '' && {
+          contactPhone: contactPhone.trim(),
+        }),
       ...(savedPaymentMethod != null ? {savedPaymentMethod} : {}),
     };
     try {
@@ -489,7 +485,6 @@ const PurchaseGiftCard: FC = () => {
     (giftType !== 'byService' || selectedService != null) &&
     recipientEmail.trim().length > 0 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail.trim()) &&
-    (cardVariant !== 'physical' || contactPhone.trim().length > 0) &&
     (selectedPaymentToken === NEW_CARD_SELECTION ||
       selectedPaymentToken === APPLE_PAY_SELECTION ||
       selectedPaymentToken === GOOGLE_PAY_SELECTION ||

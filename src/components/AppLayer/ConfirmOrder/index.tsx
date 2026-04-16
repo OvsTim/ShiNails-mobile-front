@@ -509,9 +509,6 @@ const ConfirmOrder = () => {
 
   const content = (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text font={'I20'} style={styles.title}>
-        {t('confirmOrder:title')}
-      </Text>
       {renderSelectedServices()}
       {renderSelectedSpecialists()}
       {renderTotalAmount()}
@@ -613,8 +610,5 @@ const styles = StyleSheet.create((theme, rt) => ({
   slotRow: {
     gap: 4,
     marginBottom: 8,
-  },
-  title: {
-    color: theme.text.green,
   },
 }));

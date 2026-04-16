@@ -139,6 +139,7 @@ const styles = StyleSheet.create(theme => ({
   },
   border: {
     borderRadius: 20,
+    overflow: 'hidden',
   },
   check: {
     left: 19,

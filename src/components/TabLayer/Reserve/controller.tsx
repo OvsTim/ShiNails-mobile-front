@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {Category, Service} from 'api/types';
 import {useAppDispatch, useAppSelector} from 'appRedux';
@@ -6,7 +6,10 @@ import {
   getCategoriesRequest,
   getServiceByCategoryIdRequest,
 } from 'appRedux/thunks';
-import {setBookingEnteredViaReserveTab} from 'appRedux/UserDataSlice.ts';
+import {
+  resetBookingSelectionState,
+  setBookingEnteredViaReserveTab,
+} from 'appRedux/UserDataSlice.ts';
 import {sortServicesSelectedFirst} from 'utils/sortServicesSelectedFirst.ts';
 
 const EMPTY_CATEGORIES: Category[] = [];
@@ -44,8 +47,6 @@ const useReserveController = () => {
     state => state.data.fullServicesLoading,
   );
   const selectedServices = useAppSelector(state => state.data.selectedServices);
-  const selectedServicesRef = useRef(selectedServices);
-  selectedServicesRef.current = selectedServices;
 
   useEffect(() => {
     if (categories.length === 0) return;
@@ -60,10 +61,9 @@ const useReserveController = () => {
 
   useFocusEffect(
     useCallback(() => {
-      // Snapshot selected IDs for sort; ref avoids infinite loop and re-sort on selection.
-      // Do not reset booking state here — resetting on every Reserve focus (or when category
-      // changes while focused) cleared selectedVisitSlots / appointmentDate during group flow.
-      setSelectedIdsAtFocus(selectedServicesRef.current?.map(s => s.id) ?? []);
+      // Reset booking selections when returning to Reserve from another tab/screen.
+      dispatch(resetBookingSelectionState());
+      setSelectedIdsAtFocus([]);
       dispatch(getCategoriesRequest());
     }, [dispatch]),
   );

@@ -1,5 +1,5 @@
 import 'react-native-gesture-handler';
-import {Dimensions, Platform} from 'react-native';
+import {Dimensions, Platform, Text as RNText} from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {StaticParamList} from '@react-navigation/core';
 import {getDefaultHeaderHeight} from '@react-navigation/elements';
@@ -211,7 +211,37 @@ const RootStack = createStackNavigator({
         ConfirmOrder: {
           screen: ConfirmOrder,
           options: ({route}) => ({
-            headerShown: false,
+            title: i18n.t('confirmOrder:title'),
+            headerLeft: () => null,
+            headerStyle: {
+              backgroundColor: UnistylesRuntime.getTheme()?.background.bg,
+              height:
+                getDefaultHeaderHeight(
+                  Dimensions.get('window'),
+                  false,
+                  headerTopInset(),
+                ) +
+                HEADER_TOOLBAR_EXTRA_PT +
+                0,
+            },
+            headerTitleStyle: {
+              ...fonts.I20,
+              color: UnistylesRuntime.getTheme()?.text.green,
+              lineHeight: 22,
+            },
+            headerTitle: ({children}) => (
+              <RNText
+                numberOfLines={2}
+                ellipsizeMode={'clip'}
+                style={{
+                  ...fonts.I20,
+                  color: UnistylesRuntime.getTheme()?.text.green,
+                  flexShrink: 1,
+                  lineHeight: 22,
+                }}>
+                {children}
+              </RNText>
+            ),
           }),
         },
         MasterDetail: {
